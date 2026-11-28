@@ -225,8 +225,16 @@ SyncPreviewDialog::SyncPreviewDialog(const SyncPreview::Preview &preview,
 
         ++dangerChecked;
 
-        const QString own=m_ownText ? m_ownText(item) : QString();
-        const QString other=m_otherText ? m_otherText(item) : QString();
+        // Ошибка получения — не «пусто»: danger только когда ОБЕ стороны
+        // реально получены (иначе каждый сетевой чих давал бы ложное
+        // «почти-пустой затирает» и неверное предложение)
+        bool ownOk=false, otherOk=false;
+        const QString own=fetchOwnText(item, &ownOk);
+        const QString other=fetchOtherText(item, &otherOk);
+
+        if(!ownOk || !otherOk)
+            continue;
+
         const Danger danger=SyncPreview::dangerFor(
             item,
             SyncPreview::isNearEmpty(own, item.ownAttaches),
@@ -1226,7 +1234,9 @@ void SyncPreviewItemDelegate::paint(QPainter *painter,
     const qreal topEdge=qRound(cy-pillH/2.0);
     const qreal botEdge=qRound(cy+pillH/2.0);
     const QRectF pillRect(x, topEdge, pillW, botEdge-topEdge);
-    const qreal pillRadius=(botEdge-topEdge)/2;
+    // Скруглённый прямоугольник, а не пилюля: фиксированные 5px
+    // вместо половины высоты
+    const qreal pillRadius=qMin<qreal>(5.0, (botEdge-topEdge)/2);
 
     QColor fill=pillBase;
     fill.setAlpha(selected ? 255 : 90);
@@ -1859,6 +1869,10 @@ void SyncPreviewDialog::onTreeContextMenu(const QPoint &pos)
     QTreeWidgetItem *node=m_itemsTree->itemAt(pos);
 
     if(node==nullptr)
+        return;
+
+    // Контекстное меню — только для веток: у заметки поддерева нет
+    if(!node->data(0, BranchRole).toBool())
         return;
 
     QList<int> sub;
@@ -2618,6 +2632,14 @@ void SyncPreviewDialog::onMeldContextMenu(const QPoint &pos)
     if(!idx.isValid())
         return;
 
+    // Контекстное меню — только для веток: у заметки поддерева нет,
+    // а «Всё поддерево (1)» на одиночной записи бессмысленно
+    const int clickedItem=m_meldModel->itemIndex(idx);
+
+    if(clickedItem>=0 && clickedItem<m_preview.items.size()
+       && !m_preview.items.at(clickedItem).isBranch)
+        return;
+
     QList<int> sub;
     m_meldModel->collectSubtreeItems(idx, sub);
 
@@ -3022,6 +3044,57 @@ void SyncPreviewDialog::onDuelTheirs(void)
 }
 
 
+QString SyncPreviewDialog::fetchOwnText(const Item &item, bool *ok) const
+{
+    if(ok!=nullptr)
+        *ok=false;
+
+    if(!m_ownText)
+        return QString();
+
+    bool success=false;
+    const QString text=m_ownText(item, &success);
+
+    if(ok!=nullptr)
+        *ok=success;
+
+    return success ? text : QString();
+}
+
+
+QString SyncPreviewDialog::fetchOtherText(const Item &item, bool *ok)
+{
+    if(ok!=nullptr)
+        *ok=false;
+
+    auto cached=m_otherCache.find(item.id);
+
+    if(cached!=m_otherCache.end())
+    {
+        if(ok!=nullptr)
+            *ok=cached->first;
+
+        return cached->second;
+    }
+
+    if(!m_otherText)
+    {
+        m_otherCache.insert(item.id, qMakePair(false, QString()));
+        return QString();
+    }
+
+    bool success=false;
+    const QString text=m_otherText(item, &success);
+    m_otherCache.insert(item.id,
+        qMakePair(success, success ? text : QString()));
+
+    if(ok!=nullptr)
+        *ok=success;
+
+    return success ? text : QString();
+}
+
+
 void SyncPreviewDialog::showDiffFor(const Item *item)
 {
     m_diffOwn.clear();
@@ -3114,15 +3187,23 @@ void SyncPreviewDialog::showDiffFor(const Item *item)
         return;
     }
 
-    const QString own=m_ownText ? m_ownText(*item) : QString();
-    const QString other=m_otherText ? m_otherText(*item) : QString();
+    // Тексты тянем через хелперы с признаком успеха: пусто при ok=true —
+    // это genuinely пустая сторона (ровно кейс danger), а не ошибка.
+    // Раньше other.isEmpty() означал и «сторона пустая», и «хаб не отдал» —
+    // diff для пустой стороны не показывался вообще
+    bool ownOk=false, otherOk=false;
+    const QString own=fetchOwnText(*item, &ownOk);
+    const QString other=fetchOtherText(*item, &otherOk);
 
-    if(other.isEmpty())
+    if(!ownOk || !otherOk)
     {
         m_diffOwn.clear();
         m_diffOther.clear();
         m_diffHtml.clear();
-        m_diffView->setPlainText(tr("Текст другой стороны недоступен."));
+        m_diffView->setPlainText(
+            tr("Не удалось получить текст одной из сторон "
+               "(сеть или хаб). Diff недоступен — попробуйте выбрать "
+               "запись позже."));
         return;
     }
 
@@ -3148,6 +3229,14 @@ void SyncPreviewDialog::showDiffFor(const Item *item)
         html+=QStringLiteral("<b><font color=\"%1\">\u26A0 %2</font></b><br>").arg(
             red, tr("Защита от бития: с одной стороны почти пустой текст, дефолт — оставить полную.").toHtmlEscaped());
 
+    // Вложения — тоже содержимое: правка может быть только в них,
+    // тогда видимый текст совпадёт и diff без этой строки врёт «+0 -0»
+    if(item->ownAttaches>0 || item->otherAttaches>0)
+        html+=QStringLiteral("<b>%1</b><br>").arg(
+            tr("Вложения: здесь %1, на сервере %2")
+            .arg(item->ownAttaches).arg(item->otherAttaches)
+            .toHtmlEscaped());
+
     html+=QStringLiteral("<b>%1</b><br>").arg(
         tr("=== %1 (другая сторона) -> %2 (это устройство) ===")
         .arg(tr("старое"), tr("новое")).toHtmlEscaped());
@@ -3171,6 +3260,13 @@ void SyncPreviewDialog::showDiffFor(const Item *item)
             break;
         }
     }
+
+    // Видимый текст совпал, а хеши разные: разница не в словах —
+    // честно говорим, иначе «+0 -0» выглядит сломанным
+    if(added==0 && removed==0)
+        html+=QStringLiteral("<b>%1</b><br>").arg(
+            tr("Видимый текст совпадает — различаются вложения, "
+               "картинки или форматирование.").toHtmlEscaped());
 
     html+=QStringLiteral("<font color=\"%1\">+%2</font> <font color=\"%3\">-%4</font>")
         .arg(green).arg(added).arg(red).arg(removed);

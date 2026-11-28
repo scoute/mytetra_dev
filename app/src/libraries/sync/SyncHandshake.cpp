@@ -707,8 +707,11 @@ void SyncHandshake::registerRoutes(SyncServer *server, AppConfig *config,
         // Headless-спаривание: секрета нет, PIN задан флагом — выводим
         // тот же secret что и клиент (ид симметричны, PIN общий).
         // Флаг — стоящее согласие оператора: взаимность сразу.
-        // GUI-путь с проверкой фингерпринта — отдельно, через onSyncPairing
-        if(config->get_syncPairingSecret().isEmpty() && !pairingPin.isEmpty()
+        // GUI-путь с проверкой фингерпринта — отдельно, через onSyncPairing.
+        // Кольцо: смотрим секрет именно этого пира, а не легаси-одиночку —
+        // иначе второй/третий стенд со стоящим PIN не спарится никогда
+        if(SyncIdentity::secretForPeer(config, theirId).isEmpty()
+           && !pairingPin.isEmpty()
            && !theirId.isEmpty())
         {
             SyncIdentity::adoptPairing(config, theirId, pairingPin);

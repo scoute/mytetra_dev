@@ -673,7 +673,8 @@ int main(int argc, char ** argv)
             {
                 mytetraConfig.clear_syncDeviceSecret(id);
 
-                if(wasPrimary)
+                if(wasPrimary
+                   || mytetraConfig.get_syncSecretsRing().isEmpty())
                 {
                     mytetraConfig.set_syncPairingSecret(QString());
                     mytetraConfig.set_syncPairedDeviceId(QString());
@@ -686,12 +687,16 @@ int main(int argc, char ** argv)
             {
                 mytetraConfig.remove_syncDevice(id);
 
-                if(mytetraConfig.get_syncDevices().isEmpty()
-                   && mytetraConfig.get_syncSecretsRing().isEmpty())
+                // Кольцо пусто — вне сетей: группу и привязку чистим
+                // независимо от оставшихся строк-«визиток»
+                if(mytetraConfig.get_syncSecretsRing().isEmpty())
                 {
                     mytetraConfig.set_syncPairingSecret(QString());
                     mytetraConfig.set_syncGroupId(QString());
                     mytetraConfig.set_syncPairedDeviceId(QString());
+
+                    if(wasPaired)
+                        SyncSidecar::reset();
                 }
             }
 

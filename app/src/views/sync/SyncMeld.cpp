@@ -604,7 +604,7 @@ QVariant SyncMeldModel::headerData(int section, Qt::Orientation orientation,
         return tr("Я · это устройство");
 
     if(section==1)
-        return tr("копировать");
+        return tr("решение");
 
     if(section==2)
         return tr("Сервер");
@@ -786,7 +786,8 @@ void paintMeldPill(QPainter *painter, const QFont &font, const QRect &cell,
         const int pillH=qMin(rowH-2, fm.height()+4);
         const qreal topEdge=qRound(cy-pillH/2.0);
         const QRectF pillRect(pillRightEdge-pillW, topEdge, pillW, pillH);
-        const qreal pillRadius=pillH/2;
+        // Скруглённый прямоугольник, а не пилюля
+        const qreal pillRadius=qMin<qreal>(5.0, pillH/2.0);
 
         QColor fill=tomb ? QColor(0xEEEEEE) : pillBase;
         if(!tomb)
@@ -888,7 +889,9 @@ void paintMeldPill(QPainter *painter, const QFont &font, const QRect &cell,
     const qreal topEdge=qRound(cy-pillH/2.0);
     const QRectF pillRect(x, topEdge,
                           qMin<qreal>(pillW, right-x), topEdge+pillH-topEdge);
-    const qreal pillRadius=(qRound(cy+pillH/2.0)-topEdge)/2;
+    // Скруглённый прямоугольник, а не пилюля
+    const qreal pillRadius=qMin<qreal>(5.0,
+        (qRound(cy+pillH/2.0)-topEdge)/2.0);
 
     QColor fill=tomb ? QColor(0xEEEEEE) : pillBase;
     if(!tomb)
@@ -1068,28 +1071,43 @@ void SyncMeldDelegate::paint(QPainter *painter,
 
         if(look==MeldCellState::SideLook::Missing)
         {
+            // «Станет пусто» после решения об удалении — подписываем,
+            // чтобы отличить от «было пусто» (Create без заливки)
+            const bool isDelete=(item.category==Category::MyDelete
+                || item.category==Category::TheirDelete);
+            const bool decided=(st.upOn || st.downOn);
+            const QString dash=(isDelete && decided)
+                ? tr("— удалится") : QStringLiteral("—");
             painter->setFont(o.font);
             painter->setPen(QColor(0xBDBDBD));
             if(mine)
                 painter->drawText(
-                    QRect(o.rect.right()-24, o.rect.top(), 20,
+                    QRect(o.rect.right()-104, o.rect.top(), 100,
                           o.rect.height()),
                     Qt::AlignRight | Qt::AlignVCenter,
-                    QStringLiteral("—"));
+                    dash);
             else
                 painter->drawText(
-                    QRect(o.rect.left()+4+indent, o.rect.top(), 20,
+                    QRect(o.rect.left()+4+indent, o.rect.top(), 100,
                           o.rect.height()),
                     Qt::AlignLeft | Qt::AlignVCenter,
-                    QStringLiteral("—"));
+                    dash);
             return;
         }
 
         // Fresh = твёрдое «здесь будет»: та же обычная пилюля,
         // только зелёная (маркер операции — цвета исхода)
         const bool tomb=(look==MeldCellState::SideLook::Tomb);
+        // Survivor при удалениях — нейтральный сине-серый, а не красный:
+        // красным красим только надгробие/деструктивную стрелку,
+        // живая копия ни в чём не виновата
+        const bool isDeleteLive=(look==MeldCellState::SideLook::Live)
+            && (item.category==Category::MyDelete
+                || item.category==Category::TheirDelete);
         const QColor base=(look==MeldCellState::SideLook::Fresh)
-            ? freshGreen : QColor(meldCategoryColor(item.category));
+            ? freshGreen
+            : (isDeleteLive ? QColor(0x78909C)
+                            : QColor(meldCategoryColor(item.category)));
 
         paintMeldPill(painter, o.font, o.rect,
                       meldMarker(item), base,
@@ -1103,9 +1121,10 @@ void SyncMeldDelegate::paint(QPainter *painter,
     if(index.column()!=1)
         return;
 
-    // Центр: → ← + diff. Цвета дуэлей дерева: вверх зелёный,
-    // вниз синий, иначе дим. diff — линк, только у поединков
-    const QColor green(0x66BB6A), blue(0x64B5F6);
+    // Центр: → ← + diff. Обычно вверх зелёный, вниз синий.
+    // У удалений цвет = опасность: деструктивная стрелка красная,
+    // воскрешение — зелёное (иначе снос на сервере светится «можно»)
+    const QColor green(0x66BB6A), blue(0x64B5F6), red(0xEF5350);
     const QColor grayFg(0x777777), grayBd(0x555555);
     const QColor grayBg(0x777777, 0x777777, 0x777777, 0x28);
     const int radius=isLightTheme() ? 6 : 0;
@@ -1142,9 +1161,18 @@ void SyncMeldDelegate::paint(QPainter *painter,
         painter->setOpacity(1.0);
     };
 
-    paintArrow(rUp, QStringLiteral("→"), green,
+    // Деструктивная стрелка красная: → для MyDelete (снос на сервере),
+    // ← для TheirDelete (снос у себя). Парная воскрешающая — зелёная
+    const bool isDelete=(item.category==Category::MyDelete
+        || item.category==Category::TheirDelete);
+    const QColor upColor=!isDelete ? green
+        : (item.category==Category::MyDelete ? red : green);
+    const QColor downColor=!isDelete ? blue
+        : (item.category==Category::TheirDelete ? red : green);
+
+    paintArrow(rUp, QStringLiteral("→"), upColor,
                st.upOn, st.upEnabled, hoverOn && m_hoverPart==1);
-    paintArrow(rDown, QStringLiteral("←"), blue,
+    paintArrow(rDown, QStringLiteral("←"), downColor,
                st.downOn, st.downEnabled, hoverOn && m_hoverPart==2);
 
     if(st.duel)

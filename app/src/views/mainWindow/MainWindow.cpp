@@ -2,6 +2,7 @@
 #include <QDialog>
 #include <QString>
 #include <QDir>
+#include <memory>
 #include <QDesktopWidget>
 #include <QMenu>
 #include <QMenuBar>
@@ -2579,24 +2580,73 @@ bool MainWindow::askSyncPreview(const SyncPreview::Preview &preview,
                                 const QString &host, quint16 port,
                                 const SyncSession::PartialSyncer &partial)
 {
+    // Чужой текст — pull-note с хаба по требованию, ОДНИМ клиентом
+    // на весь диалог: hello один раз подбирает рабочий секрет из кольца
+    // и поднимает enc-сессию, дальше все pull-note идут с ним.
+    // Голый SyncClient без hello подписывал только легаси-секретом —
+    // там, где пара живёт в кольце, хаб отвечал auth-failed и diff
+    // показывал «не удалось получить», хотя сам синк (он с hello) шёл
+    auto diffClient=std::make_shared<SyncClient>(&mytetraConfig);
+    diffClient->setTlsMode(static_cast<SyncClient::TlsMode>(
+        mytetraConfig.get_syncTlsClientMode()));
+    diffClient->setTlsPin(mytetraConfig.get_syncTlsPin(host, port));
+    diffClient->setTlsTrustCallback(
+        [this](const QString &tlsHost, quint16 tlsPort, const QSslCertificate &,
+               const QString &fingerprint) {
+        if(isSyncHeadlessMode())
+            return false;
+
+        return SyncPairDialogs::askCertTrust(this, tlsHost, tlsPort, fingerprint);
+    });
+    const SyncHelloResult diffHello=diffClient->hello(host, port);
+    const bool diffAuthed=diffHello.ok;
+
+    if(!diffAuthed)
+        qDebug() << "SyncPreview: diff hello failed:"
+                 << diffHello.errorCode << diffHello.errorText;
+
     // Свой текст — из модели; чужой — pull-note с хаба по требованию
-    const auto ownText=[this](const SyncPreview::Item &item) -> QString {
+    const auto ownText=[this](const SyncPreview::Item &item, bool *ok) -> QString {
+        if(ok!=nullptr)
+            *ok=false;
+
         if(item.isBranch)
             return QString();
 
         const QJsonObject note=SyncNoteIo::serializeNote(
             treeScreen->knowTreeModel, mytetraConfig.get_tetradir(), item.id);
 
+        if(note.contains(QStringLiteral("error")))
+            return QString();
+
+        if(ok!=nullptr)
+            *ok=true;
+
         return QString::fromUtf8(QByteArray::fromBase64(
             note.value(QStringLiteral("text")).toString().toLatin1()));
     };
 
-    const auto otherText=[host, port](const SyncPreview::Item &item) -> QString {
+    const auto otherText=[diffClient, diffAuthed, host, port](const SyncPreview::Item &item, bool *ok) -> QString {
+        if(ok!=nullptr)
+            *ok=false;
+
         if(item.isBranch)
             return QString();
 
-        SyncClient client(&mytetraConfig);
-        const QJsonObject note=client.pullNote(host, port, item.id);
+        // Без hello pull-note всё равно упрётся в auth-failed —
+        // не дёргаем сеть вхолостую
+        if(!diffAuthed)
+            return QString();
+
+        const QJsonObject note=diffClient->pullNote(host, port, item.id);
+
+        // SyncClient на ошибке отдаёт пустой объект (текст ошибки —
+        // в lastErrorText), валидная заметка всегда с id
+        if(!note.contains(QStringLiteral("id")))
+            return QString();
+
+        if(ok!=nullptr)
+            *ok=true;
 
         return QString::fromUtf8(QByteArray::fromBase64(
             note.value(QStringLiteral("text")).toString().toLatin1()));

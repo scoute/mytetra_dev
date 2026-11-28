@@ -25,6 +25,7 @@
 #include <QBrush>
 #include <QColor>
 #include <QTimer>
+#include <memory>
 
 #include "SyncDevicesDialog.h"
 #include "SyncPairDialogs.h"
@@ -852,7 +853,33 @@ void SyncDevicesDialog::onSyncNow(void)
     session.setPreviewResolver(
         [this, &target, &session](const SyncPreview::Preview &preview,
                                   SyncPreview::Decisions &decisions) -> bool {
-            const auto ownText=[this](const SyncPreview::Item &item) -> QString {
+            // Один аутентифицированный клиент на весь диалог (как в сессии:
+            // hello подбирает рабочий секрет из кольца). Голый клиент
+            // без hello подписывался легаси-секретом и получал auth-failed
+            // там, где пара живёт в кольце
+            auto diffClient=std::make_shared<SyncClient>(config);
+            diffClient->setTlsMode(static_cast<SyncClient::TlsMode>(
+                config->get_syncTlsClientMode()));
+            diffClient->setTlsPin(config->get_syncTlsPin(
+                target.lastIp, static_cast<quint16>(target.port)));
+            diffClient->setTlsTrustCallback(
+                [this](const QString &tlsHost, quint16 tlsPort,
+                       const QSslCertificate &, const QString &fingerprint) {
+                return SyncPairDialogs::askCertTrust(
+                    this, tlsHost, tlsPort, fingerprint);
+            });
+            const SyncHelloResult diffHello=diffClient->hello(
+                target.lastIp, static_cast<quint16>(target.port));
+            const bool diffAuthed=diffHello.ok;
+
+            if(!diffAuthed)
+                qDebug() << "SyncPreview: diff hello failed:"
+                         << diffHello.errorCode << diffHello.errorText;
+
+            const auto ownText=[this](const SyncPreview::Item &item, bool *ok) -> QString {
+                if(ok!=nullptr)
+                    *ok=false;
+
                 if(item.isBranch)
                     return QString();
 
@@ -862,19 +889,30 @@ void SyncDevicesDialog::onSyncNow(void)
                 if(note.contains(QStringLiteral("error")))
                     return QString();
 
+                if(ok!=nullptr)
+                    *ok=true;
+
                 return QString::fromUtf8(QByteArray::fromBase64(
                     note.value(QStringLiteral("text")).toString().toLatin1()));
             };
-            const auto otherText=[&target, this](const SyncPreview::Item &item) -> QString {
+            const auto otherText=[diffClient, diffAuthed, &target](const SyncPreview::Item &item, bool *ok) -> QString {
+                if(ok!=nullptr)
+                    *ok=false;
+
                 if(item.isBranch)
                     return QString();
 
-                SyncClient client(config);
-                const QJsonObject note=client.pullNote(target.lastIp,
+                if(!diffAuthed)
+                    return QString();
+
+                const QJsonObject note=diffClient->pullNote(target.lastIp,
                     static_cast<quint16>(target.port), item.id);
 
-                if(note.contains(QStringLiteral("error")))
+                if(!note.contains(QStringLiteral("id")))
                     return QString();
+
+                if(ok!=nullptr)
+                    *ok=true;
 
                 return QString::fromUtf8(QByteArray::fromBase64(
                     note.value(QStringLiteral("text")).toString().toLatin1()));
@@ -1681,6 +1719,18 @@ void SyncDevicesDialog::onUnpair(void)
         SyncSidecar::reset();
     }
 
+    // Кольцо опустело не через primary (легаси-привязка пустая/чужая) —
+    // мы всё равно вне сетей: группа и привязка уходят, иначе следующий
+    // синк в новую сеть упрётся в foreign-network, а tombstone'ы старой
+    // утекут в новую эпоху
+    if(config->get_syncSecretsRing().isEmpty())
+    {
+        config->set_syncPairingSecret(QString());
+        config->set_syncPairedDeviceId(QString());
+        config->set_syncGroupId(QString());
+        SyncSidecar::reset();
+    }
+
     // Флаги пары по строке тоже гаснут: запрос принят/отклонен разрывом
     qDebug() << "SyncPair: unpaired" << id << ", offer/mutual cleared";
     config->clear_syncDeviceOffer(id);
@@ -1703,7 +1753,9 @@ void SyncDevicesDialog::onRemove(void)
 
     // Удаляем спаренное — заодно рвем пару, иначе висячий секрет.
     // Кольцо: снимаем секрет строки; первичная пара рвется целиком
-    if(config->get_syncSecretsRing().contains(id))
+    const bool hadPair=config->get_syncSecretsRing().contains(id);
+
+    if(hadPair)
     {
         config->clear_syncDeviceSecret(id);
         SyncPairing::clearCode(id);
@@ -1723,14 +1775,17 @@ void SyncDevicesDialog::onRemove(void)
 
     config->remove_syncDevice(id);
 
-    // Устройств не осталось — статус сбрасывается автоматически:
-    // секрет, группа и пара чистятся, устройство девственно чистое.
-    // Отдельного подтверждения не спрашиваем: удаление уже подтвердили
-    if(config->get_syncDevices().isEmpty())
+    // Кольцо пусто — мы вне сетей независимо от того, остались ли
+    // строки-«визитки»: группа и привязка уходят (иначе foreign-network),
+    // эпоху сбрасываем только если только что разорвали последнюю пару
+    if(config->get_syncSecretsRing().isEmpty())
     {
         config->set_syncPairingSecret(QString());
         config->set_syncGroupId(QString());
         config->set_syncPairedDeviceId(QString());
+
+        if(hadPair)
+            SyncSidecar::reset();
     }
 
     refreshList();

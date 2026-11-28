@@ -128,9 +128,13 @@ class SyncPreviewDialog : public QDialog
 public:
 
     // Текст "другой" версии элемента для diff (тянется по требованию:
-    // для записей — с противоположной стороны). Пусто = недоступно
+    // для записей — с противоположной стороны). Успех — через ok:
+    // пустая строка при ok=true = сторона реально пустая (это валидное
+    // состояние, а не ошибка — именно оно и есть кейс «почти пустой
+    // затирает содержательный»). ok=false = получить не удалось
+    // (сеть/хаб/нет записи) — такой diff и danger строить нельзя
     using TextFetcher =
-        std::function<QString(const SyncPreview::Item &)>;
+        std::function<QString(const SyncPreview::Item &, bool *ok)>;
 
     // Частичное выполнение из диалога: сессия режет план по id тем же
     // выполнением. true — всё чисто (строки уходят из дерева),
@@ -268,6 +272,12 @@ private:
     void showDiffFor(const SyncPreview::Item *item);
     void refreshDiffView(void);
     void showHelp(void);
+    // Тексты сторон с признаком успеха. Чужой кэшируем: pullNote —
+    // синхронный сетевой запрос, дёргать его на каждый клик и сверяться
+    // с предвычисленным в конструкторе danger было бы и медленно,
+    // и несогласованно (два разных ответа хаба на один diff)
+    QString fetchOwnText(const SyncPreview::Item &item, bool *ok) const;
+    QString fetchOtherText(const SyncPreview::Item &item, bool *ok);
 
     static QString markerFor(const SyncPreview::Item &item);
     static QString directionFor(const SyncPreview::Item &item);
@@ -285,6 +295,9 @@ private:
 
     // Защита от бития: id -> опасность (предвычислено в конструкторе)
     QMap<QString, SyncPreview::Danger> m_dangers;
+    // Кэш чужой стороны: id -> (ok, текст). Ошибку тоже кэшируем,
+    // чтобы каждый клик не висел на таймауте заново
+    QMap<QString, QPair<bool, QString>> m_otherCache;
 
     int m_tab=0;
     bool m_wholeTree=false;

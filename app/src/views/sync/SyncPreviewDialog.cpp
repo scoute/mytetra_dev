@@ -153,6 +153,11 @@ static QString forceMineSub(const Item &item, Danger danger)
 
 static QString actionSub(const Item &item, Action action, Danger danger);
 
+// Сколько видимых строк даст diff: added/removed без построения html.
+// Кадр задаёт вызывающий через before/after (см. orientedDiff)
+static void countDiffLines(const QString &before, const QString &after,
+                           int &added, int &removed);
+
 // Цвета бейджей — как в мобильной версии
 static uint categoryColor(Category category)
 {
@@ -247,6 +252,14 @@ SyncPreviewDialog::SyncPreviewDialog(const SyncPreview::Preview &preview,
             m_decisions.byId[item.id]=(danger==Danger::MyEmpty)
                 ? Action::TakeServer : Action::ForceMine;
         }
+
+        // Счётчик для будущего «diff (+N −M)»: тексты уже в руках,
+        // отдельного запроса не надо. Кадр — под текущее (возможно
+        // авто-) решение, а не под новизну
+        const QPair<QString, QString> preFrame=orientedDiff(item, own, other);
+        int preAdded=0, preRemoved=0;
+        countDiffLines(preFrame.first, preFrame.second, preAdded, preRemoved);
+        storeDiffStats(item, preAdded, preRemoved);
     }
 
     QLabel *dangerLimitNote=nullptr;
@@ -448,7 +461,8 @@ SyncPreviewDialog::SyncPreviewDialog(const SyncPreview::Preview &preview,
     m_meldView->header()->setSectionResizeMode(0, QHeaderView::Stretch);
     m_meldView->header()->setSectionResizeMode(2, QHeaderView::Stretch);
     m_meldView->header()->setSectionResizeMode(1, QHeaderView::Fixed);
-    m_meldView->header()->resizeSection(1, 150);
+    // Центр шире кнопок: место под «diff (+N −M)» решённых поединков
+    m_meldView->header()->resizeSection(1, 190);
     m_meldView->viewport()->installEventFilter(this);
     m_viewStack->addWidget(m_meldView);
     layout->addWidget(m_viewStack, 3);
@@ -2381,10 +2395,22 @@ void SyncPreviewDialog::meldActionClick(int itemIndex, const QString &role)
 
     // Повторный тап снимает решение (как в дереве)
     m_decisions.byId[item.id]=(effective==target) ? Action::Confirm : target;
+
+    // Решили точечно — строка получает счётчик «diff (+N −M)».
+    // Тянем точечно же (кэш чужой стороны общий), шторма нет:
+    // bulk-кнопки сюда не заходят
+    if(m_decisions.byId.value(item.id, Action::Confirm)!=Action::Confirm)
+        ensureDiffStats(itemIndex);
+
     refreshAll();
 
     if(m_meldModel!=nullptr)
         m_meldModel->refreshPreviewRow(itemIndex);
+
+    // Кадр diff зависит от решения: если эта же строка открыта внизу —
+    // перерисовать её в новом кадре («что сделает Применить»)
+    if(currentItemIndex()==itemIndex || m_duelItemId==item.id)
+        refreshDiffForCurrent();
 }
 
 
@@ -3030,6 +3056,7 @@ void SyncPreviewDialog::onDuelMine(void)
     m_decisions.byId[m_duelItemId]=Action::ForceMine;
     refreshDuel();
     refreshAll();
+    refreshDiffForCurrent();
 }
 
 
@@ -3041,6 +3068,7 @@ void SyncPreviewDialog::onDuelTheirs(void)
     m_decisions.byId[m_duelItemId]=Action::TakeServer;
     refreshDuel();
     refreshAll();
+    refreshDiffForCurrent();
 }
 
 
@@ -3092,6 +3120,129 @@ QString SyncPreviewDialog::fetchOtherText(const Item &item, bool *ok)
         *ok=success;
 
     return success ? text : QString();
+}
+
+
+// Сколько видимых строк даст diff: added/removed без построения html.
+// Кадр задаёт вызывающий через before/after (см. orientedDiff)
+static void countDiffLines(const QString &before, const QString &after,
+                           int &added, int &removed)
+{
+    added=0;
+    removed=0;
+
+    const QList<SyncDiff::Line> lines=SyncDiff::diffLines(
+        SyncDiff::visibleLines(before), SyncDiff::visibleLines(after));
+
+    for(const SyncDiff::Line &line : lines)
+    {
+        if(line.kind==SyncDiff::Line::Added)
+            ++added;
+        else if(line.kind==SyncDiff::Line::Removed)
+            ++removed;
+    }
+}
+
+
+bool SyncPreviewDialog::diffStats(const QString &id, int &added,
+                                  int &removed) const
+{
+    auto it=m_diffStats.find(id);
+
+    if(it==m_diffStats.end())
+        return false;
+
+    added=it.value().first;
+    removed=it.value().second;
+    return true;
+}
+
+
+void SyncPreviewDialog::storeDiffStats(const Item &item, int added,
+                                       int removed)
+{
+    m_diffStats.insert(item.id, qMakePair(added, removed));
+}
+
+
+// Досчитать счётчик для строки точечно (клик по стрелке без
+// предварительного выбора). Тексты берутся из того же кэша, отдельным
+// сетевым штормом это не становится: чужой и так кэширован.
+// Пересчёт всегда в кадре текущего решения (см. orientedDiff)
+bool SyncPreviewDialog::ensureDiffStats(int itemIndex)
+{
+    if(itemIndex<0 || itemIndex>=m_preview.items.size())
+        return false;
+
+    const Item &item=m_preview.items.at(itemIndex);
+
+    if(item.category!=Category::Edit || item.isBranch)
+        return false;
+
+    int added=0, removed=0;
+
+    // Уже считали — но кадр мог смениться (решение кликнули после
+    // выбора): пересчитываем ниже из кэшированных текстов
+    const bool have=diffStats(item.id, added, removed);
+
+    bool ownOk=false, otherOk=false;
+    const QString own=fetchOwnText(item, &ownOk);
+    const QString other=fetchOtherText(item, &otherOk);
+
+    if(!ownOk || !otherOk)
+        return have;
+
+    const QPair<QString, QString> frame=orientedDiff(item, own, other);
+    countDiffLines(frame.first, frame.second, added, removed);
+    storeDiffStats(item, added, removed);
+    return true;
+}
+
+
+// Кадр diff под текущее решение той же логикой, что стрелки:
+// effective совпадает с подсвеченной стрелкой (см. meldCellState)
+QPair<QString, QString> SyncPreviewDialog::orientedDiff(
+        const Item &item, const QString &own, const QString &other) const
+{
+    const Action effective=meldEffectiveDecision(item);
+
+    // → (моя побеждает): чужая станет моей; ← (ихняя): моя станет чужой
+    if(effective==Action::ForceMine)
+        return qMakePair(other, own);
+
+    if(effective==Action::TakeServer)
+        return qMakePair(own, other);
+
+    // Не решено — нейтрально, как раньше: кадр новизны
+    if(item.fromLocal)
+        return qMakePair(other, own);
+
+    return qMakePair(own, other);
+}
+
+
+// Панель diff под текущее решение (стрелка в таблице или поединок
+// внизу сменили effective — кадр «было → станет» тоже сменился)
+void SyncPreviewDialog::refreshDiffForCurrent(void)
+{
+    int idx=currentItemIndex();
+
+    if(idx<0 && !m_duelItemId.isEmpty())
+    {
+        for(int i=0; i<m_preview.items.size(); ++i)
+        {
+            if(m_preview.items.at(i).id==m_duelItemId)
+            {
+                idx=i;
+                break;
+            }
+        }
+    }
+
+    if(idx<0 || idx>=m_preview.items.size())
+        return;
+
+    showDiffFor(&m_preview.items.at(idx));
 }
 
 
@@ -3207,9 +3358,13 @@ void SyncPreviewDialog::showDiffFor(const Item *item)
         return;
     }
 
-    // Для наших правок: ихняя версия -> наша; для ихних: наша -> ихняя
-    const QString before=item->fromLocal ? other : own;
-    const QString after=item->fromLocal ? own : other;
+    // Кадр — под текущее решение (см. orientedDiff): решённый diff
+    // показывает не «различия сторон», а «что сделает Применить»:
+    // → — чужая станет моей, ← — моя станет чужой
+    const QPair<QString, QString> frame=orientedDiff(*item, own, other);
+    const QString before=frame.first;
+    const QString after=frame.second;
+    const Action eff=meldEffectiveDecision(*item);
 
     // Диффим видимое (без HTML-мусора редакторов), картинки —
     // заглушками "[картинка: имя]" (как в мобильной версии)
@@ -3238,8 +3393,12 @@ void SyncPreviewDialog::showDiffFor(const Item *item)
             .toHtmlEscaped());
 
     html+=QStringLiteral("<b>%1</b><br>").arg(
-        tr("=== %1 (другая сторона) -> %2 (это устройство) ===")
-        .arg(tr("старое"), tr("новое")).toHtmlEscaped());
+        eff==Action::ForceMine
+        ? tr("=== \u2192 : серверная версия станет как здешняя ===")
+        : (eff==Action::TakeServer
+           ? tr("=== \u2190 : здешняя версия станет как серверная ===")
+           : tr("=== %1 (другая сторона) -> %2 (это устройство) ===")
+             .arg(tr("старое"), tr("новое"))).toHtmlEscaped());
 
     int added=0, removed=0;
 
@@ -3268,16 +3427,18 @@ void SyncPreviewDialog::showDiffFor(const Item *item)
             tr("Видимый текст совпадает — различаются вложения, "
                "картинки или форматирование.").toHtmlEscaped());
 
+    // Счётчик для строки в таблице (решённые поединки: «diff (+N −M)»)
+    storeDiffStats(*item, added, removed);
+
     html+=QStringLiteral("<font color=\"%1\">+%2</font> <font color=\"%3\">-%4</font>")
         .arg(green).arg(added).arg(red).arg(removed);
     html+=QStringLiteral("</pre>");
 
     // Три вкладки: полные видимые тексты обеих сторон + diff.
-    // "Наша" — моя версия (это устройство), "Ихняя" — другая сторона
-    m_diffOwn=SyncDiff::visibleLines(
-        item->fromLocal ? after : before).join(QStringLiteral("\n"));
-    m_diffOther=SyncDiff::visibleLines(
-        item->fromLocal ? before : after).join(QStringLiteral("\n"));
+    // Вкладки — по сторонам всегда («Это устройство»/«Сервер»),
+    // направленный кадр живёт только в самом diff
+    m_diffOwn=SyncDiff::visibleLines(own).join(QStringLiteral("\n"));
+    m_diffOther=SyncDiff::visibleLines(other).join(QStringLiteral("\n"));
     m_diffHtml=html;
     refreshDiffView();
 }

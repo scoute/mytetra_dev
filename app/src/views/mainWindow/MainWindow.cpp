@@ -15,6 +15,9 @@
 #include <QPushButton>
 #include <QTimer>
 #include <QVBoxLayout>
+#include <QHBoxLayout>
+#include <QTextEdit>
+#include <QStyle>
 #include <QRadioButton>
 #include <QDialogButtonBox>
 #include <QLabel>
@@ -2678,35 +2681,82 @@ bool MainWindow::askSyncPreview(const SyncPreview::Preview &preview,
 
 // Единое окно отчёта синка: текст можно выделить и скопировать
 // (длинные списки ошибок/шагов бесполезны, если их нельзя переслать).
+// Шаги (-- steps --) живут за кнопкой «Подробнее» — в свёрнутом виде
+// виден только итог. Свой диалог вместо QMessageBox: у того внутренний
+// layout при показе затирает выставленный минимум ширины и длинные
+// кнопки («Копировать подробности») обрезаются краями
 void MainWindow::showSyncReport(QWidget *parent, const QString &title,
                                 const QString &text, bool isError)
 {
     // Успех без протокольных шагов: это отладочный вывод, а не отчёт
-    QString body=text;
+    QString head=text, steps;
+    const QString marker=QStringLiteral("\n-- steps --\n");
+    const int at=text.indexOf(marker);
 
-    if(!isError)
+    if(at>=0)
     {
-        const QString marker=QStringLiteral("\n-- steps --\n");
-        const int at=body.indexOf(marker);
-
-        if(at>=0)
-            body=body.left(at);
+        head=text.left(at);
+        steps=text.mid(at+marker.size());
     }
 
-    QMessageBox box(parent);
-    box.setWindowTitle(title);
-    box.setIcon(isError ? QMessageBox::Warning : QMessageBox::Information);
-    box.setText(body);
-    box.setTextInteractionFlags(Qt::TextSelectableByMouse
-                                | Qt::TextSelectableByKeyboard);
+    if(!isError)
+        steps.clear();
 
-    QPushButton *copy=box.addButton(tr("Copy"), QMessageBox::ActionRole);
-    box.addButton(QMessageBox::Ok);
+    QDialog dlg(parent);
+    dlg.setWindowTitle(title);
 
-    box.exec();
+    QVBoxLayout *lay=new QVBoxLayout(&dlg);
+    QHBoxLayout *top=new QHBoxLayout();
+    QLabel *icon=new QLabel();
+    icon->setPixmap(dlg.style()->standardIcon(
+        isError ? QStyle::SP_MessageBoxWarning
+                : QStyle::SP_MessageBoxInformation).pixmap(32, 32));
+    top->addWidget(icon, 0, Qt::AlignTop);
 
-    if(box.clickedButton()==copy)
-        QApplication::clipboard()->setText(body);
+    QLabel *summary=new QLabel(head);
+    summary->setWordWrap(true);
+    summary->setTextInteractionFlags(Qt::TextSelectableByMouse
+                                     | Qt::TextSelectableByKeyboard);
+    top->addWidget(summary, 1);
+    lay->addLayout(top);
+
+    QTextEdit *details=nullptr;
+
+    if(!steps.isEmpty())
+    {
+        details=new QTextEdit();
+        details->setReadOnly(true);
+        details->setPlainText(steps);
+        details->setMinimumSize(520, 200);
+        details->setVisible(false);
+        lay->addWidget(details, 1);
+    }
+
+    QDialogButtonBox *btns=new QDialogButtonBox(&dlg);
+    QPushButton *copy=btns->addButton(tr("Copy details"),
+                                      QDialogButtonBox::ActionRole);
+    // Копия — без закрытия: подробности могут понадобиться ещё раз
+    connect(copy, &QPushButton::clicked, [text]() {
+        QApplication::clipboard()->setText(text);
+    });
+
+    if(details!=nullptr)
+    {
+        QPushButton *more=btns->addButton(tr("Details"),
+                                          QDialogButtonBox::ActionRole);
+        more->setCheckable(true);
+        connect(more, &QPushButton::toggled, [&dlg, details](bool on) {
+            details->setVisible(on);
+            dlg.adjustSize();
+        });
+    }
+
+    btns->addButton(QDialogButtonBox::Ok);
+    connect(btns, &QDialogButtonBox::accepted, &dlg, &QDialog::accept);
+    connect(btns, &QDialogButtonBox::rejected, &dlg, &QDialog::reject);
+    lay->addWidget(btns);
+
+    dlg.exec();
 }
 
 

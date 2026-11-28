@@ -272,6 +272,19 @@ private:
     void showDiffFor(const SyncPreview::Item *item);
     void refreshDiffView(void);
     void showHelp(void);
+    // Счётчик diff для строки (added/removed видимых строк).
+    // Канал один на всех: тексты уже лежат в кэше (выбор/защита),
+    // сеть не дёргаем сверх того
+    bool diffStats(const QString &id, int &added, int &removed) const;
+    void storeDiffStats(const SyncPreview::Item &item,
+                        int added, int removed);
+    bool ensureDiffStats(int itemIndex);
+    // Кадр diff под текущее решение: → (моя побеждает) — чужая станет
+    // моей, ← (ихняя) — моя станет чужой, не решено — нейтрально
+    QPair<QString, QString> orientedDiff(const SyncPreview::Item &item,
+                                         const QString &own,
+                                         const QString &other) const;
+    void refreshDiffForCurrent(void);
     // Тексты сторон с признаком успеха. Чужой кэшируем: pullNote —
     // синхронный сетевой запрос, дёргать его на каждый клик и сверяться
     // с предвычисленным в конструкторе danger было бы и медленно,
@@ -298,6 +311,12 @@ private:
     // Кэш чужой стороны: id -> (ok, текст). Ошибку тоже кэшируем,
     // чтобы каждый клик не висел на таймауте заново
     QMap<QString, QPair<bool, QString>> m_otherCache;
+    // Счётчик diff строкой: id -> (added, removed). Показываем только
+    // на решённых поединках: «diff» голый, решённый — «diff (+N −M)».
+    // Пусто для нерещённых принципиально: счётчик требует оба текста,
+    // а чужой — сетевой pull-note; дёргать им все 2283 строки при
+    // открытии нельзя, только точечно (выбор/решение/защита от бития)
+    QMap<QString, QPair<int, int>> m_diffStats;
 
     int m_tab=0;
     bool m_wholeTree=false;

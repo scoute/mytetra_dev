@@ -2756,8 +2756,13 @@ Paired devices (%1):
     </message>
     <message>
         <location filename="../../../src/views/mainWindow/MainWindow.cpp" line="2622"/>
-        <source>Copy</source>
-        <translation>Копировать</translation>
+        <source>Copy details</source>
+        <translation>Копировать подробности</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MainWindow.cpp" line="2622"/>
+        <source>Details</source>
+        <translation>Подробнее</translation>
     </message>
     <message>
         <location filename="../../../src/views/mainWindow/MainWindow.cpp" line="2636"/>

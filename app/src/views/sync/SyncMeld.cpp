@@ -1181,8 +1181,48 @@ void SyncMeldDelegate::paint(QPainter *painter,
         if(hoverOn && m_hoverPart==3)
             linkFont.setUnderline(true);
         painter->setFont(linkFont);
-        painter->setPen(o.palette.color(QPalette::Text));
-        painter->drawText(rDiff, Qt::AlignCenter, QStringLiteral("diff"));
+        QFontMetrics lfm(linkFont);
+
+        // Решённый поединок — со счётчиком: «diff (+N −M)».
+        // Нерешённый — голый «diff» (счётчик требует оба текста,
+        // а чужой тянется только точечно, не на все строки)
+        int cAdded=0, cRemoved=0;
+        const bool decided=(st.upOn || st.downOn) && !item.isBranch;
+        const bool hasCounts=decided && m_dialog!=nullptr
+            && m_dialog->diffStats(item.id, cAdded, cRemoved);
+
+        if(!hasCounts)
+        {
+            painter->setPen(o.palette.color(QPalette::Text));
+            painter->drawText(rDiff, Qt::AlignCenter,
+                              QStringLiteral("diff"));
+        }
+        else
+        {
+            const QString sBase=QStringLiteral("diff (");
+            const QString sPlus=QStringLiteral("+%1 ").arg(cAdded);
+            const QString sMinus=QStringLiteral("-%1)").arg(cRemoved);
+            const int totalW=lfm.horizontalAdvance(sBase)
+                +lfm.horizontalAdvance(sPlus)
+                +lfm.horizontalAdvance(sMinus);
+            int x=rDiff.left()+(rDiff.width()-totalW)/2;
+            const int h=rDiff.height(), y=rDiff.top();
+
+            painter->setPen(o.palette.color(QPalette::Text));
+            painter->drawText(QRect(x, y,
+                lfm.horizontalAdvance(sBase), h),
+                Qt::AlignLeft | Qt::AlignVCenter, sBase);
+            x+=lfm.horizontalAdvance(sBase);
+            painter->setPen(QColor(0x43A047));
+            painter->drawText(QRect(x, y,
+                lfm.horizontalAdvance(sPlus), h),
+                Qt::AlignLeft | Qt::AlignVCenter, sPlus);
+            x+=lfm.horizontalAdvance(sPlus);
+            painter->setPen(QColor(0xE53935));
+            painter->drawText(QRect(x, y,
+                lfm.horizontalAdvance(sMinus), h),
+                Qt::AlignLeft | Qt::AlignVCenter, sMinus);
+        }
     }
 }
 
@@ -1207,7 +1247,9 @@ bool SyncMeldDelegate::cellLayout(const QStyleOptionViewItem &option,
         return false;
 
     const int btnW=34, btnH=24, gap=6;
-    const int totalW=btnW*2+gap*2+44; // + diff-линк
+    // diff-линк с запасом под счётчик решённых: «diff (+12 −34)»
+    const int diffW=104;
+    const int totalW=btnW*2+gap*2+diffW;
     int x=option.rect.left()
         + qMax(0, (option.rect.width()-totalW)/2);
     const int cy=option.rect.top()+option.rect.height()/2;
@@ -1216,7 +1258,7 @@ bool SyncMeldDelegate::cellLayout(const QStyleOptionViewItem &option,
     x+=btnW+gap;
     down=QRect(x, cy-btnH/2, btnW, btnH);
     x+=btnW+gap;
-    diff=QRect(x, cy-btnH/2, 44, btnH);
+    diff=QRect(x, cy-btnH/2, diffW, btnH);
     return true;
 }
 
@@ -1270,7 +1312,30 @@ bool SyncMeldDelegate::helpEvent(QHelpEvent *event, QAbstractItemView *view,
         tip=m_dialog!=nullptr ? m_dialog->meldArrowTip(
             m_dialog->m_meldModel->itemIndex(index), false) : QString();
     else if(part==3)
+    {
         tip=SyncPreviewDialog::tr("Показать diff");
+
+        // На решённой строке — сразу и счётчик
+        if(m_dialog!=nullptr)
+        {
+            const int pIdx=m_dialog->m_meldModel->itemIndex(index);
+
+            if(pIdx>=0)
+            {
+                const auto &items=m_dialog->meldPreviewData().items;
+
+                if(pIdx<items.size())
+                {
+                    int cAdded=0, cRemoved=0;
+
+                    if(m_dialog->diffStats(items.at(pIdx).id,
+                                           cAdded, cRemoved))
+                        tip+=QStringLiteral(" (+%1 -%2)")
+                            .arg(cAdded).arg(cRemoved);
+                }
+            }
+        }
+    }
 
     if(tip.isEmpty())
         return false;

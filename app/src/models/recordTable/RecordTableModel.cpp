@@ -255,7 +255,23 @@ int RecordTableModel::rowCount(const QModelIndex &parent) const
     if(table==nullptr)
         return 0;
 
-    return static_cast<int>( table->size() );
+    // Защита от висячего указателя (fix/624): таблица живет внутри
+    // TreeItem и сносится вместе с деревом. Если отцепление пропустили,
+    // table читает освобожденную память и отдает мусорный размер —
+    // дальше QSortFilterProxyModel::create_mapping пытается
+    // resize(QVector) под миллиард строк и падает в realloc.
+    // Реалистичный предел записей в одной ветке — тысячи, кап 100k
+    // превращает SIGSEGV в пустой вид + предупреждение в лог
+    unsigned int n=table->size();
+    if(n>100000)
+    {
+        qWarning() << "RecordTableModel::rowCount(): insane size" << n
+                   << "table=" << static_cast<const void*>(table)
+                   << " — probable dangling RecordTableData, return 0";
+        return 0;
+    }
+
+    return static_cast<int>( n );
 }
 
 // Сколько столбцов в таблице
@@ -349,6 +365,17 @@ int RecordTableModel::addTableData(int mode,
 
 void RecordTableModel::onRecordTableConfigChange(void)
 {
+    // Диагностика краша по ОК в настройках (fix/624): до сброса
+    // фиксируем указатель и размер — в момент падения видно,
+    // висячая таблица или живая
+    if(table==nullptr)
+        qDebug() << "RecordTableModel::onRecordTableConfigChange: table=null";
+    else
+        qDebug() << "RecordTableModel::onRecordTableConfigChange: table="
+                 << static_cast<const void*>(table)
+                 << "size=" << table->size()
+                 << "item=" << static_cast<const void*>(table->getItem());
+
     beginResetModel();
     endResetModel();
 }

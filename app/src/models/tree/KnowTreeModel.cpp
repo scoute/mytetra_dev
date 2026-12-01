@@ -35,6 +35,7 @@
 #include "libraries/wyedit/EditorShowTextDispatcher.h"
 #include "libraries/AppContext.h"
 #include "models/appConfig/AppConfigStorage.h"
+#include "models/recordTable/RecordTableModel.h"
 
 // Проверка имени файла или директории, взятого из импортируемых данных.
 // Импортируемый XML считается недоверенным, поэтому имя обязано быть
@@ -313,6 +314,14 @@ void KnowTreeModel::init(QDomDocument *domModel)
   // до разыменования (fix/623: краш в paint/data по висячей таблице)
   ++m_treeGeneration;
 
+  // RecordTableModel хранит сырой указатель внутрь TreeItem
+  // (RecordTableData живет в TreeItem). Сносим до delete rootItem,
+  // иначе rowCount/data читают освобожденную память и proxy
+  // падает в create_mapping на мусорном rowCount (fix/624: краш
+  // по ОК в настройках после свежего запуска)
+  if(find_object<RecordTableModel>("recordSourceModel")!=nullptr)
+    find_object<RecordTableModel>("recordSourceModel")->setTableData(nullptr);
+
   beginResetModel();
 
   // Полная перестройка дерева: кеш статистики сбрасывается.
@@ -516,6 +525,10 @@ void KnowTreeModel::clear()
 
     // Корень сносится: ранее розданные индексы протухают (см. init)
     ++m_treeGeneration;
+
+    // Таблица записей живет внутри TreeItem: отцепить до delete (fix/624)
+    if(find_object<RecordTableModel>("recordSourceModel")!=nullptr)
+      find_object<RecordTableModel>("recordSourceModel")->setTableData(nullptr);
 
     // Удаляется корневой элемент и все остальные зависимые
     delete rootItem;

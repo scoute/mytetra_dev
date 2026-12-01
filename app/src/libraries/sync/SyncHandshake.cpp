@@ -3,6 +3,7 @@
 #include <QHostAddress>
 #include <QHostInfo>
 #include <QNetworkInterface>
+#include <QStringList>
 
 #include "main.h"
 #include "SyncHandshake.h"
@@ -77,6 +78,36 @@ void SyncHandshake::noteMutual(AppConfig *config, const QString &id,
                  << id << "(" << context << ")";
         syncDbg("handshake: mutual pairing with "+id+" ("+context+")");
     }
+}
+
+
+// Своя версия — всегда (иначе каждый бамп ронял бы синк внутри линейки).
+// Чужие линейки того же протокола sync/1: мажор 1, минор >= 44.
+// Набор полей и хеши зафиксированы; минорные display-фичи (favor,
+// expanded) в хеши не входят. Несовместимость отображения ловит
+// маркер render, а не номер линейки (feat/618 heavy, порт сюда fix/620)
+static QString syncAppVersion(void);
+static QString syncFormatVersion(void);
+
+static bool isKnownSyncApp(const QString &app)
+{
+    if(app==syncAppVersion())
+        return true;
+
+    const QStringList parts=app.split(QLatin1Char('.'));
+
+    return parts.size()==2 && parts.at(0)==QStringLiteral("1")
+        && parts.at(1).toInt()>=44;
+}
+
+// Белый список форматов базы на проводе: свой — всегда, плюс 1.2
+// (читают все) и 1.3 (только штамп + необязательный favor-атрибут)
+static bool isKnownSyncFormat(const QString &format)
+{
+    if(format==syncFormatVersion())
+        return true;
+
+    return format==QStringLiteral("1.2") || format==QStringLiteral("1.3");
 }
 
 
@@ -249,13 +280,16 @@ SyncHelloResult SyncHandshake::checkHello(const QJsonObject &hello,
     SyncHelloResult result;
     result.serverTime=serverTime;
 
-    // 1. Версии: протокол, приложение (мажор.минор), формат базы
+    // 1. Версии: протокол строго, приложение и формат — по белым спискам
+    // (своя версия всегда + линейки протокола sync/1 с мажором 1).
+    // Набор полей и хеши зафиксированы; несовместимость отображения
+    // ловит маркер render, а не номер линейки (fix/620)
     const QString proto=hello.value(QStringLiteral("proto")).toString();
     const QString app=hello.value(QStringLiteral("app")).toString();
     const QString format=hello.value(QStringLiteral("format")).toString();
 
-    if(proto!=QStringLiteral("sync/1") || app!=syncAppVersion() ||
-       format!=syncFormatVersion())
+    if(proto!=QStringLiteral("sync/1") || !isKnownSyncApp(app) ||
+       !isKnownSyncFormat(format))
     {
         result.errorCode=QStringLiteral("version-mismatch");
         result.errorText=QStringLiteral("Sync versions differ, update both sides. "

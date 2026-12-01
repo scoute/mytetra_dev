@@ -1655,6 +1655,48 @@ claude mcp add --transport stdio mytetra -- BINARY --mcp-ro</translation>
         <source>The first background &lt;b&gt;checking base&lt;/b&gt; starting.&lt;br/&gt;Maybe a slight delay or freezing window...</source>
         <translation>Первый фоновый запуск &lt;b&gt;проверки базы на изменение сторонней программой&lt;/b&gt;.&lt;br/&gt;Возможна небольшая задержка или &quot;замерзание&quot; окна программы...</translation>
     </message>
+<message>
+        <location filename="../../../src/views/appConfigWindow/AppConfigPage_Synchro.cpp" line="40"/>
+        <location filename="../../../src/views/appConfigWindow/AppConfigPage_Synchro.cpp" line="228"/>
+        <source>Toolbar sync button</source>
+        <translation>Кнопка синхронизации на панели</translation>
+    </message>
+<message>
+        <location filename="../../../src/views/appConfigWindow/AppConfigPage_Synchro.cpp" line="42"/>
+        <location filename="../../../src/views/appConfigWindow/AppConfigPage_Synchro.cpp" line="229"/>
+        <source>Built-in Wi-Fi sync (native)</source>
+        <translation>Встроенная Wi-Fi-синхронизация (нативная)</translation>
+    </message>
+<message>
+        <location filename="../../../src/views/appConfigWindow/AppConfigPage_Synchro.cpp" line="44"/>
+        <location filename="../../../src/views/appConfigWindow/AppConfigPage_Synchro.cpp" line="230"/>
+        <source>External command (as before)</source>
+        <translation>Внешняя команда (как раньше)</translation>
+    </message>
+<message>
+        <location filename="../../../src/views/appConfigWindow/AppConfigPage_Synchro.cpp" line="53"/>
+        <location filename="../../../src/views/appConfigWindow/AppConfigPage_Synchro.cpp" line="231"/>
+        <source>Native mode uses the built-in Wi-Fi sync: startup/exit/background run it without a command. The command below is used only in external mode.</source>
+        <translation>Нативный режим использует встроенную Wi-Fi-синхронизацию: при старте, выходе и в фоне она работает без внешней команды. Команда ниже используется только во внешнем режиме.</translation>
+    </message>
+<message>
+        <location filename="../../../src/views/appConfigWindow/AppConfigPage_Synchro.cpp" line="113"/>
+        <location filename="../../../src/views/appConfigWindow/AppConfigPage_Synchro.cpp" line="234"/>
+        <source>Background sync: upload mine</source>
+        <translation>Фоновая синхронизация: отправлять моё</translation>
+    </message>
+<message>
+        <location filename="../../../src/views/appConfigWindow/AppConfigPage_Synchro.cpp" line="116"/>
+        <location filename="../../../src/views/appConfigWindow/AppConfigPage_Synchro.cpp" line="235"/>
+        <source>Background sync: download theirs</source>
+        <translation>Фоновая синхронизация: скачивать их</translation>
+    </message>
+<message>
+        <location filename="../../../src/views/appConfigWindow/AppConfigPage_Synchro.cpp" line="119"/>
+        <location filename="../../../src/views/appConfigWindow/AppConfigPage_Synchro.cpp" line="236"/>
+        <source>Native background sync: safe additions only, at most once per 15 min</source>
+        <translation>Нативная фоновая синхронизация: только безопасные добавления, не чаще раза в 15 минут</translation>
+    </message>
 </context>
 <context>
     <name>AppConfigPage_Theme</name>

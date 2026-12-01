@@ -12,6 +12,8 @@ class QHBoxLayout;
 class QLabel;
 class QSpinBox;
 
+class QRadioButton;
+
 class AppConfigPage_Synchro : public ConfigPage
 {
  Q_OBJECT
@@ -26,6 +28,7 @@ private slots:
 
   void onEnablePeriodicCheckBase(bool);
   void onEnablePeriodicSyncro(bool);
+  void onSyncToolbarModeChanged(void);
 
 protected:
 
@@ -39,9 +42,19 @@ protected:
   QLabel      *commandText;
   QLabel      *commandAboutText;
 
+  // Режим кнопки синхронизации на панели: нативный Wi-Fi-синк
+  // или внешняя команда (как раньше). Порт v1-sync (feat/617)
+  QGroupBox   *syncToolbarBox;
+  QRadioButton *syncToolbarNative;
+  QRadioButton *syncToolbarExternal;
+  QLabel      *syncModeNote;
+
   QCheckBox   *synchroOnStartup;
   QCheckBox   *synchroOnExit;
   QCheckBox   *synchroOnPeriodic;
+  QCheckBox   *syncBgPush;
+  QCheckBox   *syncBgPull;
+  QLabel      *syncBgNote;
   QVBoxLayout *synchroOnLayout;
   QGroupBox   *synchroOnBox;
 

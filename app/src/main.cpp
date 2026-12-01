@@ -4,7 +4,12 @@
 #include <sys/timeb.h>
 #endif
 
+#include <QApplication>
 #include <QTranslator>
+#include "libraries/sync/SyncDebug.h"
+#include "libraries/sync/SyncDiscovery.h"
+#include "libraries/sync/SyncSidecar.h"
+#include "libraries/sync/SyncIdentity.h"
 #include "libraries/helpers/LanguageHelper.h"
 #include <QToolButton>
 #include <QSplashScreen>
@@ -114,7 +119,73 @@ void printHelp()
     printf("./mytetra --mcp-rw - Run read-write MCP server (create and update, no delete)\n");
     printf("./mytetra --mcp-rw-with-delete - Run MCP server with delete tools, files go to trash\n");
     printf("MCP server requires Allow MCP enabled on the MCP settings page\n");
+    printf("./mytetra --sync-server [--sync-port N] [--sync-pair PIN] - Start sync hub without GUI interaction\n");
+    printf("        GUI pairing uses a one-time code shown on the server; headless prints it as\n");
+    printf("        'SYNC PAIR CODE <id> <code>' when a client sends pairRequest. --sync-pair PIN\n");
+    printf("        remains the legacy headless PIN; a 16-char code is also accepted.\n");
+    printf("        --sync-block-pairing / --sync-allow-pairing - refuse/allow new devices;\n");
+    printf("        --sync-pair-bind-ip / --sync-no-pair-bind-ip - bind code to client IP.\n");
+    printf("        --sync-tls-cert PATH --sync-tls-key PATH - serve HTTPS (PEM; Let's Encrypt\n");
+    printf("        fullchain.pem/privkey.pem or self-signed); --sync-no-tls disables TLS;\n");
+    printf("        --sync-advertise-host HOST.\n");
+    printf("./mytetra --sync-to HOST ... --sync-client-tls off|prefer|require [--sync-tls-pin HEX]\n");
+    printf("        - client transport; pin is SHA256(cert DER) for self-signed servers.\n");
+    printf("./mytetra --sync-to HOST [--sync-port N] [--sync-pair PIN|CODE] - Run one sync session and exit\n");
+    printf("./mytetra --sync-status - Show sync identity (device, fingerprint, paired, group) and exit\n");
+    printf("./mytetra --sync-scan [--sync-port N] - Find sync hubs in the local network and exit\n");
+    printf("./mytetra --sync-allow-delete - Confirm deletions for headless --sync-to\n");
+    printf("./mytetra --sync-strategy merge|merge-by-name|pull|push - First-sync strategy for --sync-to\n");
+    printf("        (merge=keep both trees, merge-by-name=merge same-named branches on hub,\n");
+    printf("         pull=take from hub, push=replace hub content)\n");
+    printf("./mytetra --sync-forget - Clear sync pairing (secret, group, peer and device list) and exit\n");
+    printf("./mytetra --sync-unpair ID - Break pairing with device ID and exit\n");
+    printf("./mytetra --sync-remove ID - Forget device ID (auto-reset when list becomes empty) and exit\n");
     printf("\n");
+}
+
+
+// Печать sync-identity для живых проверок и переспаривания.
+// Только чтение конфига, сервер не нужен, подходит обеим сторонам.
+// Порт с develop-v1-sync (feat/617)
+void printSyncStatus(void)
+{
+    const QString deviceId=mytetraConfig.get_syncDeviceId();
+    const QString groupId=mytetraConfig.get_syncGroupId();
+    const QMap<QString, QString> ring=mytetraConfig.get_syncSecretsRing();
+    const bool paired=!ring.isEmpty();
+
+    printf("Sync status:\n");
+    printf("  device: %s\n", mytetraConfig.get_syncDeviceName().toLocal8Bit().data());
+    printf("  deviceId: %s\n", deviceId.toLocal8Bit().data());
+    printf("  fingerprint:\n%s\n",
+           SyncIdentity::fingerprint(deviceId).toLocal8Bit().data());
+    printf("  paired: %s\n", paired ? "yes" : "no");
+
+    if(paired)
+        printf("  pairedWith (%d): %s\n", ring.size(),
+               QStringList(ring.keys()).join(QStringLiteral(", "))
+               .toLocal8Bit().data());
+
+    printf("  group: %s\n",
+           groupId.isEmpty() ? "(none)" : groupId.toLocal8Bit().data());
+
+    const QList<AppConfig::SyncDeviceInfo> devices=mytetraConfig.get_syncDevices();
+    printf("  known devices: %d\n", devices.size());
+
+    for(const AppConfig::SyncDeviceInfo &info : devices)
+    {
+        printf("    - %s id=%s ip=%s lastSeen=%lld\n",
+               info.name.isEmpty() ? "(unnamed)" : info.name.toLocal8Bit().data(),
+               info.id.toLocal8Bit().data(),
+               info.lastIp.isEmpty() ? "(unknown)" : info.lastIp.toLocal8Bit().data(),
+               info.lastSeen);
+    }
+
+    // Ловушка рассинхрона: пара есть, а пиров нет (или наоборот).
+    // Сразу видно, а не гаданием по foreign-network
+    if(paired && devices.isEmpty())
+        printf("  NOTE: paired but device list is empty — "
+               "re-pair or --sync-forget to clean.\n");
 }
 
 
@@ -144,7 +215,17 @@ void parseConsoleOption(QtSingleApplication &app)
     }
 
     // Если MyTetra запущена с какой-то опцией, но нет опции --control
-    if ( app.arguments().count()>1 && !app.arguments().contains("--control"))
+    // и это не sync-режим (sync-флаги живут своим процессом)
+    if ( app.arguments().count()>1 && !app.arguments().contains("--control")
+         && !app.arguments().contains("--sync-server")
+         && !app.arguments().contains("--sync-to")
+         && !app.arguments().contains("--sync-status")
+         && !app.arguments().contains("--sync-scan")
+         && !app.arguments().contains("--sync-strategy")
+         && !app.arguments().contains("--sync-allow-delete")
+         && !app.arguments().contains("--sync-forget")
+         && !app.arguments().contains("--sync-unpair")
+         && !app.arguments().contains("--sync-remove") )
     {
         QString message="Bad options. Maybe you lost \"--help\" or \"--control\"?\n";
         printf("%s", message.toLocal8Bit().data());
@@ -277,6 +358,34 @@ int main(int argc, char ** argv)
     QString mainProgramFile=QString::fromLocal8Bit( argv[0] ); // Данные запоминаются в сыром виде и никак не интерпретируются до использования
     globalParameters.setMainProgramFile(mainProgramFile);
 
+    // Sync-режим (--sync-server / --sync-to / ...) работает отдельным процессом
+    // рядом с уже запущенным экземпляром и не участвует в single-instance
+    // механизме: QtSingleApplication виснет в конструкторе при живом сервере,
+    // поэтому там обычный QApplication.
+    // Флаг виден всему приложению: в headless нельзя модальные диалоги.
+    // Порт с develop-v1-sync (feat/617)
+    bool syncMode=false;
+
+    for(int ai=1; ai<argc; ++ai)
+    {
+        const QString arg=QString::fromLocal8Bit(argv[ai]);
+
+        if(arg==QStringLiteral("--sync-server") || arg==QStringLiteral("--sync-to")
+           || arg==QStringLiteral("--sync-status")
+           || arg==QStringLiteral("--sync-scan")
+           || arg==QStringLiteral("--sync-strategy")
+           || arg==QStringLiteral("--sync-allow-delete")
+           || arg==QStringLiteral("--sync-forget")
+           || arg==QStringLiteral("--sync-unpair")
+           || arg==QStringLiteral("--sync-remove"))
+        {
+            syncMode=true;
+            break;
+        }
+    }
+
+    globalParameters.setSyncHeadlessMode(syncMode);
+
     // P3: ядро доступно с первой строки main, до setDebugMessageHandler:
     // ранние qDebug (миграция конфига, кодеки) идут через AppContext,
     // указатели валидны потому что глобалы уже сконструированы.
@@ -313,11 +422,29 @@ int main(int argc, char ** argv)
     // Перехват отладочных сообщений
     setDebugMessageHandler();
 
-    // Создание объекта приложения
-    QtSingleApplication app(argc, argv);
+    // Ловушка сегфолта для синка: стек падает в консоль и syncdebug.log
+    // всегда (даже без MYTETRA_SYNC_DEBUG). Порт v1-sync (feat/617)
+    installSyncCrashHandler();
 
-    // Обработка консольных опций
-    parseConsoleOption(app);
+    // В sync-режиме single-instance не участвует (см. выше):
+    // обычный QApplication, иначе вис при живом сервере
+    QtSingleApplication *singleApp=syncMode ? nullptr : new QtSingleApplication(argc, argv);
+    QApplication *plainApp=syncMode ? new QApplication(argc, argv) : nullptr;
+    QCoreApplication &app=syncMode ? static_cast<QCoreApplication &>(*plainApp)
+                                   : static_cast<QCoreApplication &>(*singleApp);
+
+    // Обработка консольных опций (в sync-режиме пропускается:
+    // флаги разбираются ниже, single-instance не нужен)
+    if(!syncMode)
+        parseConsoleOption(*singleApp);
+
+    // В sync-режиме --help тоже работает (parseConsoleOption пропущен)
+    if(syncMode && (app.arguments().contains(QStringLiteral("-h"))
+                    || app.arguments().contains(QStringLiteral("--help"))))
+    {
+        printHelp();
+        return 0;
+    }
 
 
     // Установка увеличенного разрешения для дисплеев с большим DPI (Retina)
@@ -399,23 +526,39 @@ int main(int argc, char ** argv)
     // Сразу восстанавливается вид окна в предыдущий запуск
     // Эти действия нельзя делать в конструкторе главного окна, т.к. окно еще не создано
     // Эти действия надо делать до установки заголовка. В некоторых оконных средах,
-    // если сделать после setWindowTitle(), геометрия восстановится некорректно, окно съедет вверх на толщину заголовка
-    win.restoreAllWindowState();
+    // если сделать после setWindowTitle(), геометрия восстановится некорректно, окно съедет вверх на толщину заголовка.
+    // В headless sync-режиме дерево/записи/курсор не восстанавливаем:
+    // восстановление кликает сохраненную ветку, а это может быть шифроветка —
+    // дальше модальный запрос пароля и вечный вис без дисплея.
+    // Геометрию восстанавливаем всегда (модалок нет).
+    // Порт с develop-v1-sync (feat/617)
+    if(!syncMode)
+        win.restoreAllWindowState();
+    else
+        win.restoreWindowGeometry();
 
     // Настройка объекта главного окна
     win.setWindowTitle("MyTetra");
-    if (globalParameters.getTargetOs()=="android")
-        win.show(); // В Андроиде нет десктопа, на нем нельзя сворачивать окно
-    else
+
+    // В headless sync-режиме окно не показываем вообще
+    if(!syncMode)
     {
-        if (AppContext::instance().appConfig()->uiSection()->get_runinminimizedwindow()==false)
-            win.show();
+        if (globalParameters.getTargetOs()=="android")
+            win.show(); // В Андроиде нет десктопа, на нем нельзя сворачивать окно
         else
-            win.hide();
+        {
+            if (AppContext::instance().appConfig()->uiSection()->get_runinminimizedwindow()==false)
+                win.show();
+            else
+                win.hide();
+        }
     }
 
-    // Восстанавливаются открепляемые окна
-    win.restoreDockableWindowsState();
+    // Восстанавливаются открепляемые окна.
+    // В headless sync-режиме пропускаем: detached-редакторы могли остаться
+    // открытыми на шифрозаписях, а пароль спрашивать некому
+    if(!syncMode)
+        win.restoreDockableWindowsState();
 
     // Кастомный дизайн поверх темы: окна уже созданы,
     // при старте внутри загрузки темы их ещё не было
@@ -447,17 +590,38 @@ int main(int argc, char ** argv)
     win.checkBacklinksOffer();
 
 
-    // Если в конфиге настроено, что нужно синхронизироваться при старте
-    // И задана команда синхронизации
-    if (AppContext::instance().appConfig()->syncSection()->get_synchroonstartup())
-        if (AppContext::instance().appConfig()->syncSection()->get_synchrocommand().trimmed().length()>0)
+    // Если в конфиге настроено, что нужно синхронизироваться при старте.
+    // В native-режиме команда не нужна: раньше из-за проверки команды галка
+    // «Synchronize at startup» в native-режиме ничего не делала.
+    // Только если есть готовая взаимная пара с адресом: иначе старт открывал
+    // бы окно устройств/инфо-бокс на каждом запуске.
+    // Порт с develop-v1-sync (feat/617)
+    if(mytetraConfig.syncSection()->get_synchroonstartup())
+    {
+        if(mytetraConfig.get_syncToolbarNative())
+        {
+            bool ready=false;
+
+            for(const AppConfig::SyncDeviceInfo &dev : mytetraConfig.get_syncDevices())
+                if(dev.lastMutual>0 && !dev.lastIp.isEmpty())
+                {
+                    ready=true;
+                    break;
+                }
+
+            if(ready)
+                win.synchronization();
+        }
+        else if(AppContext::instance().appConfig()->syncSection()->get_synchrocommand().trimmed().length()>0)
             win.synchronization();
+    }
 
 
     // Если настроено в конфиге, сразу запрашивается пароль доступа
     // к зашифрованным данным
-    // И если есть хоть какие-то зашифрованные данные
-    if (AppContext::instance().appConfig()->cryptoSection()->get_howpassrequest()=="atStartProgram")
+    // И если есть хоть какие-то зашифрованные данные.
+    // В headless sync-режиме пропускаем целиком: некому вводить
+    if(!syncMode && AppContext::instance().appConfig()->cryptoSection()->get_howpassrequest()=="atStartProgram")
         if (globalParameters.getCryptKey().length()==0)
             if (dataBaseConfig.get_crypt_mode()>0)
             {
@@ -473,8 +637,9 @@ int main(int argc, char ** argv)
 
 
     // Если в общем конфиге стоит опция хранения пароля
-    // И хранимый пароль (точнее его хеш) заполнен
-    if (globalParameters.getCryptKey().length()==0)
+    // И хранимый пароль (точнее его хеш) заполнен.
+    // В headless sync-режиме пропускаем: некому вводить, а висеть нельзя
+    if(!syncMode && globalParameters.getCryptKey().length()==0)
         if (dataBaseConfig.get_crypt_mode()>0)
             if (AppContext::instance().appConfig()->cryptoSection()->getPasswordSaveFlag())
                 if (AppContext::instance().appConfig()->cryptoSection()->getPasswordMiddleHash().length()>0)
@@ -510,25 +675,248 @@ int main(int argc, char ** argv)
     periodicSyncro.start();
 
     // При закрытии окна не выходить из программы.
-    // Окно программы может быть снова открыто из трея
-    QApplication::setQuitOnLastWindowClosed(false);
-
-    app.connect(&app, &QtSingleApplication::lastWindowClosed, &app, &QtSingleApplication::quit);
-
-    // Прием сообщений, испускаемых другим экземпляром MyTetra с помощью консольных команд "--control"
-    app.connect(&app, &QtSingleApplication::messageReceived,  &win, &MainWindow::messageHandler);
-
-    // Синхронный протокол запрос-ответ для mcp-команд: GUI применяет
-    // команду и возвращает итог сразу в сокет, сервер не гадает по mtime.
-    // Не-MCP сообщения идут старым путём (ack + messageReceived выше)
-    app.setMcpResponder([&win](const QString &message) -> QByteArray
+    // Окно программы может быть снова открыто из трея.
+    // Только в GUI-режиме: sync-процессы завершаются кодами выше,
+    // сервер живёт в app.exec() ниже
+    if(!syncMode)
     {
-      return win.handleMcpMessage(message);
-    });
+        QApplication::setQuitOnLastWindowClosed(false);
+
+        singleApp->connect(singleApp, &QtSingleApplication::lastWindowClosed,
+                           singleApp, &QtSingleApplication::quit);
+
+        // Прием сообщений, испускаемых другим экземпляром MyTetra с помощью консольных команд "--control"
+        singleApp->connect(singleApp, &QtSingleApplication::messageReceived,
+                           &win, &MainWindow::messageHandler);
+
+        // Синхронный протокол запрос-ответ для mcp-команд: GUI применяет
+        // команду и возвращает итог сразу в сокет, сервер не гадает по mtime.
+        // Не-MCP сообщения идут старым путём (ack + messageReceived выше)
+        singleApp->setMcpResponder([&win](const QString &message) -> QByteArray
+        {
+          return win.handleMcpMessage(message);
+        });
+    }
 
     // Окно сплеш-скрина скрывается
     if (AppContext::instance().appConfig()->uiSection()->getShowSplashScreen())
         splash.finish(&win);
+
+    // Headless-режим синхронизации: --sync-server [--sync-port N] [--sync-pair PIN]
+    // поднимает хаб, --sync-to HOST — выполняет одну сессию и выходит с кодом.
+    // --sync-status — показать identity/пару и выйти, --sync-forget —
+    // сбросить пару и выйти. Нужно для скриптовых прогонов и тестов без GUI,
+    // а также для удобного переспаривания вживую.
+    // Порт с develop-v1-sync (feat/617)
+    {
+        const QStringList args=app.arguments();
+
+        auto argValue=[&args](const QString &name, const QString &def) -> QString {
+            const int i=args.indexOf(name);
+            if(i>=0 && i+1<args.size() && !args.at(i+1).startsWith(QStringLiteral("-")))
+                return args.at(i+1);
+            return def;
+        };
+
+        // Локальные команды: сервер не нужен, выполняем и выходим сразу
+        if(args.contains(QStringLiteral("--sync-status")))
+        {
+            printSyncStatus();
+            return 0;
+        }
+
+        // Скан сети: найти хабы в LAN (CLI-паритет кнопки Scan в окне
+        // устройств). Отвечают хабы с запущенным sync-сервером
+        if(args.contains(QStringLiteral("--sync-scan")))
+        {
+            const quint16 scanPort=static_cast<quint16>(
+                argValue(QStringLiteral("--sync-port"),
+                         QStringLiteral("47777")).toUShort());
+
+            printf("Scanning local network on UDP port %u ...\n", scanPort);
+            fflush(stdout);
+
+            const QList<SyncDiscoveredDevice> found=
+                SyncDiscovery::scan(mytetraConfig.get_syncDeviceId(), scanPort);
+
+            if(found.isEmpty())
+                printf("No devices found. Check that the sync server is "
+                       "running in the same network on this port.\n");
+
+            for(const SyncDiscoveredDevice &device : found)
+                printf("  - %s id=%s at %s:%u\n",
+                       device.deviceName.isEmpty() ? "(unnamed)"
+                          : device.deviceName.toLocal8Bit().data(),
+                       device.deviceId.toLocal8Bit().data(),
+                       device.address.toLocal8Bit().data(),
+                       device.port);
+
+            return 0;
+        }
+
+        if(args.contains(QStringLiteral("--sync-forget")))
+        {
+            // Кольцо целиком: все пары, иначе второй пир останется
+            mytetraConfig.clear_syncSecretsRing();
+            mytetraConfig.set_syncGroupId(QString());
+
+            for(const AppConfig::SyncDeviceInfo &info
+                : mytetraConfig.get_syncDevices())
+                mytetraConfig.remove_syncDevice(info.id);
+
+            // Журнал синка — тоже в новую эпоху: старые tombstone'ы
+            // после переспаривания убивали бы данные пира
+            SyncSidecar::reset();
+
+            printf("Sync pairing cleared (secret, group, peer, device list "
+                   "and sync journal). "
+                   "Re-pair both sides with the same --sync-pair PIN.\n");
+            return 0;
+        }
+
+        // Точечные операции окна Sync devices, те же гейты:
+        // --sync-unpair ID рвет пару (секрет+привязка+группа),
+        // --sync-remove ID забывает устройство (с автосбросом при пустом списке)
+        const QString unpairId=argValue(QStringLiteral("--sync-unpair"), QString());
+        const QString removeId=argValue(QStringLiteral("--sync-remove"), QString());
+
+        if(!unpairId.isEmpty() || !removeId.isEmpty())
+        {
+            const QString id=!unpairId.isEmpty() ? unpairId : removeId;
+            const bool wasPaired=mytetraConfig.get_syncSecretsRing()
+                .contains(id);
+            const bool wasPrimary=(mytetraConfig.get_syncPairedDeviceId()==id);
+
+            if(wasPaired)
+            {
+                mytetraConfig.clear_syncDeviceSecret(id);
+
+                if(wasPrimary
+                   || mytetraConfig.get_syncSecretsRing().isEmpty())
+                {
+                    mytetraConfig.set_syncPairingSecret(QString());
+                    mytetraConfig.set_syncPairedDeviceId(QString());
+                    mytetraConfig.set_syncGroupId(QString());
+                    SyncSidecar::reset();
+                }
+            }
+
+            if(!removeId.isEmpty())
+            {
+                mytetraConfig.remove_syncDevice(id);
+
+                // Кольцо пусто — вне сетей: группу и привязку чистим
+                // независимо от оставшихся строк-«визиток»
+                if(mytetraConfig.get_syncSecretsRing().isEmpty())
+                {
+                    mytetraConfig.set_syncPairingSecret(QString());
+                    mytetraConfig.set_syncGroupId(QString());
+                    mytetraConfig.set_syncPairedDeviceId(QString());
+
+                    if(wasPaired)
+                        SyncSidecar::reset();
+                }
+            }
+
+            printf("Sync: device %s %s.\n",
+                   id.toLocal8Bit().data(),
+                   wasPaired ? "unpaired" : "not paired, list updated");
+            return 0;
+        }
+
+        quint16 syncPort=static_cast<quint16>(argValue(QStringLiteral("--sync-port"),
+                                                      QStringLiteral("47777")).toUShort());
+        const QString syncPin=argValue(QStringLiteral("--sync-pair"), QString());
+        const bool doServe=args.contains(QStringLiteral("--sync-server"));
+        const bool doSyncTo=args.contains(QStringLiteral("--sync-to"));
+        const QString syncHost=argValue(QStringLiteral("--sync-to"), QString());
+
+        // Серверные политики спаривания: флаги перекрывают conf.ini
+        if(args.contains(QStringLiteral("--sync-block-pairing")))
+            mytetraConfig.set_syncPairingBlocked(true);
+
+        if(args.contains(QStringLiteral("--sync-allow-pairing")))
+            mytetraConfig.set_syncPairingBlocked(false);
+
+        if(args.contains(QStringLiteral("--sync-pair-bind-ip")))
+            mytetraConfig.set_syncPairBindIp(true);
+
+        if(args.contains(QStringLiteral("--sync-no-pair-bind-ip")))
+            mytetraConfig.set_syncPairBindIp(false);
+
+        // Серверный TLS: cert/key включают HTTPS на том же порту
+        const QString tlsCert=argValue(QStringLiteral("--sync-tls-cert"),
+                                       QString());
+        const QString tlsKey=argValue(QStringLiteral("--sync-tls-key"),
+                                      QString());
+
+        if(!tlsCert.isEmpty() || !tlsKey.isEmpty())
+        {
+            mytetraConfig.set_syncTlsCertPath(tlsCert);
+            mytetraConfig.set_syncTlsKeyPath(tlsKey);
+            mytetraConfig.set_syncTlsEnabled(true);
+        }
+
+        const QString advertiseHost=
+            argValue(QStringLiteral("--sync-advertise-host"), QString());
+
+        if(!advertiseHost.isEmpty())
+            mytetraConfig.set_syncAdvertiseHost(advertiseHost);
+
+        if(args.contains(QStringLiteral("--sync-no-tls")))
+            mytetraConfig.set_syncTlsEnabled(false);
+
+        // Клиентский TLS: режим и пин self-signed сертификата
+        const QString clientTls=argValue(QStringLiteral("--sync-client-tls"),
+                                         QString());
+
+        if(clientTls==QStringLiteral("off"))
+            mytetraConfig.set_syncTlsClientMode(0);
+        else if(clientTls==QStringLiteral("prefer"))
+            mytetraConfig.set_syncTlsClientMode(1);
+        else if(clientTls==QStringLiteral("require"))
+            mytetraConfig.set_syncTlsClientMode(2);
+
+        if(doSyncTo)
+        {
+            const QString tlsPin=argValue(QStringLiteral("--sync-tls-pin"),
+                                          QString());
+
+            if(!tlsPin.isEmpty() && !syncHost.isEmpty())
+                mytetraConfig.set_syncTlsPin(syncHost, syncPort, tlsPin);
+        }
+
+        if(doServe)
+        {
+            if(!win.startSyncServer(syncPort, syncPin))
+            {
+                printf("Sync server: cannot listen on port %u\n", syncPort);
+                return 3;
+            }
+
+            printf("Sync server started on port %u\n", syncPort);
+        }
+
+        if(doSyncTo)
+        {
+            if(syncHost.isEmpty())
+            {
+                printf("Sync: --sync-to requires a host.\n");
+                fflush(stdout);
+                return 4;
+            }
+
+            bool syncOk=false;
+            const QString report=win.runSyncToHeadless(syncHost, syncPin,
+                                                       syncPort, syncOk);
+            printf("%s\n", report.toLocal8Bit().data());
+            fflush(stdout);
+
+            // Разовый прогон без сервера — выходим с кодом результата
+            if(!doServe)
+                return syncOk ? 0 : 4;
+        }
+    }
 
     return app.exec();
 }

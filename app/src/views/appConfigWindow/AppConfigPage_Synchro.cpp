@@ -6,6 +6,7 @@
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QLabel>
+#include <QRadioButton>
 #include <QSpinBox>
 
 #include "AppConfigPage_Synchro.h"
@@ -30,6 +31,35 @@ void AppConfigPage_Synchro::setupUi(void)
     synchroCommand=new QLineEdit(this);
     synchroCommand->setText(AppContext::instance().appConfig()->syncSection()->get_synchrocommand());
     synchroCommand->setCursorPosition(0);
+
+    // Режим кнопки синхронизации: натив или внешняя команда.
+    // При нативе поле команды не нужно — гасится, чтобы не вводило
+    // в заблуждение (сама команда при этом сохраняется).
+    // Порт с develop-v1-sync (feat/617)
+    syncToolbarBox=new QGroupBox(this);
+    syncToolbarBox->setTitle(tr("Toolbar sync button"));
+    syncToolbarNative=new QRadioButton(this);
+    syncToolbarNative->setText(tr("Built-in Wi-Fi sync (native)"));
+    syncToolbarExternal=new QRadioButton(this);
+    syncToolbarExternal->setText(tr("External command (as before)"));
+
+    if(AppContext::instance().appConfig()->get_syncToolbarNative())
+        syncToolbarNative->setChecked(true);
+    else
+        syncToolbarExternal->setChecked(true);
+
+    syncModeNote=new QLabel(this);
+    syncModeNote->setWordWrap(true);
+    syncModeNote->setText(tr("Native mode uses the built-in Wi-Fi sync: "
+                             "startup/exit/background run it without a command. "
+                             "The command below is used only in external mode."));
+
+    QVBoxLayout *syncToolbarLayout=new QVBoxLayout();
+    syncToolbarLayout->addWidget(syncToolbarNative);
+    syncToolbarLayout->addWidget(syncToolbarExternal);
+    syncToolbarLayout->addWidget(syncModeNote);
+
+    syncToolbarBox->setLayout(syncToolbarLayout);
 
     synchroOnStartup=new QCheckBox(this);
     synchroOnStartup->setText(tr("Synchronize at MyTetra startup"));
@@ -78,6 +108,20 @@ void AppConfigPage_Synchro::setupUi(void)
     synchroPeriodLayout->addStretch();
     synchroOnLayout->addLayout( synchroPeriodLayout );
 
+    // Направления фонового нативного синка (feat/617, порт v1-sync)
+    syncBgPush=new QCheckBox(this);
+    syncBgPush->setText(tr("Background sync: upload mine"));
+    syncBgPush->setChecked(AppContext::instance().appConfig()->get_syncBgPush());
+    syncBgPull=new QCheckBox(this);
+    syncBgPull->setText(tr("Background sync: download theirs"));
+    syncBgPull->setChecked(AppContext::instance().appConfig()->get_syncBgPull());
+    syncBgNote=new QLabel(this);
+    syncBgNote->setText(tr("Native background sync: safe additions only, at most once per 15 min"));
+    syncBgNote->setWordWrap(true);
+    synchroOnLayout->addWidget( syncBgPush );
+    synchroOnLayout->addWidget( syncBgPull );
+    synchroOnLayout->addWidget( syncBgNote );
+
     synchroOnBox->setLayout( synchroOnLayout );
 
     // Начальное состояние зависимых параметров (активны-неактивны) для периодической синхронизации
@@ -125,6 +169,7 @@ void AppConfigPage_Synchro::assembly(void)
 {
     centralLayout=new QVBoxLayout();
 
+    centralLayout->addWidget( syncToolbarBox );
     centralLayout->addWidget( commandText );
     centralLayout->addWidget( synchroCommand );
     centralLayout->addWidget( commandAboutText );
@@ -134,12 +179,27 @@ void AppConfigPage_Synchro::assembly(void)
 
     // Основной слой устанавливается
     setLayout( centralLayout );
+
+    // Поле команды активно только во внешнем режиме
+    onSyncToolbarModeChanged();
 }
 
 void AppConfigPage_Synchro::setupSignals(void)
 {
     connect( enablePeriodicCheckBase, &QCheckBox::toggled, this, &AppConfigPage_Synchro::onEnablePeriodicCheckBase);
     connect( synchroOnPeriodic,       &QCheckBox::toggled, this, &AppConfigPage_Synchro::onEnablePeriodicSyncro);
+    connect( syncToolbarNative,   &QRadioButton::toggled, this, &AppConfigPage_Synchro::onSyncToolbarModeChanged);
+    connect( syncToolbarExternal, &QRadioButton::toggled, this, &AppConfigPage_Synchro::onSyncToolbarModeChanged);
+}
+
+
+void AppConfigPage_Synchro::onSyncToolbarModeChanged(void)
+{
+    const bool external=syncToolbarExternal->isChecked();
+
+    commandText->setEnabled(external);
+    synchroCommand->setEnabled(external);
+    commandAboutText->setEnabled(external);
 }
 
 void AppConfigPage_Synchro::onEnablePeriodicCheckBase(bool state)
@@ -156,10 +216,25 @@ void AppConfigPage_Synchro::onEnablePeriodicSyncro(bool state)
     synchroPeriodText->setEnabled(state);
     synchroPeriod->setEnabled(state);
     synchroPeriodPostfix->setEnabled(state);
+
+    // Направления фона — тоже только при включённой периодике
+    syncBgPush->setEnabled(state);
+    syncBgPull->setEnabled(state);
+    syncBgNote->setEnabled(state);
 }
 
 void AppConfigPage_Synchro::retranslateUi(void)
 {
+  syncToolbarBox->setTitle(tr("Toolbar sync button"));
+  syncToolbarNative->setText(tr("Built-in Wi-Fi sync (native)"));
+  syncToolbarExternal->setText(tr("External command (as before)"));
+  syncModeNote->setText(tr("Native mode uses the built-in Wi-Fi sync: "
+                           "startup/exit/background run it without a command. "
+                           "The command below is used only in external mode."));
+  syncBgPush->setText(tr("Background sync: upload mine"));
+  syncBgPull->setText(tr("Background sync: download theirs"));
+  syncBgNote->setText(tr("Native background sync: safe additions only, at most once per 15 min"));
+
   synchroOnStartup->setText(tr("Synchronize at MyTetra startup"));
   synchroOnExit->setText(tr("Synchronize when exit from MyTetra"));
   synchroOnPeriodic->setText(tr("Enable periodic background synchronize"));
@@ -186,6 +261,10 @@ void AppConfigPage_Synchro::retranslateUi(void)
 int AppConfigPage_Synchro::applyChanges(void)
 {
     qDebug() << "Apply changes synchro";
+
+    // Сохраняется режим кнопки синхронизации: натив или внешняя команда
+    if(AppContext::instance().appConfig()->get_syncToolbarNative()!=syncToolbarNative->isChecked())
+        AppContext::instance().appConfig()->set_syncToolbarNative(syncToolbarNative->isChecked());
 
     // Сохраняется строка с командой синхронизации
     if(AppContext::instance().appConfig()->syncSection()->get_synchrocommand()!=synchroCommand->text())
@@ -221,6 +300,13 @@ int AppConfigPage_Synchro::applyChanges(void)
         else
             AppContext::instance().periodicSyncro()->stop();
     }
+
+    // Сохраняются направления фонового нативного синка
+    if(AppContext::instance().appConfig()->get_syncBgPush()!=syncBgPush->isChecked())
+        AppContext::instance().appConfig()->set_syncBgPush(syncBgPush->isChecked());
+
+    if(AppContext::instance().appConfig()->get_syncBgPull()!=syncBgPull->isChecked())
+        AppContext::instance().appConfig()->set_syncBgPull(syncBgPull->isChecked());
 
     // Сохраняется период проверки дерева базы
     // установка периода должна производиться перед обработкой галки включения/выключения

@@ -1,0 +1,532 @@
+#include <QFile>
+#include <QFileInfo>
+#include <QDir>
+#include <QDateTime>
+#include <QCryptographicHash>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QSaveFile>
+#include <QDebug>
+
+#include "SyncSidecar.h"
+#include "SyncDebug.h"
+
+
+namespace
+{
+SyncSidecar *g_instance=nullptr;
+
+// Глубина bulk-пачки (массовые удаления/приём tombstone'ов).
+// Пока >0, save() — no-op, реальная запись — в endBulk на нуле
+int s_bulkDepth=0;
+}
+
+
+SyncSidecar &SyncSidecar::instance(void)
+{    SYNC_TRACE();
+
+    if(g_instance==nullptr)
+        g_instance=new SyncSidecar();
+
+    return *g_instance;
+}
+
+
+void SyncSidecar::init(const QString &xmlFileName)
+{    SYNC_TRACE();
+
+    SyncSidecar &self=instance();
+
+    if(self.load(xmlFileName))
+        return;
+
+    // Не смогли прочитать файл — это НЕ порча: права/занятость/сбой ФС.
+    // Переименовывать нельзя, иначе живой журнал теряется из-за
+    // временной ошибки. Оставляем m_loaded=false (touch* станут no-op),
+    // файл не трогаем — следующая попытка/скин прочитает его снова.
+    const QString path=sidecarPathForXml(xmlFileName);
+    const QString backup=path+QStringLiteral(".bak");
+
+    // Битый основной: сначала пробуем резервную копию, потом карантин
+    if(QFileInfo(path).isReadable() && QFile::exists(backup))
+    {
+        const QString quarantine=path+QStringLiteral(".corrupt-")
+            +QDateTime::currentDateTime().toString(QStringLiteral("yyyyMMddHHmmss"));
+
+        if(QFile::rename(path, quarantine)
+           && QFile::copy(backup, path)
+           && self.load(xmlFileName))
+        {
+            qWarning() << "SyncSidecar: journal was corrupt, restored from"
+                       << backup << "(corrupt copy:" << quarantine << ")";
+            return;
+        }
+    }
+
+    if(!QFileInfo(path).isReadable())
+    {
+        qWarning() << "SyncSidecar: cannot read" << path
+                   << "- journal left untouched, sync disabled until readable";
+        return;
+    }
+
+    // Файл читается, но содержимое не наше (битый JSON/неизвестная
+    // версия): убираем в карантин (не удаляем — данные могут быть нужны
+    // более новой версии), начинаем с пустого состояния.
+    const QString quarantine=path+QStringLiteral(".corrupt-")
+        +QDateTime::currentDateTime().toString(QStringLiteral("yyyyMMddHHmmss"));
+
+    if(QFile::rename(path, quarantine))
+    {
+        qWarning() << "SyncSidecar: sidecar was corrupted/unsupported, moved to"
+                   << quarantine;
+    }
+    else
+    {
+        qWarning() << "SyncSidecar: sidecar is corrupted and cannot be moved to"
+                   << quarantine << "- journal left in place";
+        return;
+    }
+
+    qWarning() << "SyncSidecar: sync journal (incl. tombstones) is lost, "
+                  "deleted items may come back from peers until re-deleted";
+
+    self.load(xmlFileName); // файла больше нет — пустое состояние, не ошибка
+}
+
+
+void SyncSidecar::shutdown(void)
+{    SYNC_TRACE();
+
+    delete g_instance;
+    g_instance=nullptr;
+}
+
+
+void SyncSidecar::beginBulk(void)
+{
+    s_bulkDepth++;
+}
+
+
+void SyncSidecar::endBulk(void)
+{
+    if(s_bulkDepth>0 && --s_bulkDepth==0 && g_instance!=nullptr)
+        g_instance->save();
+}
+
+
+void SyncSidecar::touchNote(const QString &id, const QByteArray &contentBytes)
+{    SYNC_TRACE();
+
+    if(g_instance==nullptr || !g_instance->isLoaded())
+        return;
+
+    const QString hash=QString::fromLatin1(
+        QCryptographicHash::hash(contentBytes,
+                                 QCryptographicHash::Sha256).toHex());
+
+    g_instance->setEntry(id, QDateTime::currentMSecsSinceEpoch(),
+                         hash, QStringLiteral("note"));
+    g_instance->save();
+}
+
+
+void SyncSidecar::touchFields(const QString &id)
+{    SYNC_TRACE();
+
+    if(g_instance==nullptr || !g_instance->isLoaded() || id.isEmpty())
+        return;
+
+    Entry old=g_instance->entry(id);
+
+    g_instance->setEntry(id, QDateTime::currentMSecsSinceEpoch(),
+                         old.hash, QStringLiteral("note"));
+    g_instance->save();
+}
+
+
+void SyncSidecar::forgetNote(const QString &id)
+{    SYNC_TRACE();
+
+    if(g_instance==nullptr || !g_instance->isLoaded() || id.isEmpty())
+        return;
+
+    g_instance->forget(id, QDateTime::currentMSecsSinceEpoch());
+    g_instance->save();
+}
+
+
+void SyncSidecar::adopt(const QString &id, qint64 mtime,
+                        const QString &hash, const QString &kind)
+{    SYNC_TRACE();
+
+    if(g_instance==nullptr || !g_instance->isLoaded() || id.isEmpty())
+        return;
+
+    g_instance->setEntry(id, mtime, hash, kind);
+    g_instance->save();
+}
+
+
+void SyncSidecar::adoptTombstone(const QString &id, qint64 deletedAt)
+{    SYNC_TRACE_EXTRA(QStringLiteral("id=%1").arg(id));
+
+    if(g_instance==nullptr || !g_instance->isLoaded() || id.isEmpty())
+        return;
+
+    g_instance->forget(id, deletedAt);
+    g_instance->save();
+}
+
+
+void SyncSidecar::reset(void)
+{    SYNC_TRACE();
+
+    if(g_instance==nullptr)
+        return;
+
+    g_instance->m_entries.clear();
+    g_instance->m_tombstones.clear();
+
+    if(g_instance->isLoaded())
+        g_instance->save();
+
+    syncDbg("sidecar: journal reset");
+}
+
+
+void SyncSidecar::clearTombstones(void)
+{
+    if(g_instance==nullptr)
+        return;
+
+    const int count=g_instance->m_tombstones.size();
+    g_instance->m_tombstones.clear();
+
+    if(g_instance->isLoaded())
+        g_instance->save();
+
+    if(count>0)
+        syncDbg("sidecar: "+QString::number(count)
+                +" tombstone(s) cleared (new pairing epoch)");
+}
+
+
+void SyncSidecar::dropEntry(const QString &id)
+{    SYNC_TRACE();
+
+    if(g_instance==nullptr || !g_instance->isLoaded() || id.isEmpty())
+        return;
+
+    // Запись уходит без своего tombstone'а: она покрыта tombstone'ом
+    // удалённой ветки. Если оставить её надгробие (его успел создать
+    // deleteRecord), оно уедет пиру как отдельное удаление — на 50k
+    // записей это десятки тысяч мусорных tombstone'ов и O(n^2) в
+    // подсчёте ущерба. Чистим заодно.
+    g_instance->m_entries.remove(id);
+    g_instance->m_tombstones.remove(id);
+    g_instance->save();
+}
+
+
+QString SyncSidecar::hashBranchFields(const QMap<QString, QString> &fields,
+                                        const QString &parentId)
+{    SYNC_TRACE();
+
+    QByteArray canonical;
+
+    for(auto it=fields.constBegin(); it!=fields.constEnd(); ++it)
+    {
+        QString value=it.value();
+
+        // Канонический crypt: "" вместо "0" старых баз (семантика одна).
+        // Нормализация в одной точке — хеш, поэтому старые базы
+        // сходятся без переписывания данных
+        if(it.key()==QStringLiteral("crypt")
+           && value==QStringLiteral("0"))
+            value.clear();
+
+        // Пустые значения не хешируем вообще: реальное приложение часть
+        // атрибутов не пишет (нет ctime/icon = пустой ctime/icon),
+        // а round-trip через JSON/apply их то роняет, то возвращает.
+        // Без этого хеш вечно расходится на пустом месте, и каждая
+        // такая ветка висит в конфликтах. Непустое <-> пустое —
+        // по-прежнему разница (иконку сняли — видно)
+        if(value.isEmpty())
+            continue;
+
+        canonical+=it.key().toUtf8();
+        canonical+='=';
+        canonical+=value.toUtf8();
+        canonical+='\n';
+    }
+
+    canonical+="parent=";
+    canonical+=parentId.toUtf8();
+    canonical+='\n';
+
+    return QString::fromLatin1(
+        QCryptographicHash::hash(canonical,
+                                 QCryptographicHash::Sha256).toHex());
+}
+
+
+void SyncSidecar::touchBranch(const QString &id,
+                              const QMap<QString, QString> &fields,
+                              const QString &parentId)
+{    SYNC_TRACE();
+
+    if(g_instance==nullptr || !g_instance->isLoaded() || id.isEmpty())
+        return;
+
+    g_instance->setEntry(id, QDateTime::currentMSecsSinceEpoch(),
+                         hashBranchFields(fields, parentId),
+                         QStringLiteral("branch"));
+    g_instance->save();
+}
+
+
+void SyncSidecar::forgetBranch(const QString &id)
+{    SYNC_TRACE();
+
+    if(g_instance==nullptr || !g_instance->isLoaded() || id.isEmpty())
+        return;
+
+    g_instance->forget(id, QDateTime::currentMSecsSinceEpoch());
+    g_instance->save();
+}
+
+
+QString SyncSidecar::sidecarPathForXml(const QString &xmlFileName)
+{
+    // Тот же каталог, фиксированное имя. Подкаталоги баз не поддерживаются:
+    // mytetra.xml всегда один на базу
+    return QFileInfo(xmlFileName).absolutePath()+
+           QStringLiteral("/mytetra.sync");
+}
+
+
+bool SyncSidecar::load(const QString &xmlFileName)
+{    SYNC_TRACE();
+
+    m_xmlFileName=xmlFileName;
+    m_sidecarPath=sidecarPathForXml(xmlFileName);
+    m_entries.clear();
+    m_tombstones.clear();
+    m_loaded=false;
+
+    QFile file(m_sidecarPath);
+
+    if(!file.exists())
+    {
+        // Пропавший основной файл, но есть резервная копия (например,
+        // оборвалось сохранение) — поднимаем её
+        const QString backup=m_sidecarPath+QStringLiteral(".bak");
+
+        if(QFile::exists(backup))
+        {
+            if(QFile::copy(backup, m_sidecarPath))
+                qWarning() << "SyncSidecar: restored missing journal from"
+                           << backup;
+            file.setFileName(m_sidecarPath);
+        }
+
+        if(!file.exists())
+        {
+            // Сайдкара нет — первое знакомство движка с базой.
+            // Не ошибка: состояние строится с нуля при сейвах
+            m_loaded=true;
+            return true;
+        }
+    }
+
+    if(!file.open(QIODevice::ReadOnly | QIODevice::Text))
+        return false;
+
+    QJsonParseError parseError;
+    const QJsonDocument doc=QJsonDocument::fromJson(file.readAll(),
+                                                    &parseError);
+    file.close();
+
+    if(parseError.error!=QJsonParseError::NoError || !doc.isObject())
+        return false;
+
+    const QJsonObject root=doc.object();
+
+    if(root.value(QStringLiteral("version")).toInt(0)!=1)
+        return false;
+
+    const QJsonObject entries=root.value(QStringLiteral("entries")).toObject();
+
+    for(auto it=entries.constBegin(); it!=entries.constEnd(); ++it)
+    {
+        const QJsonObject e=it.value().toObject();
+        Entry entry;
+        entry.mtime=e.value(QStringLiteral("mtime")).toVariant().toLongLong();
+        entry.hash=e.value(QStringLiteral("hash")).toString();
+        entry.kind=e.value(QStringLiteral("kind")).toString();
+        entry.treeHash=e.value(QStringLiteral("treeHash")).toString();
+        m_entries.insert(it.key(), entry);
+    }
+
+    const QJsonObject tombs=root.value(QStringLiteral("tombstones")).toObject();
+
+    for(auto it=tombs.constBegin(); it!=tombs.constEnd(); ++it)
+        m_tombstones.insert(it.key(), it.value().toVariant().toLongLong());
+
+    m_loaded=true;
+    syncDbg("sidecar loaded: "+QString::number(m_entries.size())
+            +" entries, "+QString::number(m_tombstones.size())+" tombstones");
+    return true;
+}
+
+
+bool SyncSidecar::save(void) const
+{    SYNC_TRACE();
+
+    if(s_bulkDepth>0)
+        return true; // сейв отложен до endBulk (массовая операция)
+
+    if(!m_loaded || m_sidecarPath.isEmpty())
+        return false;
+
+    // Резервная копия прошлого валидного журнала: QSaveFile спасает от
+    // обрезанной записи, но не от логической порчи/случайного удаления
+    {
+        const QString backup=m_sidecarPath+QStringLiteral(".bak");
+
+        if(QFile::exists(m_sidecarPath))
+        {
+            QFile::remove(backup);
+
+            if(!QFile::copy(m_sidecarPath, backup))
+                qWarning() << "SyncSidecar: cannot backup" << m_sidecarPath;
+        }
+    }
+
+    QJsonObject entries;
+
+    for(auto it=m_entries.constBegin(); it!=m_entries.constEnd(); ++it)
+    {
+        QJsonObject e;
+        e[QStringLiteral("mtime")]=it.value().mtime;
+        e[QStringLiteral("hash")]=it.value().hash;
+        e[QStringLiteral("kind")]=it.value().kind;
+
+        if(!it.value().treeHash.isEmpty())
+            e[QStringLiteral("treeHash")]=it.value().treeHash;
+
+        entries.insert(it.key(), e);
+    }
+
+    QJsonObject tombs;
+
+    for(auto it=m_tombstones.constBegin(); it!=m_tombstones.constEnd(); ++it)
+        tombs.insert(it.key(), it.value());
+
+    QJsonObject root;
+    root[QStringLiteral("version")]=1;
+    root[QStringLiteral("entries")]=entries;
+    root[QStringLiteral("tombstones")]=tombs;
+
+    // Атомарно (QSaveFile): обрыв посреди записи раньше оставлял
+    // обрезанный JSON, load() его не брал и журнал терялся целиком
+    QSaveFile file(m_sidecarPath);
+
+    if(!file.open(QIODevice::WriteOnly | QIODevice::Text))
+    {
+        qWarning() << "SyncSidecar: cannot write" << m_sidecarPath;
+        return false;
+    }
+
+    const QByteArray payload=QJsonDocument(root).toJson(QJsonDocument::Compact);
+    const qint64 written=file.write(payload);
+
+    if(written!=payload.size())
+    {
+        qWarning() << "SyncSidecar: short write" << written << "of"
+                   << payload.size() << "bytes for" << m_sidecarPath;
+        file.cancelWriting();
+        syncDbg("sidecar: SAVE FAILED (short write) "+m_sidecarPath);
+        return false;
+    }
+
+    if(!file.commit())
+    {
+        qWarning() << "SyncSidecar: commit failed for" << m_sidecarPath;
+        syncDbg("sidecar: SAVE FAILED "+m_sidecarPath);
+        return false;
+    }
+
+    return true;
+}
+
+
+bool SyncSidecar::isLoaded(void) const
+{
+    return m_loaded;
+}
+
+
+QString SyncSidecar::xmlFileName(void) const
+{
+    return m_xmlFileName;
+}
+
+
+void SyncSidecar::setEntry(const QString &id, qint64 mtime,
+                           const QString &hash, const QString &kind,
+                           const QString &treeHash)
+{
+    if(id.isEmpty())
+        return;
+
+    Entry e;
+    e.mtime=mtime;
+    e.hash=hash;
+    e.kind=kind;
+    e.treeHash=treeHash;
+    m_entries.insert(id, e);
+    m_tombstones.remove(id);
+}
+
+
+bool SyncSidecar::hasEntry(const QString &id) const
+{
+    return m_entries.contains(id);
+}
+
+
+SyncSidecar::Entry SyncSidecar::entry(const QString &id) const
+{
+    return m_entries.value(id);
+}
+
+
+QMap<QString, SyncSidecar::Entry> SyncSidecar::allEntries(void) const
+{
+    return m_entries;
+}
+
+
+void SyncSidecar::forget(const QString &id, qint64 deletedAt)
+{    SYNC_TRACE();
+
+    m_entries.remove(id);
+
+    if(!id.isEmpty())
+        m_tombstones.insert(id, deletedAt);
+}
+
+
+QMap<QString, qint64> SyncSidecar::tombstones(void) const
+{
+    return m_tombstones;
+}
+
+
+void SyncSidecar::clearTombstone(const QString &id)
+{
+    m_tombstones.remove(id);
+}

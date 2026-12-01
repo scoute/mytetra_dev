@@ -1262,7 +1262,8 @@ void KnowTreeModel::addNewSiblingBranch(const QModelIndex &index, QMap<QString, 
 }
 
 // Добавление новой подветки к Item элементу
-void KnowTreeModel::addNewBranch(TreeItem *parent, QMap<QString, QString> branchFields)
+void KnowTreeModel::addNewBranch(TreeItem *parent, QMap<QString, QString> branchFields,
+                                bool skipAutoEncrypt)
 {
   // Прикрепляется пустой подузел в конец списка подчиненных элементов
   parent->addChildrenEmpty();
@@ -1295,7 +1296,8 @@ void KnowTreeModel::addNewBranch(TreeItem *parent, QMap<QString, QString> branch
   newBranch->recordtableGetTableData()->init(newBranch, QDomElement());
 
   // Определяется, является ли родительская ветка зашифрованной
-  if(parent->getField("crypt")=="1")
+  // skipAutoEncrypt: синк кладёт готовый шифртекст как есть (см. выше)
+  if(!skipAutoEncrypt && parent->getField("crypt")=="1")
   {
     // Новая ветка превращается в зашифрованную
     newBranch->switchToEncrypt();

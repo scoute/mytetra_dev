@@ -4,6 +4,7 @@
 #include <QHostInfo>
 #include <QJsonArray>
 #include <QNetworkInterface>
+#include <QStringList>
 
 #include "main.h"
 #include "SyncHandshake.h"
@@ -92,17 +93,20 @@ static QString syncAppVersion(void)
 
 
 // Белый список линеек, говорящих на одном протоколе sync/1.
-// Своя версия — всегда (иначе каждый бамп ронял бы синк внутри линейки),
-// плюс известные чужие: classic 1.44, heavy до переименования маркера.
-// Набор полей и хеши зафиксированы; минорные display-фичи (favor,
-// expanded) в хеши не входят. Несовместимость отображения ловит
-// маркер render, а не номер линейки (feat/618-619)
+// Своя версия — всегда (иначе каждый бамп ронял бы синк внутри линейки).
+// Чужие линейки: мажор 1, минор >= 44. Набор полей и хеши зафиксированы;
+// минорные display-фичи (favor, expanded) в хеши не входят.
+// Несовместимость отображения ловит маркер render, а не номер линейки
+// (feat/618, fix/621; то же правило портировано в classic как fix/620)
 static bool isKnownSyncApp(const QString &app)
 {
     if(app==syncAppVersion())
         return true;
 
-    return app==QStringLiteral("1.44") || app==QStringLiteral("1.241");
+    const QStringList parts=app.split(QLatin1Char('.'));
+
+    return parts.size()==2 && parts.at(0)==QStringLiteral("1")
+        && parts.at(1).toInt()>=44;
 }
 
 

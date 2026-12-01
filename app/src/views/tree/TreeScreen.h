@@ -41,6 +41,10 @@ public:
  void saveKnowTree(void);
  bool reloadKnowTree(void);
 
+ // Отцепка таблицы записей перед сносом дерева (fix/622):
+ // RecordTableData живет внутри TreeItem, после reload указатель висячий
+ void detachRecordTableBeforeTreeReload(void);
+
  void updateSelectedBranch(void);
 
  int getFirstSelectedItemIndex(void);

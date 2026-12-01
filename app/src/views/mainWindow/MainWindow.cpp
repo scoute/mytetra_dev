@@ -1767,6 +1767,13 @@ void MainWindow::reloadLoadStage(bool isLongTimeReload)
         // Чтобы при дальнейшей работе небыло сегфолтов, так как индексы изменились,
         // нужно восстановить положение пользователя в дереве знаний
         restoreTreePosition();
+
+        // Выбор ветки ставит таблицу записей асинхронно (singleShot
+        // в processKnowtreeClicked): без прокачки restoreRecordTablePosition
+        // работал бы еще со старой отцепленной таблицей и терял бы выбор.
+        // Тот же прием уже используется в setTreeAndRecordtablePositions
+        QCoreApplication::processEvents();
+
         restoreRecordTablePosition();
         restoreEditorCursorPosition();
         restoreEditorScrollBarPosition();

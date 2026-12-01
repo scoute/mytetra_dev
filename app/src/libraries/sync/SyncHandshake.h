@@ -40,6 +40,10 @@ struct SyncHelloResult
     QString warning;     // непусто при ok: сервер что-то простил (re-pair)
 };
 
+// Render-фичи стороны (токены см. SyncHandshake.cpp, feat/618).
+// Нужен сессии для пометок preview (feat/619)
+QStringList syncRenderFeatures(void);
+
 class SyncHandshake
 {
 public:

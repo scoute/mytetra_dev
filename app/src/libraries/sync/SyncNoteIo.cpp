@@ -708,6 +708,15 @@ QString applyNote(KnowTreeModel *model, const QString &tetradir,
     const qint64 remoteMtime=request.value(QStringLiteral("mtime")).toVariant().toLongLong();
     const QString remoteHash=request.value(QStringLiteral("hash")).toString();
 
+    // Render-фичи приславшей стороны (feat/619): журнал хранит их,
+    // чтобы следующие манифесты предупреждали пиры без этих фич.
+    // У веток фич нет — только у заметок
+    QStringList remoteFeatures;
+
+    for(const QJsonValue &v : request.value(QStringLiteral("features")).toArray())
+        if(v.isString() && !v.toString().isEmpty())
+            remoteFeatures << v.toString();
+
     // После переезда запись уже в новой таблице: позиция пересчитывается
     const int finalPos=needMove ? table->getPosById(id) : pos;
 
@@ -773,7 +782,7 @@ QString applyNote(KnowTreeModel *model, const QString &tetradir,
             }
 
             SyncSidecar::adopt(id, remoteMtime, remoteHash,
-                               QStringLiteral("note"));
+                               QStringLiteral("note"), remoteFeatures);
         }
     }
     else
@@ -819,7 +828,7 @@ QString applyNote(KnowTreeModel *model, const QString &tetradir,
         table->appendSyncedRecord(record);
 
         SyncSidecar::adopt(id, remoteMtime, remoteHash,
-                           QStringLiteral("note"));
+                           QStringLiteral("note"), remoteFeatures);
     }
 
     syncDbg("apply note "+id+" branch="+branchId

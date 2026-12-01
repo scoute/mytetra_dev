@@ -20,6 +20,7 @@
 #include "libraries/crypt/CryptService.h"
 #include "libraries/helpers/DiskHelper.h"
 #include "libraries/ActionLogger.h"
+#include "libraries/sync/SyncSidecar.h"
 
 #include "libraries/wyedit/Editor.h"
 #include "libraries/ChangeHistory.h"
@@ -183,6 +184,11 @@ void RecordTableData::editorSaveCallback(QObject *editor,
 
         if(!wfile.commit())
             criticalError("RecordTableData::editor_save_callback() : Cant commit text file "+fileName);
+
+        // Синк-сайдкар: mtime, хеш и render-фичи сохраненного
+        // (UTF-8 как на диске; feat/619: правки текста детектятся синком)
+        SyncSidecar::touchNote(currEditor->getMiscField("id"),
+                               saveText.toUtf8());
     }
     else
     {
@@ -203,6 +209,10 @@ void RecordTableData::editorSaveCallback(QObject *editor,
 
         if(!wfile.commit())
             criticalError("RecordTableData::editor_save_callback() : Cant commit binary file "+fileName);
+
+        // Синк-сайдкар: хеш шифртекста (внутрь не лезем, пароль не нужен;
+        // фичи шифрованного контента неизвестны — честно пусто)
+        SyncSidecar::touchNote(currEditor->getMiscField("id"), encryptData);
     }
 
     // Вызывается сохранение картинок

@@ -2,7 +2,7 @@
 #define SYNCSIDECAR_H
 
 #include <QMap>
-#include <QString>
+#include <QStringList>
 
 // Сайдкар синхронизации (mytetra.sync рядом с mytetra.xml, JSON).
 // Свое состояние движка, стоковый xintrea файл не знает и игнорирует.
@@ -21,6 +21,8 @@ public:
         QString hash;
         QString kind; // "note" или "branch"
         QString treeHash; // note nodeHash / branch subtreeHash; пусто — пересчитать
+        QStringList features; // render-фичи контента заметки (secret/headings/
+                              // voice/audio); пусто = базовый набор или неизвестно
     };
 
     // Путь сайдкара для данного mytetra.xml (тот же каталог, имя mytetra.sync)
@@ -38,7 +40,8 @@ public:
 
     // Записи
     void setEntry(const QString &id, qint64 mtime, const QString &hash,
-                  const QString &kind, const QString &treeHash=QString());
+                  const QString &kind, const QString &treeHash=QString(),
+                  const QStringList &features=QStringList());
     bool hasEntry(const QString &id) const;
     Entry entry(const QString &id) const;
     QMap<QString, Entry> allEntries(void) const;
@@ -81,9 +84,17 @@ public:
     };
 
     // Принять чужое состояние как свое (при apply пуша): mtime/hash
-    // ставятся присланные, а не "сейчас". Пишет сразу
+    // ставятся присланные, а не "сейчас". features — из чужого манифеста
+    // (иначе принятая заметка с секретами молчала бы о них). Пишет сразу
     static void adopt(const QString &id, qint64 mtime,
-                      const QString &hash, const QString &kind);
+                      const QString &hash, const QString &kind,
+                      const QStringList &features=QStringList());
+
+    // Детект render-фич контента заметки (порт и для мобилки, см. 619):
+    // secret — якорь href="secret", headings — теги <h1>-<h6>,
+    // voice+audio — схема voicenote://. Шифртекст маркеров не содержит.
+    // Пусто = базовый набор (plain/table/math/ref/image)
+    static QStringList noteContentFeatures(const QString &html);
 
     // Принять чужой tombstone: запись стирается, время — удаленное.
     // Пишет сразу

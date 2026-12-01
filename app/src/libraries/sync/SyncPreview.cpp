@@ -197,19 +197,47 @@ bool Preview::needsAttention(void) const
     {
         if(item.category==Category::Create && item.isBranch && !item.fromLocal)
             return true;
+
+        // Render-фичи, которых нет у принимающей стороны: молча
+        // применять нельзя — принимающая сторона покажет degraded
+        // и может повредить контент правкой. Показываем диалог (feat/619)
+        if(!item.missingRender.isEmpty())
+            return true;
     }
 
     return false;
 }
 
 
+/** Фичи заметки, которых нет у принимающей стороны.
+ *  Пустой receiverRender = базовый набор (старый пир без маркера):
+ *  любая фича — уже предупреждение. Дубли давятся. */
+QStringList missingRenderFor(const QStringList &noteFeatures,
+                             const QStringList &receiverRender)
+{
+    QStringList out;
+
+    for(const QString &f : noteFeatures)
+    {
+        if(f.isEmpty() || receiverRender.contains(f) || out.contains(f))
+            continue;
+
+        out << f;
+    }
+
+    return out;
+}
+
+
 Preview classify(const SyncPlan &plan,
                  const SyncManifest &local,
-                 const SyncManifest &remote)
+                 const SyncManifest &remote,
+                 const QStringList &peerRender,
+                 const QStringList &ownRender)
 {
     Preview preview;
 
-    // Наши изменения, едущие наружу
+    // Наши изменения, едущие наружу: принимающая сторона — пир
     for(const QString &id : plan.uploadNotes)
     {
         Category category;
@@ -225,6 +253,9 @@ Preview classify(const SyncPlan &plan,
         preview.items.append(
             makeItem(local, remote, id, category, false, true,
                      anyNoteName(local, remote, id)));
+
+        preview.items.last().missingRender=
+            missingRenderFor(local.notes.value(id).features, peerRender);
     }
 
     for(const QString &id : plan.uploadBranches)
@@ -253,6 +284,9 @@ Preview classify(const SyncPlan &plan,
         preview.items.append(
             makeItem(local, remote, id, category, false, false,
                      anyNoteName(local, remote, id)));
+
+        preview.items.last().missingRender=
+            missingRenderFor(remote.notes.value(id).features, ownRender);
     }
 
     for(const QString &id : plan.downloadBranches)

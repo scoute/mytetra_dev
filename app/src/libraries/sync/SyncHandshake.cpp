@@ -92,19 +92,30 @@ static QString syncAppVersion(void)
 
 
 // Белый список линеек, говорящих на одном протоколе sync/1.
+// Своя версия — всегда (иначе каждый бамп ронял бы синк внутри линейки),
+// плюс известные чужие: classic 1.44, heavy до переименования маркера.
 // Набор полей и хеши зафиксированы; минорные display-фичи (favor,
 // expanded) в хеши не входят. Несовместимость отображения ловит
-// маркер render, а не номер линейки (feat/618)
+// маркер render, а не номер линейки (feat/618-619)
 static bool isKnownSyncApp(const QString &app)
 {
+    if(app==syncAppVersion())
+        return true;
+
     return app==QStringLiteral("1.44") || app==QStringLiteral("1.241");
 }
 
 
-// Белый список форматов базы на проводе: 1.2 читают все,
-// 1.3 — только штамп + необязательный favor-атрибут (feat/618: пишем 1.2)
+// Белый список форматов базы на проводе: свой — всегда (иначе бамп
+// формата ронял бы синк), плюс 1.2 (читают все) и 1.3 (только штамп +
+// необязательный favor-атрибут; feat/618: пишем 1.2)
+static QString syncFormatVersion(void);
+
 static bool isKnownSyncFormat(const QString &format)
 {
+    if(format==syncFormatVersion())
+        return true;
+
     return format==QStringLiteral("1.2") || format==QStringLiteral("1.3");
 }
 
@@ -118,7 +129,7 @@ static bool isKnownSyncFormat(const QString &format)
 //   voice    — голосовые пузыри
 //   audio    — инлайн-аудио
 // Пиры без маркера (classic 1.44) = только базовый набор
-static QStringList syncRenderFeatures(void)
+QStringList syncRenderFeatures(void)
 {
     return QStringList() << QStringLiteral("secret")
                          << QStringLiteral("headings")

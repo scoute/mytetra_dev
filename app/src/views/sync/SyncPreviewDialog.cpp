@@ -113,6 +113,22 @@ static QString plannedOutcome(const Item &item)
     return QString();
 }
 
+// Человеческое имя render-фичи для тултипа ⚠ (токены см.
+// SyncHandshake::syncRenderFeatures, feat/619)
+static QString renderFeatureName(const QString &token)
+{
+    if(token==QStringLiteral("secret"))
+        return QObject::tr("секреты");
+    if(token==QStringLiteral("headings"))
+        return QObject::tr("заголовки");
+    if(token==QStringLiteral("voice"))
+        return QObject::tr("голосовые заметки");
+    if(token==QStringLiteral("audio"))
+        return QObject::tr("аудио");
+
+    return token;
+}
+
 static QString takeServerSub(const Item &item, Danger danger)
 {
     switch(item.category)
@@ -904,7 +920,24 @@ void SyncPreviewDialog::refreshRowText(QTreeWidgetItem *row)
     row->setData(0, NameTextRole,
                  item.name.isEmpty() ? tr("(без имени)") : item.name);
     row->setData(0, HasCheckRole, decided);
-    row->setData(0, HasWarnRole, m_dangers.contains(item.id));
+    row->setData(0, HasWarnRole,
+                 m_dangers.contains(item.id) || !item.missingRender.isEmpty());
+
+    // Тултип render-предупреждения: какие фичи не переживут round-trip
+    // у принимающей стороны. Danger-тултипов у строк нет (опасность видна
+    // по ⚠ и тексту действия), render — объясняем явно (feat/619)
+    if(!item.missingRender.isEmpty())
+    {
+        QStringList labels;
+
+        for(const QString &f : item.missingRender)
+            labels << renderFeatureName(f);
+
+        row->setToolTip(0, tr("На принимающей стороне это покажется "
+                              "упрощённо (%1) — правка там может повредить "
+                              "содержимое. Проверьте diff перед применением.")
+                           .arg(labels.join(QStringLiteral(", "))));
+    }
     row->setData(0, PillColorRole, QColor(categoryColor(item.category)));
     row->setData(0, DimmedRole, false);
     row->setData(0, BranchRole, item.isBranch);

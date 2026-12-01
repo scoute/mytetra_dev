@@ -6,6 +6,7 @@
 #include "AttachTableModel.h"
 #include "models/recordTable/Record.h"
 #include "libraries/helpers/DebugHelper.h"
+#include "libraries/sync/SyncSidecar.h"
 
 
 AttachTableData::AttachTableData(Record *iRecord)
@@ -178,6 +179,10 @@ void AttachTableData::addAttach(Attach attach)
 
   if(relatedAttachTableModel!=NULL)
     relatedAttachTableModel->setData(QModelIndex(), QVariant(), ATTACHTABLE_COMMAND_END_RESET_MODEL);
+
+  // Синк-сайдкар: набор файлов записи поменялся (feat/619, порт v1-sync)
+  if(record!=nullptr)
+    SyncSidecar::touchFields(record->getNaturalFieldSource(QStringLiteral("id")));
 }
 
 
@@ -193,6 +198,10 @@ void AttachTableData::modifyAttach(QString id, Attach iAttach)
   iAttach.setParentTable(this);
 
   attachTable[row]=iAttach;
+
+  // Синк-сайдкар: набор файлов записи поменялся (feat/619, порт v1-sync)
+  if(record!=nullptr)
+    SyncSidecar::touchFields(record->getNaturalFieldSource(QStringLiteral("id")));
 }
 
 
@@ -264,6 +273,11 @@ void AttachTableData::deleteAttach(QString id)
   if(relatedAttachTableModel==NULL)
   {
     attachTable.removeAt(row); // Просто удаляется запись в данных
+
+    // Синк-сайдкар: набор файлов записи поменялся (feat/619, порт v1-sync)
+    if(record!=nullptr)
+      SyncSidecar::touchFields(record->getNaturalFieldSource(QStringLiteral("id")));
+
     return;
   }
   else
@@ -274,6 +288,10 @@ void AttachTableData::deleteAttach(QString id)
     attachTable.removeAt(row); // Удаляется запись в данных
     relatedAttachTableModel->setData(QModelIndex(), QVariant(), ATTACHTABLE_COMMAND_END_REMOVE_ROW);
   }
+
+  // Синк-сайдкар: набор файлов записи поменялся (feat/619, порт v1-sync)
+  if(record!=nullptr)
+    SyncSidecar::touchFields(record->getNaturalFieldSource(QStringLiteral("id")));
 }
 
 

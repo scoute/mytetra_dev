@@ -3,6 +3,7 @@
 #include <QDir>
 #include <QDateTime>
 #include <QCryptographicHash>
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QSaveFile>
@@ -126,9 +127,40 @@ void SyncSidecar::touchNote(const QString &id, const QByteArray &contentBytes)
         QCryptographicHash::hash(contentBytes,
                                  QCryptographicHash::Sha256).toHex());
 
+    // Фичи считаются из того же контента (шифртекст маркеров не имеет —
+    // там честно выйдет пусто). Отдельного чтения файла не нужно:
+    // байты уже в руках у вызывающего сейва
     g_instance->setEntry(id, QDateTime::currentMSecsSinceEpoch(),
-                         hash, QStringLiteral("note"));
+                         hash, QStringLiteral("note"), QString(),
+                         noteContentFeatures(QString::fromUtf8(contentBytes)));
     g_instance->save();
+}
+
+
+QStringList SyncSidecar::noteContentFeatures(const QString &html)
+{
+    // Маркеры — те же, что понимает редактор (см. feat/618):
+    // якорь секретов, заголовки h1-h6, пузыри voicenote://
+    // (голос и аудио делят рендер). Шифртекст их не содержит.
+    // Проверка по lower-кейсу низа — toHtml пишет теги строчными
+    QStringList out;
+
+    if(html.contains(QStringLiteral("href=\"secret\""))
+       || html.contains(QStringLiteral("href='secret'")))
+        out << QStringLiteral("secret");
+
+    for(int level=1; level<=6; ++level)
+        if(html.contains(QStringLiteral("<h%1").arg(level))
+           || html.contains(QStringLiteral("<H%1").arg(level)))
+        {
+            out << QStringLiteral("headings");
+            break;
+        }
+
+    if(html.contains(QStringLiteral("voicenote://")))
+        out << QStringLiteral("voice") << QStringLiteral("audio");
+
+    return out;
 }
 
 
@@ -158,13 +190,14 @@ void SyncSidecar::forgetNote(const QString &id)
 
 
 void SyncSidecar::adopt(const QString &id, qint64 mtime,
-                        const QString &hash, const QString &kind)
+                        const QString &hash, const QString &kind,
+                        const QStringList &features)
 {    SYNC_TRACE();
 
     if(g_instance==nullptr || !g_instance->isLoaded() || id.isEmpty())
         return;
 
-    g_instance->setEntry(id, mtime, hash, kind);
+    g_instance->setEntry(id, mtime, hash, kind, QString(), features);
     g_instance->save();
 }
 
@@ -367,6 +400,12 @@ bool SyncSidecar::load(const QString &xmlFileName)
         entry.hash=e.value(QStringLiteral("hash")).toString();
         entry.kind=e.value(QStringLiteral("kind")).toString();
         entry.treeHash=e.value(QStringLiteral("treeHash")).toString();
+
+        // features может не быть (старый журнал): пусто = базовый набор
+        for(const QJsonValue &v : e.value(QStringLiteral("features")).toArray())
+            if(v.isString() && !v.toString().isEmpty())
+                entry.features << v.toString();
+
         m_entries.insert(it.key(), entry);
     }
 
@@ -416,6 +455,9 @@ bool SyncSidecar::save(void) const
 
         if(!it.value().treeHash.isEmpty())
             e[QStringLiteral("treeHash")]=it.value().treeHash;
+
+        if(!it.value().features.isEmpty())
+            e[QStringLiteral("features")]=QJsonArray::fromStringList(it.value().features);
 
         entries.insert(it.key(), e);
     }
@@ -477,7 +519,8 @@ QString SyncSidecar::xmlFileName(void) const
 
 void SyncSidecar::setEntry(const QString &id, qint64 mtime,
                            const QString &hash, const QString &kind,
-                           const QString &treeHash)
+                           const QString &treeHash,
+                           const QStringList &features)
 {
     if(id.isEmpty())
         return;
@@ -487,6 +530,7 @@ void SyncSidecar::setEntry(const QString &id, qint64 mtime,
     e.hash=hash;
     e.kind=kind;
     e.treeHash=treeHash;
+    e.features=features;
     m_entries.insert(id, e);
     m_tombstones.remove(id);
 }

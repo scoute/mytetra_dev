@@ -7849,6 +7849,26 @@ Please report about this problem to the developers.</source>
         <source>Settings were imported. Please restart the program.</source>
         <translation>Настройки импортированы. Перезапустите программу.</translation>
     </message>
+    <message>
+        <location filename="../../../src/views/sync/SyncPreviewDialog.cpp" line="121"/>
+        <source>секреты</source>
+        <translation>секреты</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/sync/SyncPreviewDialog.cpp" line="123"/>
+        <source>заголовки</source>
+        <translation>заголовки</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/sync/SyncPreviewDialog.cpp" line="125"/>
+        <source>голосовые заметки</source>
+        <translation>голосовые заметки</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/sync/SyncPreviewDialog.cpp" line="127"/>
+        <source>аудио</source>
+        <translation>аудио</translation>
+    </message>
 </context>
 <context>
     <name>RecordInfoFieldsEditor</name>
@@ -11869,7 +11889,12 @@ Existing devices keep syncing. Any pairing in progress will be cancelled (codes 
         <source>«Применить» — выполнить, «Отмена» — прервать</source>
         <translation>«Применить» — выполнить, «Отмена» — прервать</translation>
     </message>
-    </context>
+        <message>
+        <location filename="../../../src/views/sync/SyncPreviewDialog.cpp" line="936"/>
+        <source>На принимающей стороне это покажется упрощённо (%1) — правка там может повредить содержимое. Проверьте diff перед применением.</source>
+        <translation>На принимающей стороне это покажется упрощённо (%1) — правка там может повредить содержимое. Проверьте diff перед применением.</translation>
+    </message>
+</context>
     <context>
         <name>SyncProgressWindow</name>
 <message>

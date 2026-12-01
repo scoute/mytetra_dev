@@ -106,7 +106,15 @@ void TreeScreen::onKnowtreeClicked(const QModelIndex &index)
     this->knowTreeView->scrollTo(index, QAbstractItemView::EnsureVisible);
 
     // Выполнение остального кода произойдет на следующем цикле событий, когда вид обновится
-    QTimer::singleShot(0, this, [this, index]() {
+    // Поколение фиксируется сейчас: если до срабатывания таймера дерево
+    // пересоздадут (reload после синка), захваченный индекс будет смотреть
+    // в удаленную память и отбросится до разыменования (fix/623)
+    const quint64 clickedGeneration=(knowTreeModel!=nullptr)
+        ? knowTreeModel->treeGeneration() : 0;
+    QTimer::singleShot(0, this, [this, index, clickedGeneration]() {
+        if(knowTreeModel==nullptr
+           || knowTreeModel->treeGeneration()!=clickedGeneration)
+            return; // Дерево пересоздано: индекс протух, обрабатывать нечего
         processKnowtreeClicked(index); // Основная обработка
     });
 }

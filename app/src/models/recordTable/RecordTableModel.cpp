@@ -40,6 +40,12 @@ QVariant RecordTableModel::data(const QModelIndex &index, int role) const
     if(!index.isValid())
         return QVariant();
 
+    // Строка вне таблицы (протухший индекс после пересборки дерева
+    // или рассинхрон proxy без нотификации): пусто вместо падения
+    // в getField (fix/623: краш в paint через QMap::contains)
+    if(index.row()<0 || index.row()>=static_cast<int>(table->size()))
+        return QVariant();
+
     // qDebug() << "RecordTableModel::data(), row:" << index.row() << " column " << index.column();
 
     // Если запрашивается текст строки для отрисовки или для редактирования
@@ -160,6 +166,10 @@ bool RecordTableModel::setData(const QModelIndex &index, const QVariant &value, 
 
     // Если индекс недопустимый
     if(!index.isValid())
+        return false;
+
+    // Строка вне таблицы (протухший индекс): писать некуда (fix/623)
+    if(index.row()<0 || index.row()>=static_cast<int>(table->size()))
         return false;
 
     // Если происходит редактирование

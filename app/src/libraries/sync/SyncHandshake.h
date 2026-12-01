@@ -2,6 +2,7 @@
 #define SYNCHANDSHAKE_H
 
 #include <QString>
+#include <QStringList>
 #include <QJsonObject>
 
 class SyncServer;
@@ -34,6 +35,8 @@ struct SyncHelloResult
     QString remoteDeviceId;   // кто ответил (для фингерпринта и secret'а)
     QString remoteDeviceName;
     QString remoteGroupId;
+    QStringList render;      // render-фичи пира (пусто = базовый набор);
+                             // токены см. syncRenderFeatures (feat/618)
     QString warning;     // непусто при ok: сервер что-то простил (re-pair)
 };
 

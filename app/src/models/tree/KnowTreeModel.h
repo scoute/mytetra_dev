@@ -248,6 +248,11 @@ public:
     // Подверсия базы из последнего checkFormat (0 - не грузили)
     int baseSubVersion(void) const;
 
+    // Максимум читаемой подверсии: пишем CURRENT_FORMAT_SUBVERSION (1.2),
+    // но базы 1.3 (штамп heavy до feat/618) открываем — favor там
+    // обычным атрибутом и ничему не мешает
+    static const int READ_MAX_SUBVERSION=3;
+
     //! Указатель на запись по id. O(1) по индексу + линейный поиск
     //! внутри одной ветки. Нет записи - nullptr (раньше уходил
     //! в criticalError через пустой путь, теперь тихо)

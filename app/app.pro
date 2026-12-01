@@ -429,9 +429,12 @@ HEADERS+=\
     src/libraries/sync/SyncHttp.h \
     src/libraries/sync/SyncSession.h \
     src/libraries/sync/SyncClient.h \
-    src/libraries/sync/SyncDebug.h
-    # views/sync/* скопированы в дерево, но в сборку включаются
-    # следующим юнитом (feat/615: интеграция MainWindow)
+    src/libraries/sync/SyncDebug.h \
+    src/views/sync/SyncPreviewDialog.h \
+    src/views/sync/SyncProgressWindow.h \
+    src/views/sync/SyncMeld.h \
+    src/views/sync/SyncDevicesDialog.h \
+    src/views/sync/SyncPairDialogs.h
 
 SOURCES = src/main.cpp \
     src/controllers/databasesManagement/DatabasesManagementController.cpp \
@@ -720,8 +723,13 @@ SOURCES+=\
     src/libraries/sync/SyncHttp.cpp \
     src/libraries/sync/SyncCounts.cpp \
     src/libraries/sync/SyncScope.cpp \
-    src/libraries/sync/SyncSession.cpp
-    # views/sync/*.cpp - следующим юнитом (feat/615), см. выше
+    src/libraries/sync/SyncSession.cpp \
+    src/views/mainWindow/MainWindowSync.cpp \
+    src/views/sync/SyncPreviewDialog.cpp \
+    src/views/sync/SyncProgressWindow.cpp \
+    src/views/sync/SyncMeld.cpp \
+    src/views/sync/SyncDevicesDialog.cpp \
+    src/views/sync/SyncPairDialogs.cpp
 
 # Вендоренные статические библиотеки для голосовых заметок:
 # Opus-кодек + Ogg-контейнер. Собираются своими .pro в thirdParty

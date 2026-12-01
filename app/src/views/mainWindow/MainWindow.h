@@ -15,6 +15,8 @@
 
 #include "libraries/Clipper.h"
 #include "views/mcpHistory/McpHistoryDialog.h"
+#include "libraries/sync/SyncSession.h"
+#include "libraries/sync/SyncPreview.h"
 
 
 class QAction;
@@ -110,6 +112,59 @@ public:
     void setTreeAndRecordtablePositions(QStringList treePath, QString recordId);
 
     void synchronization(bool visible=true);
+
+    // --- Wi-Fi sync v2 (порт с develop-v1-sync, feat/615) ---
+    // Занятость нативного синка для фонового таймера (окно устройств
+    // не проходит через runToolbarNativeSync и раньше не выставляло флаг)
+    void setNativeSyncBusy(bool busy);
+
+    // После нативного синка: обновить/закрыть откреплённые окна,
+    // которые держали старые Record (сессия уже сделала reload модели)
+    void finishNativeSyncUi(void);
+
+    // Headless sync-режим определяется флагами запуска, а не состоянием:
+    // в нем нет дисплея, поэтому рестор и сейв UI-позиции пропускаются
+    // (иначе клик по шифроветке = модальный пароль = вечный вис)
+    static bool isSyncHeadlessMode(void);
+
+    // Headless-синк: без диалогов. pin — для первого спаривания.
+    // Возвращает текст отчета, ok=false при ошибке.
+    // Сервер/меню/CLI — следующим юнитом (feat/616)
+    QString runSyncToHeadless(const QString &host,
+                              const QString &pin,
+                              quint16 port,
+                              bool &ok,
+                              QString *errorCode=nullptr,
+                              const QString &scopeRootId=QString(),
+                              const SyncPreview::Decisions *silentDecisions=nullptr,
+                              bool silentPush=true,
+                              bool silentPull=true);
+
+    // Диалог стратегии первого синка (данные есть с обеих сторон):
+    // слить как есть / взять с сервера / заменить серверные / отмена
+    static SyncStrategy askSyncStrategy(QWidget *parent,
+                                        int localItems, int remoteItems);
+
+    // Длинный отчёт синка в окно диалога не влезает: шаги режем
+    // до головы+хвоста, ошибки — первые 50
+    static QString trimSyncReportForDialog(const QString &text);
+
+    // Короткая сводка успешного синка: без шагов протокола и без
+    // внутренних счётчиков манифеста — только что реально произошло
+    static QString syncSuccessSummary(const SyncReport &report,
+                                      const QString &peerName=QString());
+
+    // Окно отчёта с выделяемым текстом и кнопкой «Копировать»
+    static void showSyncReport(QWidget *parent, const QString &title,
+                               const QString &text, bool isError);
+
+    // Окно предпросмотра синка: заполняет decisions, false — отмена.
+    // partial — частичное «Применить» из окна (сессия режет план по id
+    // тем же выполнением, окно при этом не закрывается)
+    bool askSyncPreview(const SyncPreview::Preview &preview,
+                        SyncPreview::Decisions &decisions,
+                        const QString &host, quint16 port,
+                        const SyncSession::PartialSyncer &partial);
 
     void goWalkHistoryPrevious(void);
     void goWalkHistoryNext(void);
@@ -321,6 +376,9 @@ private:
 
     void reloadSaveStage(void);
     void reloadLoadStage(bool isLongTimeReload);
+
+    // Занятость нативного синка (флаг для фонового таймера, feat/615)
+    bool m_nativeSyncBusy=false;
 
 
 

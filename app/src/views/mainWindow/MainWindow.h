@@ -40,6 +40,7 @@ class BacklinksPanel;
 class TagsPanel;
 class WindowSwitcher;
 class CommandRunner;
+class SyncHub;
 class TrayManager;
 class MenuBuilder;
 class McpGuiBridge;
@@ -165,6 +166,28 @@ public:
                         SyncPreview::Decisions &decisions,
                         const QString &host, quint16 port,
                         const SyncSession::PartialSyncer &partial);
+
+    // --- Wi-Fi sync v2: сервер и точка входа (feat/616) ---
+    static const quint16 syncDefaultPort;
+
+    // Кнопка синхронизации в нативном режиме: одна взаимная пара —
+    // синк сразу, несколько — меню выбора устройства, ноль — окно
+    // устройств (там спаривание). interactive=false (таймер) меню
+    // и окна не показывает: неоднозначный выбор молча пропускается
+    void runToolbarNativeSync(bool interactive);
+
+    // Фоновый тик таймера в нативе: молча, только безопасное, по одной
+    // паре за тик (round-robin), не чаще раза в 15 минут
+    void backgroundSyncTick(void);
+
+    // Строка «последний синк» в меню Sync + подсказка в трее
+    void refreshSyncStatusUi(void);
+
+    // Headless-управление сервером. Порт по умолчанию syncDefaultPort
+    bool startSyncServer(quint16 port=syncDefaultPort,
+                         const QString &pairingPin=QString());
+    void stopSyncServer(void);
+    bool isSyncServerRunning(void) const;
 
     void goWalkHistoryPrevious(void);
     void goWalkHistoryNext(void);
@@ -307,6 +330,16 @@ private slots:
     void toolsPreferences(void);
     void onActionLogClicked(void);
 
+    // --- Wi-Fi sync v2: слоты сервера и меню (feat/616) ---
+    void onSyncServerToggle(bool checked);
+    void onSyncPairing(void);
+    void onSyncDevices(void);
+    void onSyncHubDataCommitted(void);
+
+    // Попап входящего запроса на пару: Принять / Отказать / Окно устройств
+    void onSyncPairRequest(const QString &deviceId, const QString &deviceName);
+    void onSyncBlockPairingToggled(bool checked);
+
     // Клик по пункту меню Темы: переключить интерфейс на выбранную тему
     void onThemeMenuTriggered(QAction *action);
 
@@ -406,6 +439,27 @@ private:
 
     TrayManager *trayManager=nullptr;
     MenuBuilder *menuBuilder=nullptr;
+
+    // --- Wi-Fi sync v2: сервер и пункты меню Sync (feat/616) ---
+    // Сами пункты строит MenuBuilder (меню Sync), сюда — указатели
+    // для refreshSyncStatusUi и слотов (берутся из билдера при сборке)
+    QAction *actionSyncMenuSyncServer=nullptr;
+    QAction *actionSyncMenuBlockPairing=nullptr;
+    QAction *actionSyncMenuSyncNow=nullptr;
+    QAction *actionSyncMenuLastRun=nullptr;
+    QAction *actionSyncMenuSyncPairing=nullptr;
+    QAction *actionSyncMenuSyncDevices=nullptr;
+
+    SyncHub *syncHub=nullptr;
+    QString m_syncServerError;
+    QString m_syncHubPin;
+    QString m_syncHubTlsCert;
+
+    // Окно с кодом спаривания уже открыто (защита от дубля попапа)
+    bool syncPairPopupActive=false;
+
+    qint64 m_bgLastTickMs=0;
+    int m_bgNextPeer=0;
 
     // P3: мост MCP-сервер -> живой GUI (модель, пиры, история, баннер).
     // MainWindow держит виджеты/диалог/таймер и рендерит по сигналам

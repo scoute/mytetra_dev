@@ -98,10 +98,11 @@ void TestMenu::desktopBuild(void)
 
     QVERIFY2(builder.menu(M::File)!=nullptr, "File menu must exist");
     QVERIFY2(builder.menu(M::Tools)!=nullptr, "Tools menu must exist");
+    QVERIFY2(builder.menu(M::Sync)!=nullptr, "Sync menu must exist");
     QVERIFY2(builder.menu(M::Themes)!=nullptr, "Themes menu must exist");
     QVERIFY2(builder.menu(M::View)!=nullptr, "View menu must exist");
     QVERIFY2(builder.menu(M::Help)!=nullptr, "Help menu must exist");
-    QCOMPARE(bar.actions().size(), 5);
+    QCOMPARE(bar.actions().size(), 6);
 }
 
 void TestMenu::menuOrder(void)
@@ -115,14 +116,15 @@ void TestMenu::menuOrder(void)
 
     builder.buildAll(&tagsToggle, &histToggle, &backToggle, true);
 
-    // Порядок в баре: File, Tools, View, Themes, Help.
-    // Справка последняя по конвенции, Вид между Tools и Themes
+    // Порядок в баре: File, Tools, Sync, View, Themes, Help.
+    // Справка последняя по конвенции, Вид между Sync и Themes
     const QList<QAction *> top=bar.actions();
     QCOMPARE(top.value(0)->menu(), builder.menu(M::File));
     QCOMPARE(top.value(1)->menu(), builder.menu(M::Tools));
-    QCOMPARE(top.value(2)->menu(), builder.menu(M::View));
-    QCOMPARE(top.value(3)->menu(), builder.menu(M::Themes));
-    QCOMPARE(top.value(4)->menu(), builder.menu(M::Help));
+    QCOMPARE(top.value(2)->menu(), builder.menu(M::Sync));
+    QCOMPARE(top.value(3)->menu(), builder.menu(M::View));
+    QCOMPARE(top.value(4)->menu(), builder.menu(M::Themes));
+    QCOMPARE(top.value(5)->menu(), builder.menu(M::Help));
 }
 
 void TestMenu::actionsDesktop(void)
@@ -147,6 +149,18 @@ void TestMenu::actionsDesktop(void)
     QVERIFY2(builder.action(A::ViewReadOnly)!=nullptr, "readonly must exist");
     QVERIFY2(builder.action(A::ViewSecretColor)!=nullptr, "secret color must exist");
     QVERIFY2(builder.action(A::ViewHeader)->isCheckable(), "view header must be checkable");
+
+    // Wi-Fi sync v2 (feat/616): меню Sync со всеми пунктами
+    QVERIFY2(builder.menu(M::Sync)!=nullptr, "sync menu must exist");
+    QVERIFY2(builder.action(A::SyncNow)!=nullptr, "sync now must exist");
+    QVERIFY2(builder.action(A::SyncLastRun)!=nullptr, "sync last run must exist");
+    QVERIFY2(!builder.action(A::SyncLastRun)->isEnabled(), "last run is display-only");
+    QVERIFY2(builder.action(A::SyncServer)!=nullptr, "sync server must exist");
+    QVERIFY2(builder.action(A::SyncServer)->isCheckable(), "sync server must be checkable");
+    QVERIFY2(builder.action(A::SyncBlockPairing)!=nullptr, "block pairing must exist");
+    QVERIFY2(builder.action(A::SyncBlockPairing)->isCheckable(), "block pairing must be checkable");
+    QVERIFY2(builder.action(A::SyncDevices)!=nullptr, "sync devices must exist");
+    QVERIFY2(builder.action(A::SyncPairing)!=nullptr, "sync pairing info must exist");
 }
 
 void TestMenu::mobileBuild(void)
@@ -175,18 +189,34 @@ void TestMenu::menuSignals(void)
 
     builder.buildAll(&tagsToggle, &histToggle, &backToggle, true);
 
-    // Сигналы вида/темы
+    // Сигналы вида/темы/синка
     bool hdr=false, theme=false, shown=false, conf=false;
+    bool srv=false, blk=false, now=false, dev=false, pair=false;
     connect(&builder, &MenuBuilder::viewHeaderToggled, [&](bool){ hdr=true; });
     connect(&builder, &MenuBuilder::themeChosen, [&](QAction*){ theme=true; });
     connect(&builder, &MenuBuilder::viewMenuShown, [&](){ shown=true; });
     connect(&builder, &MenuBuilder::themeConfigureRequested, [&](){ conf=true; });
+    connect(&builder, &MenuBuilder::syncServerToggled, [&](bool){ srv=true; });
+    connect(&builder, &MenuBuilder::syncBlockPairingToggled, [&](bool){ blk=true; });
+    connect(&builder, &MenuBuilder::syncNowRequested, [&](){ now=true; });
+    connect(&builder, &MenuBuilder::syncDevicesRequested, [&](){ dev=true; });
+    connect(&builder, &MenuBuilder::syncPairingRequested, [&](){ pair=true; });
     builder.action(A::ViewHeader)->toggle();
     QVERIFY2(hdr, "view header signal must fire");
     builder.action(A::ThemeConfigure)->trigger();
     QVERIFY2(conf, "theme configure signal must fire");
     builder.menu(M::View)->aboutToShow();
     QVERIFY2(shown, "view shown signal must fire");
+    builder.action(A::SyncServer)->toggle();
+    QVERIFY2(srv, "sync server signal must fire");
+    builder.action(A::SyncBlockPairing)->toggle();
+    QVERIFY2(blk, "sync block pairing signal must fire");
+    builder.action(A::SyncNow)->trigger();
+    QVERIFY2(now, "sync now signal must fire");
+    builder.action(A::SyncDevices)->trigger();
+    QVERIFY2(dev, "sync devices signal must fire");
+    builder.action(A::SyncPairing)->trigger();
+    QVERIFY2(pair, "sync pairing signal must fire");
     Q_UNUSED(theme);
 }
 
@@ -205,6 +235,9 @@ void TestMenu::retranslate(void)
     builder.retranslate();
     QVERIFY2(!builder.action(A::FileQuit)->text().isEmpty(), "quit text must survive");
     QVERIFY2(!builder.menu(M::File)->title().isEmpty(), "file title must survive");
+    QVERIFY2(!builder.menu(M::Sync)->title().isEmpty(), "sync title must survive");
+    QVERIFY2(!builder.action(A::SyncNow)->text().isEmpty(), "sync now text must survive");
+    QVERIFY2(!builder.action(A::SyncServer)->text().isEmpty(), "sync server text must survive");
 }
 
 QTEST_MAIN(TestMenu)

@@ -725,6 +725,7 @@ SOURCES+=\
     src/libraries/sync/SyncScope.cpp \
     src/libraries/sync/SyncSession.cpp \
     src/views/mainWindow/MainWindowSync.cpp \
+    src/views/mainWindow/MainWindowSyncServer.cpp \
     src/views/sync/SyncPreviewDialog.cpp \
     src/views/sync/SyncProgressWindow.cpp \
     src/views/sync/SyncMeld.cpp \

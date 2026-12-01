@@ -31,13 +31,15 @@ class MenuBuilder : public QObject
 
 public:
 
-    enum class MenuId { File, Tools, Themes, View, Help };
+    enum class MenuId { File, Tools, Sync, Themes, View, Help };
 
     enum class ActionId {
         FileDatabases, FileExportTree, FileImportTree, FileImportTelegram,
         FilePrint, FilePrintPreview, FileExportPdf, FileQuit,
         ToolsFindInBase, ToolsImagesGallery, ToolsFilesGallery, ToolsActionLog,
         ToolsClipFromClipboard, ToolsPreferences,
+        SyncServer, SyncBlockPairing, SyncNow, SyncLastRun,
+        SyncPairing, SyncDevices,
         DirectMain, DirectAppearance, DirectCrypt, DirectSyncro,
         DirectRecordTable, DirectAttach, DirectKeyboard, DirectHistory, DirectMisc,
         HelpAboutMyTetra, HelpAboutQt, HelpTechnicalInfo,
@@ -85,12 +87,22 @@ signals:
     // (syncViewMenu живет там - ему нужен editorScreen)
     void viewMenuShown(void);
 
+    // --- Wi-Fi sync v2: меню Sync (feat/616) ---
+    // Сервер вкл/выкл, запрет новых пар (checkable),
+    // синк сейчас, строка статуса, инфо спаривания, окно устройств
+    void syncServerToggled(bool checked);
+    void syncBlockPairingToggled(bool checked);
+    void syncNowRequested(void);
+    void syncPairingRequested(void);
+    void syncDevicesRequested(void);
+
 private:
 
     void buildFileMenu(void);
     void buildToolsMenu(QAction *tagsToggle, QAction *historyToggle,
                         QAction *backlinksToggle, bool isDesktop);
     void buildPreferencesSubMenu(QMenu *menu);
+    void buildSyncMenu(void);
     void buildHelpMenu(void);
     void buildThemesMenu(void);
     void buildViewMenu(void);

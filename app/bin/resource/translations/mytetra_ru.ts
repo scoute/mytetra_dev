@@ -5816,6 +5816,53 @@ Usable backups (date, branches, records, size):
         <source>Show HTML source</source>
         <translation>Показывать исходник HTML</translation>
     </message>
+<message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="163"/>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="402"/>
+        <source>&amp;Sync</source>
+        <translation>&amp;Синхронизация</translation>
+    </message>
+<message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="177"/>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="404"/>
+        <source>&amp;Synchronize now...</source>
+        <translation>&amp;Синхронизировать сейчас…</translation>
+    </message>
+<message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="181"/>
+        <source>No sync yet</source>
+        <translation>Синхронизаций ещё не было</translation>
+    </message>
+<message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="185"/>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="405"/>
+        <source>Sync server</source>
+        <translation>Сервер синхронизации</translation>
+    </message>
+<message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="191"/>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="406"/>
+        <source>Block new pairings</source>
+        <translation>Запретить новые пары</translation>
+    </message>
+<message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="194"/>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="408"/>
+        <source>Refuse new devices. Existing pairs keep syncing. Turning it on cancels pairing in progress.</source>
+        <translation>Не принимать новые устройства. Существующие пары продолжают синхронизироваться. Включение отменяет незавершённое спаривание.</translation>
+    </message>
+<message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="199"/>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="410"/>
+        <source>Sync &amp;devices...</source>
+        <translation>Устройства &amp;синхронизации…</translation>
+    </message>
+<message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="204"/>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="411"/>
+        <source>Sync pairing info...</source>
+        <translation>Информация о паре…</translation>
+    </message>
 </context>
 <context>
     <name>McpGuiBridge</name>
@@ -6479,6 +6526,181 @@ How to sync?</source>
         <location filename="../../../src/views/mainWindow/MainWindowSync.cpp" line="760"/>
         <source>The server's data goes to trash, my base is uploaded in full.</source>
         <translation>Данные сервера уходят в корзину, моя база заливается целиком.</translation>
+    </message>
+<message>
+        <location filename="../../../src/views/mainWindow/MainWindowSyncServer.cpp" line="91"/>
+        <source>No mutually paired device that accepts incoming sync.
+A phone must start the sync itself; a desktop hub can be started here first.</source>
+        <translation>Нет взаимно спаренного устройства, принимающего входящий синк.
+Телефон должен запустить синхронизацию сам; на компьютере-хабе её можно запустить здесь.</translation>
+    </message>
+<message>
+        <location filename="../../../src/views/mainWindow/MainWindowSyncServer.cpp" line="151"/>
+        <source>Sync complete</source>
+        <translation>Синхронизация завершена</translation>
+    </message>
+<message>
+        <location filename="../../../src/views/mainWindow/MainWindow.cpp" line="184"/>
+        <source>Sync server</source>
+        <translation>Сервер синхронизации</translation>
+    </message>
+<message>
+        <location filename="../../../src/views/mainWindow/MainWindow.cpp" line="185"/>
+        <source>%1
+Autostart is disabled.</source>
+        <translation>%1
+Автозапуск отключён.</translation>
+    </message>
+<message>
+        <location filename="../../../src/views/mainWindow/MainWindow.cpp" line="187"/>
+        <source>Cannot start the sync server on port %1.
+Another sync server may be running.</source>
+        <translation>Не удалось запустить сервер синхронизации на порту %1.
+Возможно, уже работает другой сервер синхронизации.</translation>
+    </message>
+<message>
+        <location filename="../../../src/views/mainWindow/MainWindowSyncServer.cpp" line="259"/>
+        <source>Background sync failed: %1</source>
+        <translation>Фоновая синхронизация не удалась: %1</translation>
+    </message>
+<message>
+        <location filename="../../../src/views/mainWindow/MainWindowSyncServer.cpp" line="294"/>
+        <source>No sync yet</source>
+        <translation>Синхронизаций ещё не было</translation>
+    </message>
+<message>
+        <location filename="../../../src/views/mainWindow/MainWindowSyncServer.cpp" line="297"/>
+        <source>MyTetra</source>
+        <translation>MyTetra</translation>
+    </message>
+<message>
+        <location filename="../../../src/views/mainWindow/MainWindowSyncServer.cpp" line="302"/>
+        <source>Last sync: %1 · %2 · %3</source>
+        <translation>Последняя синхронизация: %1 · %2 · %3</translation>
+    </message>
+<message>
+        <location filename="../../../src/views/mainWindow/MainWindowSyncServer.cpp" line="306"/>
+        <source>ok</source>
+        <translation>успешно</translation>
+    </message>
+<message>
+        <location filename="../../../src/views/mainWindow/MainWindowSyncServer.cpp" line="306"/>
+        <source>error</source>
+        <translation>ошибка</translation>
+    </message>
+<message>
+        <location filename="../../../src/views/mainWindow/MainWindowSyncServer.cpp" line="312"/>
+        <source>MyTetra — %1</source>
+        <translation>MyTetra — %1</translation>
+    </message>
+<message>
+        <location filename="../../../src/views/mainWindow/MainWindowSyncServer.cpp" line="400"/>
+        <source>Cannot listen on port %1: it may be busy.</source>
+        <translation>Не удалось занять порт %1: возможно, он уже используется.</translation>
+    </message>
+<message>
+        <location filename="../../../src/views/mainWindow/MainWindowSyncServer.cpp" line="433"/>
+        <source>Cannot start sync server.</source>
+        <translation>Не удалось запустить сервер синхронизации.</translation>
+    </message>
+<message>
+        <location filename="../../../src/views/mainWindow/MainWindowSyncServer.cpp" line="442"/>
+        <location filename="../../../src/views/mainWindow/MainWindow.cpp" line="173"/>
+        <source>Listening on port %1</source>
+        <translation>Прослушивается порт %1</translation>
+    </message>
+<message>
+        <location filename="../../../src/views/mainWindow/MainWindowSyncServer.cpp" line="443"/>
+        <source>Sync server started</source>
+        <translation>Сервер синхронизации запущен</translation>
+    </message>
+<message>
+        <location filename="../../../src/views/mainWindow/MainWindowSyncServer.cpp" line="450"/>
+        <location filename="../../../src/views/mainWindow/MainWindow.cpp" line="179"/>
+        <source>Not running</source>
+        <translation>Не запущен</translation>
+    </message>
+<message>
+        <location filename="../../../src/views/mainWindow/MainWindowSyncServer.cpp" line="451"/>
+        <source>Sync server stopped</source>
+        <translation>Сервер синхронизации остановлен</translation>
+    </message>
+<message>
+        <location filename="../../../src/views/mainWindow/MainWindowSyncServer.cpp" line="466"/>
+        <source>This device:
+%1
+Fingerprint:
+%2
+Group: %3</source>
+        <translation>Это устройство:
+%1
+Отпечаток:
+%2
+Группа: %3</translation>
+    </message>
+<message>
+        <location filename="../../../src/views/mainWindow/MainWindowSyncServer.cpp" line="484"/>
+        <source>mutual</source>
+        <translation>взаимная пара</translation>
+    </message>
+<message>
+        <location filename="../../../src/views/mainWindow/MainWindowSyncServer.cpp" line="485"/>
+        <source>paired, waiting for accept</source>
+        <translation>пара есть, ждём подтверждения</translation>
+    </message>
+<message>
+        <location filename="../../../src/views/mainWindow/MainWindowSyncServer.cpp" line="491"/>
+        <source>pair requested</source>
+        <translation>запрошена пара</translation>
+    </message>
+<message>
+        <location filename="../../../src/views/mainWindow/MainWindowSyncServer.cpp" line="496"/>
+        <source>
+
+Paired devices: none</source>
+        <translation>
+
+Спаренные устройства: нет</translation>
+    </message>
+<message>
+        <location filename="../../../src/views/mainWindow/MainWindowSyncServer.cpp" line="498"/>
+        <source>
+
+Paired devices (%1):
+%2</source>
+        <translation>
+
+Спаренные устройства (%1):
+%2</translation>
+    </message>
+<message>
+        <location filename="../../../src/views/mainWindow/MainWindowSyncServer.cpp" line="501"/>
+        <source>Sync pairing info</source>
+        <translation>Информация о спаривании</translation>
+    </message>
+<message>
+        <location filename="../../../src/views/mainWindow/MainWindowSyncServer.cpp" line="580"/>
+        <source>Block new pairings?
+
+Existing devices keep syncing. Any pairing in progress will be cancelled (codes and pending secrets).</source>
+        <translation>Запретить новые пары?
+
+Существующие устройства продолжат синхронизироваться. Незавершённое спаривание будет отменено (коды и ожидающие секреты).</translation>
+    </message>
+<message>
+        <location filename="../../../src/views/mainWindow/MainWindowSyncServer.cpp" line="663"/>
+        <source>Pair request from %1 rejected</source>
+        <translation>Запрос пары от %1 отклонён</translation>
+    </message>
+<message>
+        <location filename="../../../src/views/mainWindow/MainWindowSyncServer.cpp" line="669"/>
+        <source>Code shown for %1; enter it on that device</source>
+        <translation>Код для %1 показан; введите его на том устройстве</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MainWindowSyncServer.cpp" line="332"/>
+        <source>Sync: hub data received, view updated</source>
+        <translation>Синк: получены данные хаба, вид обновлён</translation>
     </message>
 </context>
 <context>

@@ -48,6 +48,9 @@ struct SyncNoteInfo
     bool crypt=false;
     QMap<QString, QString> fields;
     QList<SyncAttachInfo> attaches;
+    QStringList features; // render-фичи контента (secret/headings/voice/audio);
+                          // пусто = базовый набор. Пишется в манифест только
+                          // когда непусто; старые пиры ключ игнорируют (feat/619)
 };
 
 struct SyncManifest

@@ -391,28 +391,65 @@ static void collectNotesForBranch(TreeItem *branchItem,
                 const SyncSidecar::Entry e=sidecar.entry(id);
                 info.mtime=e.mtime;
 
+                // Render-фичи — из сайдкара (посчитаны в touchNote при сейве
+                // или приняты adopt'ом; feat/619)
+                info.features=e.features;
+
                 // Хеш из сайдкара, но если его нет (старая запись) — живьем
-                // и сразу запоминаем: следующий манифест уже без чтения
+                // и сразу запоминаем: следующий манифест уже без чтения.
+                // Фичи считаем из тех же байтов (второй раз файл не читаем):
+                // сайдкар могли удалить, а контент с маркерами остался —
+                // иначе предупреждение потерялось бы навсегда
                 if(e.hash.isEmpty())
                 {
-                    info.hash=SyncManifestBuilder::sha256File(textPath);
+                    QFile textFile(textPath);
+
+                    if(textFile.open(QIODevice::ReadOnly))
+                    {
+                        const QByteArray textBytes=textFile.readAll();
+                        textFile.close();
+
+                        info.hash=SyncManifestBuilder::sha256Bytes(textBytes);
+                        info.features=
+                            SyncSidecar::noteContentFeatures(
+                                QString::fromUtf8(textBytes));
+                    }
+                    else
+                        info.hash=SyncManifestBuilder::sha256File(textPath);
 
                     if(!info.hash.isEmpty())
                         sidecar.setEntry(id, info.mtime, info.hash,
-                                         QStringLiteral("note"));
+                                         QStringLiteral("note"), QString(),
+                                         info.features);
                 }
                 else
                     info.hash=e.hash;
             }
             else
             {
-                info.hash=SyncManifestBuilder::sha256File(textPath);
+                // Новая запись без entry: хеш и фичи — из одного чтения
+                QFile textFile(textPath);
+
+                if(textFile.open(QIODevice::ReadOnly))
+                {
+                    const QByteArray textBytes=textFile.readAll();
+                    textFile.close();
+
+                    info.hash=SyncManifestBuilder::sha256Bytes(textBytes);
+                    info.features=
+                        SyncSidecar::noteContentFeatures(
+                            QString::fromUtf8(textBytes));
+                }
+                else
+                    info.hash=SyncManifestBuilder::sha256File(textPath);
+
                 info.mtime=QFileInfo(textPath).lastModified()
                              .toMSecsSinceEpoch();
 
                 if(!info.hash.isEmpty())
                     sidecar.setEntry(id, info.mtime, info.hash,
-                                     QStringLiteral("note"));
+                                     QStringLiteral("note"), QString(),
+                                     info.features);
             }
 
             out.notes.insert(id, info);
@@ -669,6 +706,11 @@ QJsonObject SyncManifest::toJson(void) const
 
         n[QStringLiteral("crypt")]=it.value().crypt;
 
+        // Render-фичи контента (feat/619): только когда непусто.
+        // Старые пиры ключ игнорируют
+        if(!it.value().features.isEmpty())
+            n[QStringLiteral("features")]=QJsonArray::fromStringList(it.value().features);
+
         QJsonObject fields;
 
         for(auto fit=it.value().fields.constBegin();
@@ -750,6 +792,10 @@ SyncManifest SyncManifest::fromJson(const QJsonObject &obj)
         info.fhash=n.value(QStringLiteral("fhash")).toString();
         info.nodeHash=n.value(QStringLiteral("nodeHash")).toString();
         info.crypt=n.value(QStringLiteral("crypt")).toBool();
+
+        for(const QJsonValue &v : n.value(QStringLiteral("features")).toArray())
+            if(v.isString() && !v.toString().isEmpty())
+                info.features << v.toString();
 
         const QJsonObject fields=n.value(QStringLiteral("fields")).toObject();
 

@@ -522,7 +522,8 @@ SyncReport SyncSession::run(const QString &host, quint16 port,
     if(previewResolver && !destructiveStrategy)
     {
         const SyncPreview::Preview preview=
-            SyncPreview::classify(plan, local, remote);
+            SyncPreview::classify(plan, local, remote,
+                                  hello.render, syncRenderFeatures());
 
         if(preview.needsAttention())
         {

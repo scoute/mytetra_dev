@@ -68,6 +68,12 @@ struct Item
     int ownAttaches=0;
     /** Число вложений с ихней стороны. */
     int otherAttaches=0;
+
+    // Render-фичи контента, которых нет у принимающей стороны
+    // (upload: нет у пира; download: нет у нас). Пусто = все ок.
+    // Предупреждение, не блок: peer без маркера = базовый набор.
+    // Заполняется classify при переданном peerRender (feat/619)
+    QStringList missingRender;
 };
 
 // Разложенный план: элементы по категориям (порядок стабильный)
@@ -84,10 +90,16 @@ struct Preview
 // Классифицировать план по категориям.
 // Правила: есть только там -> Create; хеши равны, fhash/поля разные ->
 // Rename; хеш контента разный -> Edit; pushTombs -> MyDelete;
-// deleteLocal -> TheirDelete
+// deleteLocal -> TheirDelete.
+// peerRender — render-фичи пира из hello (пусто = базовый набор),
+// ownRender — наши (обычно syncRenderFeatures()). Для заметок, едущих
+// на сторону без нужных фич, ставится missingRender (предупреждение
+// в диалоге, не блок): peer без маркера = базовый набор (feat/619)
 Preview classify(const SyncPlan &plan,
                  const SyncManifest &local,
-                 const SyncManifest &remote);
+                 const SyncManifest &remote,
+                 const QStringList &peerRender=QStringList(),
+                 const QStringList &ownRender=QStringList());
 
 // Действия по категориям + точечные переопределения по id
 struct Decisions

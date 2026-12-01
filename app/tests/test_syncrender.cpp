@@ -1,0 +1,230 @@
+#include <QtTest>
+#include <QSettings>
+#include <QTemporaryDir>
+#include <QJsonObject>
+#include <QDateTime>
+
+#include "main.h"
+
+#include "libraries/sync/SyncSidecar.h"
+#include "libraries/sync/SyncHandshake.h"
+#include "libraries/sync/SyncPreview.h"
+#include "libraries/sync/SyncManifest.h"
+#include "libraries/AppContext.h"
+#include "libraries/GlobalParameters.h"
+#include "libraries/FixedParameters.h"
+#include "models/appConfig/AppFiles.h"
+#include "models/appConfig/AppConfig.h"
+#include "models/dataBaseConfig/DataBaseConfig.h"
+#include "libraries/TrashMonitoring.h"
+#include "libraries/WalkHistory.h"
+#include "libraries/VisitHistory.h"
+#include "libraries/ActionLogger.h"
+#include "libraries/ShortcutManager.h"
+#include "libraries/PeriodicCheckBase.h"
+#include "libraries/PeriodicSyncro.h"
+#include "libraries/InternalClipboard.h"
+#include "libraries/crypt/CryptKeyHolder.h"
+
+extern AppConfig mytetraConfig;
+extern ShortcutManager shortcutManager;
+
+class TestSyncRender : public QObject
+{
+    Q_OBJECT
+
+private slots:
+
+    void initTestCase(void)
+    {
+        static FixedParameters *fp=new FixedParameters;
+        static GlobalParameters *gp=new GlobalParameters;
+        static AppFiles *af=new AppFiles;
+        static DataBaseConfig *dbc=new DataBaseConfig;
+        static TrashMonitoring *tm=new TrashMonitoring;
+        static WalkHistory *wh=new WalkHistory;
+        static VisitHistory *vh=new VisitHistory;
+        static ActionLogger *al=new ActionLogger;
+        static PeriodicCheckBase *pcb=new PeriodicCheckBase;
+        static PeriodicSyncro *ps=new PeriodicSyncro;
+        static InternalClipboard *ic=new InternalClipboard;
+        AppContext::instance().init(fp, gp, &mytetraConfig, af, dbc, tm,
+                                    wh, vh, al, &shortcutManager, pcb, ps,
+                                    ic, nullptr, &gp->cryptHolder());
+
+        QVERIFY2(m_tmp.isValid(), "QTemporaryDir must be created");
+        m_settings=new QSettings(m_tmp.filePath(QStringLiteral("test_syncrender.ini")),
+                                 QSettings::IniFormat, this);
+        mytetraConfig.m_conf=m_settings;
+    }
+
+    void cleanupTestCase(void)
+    {
+        mytetraConfig.m_conf=nullptr;
+    }
+
+    void detectSecret(void)
+    {
+        const QString html=QStringLiteral("<p>pass <a href=\"secret\">***</a></p>");
+        QCOMPARE(SyncSidecar::noteContentFeatures(html),
+                 QStringList() << QStringLiteral("secret"));
+    }
+
+    void detectHeadings(void)
+    {
+        QCOMPARE(SyncSidecar::noteContentFeatures(QStringLiteral("<h2>Title</h2>")),
+                 QStringList() << QStringLiteral("headings"));
+        QCOMPARE(SyncSidecar::noteContentFeatures(QStringLiteral("<H4>x</H4>")),
+                 QStringList() << QStringLiteral("headings"));
+    }
+
+    void detectVoice(void)
+    {
+        const QString html=QStringLiteral("<a href=\"voicenote://abc.opus\">x</a>");
+        QCOMPARE(SyncSidecar::noteContentFeatures(html),
+                 QStringList() << QStringLiteral("voice") << QStringLiteral("audio"));
+    }
+
+    void detectPlain(void)
+    {
+        QVERIFY2(SyncSidecar::noteContentFeatures(
+                     QStringLiteral("<p>Обычный текст</p>")).isEmpty(),
+                 "plain note must report no features");
+        QVERIFY2(SyncSidecar::noteContentFeatures(
+                     QString::fromLatin1("\x01\x02\x03\xff\xfe binary")).isEmpty(),
+                 "ciphertext must report no features");
+    }
+
+    void sidecarFeaturesRoundtrip(void)
+    {
+        // touchNote считает фичи из контента и кладёт в entry;
+        // save/load их переживают (feat/619)
+        const QString xmlPath=m_tmp.filePath(QStringLiteral("t.sync.xml"));
+        SyncSidecar::init(xmlPath);
+
+        SyncSidecar::touchNote(QStringLiteral("r1"),
+            QStringLiteral("<p>x <a href=\"secret\">y</a></p>").toUtf8());
+
+        SyncSidecar::Entry e=SyncSidecar::instance().entry(QStringLiteral("r1"));
+        QCOMPARE(e.features, QStringList() << QStringLiteral("secret"));
+
+        QVERIFY2(SyncSidecar::instance().save(), "sidecar must save");
+
+        // Перечитываем с диска в тот же синглтон
+        QVERIFY2(SyncSidecar::instance().load(xmlPath), "sidecar must reload");
+        SyncSidecar::Entry e2=SyncSidecar::instance().entry(QStringLiteral("r1"));
+        QCOMPARE(e2.features, QStringList() << QStringLiteral("secret"));
+    }
+
+    void classifyWarnsDownload(void)
+    {
+        // Чужой манифест: заметка с секретом. У меня базовый набор
+        // (как classic): скачать скачаю, но показать как у автора — нет
+        SyncManifest local, remote;
+        SyncNoteInfo rn;
+        rn.id=QStringLiteral("n1");
+        rn.hash=QStringLiteral("h2");
+        rn.features=QStringList() << QStringLiteral("secret");
+        remote.notes.insert(rn.id, rn);
+
+        SyncPlan plan;
+        plan.downloadNotes << QStringLiteral("n1");
+
+        const SyncPreview::Preview preview=
+            SyncPreview::classify(plan, local, remote,
+                                  QStringList(), QStringList());
+
+        QCOMPARE(preview.items.size(), 1);
+        QCOMPARE(preview.items.first().missingRender,
+                 QStringList() << QStringLiteral("secret"));
+        QVERIFY2(preview.needsAttention(), "render warn must force attention");
+    }
+
+    void classifyWarnsUpload(void)
+    {
+        // Моя заметка с заголовком едет пиру с базовым набором
+        SyncManifest local, remote;
+        SyncNoteInfo ln;
+        ln.id=QStringLiteral("n1");
+        ln.hash=QStringLiteral("h1");
+        ln.features=QStringList() << QStringLiteral("headings");
+        local.notes.insert(ln.id, ln);
+
+        SyncPlan plan;
+        plan.uploadNotes << QStringLiteral("n1");
+
+        const SyncPreview::Preview preview=
+            SyncPreview::classify(plan, local, remote,
+                                  QStringList(), syncRenderFeatures());
+
+        QCOMPARE(preview.items.size(), 1);
+        QCOMPARE(preview.items.first().missingRender,
+                 QStringList() << QStringLiteral("headings"));
+    }
+
+    void classifySilentWhenSupported(void)
+    {
+        SyncManifest local, remote;
+        SyncNoteInfo rn;
+        rn.id=QStringLiteral("n1");
+        rn.hash=QStringLiteral("h2");
+        rn.features=QStringList() << QStringLiteral("secret");
+        remote.notes.insert(rn.id, rn);
+
+        SyncPlan plan;
+        plan.downloadNotes << QStringLiteral("n1");
+
+        // Пир и мы умеем секреты — предупреждений нет
+        const QStringList both=QStringList() << QStringLiteral("secret");
+        const SyncPreview::Preview preview=
+            SyncPreview::classify(plan, local, remote, both, both);
+
+        QVERIFY2(preview.items.first().missingRender.isEmpty(),
+                 "supported feature must not warn");
+    }
+
+    void gateAcceptsOwnVersion(void)
+    {
+        // Своя версия принимается всегда: иначе каждый бамп ронял бы
+        // синк внутри линейки (регрессия feat/619: allowlist отставал)
+        const qint64 now=QDateTime::currentMSecsSinceEpoch();
+
+        QJsonObject hello;
+        hello[QStringLiteral("proto")]=QStringLiteral("sync/1");
+        hello[QStringLiteral("groupId")]=QString();
+        hello[QStringLiteral("clientTime")]=now;
+
+        QJsonObject own=hello;
+        own[QStringLiteral("app")]=QStringLiteral("9.99");
+        own[QStringLiteral("format")]=QStringLiteral("1.2");
+        QCOMPARE(SyncHandshake::checkHello(own, &mytetraConfig, now).errorCode,
+                 QStringLiteral("version-mismatch"));
+
+        QJsonObject good=hello;
+        good[QStringLiteral("app")]=QStringLiteral("1.44");
+        good[QStringLiteral("format")]=QStringLiteral("1.2");
+        QVERIFY2(SyncHandshake::checkHello(good, &mytetraConfig, now).ok,
+                 "classic peer must pass the gate");
+
+        // Своя текущая версия — всегда (ловит отставание allowlist
+        // от бампа: гейт собирается из тех же макросов, что бинарь)
+        QJsonObject self=hello;
+        self[QStringLiteral("app")]=QStringLiteral("%1.%2")
+            .arg(APPLICATION_RELEASE_VERSION)
+            .arg(APPLICATION_RELEASE_SUBVERSION);
+        self[QStringLiteral("format")]=QStringLiteral("%1.%2")
+            .arg(CURRENT_FORMAT_VERSION)
+            .arg(CURRENT_FORMAT_SUBVERSION);
+        QVERIFY2(SyncHandshake::checkHello(self, &mytetraConfig, now).ok,
+                 "own version must always pass the gate");
+    }
+
+private:
+
+    QTemporaryDir m_tmp;
+    QSettings *m_settings=nullptr;
+};
+
+QTEST_MAIN(TestSyncRender)
+
+#include "test_syncrender.moc"

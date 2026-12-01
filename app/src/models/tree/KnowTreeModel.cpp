@@ -318,9 +318,19 @@ void KnowTreeModel::init(QDomDocument *domModel)
   // (RecordTableData живет в TreeItem). Сносим до delete rootItem,
   // иначе rowCount/data читают освобожденную память и proxy
   // падает в create_mapping на мусорном rowCount (fix/624: краш
-  // по ОК в настройках после свежего запуска)
-  if(find_object<RecordTableModel>("recordSourceModel")!=nullptr)
-    find_object<RecordTableModel>("recordSourceModel")->setTableData(nullptr);
+  // по ОК в настройках после свежего запуска).
+  // Поиск безопасный, без find_object: на раннем старте модели
+  // записей еще нет, а find_object делает exit(1) (fix/625:
+  // старт 1.243.4 падал с "Can't find object recordSourceModel")
+  {
+    QObject *root=reinterpret_cast<QObject *>(AppContext::instance().mainWindow());
+    if(root!=nullptr)
+    {
+      RecordTableModel *rtm=root->findChild<RecordTableModel *>("recordSourceModel");
+      if(rtm!=nullptr)
+        rtm->setTableData(nullptr);
+    }
+  }
 
   beginResetModel();
 
@@ -526,9 +536,17 @@ void KnowTreeModel::clear()
     // Корень сносится: ранее розданные индексы протухают (см. init)
     ++m_treeGeneration;
 
-    // Таблица записей живет внутри TreeItem: отцепить до delete (fix/624)
-    if(find_object<RecordTableModel>("recordSourceModel")!=nullptr)
-      find_object<RecordTableModel>("recordSourceModel")->setTableData(nullptr);
+    // Таблица записей живет внутри TreeItem: отцепить до delete.
+    // Поиск безопасный, без find_object (см. init, fix/625)
+    {
+      QObject *root=reinterpret_cast<QObject *>(AppContext::instance().mainWindow());
+      if(root!=nullptr)
+      {
+        RecordTableModel *rtm=root->findChild<RecordTableModel *>("recordSourceModel");
+        if(rtm!=nullptr)
+          rtm->setTableData(nullptr);
+      }
+    }
 
     // Удаляется корневой элемент и все остальные зависимые
     delete rootItem;

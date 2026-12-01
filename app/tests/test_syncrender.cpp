@@ -217,6 +217,28 @@ private slots:
             .arg(CURRENT_FORMAT_SUBVERSION);
         QVERIFY2(SyncHandshake::checkHello(self, &mytetraConfig, now).ok,
                  "own version must always pass the gate");
+
+        // Кросс-микро внутри heavy-линейки: 1.242 <-> 1.243 обязаны
+        // стыковаться (регрессия fix/621: захардкоженный список отставал
+        // от бампа уже на следующем микро-релизе)
+        QJsonObject older=hello;
+        older[QStringLiteral("app")]=QStringLiteral("1.242");
+        older[QStringLiteral("format")]=QStringLiteral("1.2");
+        QVERIFY2(SyncHandshake::checkHello(older, &mytetraConfig, now).ok,
+                 "previous heavy micro must pass the gate");
+
+        // Чужой мажор и слишком старый минор — отказ
+        QJsonObject future=hello;
+        future[QStringLiteral("app")]=QStringLiteral("2.0");
+        future[QStringLiteral("format")]=QStringLiteral("1.2");
+        QCOMPARE(SyncHandshake::checkHello(future, &mytetraConfig, now).errorCode,
+                 QStringLiteral("version-mismatch"));
+
+        QJsonObject ancient=hello;
+        ancient[QStringLiteral("app")]=QStringLiteral("1.43");
+        ancient[QStringLiteral("format")]=QStringLiteral("1.2");
+        QCOMPARE(SyncHandshake::checkHello(ancient, &mytetraConfig, now).errorCode,
+                 QStringLiteral("version-mismatch"));
     }
 
 private:

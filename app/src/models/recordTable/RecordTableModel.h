@@ -22,6 +22,11 @@ class RecordTableModel : public QAbstractTableModel
     // К закрытым (private) функциям модели может иметь доступ контроллер
     friend class RecordTableController;
 
+    // Дерево владеет памятью RecordTableData (таблица живет внутри
+    // TreeItem): перед сносом корня дерево обязано отцепить таблицу
+    // через setTableData(nullptr), иначе висячий указатель (fix/624)
+    friend class KnowTreeModel;
+
 public:
     RecordTableModel(QObject *pobj=nullptr);
     ~RecordTableModel();

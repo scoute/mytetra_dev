@@ -223,12 +223,23 @@ int AppConfigPage_RecordTable::applyChanges(void)
  qDebug() << "fieldsWidth" << fieldsWidth;
 
  // Запоминание в конфигурацию отображения горизонтальных заголовков
+ // fix/624: флаг нужен чтобы не дергать reset таблицы при ОК,
+ // когда пользователь менял только соседние страницы (например,
+ // галку отладки): лишний begin/endReset на висячей таблице
+ // ронял proxy в create_mapping (SIGSEGV по ОК в настройках)
+ bool tableChanged=false;
  if(AppContext::instance().appConfig()->recordTableSection()->getRecordTableShowHorizontalHeaders()!=showHorizontalHeader->isChecked())
+ {
    AppContext::instance().appConfig()->recordTableSection()->setRecordTableShowHorizontalHeaders(showHorizontalHeader->isChecked());
+   tableChanged=true;
+ }
 
  // Запоминание в конфигурацию отображения нумерации строк
  if(AppContext::instance().appConfig()->recordTableSection()->getRecordTableShowVerticalHeaders()!=showVerticalHeader->isChecked())
+ {
    AppContext::instance().appConfig()->recordTableSection()->setRecordTableShowVerticalHeaders(showVerticalHeader->isChecked());
+   tableChanged=true;
+ }
 
  // Шапка заметки: пишется в конфиг и применяется живьем
  // к открытой записи без перезапуска
@@ -286,8 +297,15 @@ int AppConfigPage_RecordTable::applyChanges(void)
 
  qDebug() << "newShowFields" << newShowFields;
 
+ // Набор столбцов реально поменялся — нужен reset модели.
+ // Без изменений reset не дергаем (fix/624): раньше emit шел
+ // при каждом ОК, даже когда меняли соседнюю страницу
+ if(newShowFields!=showFields)
+   tableChanged=true;
+
  // Установка имен полей в конфигурацию
- AppContext::instance().appConfig()->recordTableSection()->setRecordTableShowFields(newShowFields);
+ if(tableChanged)
+   AppContext::instance().appConfig()->recordTableSection()->setRecordTableShowFields(newShowFields);
 
  // Если полей становится больше чем было
  if( newShowFields.size() > showFields.size() )
@@ -348,10 +366,14 @@ int AppConfigPage_RecordTable::applyChanges(void)
 
    // Установка запомненных ширин полей в конфигурацию
    // Так как это значение в конфигурации было искажено в момент переподключения модели
-   AppContext::instance().appConfig()->recordTableSection()->setRecordTableFieldsWidth(fieldsWidth);
+   if(tableChanged)
+     AppContext::instance().appConfig()->recordTableSection()->setRecordTableFieldsWidth(fieldsWidth);
  }
 
- emit recordTableConfigChange();
+ if(tableChanged)
+   emit recordTableConfigChange();
+ else
+   qDebug() << "Record table config unchanged, skip reset (fix/624)";
 
  return 0;
 }

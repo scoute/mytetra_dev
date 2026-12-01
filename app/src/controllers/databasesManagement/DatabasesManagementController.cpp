@@ -156,11 +156,14 @@ bool DatabasesManagementController::switchToDatabase(const QString &dbPath,
     }
 
     // Обнуляется модель дерева
+    // Таблица записей живет внутри TreeItem: отцепить ДО clear,
+    // иначе между delete rootItem и setTableData висит мусор
+    // (fix/624: rowCount читал освобожденную память)
     KnowTreeModel *knowTreeModel=static_cast<KnowTreeModel*>(find_object<KnowTreeView>("knowTreeView")->model());
-    knowTreeModel->clear();
-
     // Устанавливаются пустые данные в таблицу конечных записей
     find_object<RecordTableController>("recordTableController")->setTableData(nullptr);
+
+    knowTreeModel->clear();
 
     // Изменяются пути к БД в conf.ini файле
     AppContext::instance().appConfig()->storageSection()->set_tetradir(dbPath);

@@ -96,6 +96,18 @@ void TrayManager::showMessage(const QString &title, const QString &text)
 }
 
 
+void TrayManager::setToolTip(const QString &text)
+{
+    if(QSystemTrayIcon::isSystemTrayAvailable()==false)
+        return;
+
+    if(m_trayIcon==nullptr)
+        return;
+
+    m_trayIcon->setToolTip(text);
+}
+
+
 void TrayManager::retranslate(void)
 {
     m_actionRestore->setText(tr("&Restore window"));

@@ -57,6 +57,7 @@
 #include "libraries/AppContext.h"
 #include "TrayManager.h"
 #include "MenuBuilder.h"
+#include "libraries/sync/SyncHub.h"
 #include "McpGuiBridge.h"
 #include "views/printPreview/PrintPreview.h"
 #include "views/appConfigWindow/AppConfigDialog.h"
@@ -129,6 +130,16 @@ MainWindow::MainWindow() : QMainWindow()
                           backlinksPanelDock->toggleViewAction(),
                           AppContext::instance().appConfig()->uiSection()->getInterfaceMode()==QStringLiteral("desktop"));
 
+    // --- Wi-Fi sync v2: указатели пунктов Sync (feat/616) ---
+    // Сами пункты строит MenuBuilder, слоты обновления/переключатели
+    // ходят через эти члены (как было с actionSyncMenu* в v1)
+    actionSyncMenuSyncServer=menuBuilder->action(MenuBuilder::ActionId::SyncServer);
+    actionSyncMenuBlockPairing=menuBuilder->action(MenuBuilder::ActionId::SyncBlockPairing);
+    actionSyncMenuSyncNow=menuBuilder->action(MenuBuilder::ActionId::SyncNow);
+    actionSyncMenuLastRun=menuBuilder->action(MenuBuilder::ActionId::SyncLastRun);
+    actionSyncMenuSyncPairing=menuBuilder->action(MenuBuilder::ActionId::SyncPairing);
+    actionSyncMenuSyncDevices=menuBuilder->action(MenuBuilder::ActionId::SyncDevices);
+
     // Начальная пометка пунктов Вид до коннектов: setChecked с тем же
     // значением toggled не дергает (как было внутри initViewMenu)
     syncViewMenu();
@@ -150,6 +161,37 @@ MainWindow::MainWindow() : QMainWindow()
     setupSignals();
     assembly();
 
+    // --- Wi-Fi sync v2: автостарт сервера (feat/616, порт v1-sync) ---
+    // Восстановить запомненную галку. Молча: если порт занят — флаг
+    // сбрасываем, модалку при старте не показываем
+    if(AppContext::instance().appConfig()->get_syncServerAutostart())
+    {
+        if(startSyncServer(syncDefaultPort))
+        {
+            actionSyncMenuSyncServer->setChecked(true);
+            actionSyncMenuSyncServer->setToolTip(
+                tr("Listening on port %1").arg(syncHub->port()));
+        }
+        else
+        {
+            // Не молчим: иначе пользователь думает, что сервер работает
+            AppContext::instance().appConfig()->set_syncServerAutostart(false);
+            actionSyncMenuSyncServer->setToolTip(tr("Not running"));
+
+            if(!isSyncHeadlessMode())
+                QTimer::singleShot(500, this, [this]() {
+                    QMessageBox::warning(
+                        this, tr("Sync server"),
+                        tr("%1\nAutostart is disabled.")
+                        .arg(m_syncServerError.isEmpty()
+                             ? tr("Cannot start the sync server on port %1.\n"
+                                  "Another sync server may be running.")
+                                   .arg(syncDefaultPort)
+                             : m_syncServerError));
+                });
+        }
+    }
+
     setupShortcuts();
 
     // P3: трей - отдельный TrayManager с DI (хост - это окно как QWidget)
@@ -162,6 +204,9 @@ MainWindow::MainWindow() : QMainWindow()
     trayManager->createTrayIcon();
     trayManager->setIcon();
     trayManager->show();
+
+    // Строка «последний синк» в меню Sync при старте (feat/616)
+    refreshSyncStatusUi();
 
     // Инициализируется объект слежения за корзиной
     AppContext::instance().trashMonitoring()->init(AppContext::instance().appConfig()->storageSection()->get_trashdir());
@@ -402,6 +447,18 @@ void MainWindow::setupSignals(void)
     connect(menuBuilder, &MenuBuilder::themeChosen, this, &MainWindow::onThemeMenuTriggered);
     connect(menuBuilder, &MenuBuilder::themeConfigureRequested, this, &MainWindow::onThemeConfigure);
     connect(menuBuilder, &MenuBuilder::viewMenuShown, this, &MainWindow::syncViewMenu);
+
+    // --- Wi-Fi sync v2: меню Sync (feat/616) ---
+    connect(menuBuilder, &MenuBuilder::syncServerToggled,
+            this, &MainWindow::onSyncServerToggle);
+    connect(menuBuilder, &MenuBuilder::syncBlockPairingToggled,
+            this, &MainWindow::onSyncBlockPairingToggled);
+    connect(menuBuilder, &MenuBuilder::syncNowRequested,
+            this, [this]() { runToolbarNativeSync(true); });
+    connect(menuBuilder, &MenuBuilder::syncPairingRequested,
+            this, &MainWindow::onSyncPairing);
+    connect(menuBuilder, &MenuBuilder::syncDevicesRequested,
+            this, &MainWindow::onSyncDevices);
 
     connect(actionFocusTree, &QAction::triggered, this, &MainWindow::onClickFocusTree);
     connect(actionFocusNoteTable, &QAction::triggered, this, &MainWindow::onClickFocusNoteTable);
@@ -1727,6 +1784,19 @@ void MainWindow::synchronization(bool visible)
     // Глобальный режим только чтения: синхронизация может менять базу
     if(AppContext::instance().appConfig()->recordTableSection()->get_readOnly())
         return;
+
+    // Нативный режим кнопки: встроенный Wi-Fi-синк вместо внешней команды.
+    // Кнопка — интерактивно, таймер — тихим фоновым тиком.
+    // Порт с develop-v1-sync (feat/616)
+    if(AppContext::instance().appConfig()->get_syncToolbarNative())
+    {
+        if(visible)
+            runToolbarNativeSync(true);
+        else
+            backgroundSyncTick();
+
+        return;
+    }
 
     // Если кнопка синхронизации заблокирована, начинать синхронизацию нельзя
     if(!recordTableScreen->isSyncroEnabled())

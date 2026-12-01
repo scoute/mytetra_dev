@@ -46,6 +46,10 @@ public:
     // недоступен или иконка скрыта (как было в MainWindow)
     void showMessage(const QString &title, const QString &text);
 
+    // Подсказка иконки (строка статуса синка). Молча ничего не делает
+    // если трей недоступен. Порт Wi-Fi sync v2 (feat/616)
+    void setToolTip(const QString &text);
+
     // Переперевести пункты меню (вызывается из retranslateUi)
     void retranslate(void);
 

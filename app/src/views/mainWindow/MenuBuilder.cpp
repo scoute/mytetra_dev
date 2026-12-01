@@ -28,6 +28,7 @@ void MenuBuilder::buildAll(QAction *tagsToggle, QAction *historyToggle,
 {
     buildFileMenu();
     buildToolsMenu(tagsToggle, historyToggle, backlinksToggle, isDesktop);
+    buildSyncMenu();
     buildViewMenu();
     buildThemesMenu();
     buildHelpMenu();
@@ -152,6 +153,57 @@ void MenuBuilder::buildPreferencesSubMenu(QMenu *menu)
         menu->addAction(a);
         m_actions[map[pageName]]=a;
     }
+}
+
+// --- Wi-Fi sync v2: меню Sync (feat/616) ---
+// Порядок и тексты — как initSyncMenu в develop-v1-sync:
+// сначала действие, затем статус, затем сервер и устройства
+void MenuBuilder::buildSyncMenu(void)
+{
+    QMenu *syncMenu=new QMenu(tr("&Sync"), m_menuBar);
+    m_menuBar->addMenu(syncMenu);
+    m_menus[MenuId::Sync]=syncMenu;
+
+    auto add=[&](ActionId id, const QString &text) -> QAction *
+    {
+        QAction *a=new QAction(text, syncMenu);
+        syncMenu->addAction(a);
+        m_actions[id]=a;
+        return a;
+    };
+
+    // Главная задача — из меню, названного её именем (раньше жила только
+    // в иконке тулбара таблицы записей)
+    QAction *nowAction=add(ActionId::SyncNow, tr("&Synchronize now..."));
+    connect(nowAction, &QAction::triggered,
+            this, &MenuBuilder::syncNowRequested);
+
+    QAction *lastAction=add(ActionId::SyncLastRun, tr("No sync yet"));
+    lastAction->setEnabled(false);
+    syncMenu->addSeparator();
+
+    QAction *serverAction=add(ActionId::SyncServer, tr("Sync server"));
+    serverAction->setCheckable(true);
+    connect(serverAction, &QAction::toggled,
+            this, &MenuBuilder::syncServerToggled);
+
+    QAction *blockAction=add(ActionId::SyncBlockPairing,
+                             tr("Block new pairings"));
+    blockAction->setCheckable(true);
+    blockAction->setToolTip(
+        tr("Refuse new devices. Existing pairs keep syncing. "
+           "Turning it on cancels pairing in progress."));
+    connect(blockAction, &QAction::toggled,
+            this, &MenuBuilder::syncBlockPairingToggled);
+
+    QAction *devicesAction=add(ActionId::SyncDevices, tr("Sync &devices..."));
+    connect(devicesAction, &QAction::triggered,
+            this, &MenuBuilder::syncDevicesRequested);
+
+    QAction *pairingAction=add(ActionId::SyncPairing,
+                               tr("Sync pairing info..."));
+    connect(pairingAction, &QAction::triggered,
+            this, &MenuBuilder::syncPairingRequested);
 }
 
 void MenuBuilder::buildHelpMenu(void)
@@ -340,6 +392,24 @@ void MenuBuilder::retranslate(void)
             m_actions[ActionId::DirectHistory]->setText(tr("History"));
             m_actions[ActionId::DirectMisc]->setText(tr("Misc"));
         }
+    }
+
+    // --- Wi-Fi sync v2: меню Sync (feat/616) ---
+    // Строку статуса (Last sync/No sync yet) здесь не трогаем:
+    // её текст обновляет MainWindow::refreshSyncStatusUi
+    QMenu *syncMenu=m_menus.value(MenuId::Sync, nullptr);
+    if(syncMenu!=nullptr)
+    {
+        syncMenu->setTitle(tr("&Sync"));
+
+        m_actions[ActionId::SyncNow]->setText(tr("&Synchronize now..."));
+        m_actions[ActionId::SyncServer]->setText(tr("Sync server"));
+        m_actions[ActionId::SyncBlockPairing]->setText(tr("Block new pairings"));
+        m_actions[ActionId::SyncBlockPairing]->setToolTip(
+            tr("Refuse new devices. Existing pairs keep syncing. "
+               "Turning it on cancels pairing in progress."));
+        m_actions[ActionId::SyncDevices]->setText(tr("Sync &devices..."));
+        m_actions[ActionId::SyncPairing]->setText(tr("Sync pairing info..."));
     }
 
     QMenu *themesMenu=m_menus.value(MenuId::Themes, nullptr);

@@ -396,11 +396,17 @@ void RecordTableController::setSelectionToId(QString id)
 
   // Если таблица конечных данных задана
   // (Не задана таблица может быть по причине если ветка зашифрована
-  // и введен неверный пароль, или при вводе пароля была нажата отмена)
+  // и введен неверный пароль, или при вводе пароля была нажата отмена,
+  // или дерево только что перечитано и новая таблица еще не выставлена)
   if(table!=nullptr)
   {
     // Номер записи в Source данных
     int pos=table->getPosById(id);
+
+    // Записи нет в текущей ветке (удалена синком, ветка сменилась):
+    // молча пропускается, было падение на convert с pos=-1 (fix/622)
+    if(pos<0)
+      return;
 
     view->setSelectionToPos( convertSourcePosToProxyPos(pos) );
   }
@@ -410,6 +416,9 @@ QModelIndex RecordTableController::convertIdToSourceIndex(QString id)
 {
   // Выясняется ссылка на таблицу конечных данных
   RecordTableData *table=recordSourceModel->getTableData();
+
+  if(table==nullptr)
+    return QModelIndex();
 
   // Номер записи в Source данных
   int sourcePos=table->getPosById(id);
@@ -422,8 +431,15 @@ QModelIndex RecordTableController::convertIdToProxyIndex(QString id)
   // Выясняется ссылка на таблицу конечных данных
   RecordTableData *table=recordSourceModel->getTableData();
 
+  if(table==nullptr)
+    return QModelIndex();
+
   // Номер записи в Source данных
   int sourcePos=table->getPosById(id);
+
+  if(sourcePos<0)
+    return QModelIndex();
+
   int proxyPos=convertSourcePosToProxyPos(sourcePos);
 
   return convertPosToProxyIndex(proxyPos);
@@ -490,12 +506,20 @@ QModelIndex RecordTableController::convertSourceIndexToProxyIndex(QModelIndex so
 
 int RecordTableController::convertSourcePosToProxyPos(int sourcePos)
 {
+  // Невалидная позиция (запись не найдена, таблица пуста или отцеплена
+  // перед reload дерева): отдавать в view нечего (fix/622)
+  if(sourcePos<0 || sourcePos>=recordSourceModel->rowCount())
+    return -1;
+
   QModelIndex proxyIndex=recordProxyModel->mapFromSource( recordSourceModel->index(sourcePos, 0) );
   return proxyIndex.row();
 }
 
 int RecordTableController::convertProxyPosToSourcePos(int proxyPos)
 {
+  if(proxyPos<0 || proxyPos>=recordProxyModel->rowCount())
+    return -1;
+
   QModelIndex sourceIndex=recordProxyModel->mapToSource( recordProxyModel->index(proxyPos, 0) );
   return sourceIndex.row();
 }

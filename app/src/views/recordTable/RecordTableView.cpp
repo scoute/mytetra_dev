@@ -499,6 +499,11 @@ bool RecordTableView::isSelectedSetToBottom(void)
 // Установка засветки в нужную строку на экране
 void RecordTableView::setSelectionToPos(int iPos)
 {
+  // Невалидная позиция (запись не найдена, таблица отцеплена перед
+  // reload дерева): выбирать нечего, было падение выше по стеку (fix/622)
+  if(iPos<0)
+    return;
+
   QModelIndex index=controller->convertPosToProxyIndex(iPos); // Модельный индекс в Proxy модели
   int pos=index.row();
 

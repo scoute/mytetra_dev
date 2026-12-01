@@ -423,15 +423,25 @@ void TreeScreen::saveKnowTree(void)
 
 // Перечитывание дерева веток с диска
 // Метод возвращает true, если обнаружено что данные были изменены и перечитаны
+// Перед сносом модели таблица записей отцепляется: RecordTableData живет
+// внутри TreeItem и удаляется вместе с деревом, а вид таблицы красится
+// и после reload (rowCount/paint) — висячий указатель давал SIGSEGV
+// в onSyncHubDataCommitted и в перерисовке (fix/622)
+void TreeScreen::detachRecordTableBeforeTreeReload(void)
+{
+    RecordTableController *controller=find_object<RecordTableController>("recordTableController");
+
+    if(controller!=nullptr)
+        controller->setTableData(nullptr);
+}
 
 
-// Перечитывание дерева веток с диска
-// Метод возвращает true, если обнаружено что данные были изменены и перечитаны
 bool TreeScreen::reloadKnowTree(void)
 {
   // Если по каким-то причинам нет данных о файле сохраненного дерева
   if(lastKnowTreeModifyDateTime.isValid()==false || lastKnowTreeSize==0)
   {
+    detachRecordTableBeforeTreeReload();
     knowTreeModel->reload();
     updateLastKnowTreeData( QFileInfo(), false );
     qDebug() << "Reload XML data if last data not found";
@@ -442,6 +452,7 @@ bool TreeScreen::reloadKnowTree(void)
   QFileInfo fileInfo( knowTreeModel->getXmlFileName() );
   if(fileInfo.lastModified()!=lastKnowTreeModifyDateTime || fileInfo.size()!=lastKnowTreeSize)
   {
+    detachRecordTableBeforeTreeReload();
     knowTreeModel->reload();
     updateLastKnowTreeData( fileInfo, true );
     qDebug() << "Reload XML data";

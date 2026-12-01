@@ -40,6 +40,13 @@ public:
     void setMainProgramFile(QString file);
     QString getMainProgramFile(void);
 
+    // Headless sync-режим (--sync-server/--sync-to/--sync-status/--sync-forget).
+    // Ставится один раз в main() из argv; читают все места где нельзя
+    // показывать модальные диалоги (пароль!) — там вис без дисплея.
+    // Порт с develop-v1-sync (feat/614), CLI-хуки main() — следующим юнитом
+    void setSyncHeadlessMode(bool mode);
+    bool getSyncHeadlessMode(void) const;
+
     void init(void);
 
     // Бездиалоговая инициализация для headless-режимов (MCP-сервер):
@@ -119,6 +126,8 @@ private:
     //! Язык, который был автоопределен если запускалась инсталляция базы знаний.
     //! Если автоинсталляция не запускалась, это значение будет пустой строкой
     QString m_installAutodetectLang;
+
+    bool m_syncHeadlessMode=false;
 };
 
 #endif	/* GLOBALPARAMETERS_H */

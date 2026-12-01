@@ -109,8 +109,28 @@ public:
     //! Добавление новой ветки после указанной ветки
     void addNewSiblingBranch(const QModelIndex &index, QMap<QString, QString> branchFields);
 
-    //! Добавление новой подветки к Item элементу
-    void addNewBranch(TreeItem *parent, QMap<QString, QString> branchFields);
+    //! Добавление новой подветки к Item элементу.
+    //! skipAutoEncrypt=true — не превращать в шифрованную под шифрованным
+    //! родителем (нужно синку: шифртекст приходит готовым от пира,
+    //! шифровать его ключом было бы порчей; см. createSyncedBranch)
+    void addNewBranch(TreeItem *parent, QMap<QString, QString> branchFields,
+                      bool skipAutoEncrypt=false);
+
+    // --- Wi-Fi sync v2 (порт с develop-v1-sync, feat/614) ---
+    // Создание ветки из синка: id и поля сохраняются как есть
+    // (включая шифртекст), авто-шифрования нет. Пустой parentId — корень.
+    // Возвращает id или пусто при ошибке
+    QString createSyncedBranch(const QString &parentId,
+                               const QMap<QString, QString> &fields);
+
+    // Переезд ветки из синка: смена родителя с сохранением id.
+    // Пустой parentId — корень. false — ветки/родителя нет, тот же
+    // родитель, цикл. Виды уведомляются через begin/endMoveRows
+    bool moveSyncedBranch(const QString &id, const QString &newParentId);
+
+    // Корень дерева для обхода (напр. построение sync-манифеста).
+    // Сам корневой псевдо-элемент (id "0") не синхронизируется
+    const TreeItem *getRootItemPublic(void) const;
 
 
     //! Перемещение ветки вверх

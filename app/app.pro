@@ -109,6 +109,7 @@ QMAKE_EXTRA_COMPILERS += updateqm
 
 # QMAKE_LFLAGS += -L/usr/lib/qt4/lib
 INCLUDEPATH += $${_PRO_FILE_PWD_}/src
+INCLUDEPATH += $${_PRO_FILE_PWD_}/../thirdParty/qrcodegen
 
 # Прекомпилированный заголовок: Qt-модули и STL компилируются один раз.
 # Состав в src/stable.h, только стабильное (см. комментарий в файле).
@@ -403,7 +404,34 @@ HEADERS+=\
     src/libraries/MtTableWidget.h \
     src/views/tree/KnowTreeView.h \
     src/views/tree/KnowTreeDelegate.h \
-    src/libraries/MtStyledItemDelegate.h
+    src/libraries/MtStyledItemDelegate.h \
+    src/libraries/sync/SyncIdentity.h \
+    src/libraries/sync/SyncPairCrypto.h \
+    src/libraries/sync/SyncTls.h \
+    src/libraries/sync/SyncDataCrypto.h \
+    src/libraries/sync/SyncPairQr.h \
+    $${_PRO_FILE_PWD_}/../thirdParty/qrcodegen/qrcodegen.hpp \
+    src/libraries/sync/SyncPairing.h \
+    src/libraries/sync/SyncPairFlow.h \
+    src/libraries/sync/SyncServer.h \
+    src/libraries/sync/SyncHandshake.h \
+    src/libraries/sync/SyncSidecar.h \
+    src/libraries/sync/SyncDiscovery.h \
+    src/libraries/sync/SyncDiff.h \
+    src/libraries/sync/SyncPreview.h \
+    src/libraries/sync/SyncManifest.h \
+    src/libraries/sync/SyncHub.h \
+    src/libraries/sync/SyncNoteIo.h \
+    src/libraries/sync/SyncValidation.h \
+    src/libraries/sync/SyncCounts.h \
+    src/libraries/sync/SyncScope.h \
+    src/libraries/sync/SyncTombstones.h \
+    src/libraries/sync/SyncHttp.h \
+    src/libraries/sync/SyncSession.h \
+    src/libraries/sync/SyncClient.h \
+    src/libraries/sync/SyncDebug.h
+    # views/sync/* скопированы в дерево, но в сборку включаются
+    # следующим юнитом (feat/615: интеграция MainWindow)
 
 SOURCES = src/main.cpp \
     src/controllers/databasesManagement/DatabasesManagementController.cpp \
@@ -504,7 +532,9 @@ SOURCES = src/main.cpp \
     src/models/tree/TreeModel.cpp \
     src/models/tree/TreeItem.cpp \
     src/models/tree/KnowTreeModel.cpp \
+    src/models/tree/KnowTreeModelSync.cpp \
     src/models/recordTable/RecordTableData.cpp \
+    src/models/recordTable/RecordTableDataSync.cpp \
     src/models/recordTable/RecordTableModel.cpp \
     src/models/recordTable/RecordTableProxyModel.cpp \
     src/models/appConfig/AppConfig.cpp \
@@ -642,6 +672,7 @@ SOURCES+=\
     src/models/appConfig/AppConfigUi.cpp \
     src/models/appConfig/AppConfigFind.cpp \
     src/models/appConfig/AppConfigSync.cpp \
+    src/models/appConfig/AppConfigWifiSync.cpp \
     src/models/appConfig/AppConfigGeneral.cpp \
     src/models/appConfig/AppConfigCrypto.cpp \
     src/models/appConfig/AppConfigRecordTable.cpp \
@@ -667,7 +698,30 @@ SOURCES+=\
     src/libraries/MtTableWidget.cpp \
     src/views/tree/KnowTreeView.cpp \
     src/views/tree/KnowTreeDelegate.cpp \
-    src/libraries/MtStyledItemDelegate.cpp
+    src/libraries/MtStyledItemDelegate.cpp \
+    src/libraries/sync/SyncIdentity.cpp \
+    src/libraries/sync/SyncPairCrypto.cpp \
+    src/libraries/sync/SyncTls.cpp \
+    src/libraries/sync/SyncDataCrypto.cpp \
+    src/libraries/sync/SyncPairQr.cpp \
+    $${_PRO_FILE_PWD_}/../thirdParty/qrcodegen/qrcodegen.cpp \
+    src/libraries/sync/SyncPairing.cpp \
+    src/libraries/sync/SyncPairFlow.cpp \
+    src/libraries/sync/SyncServer.cpp \
+    src/libraries/sync/SyncHandshake.cpp \
+    src/libraries/sync/SyncSidecar.cpp \
+    src/libraries/sync/SyncDiscovery.cpp \
+    src/libraries/sync/SyncDiff.cpp \
+    src/libraries/sync/SyncPreview.cpp \
+    src/libraries/sync/SyncManifest.cpp \
+    src/libraries/sync/SyncHub.cpp \
+    src/libraries/sync/SyncClient.cpp \
+    src/libraries/sync/SyncNoteIo.cpp \
+    src/libraries/sync/SyncHttp.cpp \
+    src/libraries/sync/SyncCounts.cpp \
+    src/libraries/sync/SyncScope.cpp \
+    src/libraries/sync/SyncSession.cpp
+    # views/sync/*.cpp - следующим юнитом (feat/615), см. выше
 
 # Вендоренные статические библиотеки для голосовых заметок:
 # Opus-кодек + Ogg-контейнер. Собираются своими .pro в thirdParty

@@ -277,6 +277,17 @@ void Attach::setFieldSource(QString name, QString value)
   fields.insert(name, value);
 }
 
+
+void Attach::setFieldDirect(QString name, QString value)
+{
+  // Та же сырая установка, но публично для синка.
+  // Проверки как у setFieldSource: неизвестное поле — ошибка программиста
+  if(fieldAvailableList().contains(name)==false)
+    criticalError("Attach::setFieldDirect() : set unavailable field "+name);
+
+  fields.insert(name, value);
+}
+
 void Attach::pushFatDataToDisk()
 {
   if(getField("type")!="file")

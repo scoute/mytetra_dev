@@ -31,6 +31,12 @@ public:
   QString getField(QString name) const;
   void setField(QString name, QString value);
 
+  // Сырая установка поля без проверок/диалогов/шифрования (синк:
+  // значения с провода уже готовы; setField для ссылки показал бы
+  // модальный «файл не найден», а для crypt=1 зашифровал бы повторно).
+  // Порт Wi-Fi sync v2 (feat/614), аналог TreeItem::setAllFieldDirect
+  void setFieldDirect(QString name, QString value);
+
   // Работа с именем файла
   static QString constructFileName(const QString type, const QString id, const QString fileName);
   static QString constructLegacyFileName(const QString type, const QString id, const QString fileName);

@@ -603,6 +603,11 @@ SyncHelloResult SyncClient::hello(const QString &host, quint16 port,
     result.remoteDeviceId=answer.value(QStringLiteral("deviceId")).toString();
     result.remoteDeviceName=answer.value(QStringLiteral("deviceName")).toString();
     result.remoteGroupId=answer.value(QStringLiteral("groupId")).toString();
+
+    // Render-фичи сервера (п. 1а): пусто = базовый набор (старый пир)
+    for(const QJsonValue &v : answer.value(QStringLiteral("render")).toArray())
+        if(v.isString() && !v.toString().isEmpty())
+            result.render << v.toString();
     result.warning=answer.value(QStringLiteral("warning")).toString();
     result.pair2=answer.value(QStringLiteral("pair2")).toInt(0)!=0;
     result.pairPending=answer.value(QStringLiteral("pairPending"))

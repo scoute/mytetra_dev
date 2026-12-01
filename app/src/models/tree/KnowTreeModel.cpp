@@ -341,30 +341,34 @@ bool KnowTreeModel::checkFormat(QDomElement elementFormat)
     baseSubVersion=elementFormat.attribute("subversion", "0").toInt(); // Считывается номер подверсии
   }
 
-  // Запоминается для внешних потребителей (посев избранного из favor
-  // только для баз 1.3+). Пишется до проверок: невалидный формат
+  // Запоминается для внешних потребителей (диагностика).
+  // Пишется до проверок: невалидный формат
   // дальше уронит загрузку через criticalError в init()
   m_baseSubVersion=baseSubVersion;
 
-  // Если номер версии или подверсии выше чем поддерживаемые программой
+  // Читаем 1.2 и 1.3 (см. READ_MAX_SUBVERSION): favor из 1.3 едет
+  // обычным атрибутом и ничему не мешает. Пишем всегда 1.2
+  // (CURRENT_FORMAT_SUBVERSION), чтобы базы открывались и в classic
+  // (feat/618: откат штампа 1.3, данные не трогаем)
   if(baseVersion > CURRENT_FORMAT_VERSION ||
-     baseSubVersion > CURRENT_FORMAT_SUBVERSION)
+     baseSubVersion > KnowTreeModel::READ_MAX_SUBVERSION)
     return false;
 
-  // В настоящий момент поддерживается формат 1.3
+  // В настоящий момент поддерживается формат 1.2 (чтение — до 1.3)
   // В настоящий момент предполагается, что номер версии всегда 1, поэтому вся работа идет по номеру подверсии
   if(baseSubVersion<=1)
     if(updateSubVersionFrom1To2()==false) // Смена формата с 1.1 на 1.2
       return false;
 
- // Формат 1.3 (gee12): у записей числовой атрибут favor - порядковый
- // номер в избранном. Наша миграция - no-op: favor уже доносится
- // до сейва, а порядок живет в сайдкаре, mytetra.xml не трогаем
- if(baseSubVersion<=2)
-   if(updateSubVersionFrom2To3()==false) // Смена формата с 1.2 на 1.3
-     return false;
+  // Формат 1.3 (gee12): у записей числовой атрибут favor - порядковый
+  // номер в избранном. Наша миграция - no-op: favor уже доносится
+  // до сейва, а порядок живет в сайдкаре, mytetra.xml не трогаем.
+  // Штамп 1.3 больше не пишем (см. выше), но читать продолжаем
+  if(baseSubVersion<=2)
+    if(updateSubVersionFrom2To3()==false) // Смена формата с 1.2 на 1.3
+      return false;
 
-  return true;
+   return true;
 }
 
 bool KnowTreeModel::updateSubVersionFrom1To2(void)

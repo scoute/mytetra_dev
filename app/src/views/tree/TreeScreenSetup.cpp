@@ -582,10 +582,11 @@ void TreeScreen::setupModels(void)
 
  // Посев порядка из gee12-базы: сайдкара еще нет, а в записях стоят
  // числовые favor - порядок забирается оттуда, mytetra.xml не правится.
- // Только для баз 1.3+: старые сканировать целиком незачем. Дальше
- // штатная пересборка панели уже покажет засеянный порядок
- if(knowTreeModel->baseSubVersion()>=3)
-   AppContext::instance().favorites()->seedFromFavorOrder(knowTreeModel);
+ // Посев порядка избранного из favor/favorite-атрибутов — по данным,
+ // а не по штампу версии: старые 1.2-базы с favor (gee12) и 1.3-базы
+ // (штамп heavy до feat/618) сеются одинаково. Нет атрибутов — no-op.
+ // Дальше штатная пересборка панели уже покажет засеянный порядок
+ AppContext::instance().favorites()->seedFromFavorOrder(knowTreeModel);
 
  if(startupProgress!=nullptr)
  {

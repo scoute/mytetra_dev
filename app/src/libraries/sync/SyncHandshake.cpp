@@ -2,6 +2,7 @@
 #include <QDebug>
 #include <QHostAddress>
 #include <QHostInfo>
+#include <QJsonArray>
 #include <QNetworkInterface>
 
 #include "main.h"
@@ -87,6 +88,42 @@ static QString syncAppVersion(void)
     return QStringLiteral("%1.%2")
         .arg(APPLICATION_RELEASE_VERSION)
         .arg(APPLICATION_RELEASE_SUBVERSION);
+}
+
+
+// Белый список линеек, говорящих на одном протоколе sync/1.
+// Набор полей и хеши зафиксированы; минорные display-фичи (favor,
+// expanded) в хеши не входят. Несовместимость отображения ловит
+// маркер render, а не номер линейки (feat/618)
+static bool isKnownSyncApp(const QString &app)
+{
+    return app==QStringLiteral("1.44") || app==QStringLiteral("1.241");
+}
+
+
+// Белый список форматов базы на проводе: 1.2 читают все,
+// 1.3 — только штамп + необязательный favor-атрибут (feat/618: пишем 1.2)
+static bool isKnownSyncFormat(const QString &format)
+{
+    return format==QStringLiteral("1.2") || format==QStringLiteral("1.3");
+}
+
+
+// Render-фичи стороны: что гарантированно переживает round-trip
+// в тексте заметки (редактирование+сохранение). Базовый набор
+// (plain/table/math/ref/image) подразумевается протоколом sync/1
+// и не перечисляется. Токены:
+//   secret   — закраска секретов (якорь secret)
+//   headings — заголовки h1-h6
+//   voice    — голосовые пузыри
+//   audio    — инлайн-аудио
+// Пиры без маркера (classic 1.44) = только базовый набор
+static QStringList syncRenderFeatures(void)
+{
+    return QStringList() << QStringLiteral("secret")
+                         << QStringLiteral("headings")
+                         << QStringLiteral("voice")
+                         << QStringLiteral("audio");
 }
 
 
@@ -193,6 +230,7 @@ QJsonObject SyncHandshake::buildHello(AppConfig *config, qint64 clientTime,
     hello[QStringLiteral("pair2")]=1;
     hello[QStringLiteral("app")]=syncAppVersion();
     hello[QStringLiteral("format")]=syncFormatVersion();
+    hello[QStringLiteral("render")]=QJsonArray::fromStringList(syncRenderFeatures());
     hello[QStringLiteral("deviceId")]=config->get_syncDeviceId();
     hello[QStringLiteral("deviceName")]=config->get_syncDeviceName();
     hello[QStringLiteral("canServe")]=true;
@@ -249,13 +287,19 @@ SyncHelloResult SyncHandshake::checkHello(const QJsonObject &hello,
     SyncHelloResult result;
     result.serverTime=serverTime;
 
-    // 1. Версии: протокол, приложение (мажор.минор), формат базы
+    // 1. Версии: протокол строго, приложение и формат — по белым спискам.
+    // Разные линейки (classic 1.44, heavy 1.241, mobile) синкаются одним
+    // протоколом sync/1: набор полей и хеши зафиксированы, favor и прочие
+    // display-атрибуты в хеши не входят и остаются локальными.
+    // Формат 1.2/1.3 читают все (1.3 — только штамп + favor-атрибут).
+    // Несовместимость отображения (секреты, h1, voice) ловит маркер
+    // render (п. 1а), а не номер версии. Порт feat/618 (интероп)
     const QString proto=hello.value(QStringLiteral("proto")).toString();
     const QString app=hello.value(QStringLiteral("app")).toString();
     const QString format=hello.value(QStringLiteral("format")).toString();
 
-    if(proto!=QStringLiteral("sync/1") || app!=syncAppVersion() ||
-       format!=syncFormatVersion())
+    if(proto!=QStringLiteral("sync/1") || !isKnownSyncApp(app) ||
+       !isKnownSyncFormat(format))
     {
         result.errorCode=QStringLiteral("version-mismatch");
         result.errorText=QStringLiteral("Sync versions differ, update both sides. "
@@ -263,6 +307,11 @@ SyncHelloResult SyncHandshake::checkHello(const QJsonObject &hello,
             .arg(syncAppVersion(), syncFormatVersion(), app, format);
         return result;
     }
+
+    // 1а. Render-фичи: что пир гарантирует round-trip'ить в тексте заметок.
+    // Пусто у старых пиров (1.44 без маркера) = только базовый набор
+    // (plain/table/math/ref/image). Использует preview: заметки с фичами,
+    // которых нет у пира, помечаются ⚠ и молча не затираются (feat/618)
 
     // 2. Чужая сеть: обе стороны в группах, группы разные — жесткий отказ.
     // Пустая группа с любой стороны — штатно: первое спаривание или клонирование
@@ -373,6 +422,14 @@ SyncHelloResult SyncHandshake::checkHello(const QJsonObject &hello,
     }
 
     result.ok=true;
+
+    // Render-фичи пира (п. 1а): массив строк, пусто = базовый набор.
+    // Неизвестные будущие токены пропускаем молча (не блокируем синк),
+    // известные несовпадения ловит preview, а не handshake
+    for(const QJsonValue &v : hello.value(QStringLiteral("render")).toArray())
+        if(v.isString() && !v.toString().isEmpty())
+            result.render << v.toString();
+
     return result;
 }
 
@@ -575,10 +632,16 @@ void SyncHandshake::registerRoutes(SyncServer *server, AppConfig *config,
         answer[QStringLiteral("paired")]=r.paired;
 
         // Себя называем всегда: клиент показывает имя/фингерпринт сервера
-        // при спаривании, сверяет группу и считает детерминированный groupId
+        // при спаривании, сверяет группу и считает детерминированный groupId.
+        // app/format/render — для диагностики и маркера render (feat/618):
+        // клиент сверяет совместимость и предупреждает о фичах,
+        // которых нет у пира
         answer[QStringLiteral("deviceId")]=config->get_syncDeviceId();
         answer[QStringLiteral("deviceName")]=config->get_syncDeviceName();
         answer[QStringLiteral("groupId")]=config->get_syncGroupId();
+        answer[QStringLiteral("app")]=syncAppVersion();
+        answer[QStringLiteral("format")]=syncFormatVersion();
+        answer[QStringLiteral("render")]=QJsonArray::fromStringList(syncRenderFeatures());
 
         // Запрос в пару: сервер генерирует код и показывает его оператору.
         // Делаем это ДО возврата ошибки: при auth-failed/foreign-network

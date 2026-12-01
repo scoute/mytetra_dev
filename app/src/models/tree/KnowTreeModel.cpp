@@ -307,6 +307,12 @@ void KnowTreeModel::init(QDomDocument *domModel)
   rootData["id"] = "0";
   rootData["name"] = "";
 
+  // Полная перестройка: все ранее розданные QModelIndex протухают
+  // (internalPointer смотрит в удаляемые TreeItem). Счетчик позволяет
+  // отложенным обработчикам (singleShot-клики) отбросить чужие индексы
+  // до разыменования (fix/623: краш в paint/data по висячей таблице)
+  ++m_treeGeneration;
+
   beginResetModel();
 
   // Полная перестройка дерева: кеш статистики сбрасывается.
@@ -388,6 +394,12 @@ bool KnowTreeModel::updateSubVersionFrom2To3(void)
 int KnowTreeModel::baseSubVersion(void) const
 {
   return m_baseSubVersion;
+}
+
+// Поколение дерева для отбрасывания протухших индексов (fix/623)
+quint64 KnowTreeModel::treeGeneration(void) const
+{
+  return m_treeGeneration;
 }
 
 
@@ -501,6 +513,9 @@ void KnowTreeModel::reload(void)
 void KnowTreeModel::clear()
 {
     beginResetModel(); // Уведомление представления о начале полной перезагрузки модели
+
+    // Корень сносится: ранее розданные индексы протухают (см. init)
+    ++m_treeGeneration;
 
     // Удаляется корневой элемент и все остальные зависимые
     delete rootItem;

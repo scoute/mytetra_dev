@@ -248,6 +248,12 @@ public:
     // Подверсия базы из последнего checkFormat (0 - не грузили)
     int baseSubVersion(void) const;
 
+    // Поколение дерева: +1 на каждую полную перестройку (init/clear).
+    // Отложенные обработчики сверяют с ним захваченные QModelIndex:
+    // internalPointer протухшего индекса смотрит в удаленный TreeItem
+    // (fix/623)
+    quint64 treeGeneration(void) const;
+
     // Максимум читаемой подверсии: пишем CURRENT_FORMAT_SUBVERSION (1.2),
     // но базы 1.3 (штамп heavy до feat/618) открываем — favor там
     // обычным атрибутом и ничему не мешает
@@ -415,6 +421,11 @@ private:
     mutable bool m_idIndexDirty=true;
     mutable QHash<QString, TreeItem *> m_branchItems;
     mutable QHash<QString, QString> m_recordBranch;
+
+    // Поколение дерева, +1 на каждую полную перестройку (см. init).
+    // Отложенные singleShot-обработчики отбрасывают по нему протухшие
+    // QModelIndex до разыменования internalPointer (fix/623)
+    quint64 m_treeGeneration=0;
 
     void ensureIdIndex(void) const;
 

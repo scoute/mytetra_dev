@@ -96,6 +96,13 @@ public:
     // Пусто = базовый набор (plain/table/math/ref/image)
     static QStringList noteContentFeatures(const QString &html);
 
+    // Свежесть entry против файла: файл новее записи — сайдкар протух
+    // (прямые дописки мимо сейва, старые версии, ручные правки).
+    // Проверять перед отправкой хеша в манифест/pull (fix/628): иначе
+    // пир получит чужой хеш + наши байты и упадет с hash mismatch.
+    // Нет entry/файла — true (пересчетом займется вызывающий код)
+    static bool isEntryFresh(const QString &id, const QString &filePath);
+
     // Принять чужой tombstone: запись стирается, время — удаленное.
     // Пишет сразу
     static void adoptTombstone(const QString &id, qint64 deletedAt);

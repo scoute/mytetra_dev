@@ -164,6 +164,26 @@ QStringList SyncSidecar::noteContentFeatures(const QString &html)
 }
 
 
+bool SyncSidecar::isEntryFresh(const QString &id, const QString &filePath)
+{    SYNC_TRACE();
+
+    if(g_instance==nullptr || !g_instance->isLoaded() || id.isEmpty())
+        return true;
+
+    if(!g_instance->hasEntry(id))
+        return true;
+
+    // Файла нет — пересчитать не из чего, пусть решает вызывающий
+    if(!QFileInfo(filePath).isFile())
+        return true;
+
+    const qint64 fileMtime=QFileInfo(filePath).lastModified()
+                               .toMSecsSinceEpoch();
+
+    return fileMtime<=g_instance->entry(id).mtime;
+}
+
+
 void SyncSidecar::touchFields(const QString &id)
 {    SYNC_TRACE();
 

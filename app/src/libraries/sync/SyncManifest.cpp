@@ -399,9 +399,23 @@ static void collectNotesForBranch(TreeItem *branchItem,
                 // и сразу запоминаем: следующий манифест уже без чтения.
                 // Фичи считаем из тех же байтов (второй раз файл не читаем):
                 // сайдкар могли удалить, а контент с маркерами остался —
-                // иначе предупреждение потерялось бы навсегда
-                if(e.hash.isEmpty())
+                // иначе предупреждение потерялось бы навсегда.
+                // Протухший entry (файл новее записи — прямые дописки мимо
+                // сейва, fix/628) — тоже живьем: иначе в манифест уедет
+                // чужой хеш, а в pull свежие байты, и пир упадет с
+                // hash mismatch навсегда
+                if(e.hash.isEmpty() ||
+                   !SyncSidecar::isEntryFresh(id, textPath))
                 {
+                    // Протухший entry: правда о времени — у файла
+                    // (контент не старше его записи на диск)
+                    const qint64 fileMtime=
+                        QFileInfo(textPath).lastModified()
+                            .toMSecsSinceEpoch();
+
+                    if(fileMtime>info.mtime)
+                        info.mtime=fileMtime;
+
                     QFile textFile(textPath);
 
                     if(textFile.open(QIODevice::ReadOnly))

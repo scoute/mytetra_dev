@@ -98,8 +98,12 @@ private:
 
   // Дописать голосовую ссылку в конец чужого text.html (закрытая
   // заметка правится напрямую, мимо редактора). Ложь при отказе
-  // (причина в error). Файла нет: создается минимальный каркас
+  // (причина в error). Файла нет: создается минимальный каркас.
+  // noteId — ид дописываемой заметки: прямая запись обязана тронуть
+  // сайдкар (touchNote теми же байтами, fix/628), иначе в манифест
+  // уедет старый хеш, а в pull новые байты — пир упадет с hash mismatch
   static bool appendVoiceLinkToTextFile(const QString &textFileName,
+                                        const QString &noteId,
                                         const QString &href,
                                         qint64 durationMs,
                                         QString *error);

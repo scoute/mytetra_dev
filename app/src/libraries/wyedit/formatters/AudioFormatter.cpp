@@ -13,6 +13,7 @@
 #include <QAudioDeviceInfo>
 
 #include "libraries/OpusPlayer.h"
+#include "libraries/sync/SyncSidecar.h"
 
 #include "AudioFormatter.h"
 
@@ -797,6 +798,7 @@ QString AudioFormatter::moveVoiceFileToDir(const QString &srcDir,
 }
 
 bool AudioFormatter::appendVoiceLinkToTextFile(const QString &textFileName,
+                                              const QString &noteId,
                                               const QString &href,
                                               qint64 durationMs,
                                               QString *error)
@@ -835,8 +837,14 @@ bool AudioFormatter::appendVoiceLinkToTextFile(const QString &textFileName,
             return false;
         }
 
-        out.write((QStringLiteral("<html><body>")+paragraph+
-                   QStringLiteral("</body></html>")).toUtf8());
+        // Байты — те же что на диск: сайдкар трогаем ими (fix/628),
+        // иначе хеш в манифесте протухнет в момент дописки
+        const QByteArray written=(QStringLiteral("<html><body>")+paragraph+
+                   QStringLiteral("</body></html>")).toUtf8();
+
+        out.write(written);
+
+        SyncSidecar::touchNote(noteId, written);
 
         return true;
     }
@@ -875,7 +883,11 @@ bool AudioFormatter::appendVoiceLinkToTextFile(const QString &textFileName,
         return false;
     }
 
-    out.write(html.toUtf8());
+    const QByteArray written=html.toUtf8();
+
+    out.write(written);
+
+    SyncSidecar::touchNote(noteId, written);
 
     return true;
 }
@@ -1023,7 +1035,7 @@ void AudioFormatter::onMoveVoiceClicked(void)
 
     // Ссылка дописывается в закрытую заметку напрямую.
     // Не влезла: файл возвращается назад, текст источника не тронут
-    if(!appendVoiceLinkToTextFile(dstTextFile,
+    if(!appendVoiceLinkToTextFile(dstTextFile, pickedId,
                                   newHref, durationMs, &error))
     {
         QString backError;

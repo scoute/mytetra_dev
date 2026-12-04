@@ -93,8 +93,12 @@ public slots:
 
     // Дописка метки в текстовый файл закрытой заметки.
     // Вставка перед </body> (как голосовые ссылки), файла нет —
-    // минимальный каркас. Не влезло: false и текст ошибки
+    // минимальный каркас. Не влезло: false и текст ошибки.
+    // noteId — ид дописываемой заметки: прямая запись обязана тронуть
+    // сайдкар (touchNote теми же байтами, fix/628), иначе в манифест
+    // уедет старый хеш, а в pull новые байты — пир упадет с hash mismatch
     static bool appendAttachBadgeToTextFile(const QString &textFileName,
+                                           const QString &noteId,
                                            const QString &innerName,
                                            const QString &displayName,
                                            QString *error);

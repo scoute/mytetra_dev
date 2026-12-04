@@ -32,6 +32,7 @@
 #include "libraries/helpers/DiskHelper.h"
 #include "libraries/crypt/CryptService.h"
 #include "libraries/helpers/UniqueIdHelper.h"
+#include "libraries/sync/SyncSidecar.h"
 #include "libraries/VoiceNoteHelper.h"
 #include "libraries/AppContext.h"
 #include "libraries/GlobalParameters.h"
@@ -629,6 +630,7 @@ QString ReferenceFormatter::badgeParagraphHtml(const QString &innerName,
 // Дописка метки в текстовый файл закрытой заметки: вставка перед
 // </body>, файла нет — минимальный каркас. Как голосовые ссылки
 bool ReferenceFormatter::appendAttachBadgeToTextFile(const QString &textFileName,
+                                                     const QString &noteId,
                                                      const QString &innerName,
                                                      const QString &displayName,
                                                      QString *error)
@@ -663,8 +665,14 @@ bool ReferenceFormatter::appendAttachBadgeToTextFile(const QString &textFileName
             return false;
         }
 
-        out.write((QStringLiteral("<html><body>")+paragraph+
-                   QStringLiteral("</body></html>")).toUtf8());
+        // Байты — те же что на диск: сайдкар трогаем ими (fix/628),
+        // иначе хеш в манифесте протухнет в момент дописки
+        const QByteArray written=(QStringLiteral("<html><body>")+paragraph+
+                   QStringLiteral("</body></html>")).toUtf8();
+
+        out.write(written);
+
+        SyncSidecar::touchNote(noteId, written);
 
         return true;
     }
@@ -703,7 +711,11 @@ bool ReferenceFormatter::appendAttachBadgeToTextFile(const QString &textFileName
         return false;
     }
 
-    out.write(html.toUtf8());
+    const QByteArray written=html.toUtf8();
+
+    out.write(written);
+
+    SyncSidecar::touchNote(noteId, written);
 
     return true;
 }
@@ -951,7 +963,7 @@ void ReferenceFormatter::onMoveAttachClicked(void)
   // источник и его текст не тронуты
   QString error;
 
-  if(!appendAttachBadgeToTextFile(targetTextFile, newInner, displayName, &error))
+  if(!appendAttachBadgeToTextFile(targetTextFile, pickedId, newInner, displayName, &error))
   {
     targetTable->deleteAttach(newAttach.getField(QStringLiteral("id")));
 

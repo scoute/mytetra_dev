@@ -245,7 +245,20 @@ QJsonObject serializeNote(KnowTreeModel *model, const QString &tetradir,
     const QString textPath=tetradir+QStringLiteral("/base/")
                            +dir+QStringLiteral("/")+file;
 
-    // mtime/hash для adopt на принимающей стороне
+    bool ok=false;
+    const QByteArray textBytes=readBytes(textPath, ok);
+
+    if(!ok)
+    {
+        answer[QStringLiteral("error")]=QStringLiteral("no text");
+        return answer;
+    }
+
+    // mtime/hash для adopt на принимающей стороне.
+    // Хеш — по отправляемым байтам (fix/628): протухший entry (файл
+    // новее записи — прямые дописки мимо сейва) иначе дал бы чужой
+    // хеш + наши байты, и пир упал бы с hash mismatch навсегда.
+    // Время — правда файла, если он новее записи
     {
         QString entryHash;
         qint64 entryMtime=0;
@@ -258,26 +271,25 @@ QJsonObject serializeNote(KnowTreeModel *model, const QString &tetradir,
             entryMtime=e.mtime;
         }
 
-        if(entryHash.isEmpty())
-        {
-            entryHash=SyncManifestBuilder::sha256File(textPath);
+        const qint64 fileMtime=QFileInfo(textPath).lastModified()
+                                   .toMSecsSinceEpoch();
 
-            if(entryMtime==0)
-                entryMtime=QFileInfo(textPath).lastModified()
-                             .toMSecsSinceEpoch();
+        if(entryHash.isEmpty() || fileMtime>entryMtime)
+        {
+            entryHash=SyncManifestBuilder::sha256Bytes(textBytes);
+
+            if(fileMtime>entryMtime)
+                entryMtime=fileMtime;
+
+            SyncSidecar::instance().setEntry(
+                id, entryMtime, entryHash, QStringLiteral("note"),
+                QString(),
+                SyncSidecar::noteContentFeatures(
+                    QString::fromUtf8(textBytes)));
         }
 
         answer[QStringLiteral("mtime")]=entryMtime;
         answer[QStringLiteral("hash")]=entryHash;
-    }
-
-    bool ok=false;
-    const QByteArray textBytes=readBytes(textPath, ok);
-
-    if(!ok)
-    {
-        answer[QStringLiteral("error")]=QStringLiteral("no text");
-        return answer;
     }
 
     answer[QStringLiteral("text")]=QString::fromLatin1(textBytes.toBase64());

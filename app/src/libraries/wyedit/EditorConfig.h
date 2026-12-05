@@ -101,6 +101,13 @@ public:
     bool get_spellcheck_enabled(void);
     void set_spellcheck_enabled(bool i);
 
+    // Языки проверки через запятую: ru,en,fr,de,hy,es,it,pt,nl (см. 271).
+    // Пусто значит все выключены. Дефолт ru,en: остальные словари
+    // тяжелые (немецкий 4 МБ), тянутся только по явному выбору.
+    // Читается напрямую из conf: пустое значение легально
+    QStringList get_spellcheck_langs(void);
+    void set_spellcheck_langs(const QStringList &langs);
+
     // Счетчик для таймера обновления картинки формулы в редакторе формулы
     int getMathExpressionUpdateTime(void);
     void setMathExpressionUpdateTime(int i);
@@ -250,6 +257,7 @@ private:
     static QStringList get_parameter_table_50(bool withEndSignature=true);
     static QStringList get_parameter_table_51(bool withEndSignature=true);
     static QStringList get_parameter_table_52(bool withEndSignature=true);
+    static QStringList get_parameter_table_53(bool withEndSignature=true);
 
     static QStringList remove_option(QStringList table, QString optionName);
 

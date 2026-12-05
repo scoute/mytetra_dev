@@ -22,6 +22,7 @@
 #include "AppConfigPage_Keyboard.h"
 #include "AppConfigPage_History.h"
 #include "AppConfigPage_Search.h"
+#include "AppConfigPage_Spellcheck.h"
 #include "AppConfigPage_Favorites.h"
 #include "libraries/AppContext.h"
 #include "AppConfigPage_Clipper.h"
@@ -81,6 +82,8 @@ AppConfigDialog::AppConfigDialog(const QString &firstPageName, QWidget *parent)
                                             QObject::tr("History"));
     pageSearch     =configDialog->addWidget(new AppConfigPage_Search( parent ),
                                             QObject::tr("Search"));
+    pageSpellcheck =configDialog->addWidget(new AppConfigPage_Spellcheck( parent ),
+                                            QObject::tr("Spelling"));
     pageFavorites  =configDialog->addWidget(new AppConfigPage_Favorites( AppContext::instance().favorites(), parent ),
                                             QObject::tr("Favorites"));
     pageClipper    =configDialog->addWidget(new AppConfigPage_Clipper( parent ),
@@ -162,6 +165,7 @@ void AppConfigDialog::retranslateUi(void)
     pageKeyboard->setText(QObject::tr("Keyboard"));
     pageHistory->setText(QObject::tr("History"));
     pageSearch->setText(QObject::tr("Search"));
+    pageSpellcheck->setText(QObject::tr("Spelling"));
     pageFavorites->setText(QObject::tr("Favorites"));
     pageClipper->setText(QObject::tr("Clipper"));
     pageMcp->setText(QObject::tr("MCP"));
@@ -197,6 +201,7 @@ void AppConfigDialog::changePage(QString name)
     if(name=="pageKeyboard") item=pageKeyboard;
     if(name=="pageHistory") item=pageHistory;
     if(name=="pageSearch") item=pageSearch;
+    if(name=="pageSpellcheck") item=pageSpellcheck;
     if(name=="pageFavorites") item=pageFavorites;
     if(name=="pageClipper") item=pageClipper;
     if(name=="pageMcp") item=pageMcp;

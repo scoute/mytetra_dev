@@ -91,7 +91,11 @@ TRANSLATIONS = bin/resource/translations/mytetra_ru.ts \
                bin/resource/translations/mytetra_de.ts \
                bin/resource/translations/mytetra_ja.ts \
                bin/resource/translations/mytetra_zh.ts \
-               bin/resource/translations/mytetra_hy.ts
+               bin/resource/translations/mytetra_hy.ts \
+               bin/resource/translations/mytetra_es.ts \
+               bin/resource/translations/mytetra_it.ts \
+               bin/resource/translations/mytetra_pt.ts \
+               bin/resource/translations/mytetra_nl.ts
 CODECFORSRC  = utf8
 
 # .qm собираются из .ts при каждой сборке и в репозиторий не коммитятся
@@ -209,6 +213,7 @@ HEADERS = src/main.h \
     src/views/appConfigWindow/AppConfigPage_History.h \
     src/views/appConfigWindow/AppConfigPage_Favorites.h \
     src/views/appConfigWindow/AppConfigPage_Search.h \
+    src/views/appConfigWindow/AppConfigPage_Spellcheck.h \
     src/views/appConfigWindow/AppConfigPage_Clipper.h \
     src/views/appConfigWindow/AppConfigPage_Mcp.h \
     src/views/appConfigWindow/AppConfigPage_Voice.h \
@@ -459,6 +464,7 @@ SOURCES = src/main.cpp \
     src/views/appConfigWindow/AppConfigPage_History.cpp \
     src/views/appConfigWindow/AppConfigPage_Favorites.cpp \
     src/views/appConfigWindow/AppConfigPage_Search.cpp \
+    src/views/appConfigWindow/AppConfigPage_Spellcheck.cpp \
     src/views/appConfigWindow/AppConfigPage_Clipper.cpp \
     src/views/appConfigWindow/AppConfigPage_Mcp.cpp \
     src/views/appConfigWindow/AppConfigPage_Voice.cpp \
@@ -788,13 +794,13 @@ include(../thirdParty/hunspell/hunspell.pri)
 # Склейка двух += в одну shell-строку ломает mkdir (см. 265),
 # поэтому один += с явным переводом строки
 !android {
-QMAKE_POST_LINK += $$QMAKE_MKDIR $$shell_path($${OUT_PWD}/bin/dicts)$$escape_expand(\\n\\t)$$copyToDir($${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/en_US.aff $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/en_US.dic $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/ru_RU.aff $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/ru_RU.dic, $${OUT_PWD}/bin/dicts)
+QMAKE_POST_LINK += $$QMAKE_MKDIR $$shell_path($${OUT_PWD}/bin/dicts)$$escape_expand(\\n\\t)$$copyToDir($${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/en_US.aff $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/en_US.dic $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/ru_RU.aff $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/ru_RU.dic $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/fr_FR.aff $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/fr_FR.dic $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/de_DE.aff $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/de_DE.dic $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/hy_AM.aff $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/hy_AM.dic $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/es_ES.aff $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/es_ES.dic $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/it_IT.aff $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/it_IT.dic $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/pt_PT.aff $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/pt_PT.dic $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/nl_NL.aff $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/nl_NL.dic, $${OUT_PWD}/bin/dicts)
 }
 
 # Установленное приложение без словарей тоже молча осталось бы
 # без орфографии: ставятся вместе с бинарем как mimetex_binary выше
 !android {
   spellcheck_dicts.path=$${BINARY_INSTALL_PATH}/dicts
-  spellcheck_dicts.files=$${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/en_US.aff $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/en_US.dic $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/ru_RU.aff $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/ru_RU.dic
+  spellcheck_dicts.files=$${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/en_US.aff $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/en_US.dic $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/ru_RU.aff $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/ru_RU.dic $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/fr_FR.aff $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/fr_FR.dic $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/de_DE.aff $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/de_DE.dic $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/hy_AM.aff $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/hy_AM.dic $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/es_ES.aff $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/es_ES.dic $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/it_IT.aff $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/it_IT.dic $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/pt_PT.aff $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/pt_PT.dic $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/nl_NL.aff $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/nl_NL.dic
   INSTALLS+=spellcheck_dicts
 }

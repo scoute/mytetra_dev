@@ -242,6 +242,22 @@ private slots:
                  QStringLiteral("мёд"));
     }
 
+    // Вырожденный union для выключенной галки: только буквальное
+    void singleGroupsLiteral(void)
+    {
+        const QList<QStringList> groups=
+            SearchVariants::singleGroups(QStringList(QStringLiteral("сщьзгеук")));
+
+        QCOMPARE(groups.size(), 1);
+        QCOMPARE(groups.first(), QStringList(QStringLiteral("сщьзгеук")));
+
+        // Без вариантов чужая раскладка не находится
+        QVERIFY(!FindScreen::matchWords(QStringLiteral("computer"),
+                                        groups, false, true));
+        QVERIFY(FindScreen::matchWords(QStringLiteral("сщьзгеук"),
+                                       groups, false, true));
+    }
+
     // Известное ограничение: обратный транслит ь не восстанавливает,
     // компутер не равен компьютеру. Зафиксировано чтобы не чинили
     // вслепую: лечится только ь-нечувствительностью сравнения,

@@ -77,3 +77,39 @@ void AppConfigFind::set_findscreen_show(bool isShow)
 {
     m_conf->setValue("findscreen_show", isShow);
 }
+
+
+bool AppConfigFind::get_findscreen_autocomplete(void)
+{
+    return m_conf->value("findscreen_autocomplete", true).toBool();
+}
+
+
+void AppConfigFind::set_findscreen_autocomplete(bool isEnabled)
+{
+    m_conf->setValue("findscreen_autocomplete", isEnabled);
+}
+
+
+bool AppConfigFind::get_findscreen_layout_translit(void)
+{
+    return m_conf->value("findscreen_layout_translit", true).toBool();
+}
+
+
+void AppConfigFind::set_findscreen_layout_translit(bool isEnabled)
+{
+    m_conf->setValue("findscreen_layout_translit", isEnabled);
+}
+
+
+bool AppConfigFind::get_findscreen_fts_text(void)
+{
+    return m_conf->value("findscreen_fts_text", true).toBool();
+}
+
+
+void AppConfigFind::set_findscreen_fts_text(bool isEnabled)
+{
+    m_conf->setValue("findscreen_fts_text", isEnabled);
+}

@@ -262,6 +262,7 @@ HEADERS = src/main.h \
     src/libraries/ClipboardRecords.h \
     src/views/tree/TreeScreen.h \
     src/views/findInBaseScreen/FindScreen.h \
+    src/views/findInBaseScreen/VariantPrefixProxy.h \
     src/views/findInBaseScreen/FindTableWidget.h \
     src/views/appConfigWindow/AppConfigDialog.h \
     src/views/appConfigWindow/ConfigDialog.h \
@@ -394,6 +395,7 @@ HEADERS+=\
     src/libraries/Favorites.h \
     src/libraries/BacklinkIndex.h \
     src/libraries/FtsTextIndex.h \
+    src/libraries/SearchVariants.h \
     src/libraries/Clipper.h \
     src/libraries/ClipperPrivate.h \
     src/libraries/crypt/Pbkdf2Qt.h \
@@ -516,6 +518,7 @@ SOURCES = src/main.cpp \
     src/views/tree/TreeScreenClipboard.cpp \
     src/views/tree/TreeScreenView.cpp \
     src/views/findInBaseScreen/FindScreen.cpp \
+    src/views/findInBaseScreen/VariantPrefixProxy.cpp \
     src/views/findInBaseScreen/FindTableWidget.cpp \
     src/views/appConfigWindow/AppConfigDialog.cpp \
     src/views/appConfigWindow/ConfigDialog.cpp \
@@ -656,6 +659,7 @@ SOURCES+=\
     src/libraries/Favorites.cpp \
     src/libraries/BacklinkIndex.cpp \
     src/libraries/FtsTextIndex.cpp \
+    src/libraries/SearchVariants.cpp \
     src/libraries/Clipper.cpp \
     src/libraries/ClipperParse.cpp \
     src/libraries/ClipperPipeline.cpp \

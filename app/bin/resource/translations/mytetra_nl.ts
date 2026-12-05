@@ -7176,6 +7176,10 @@ MyTetra maakt een lege invoer om te repareren.</translation>
         <translation>Zoeken</translation>
     </message>
     <message>
+        <source>Spelling</source>
+        <translation>Spelling</translation>
+    </message>
+    <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigDialog.cpp" line="77" />
         <location filename="../../../src/views/appConfigWindow/AppConfigDialog.cpp" line="132" />
         <source>MCP</source>

@@ -853,9 +853,15 @@ include(../thirdParty/hunspell/hunspell.pri)
 # Словари Hunspell обязаны лежать в подкаталоге dicts рядом
 # с бинарем, иначе SpellChecker молча выключен. Копируются как
 # mimetex выше, из вендора thirdParty/hunspell/dicts.
-# Каталог dicts создается заранее: cp сам его не делает
+# Каталог dicts создается заранее: cp сам его не делает.
+# Windows: голый mkdir падает на существующем каталоге и роняет
+# пересборку (dicts остается от прошлого билда), поэтому там
+# терпим существующий каталог через if not exist (см. 637).
+# На остальных системах хватает mkdir -p из QMAKE_MKDIR
 !android {
-QMAKE_POST_LINK += $$QMAKE_MKDIR $$shell_path($${OUT_PWD}/bin/dicts)$$escape_expand(\\n\\t)$$copyToDir($${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/en_US.aff $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/en_US.dic $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/ru_RU.aff $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/ru_RU.dic $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/fr_FR.aff $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/fr_FR.dic $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/de_DE.aff $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/de_DE.dic $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/hy_AM.aff $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/hy_AM.dic $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/es_ES.aff $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/es_ES.dic $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/it_IT.aff $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/it_IT.dic $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/pt_PT.aff $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/pt_PT.dic $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/nl_NL.aff $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/nl_NL.dic, $${OUT_PWD}/bin/dicts)
+MKDIR_DICTS = $$QMAKE_MKDIR $$shell_path($${OUT_PWD}/bin/dicts)
+win32: MKDIR_DICTS = if not exist $$shell_path($${OUT_PWD}/bin/dicts) $$QMAKE_MKDIR $$shell_path($${OUT_PWD}/bin/dicts)
+QMAKE_POST_LINK += $${MKDIR_DICTS}$$escape_expand(\\n\\t)$$copyToDir($${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/en_US.aff $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/en_US.dic $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/ru_RU.aff $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/ru_RU.dic $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/fr_FR.aff $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/fr_FR.dic $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/de_DE.aff $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/de_DE.dic $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/hy_AM.aff $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/hy_AM.dic $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/es_ES.aff $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/es_ES.dic $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/it_IT.aff $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/it_IT.dic $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/pt_PT.aff $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/pt_PT.dic $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/nl_NL.aff $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/nl_NL.dic, $${OUT_PWD}/bin/dicts)
 }
 
 # Установленное приложение без словарей тоже молча осталось бы

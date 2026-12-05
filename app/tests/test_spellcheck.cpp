@@ -29,6 +29,13 @@ private slots:
     // Подсказки из обоих словарей, без дублей, с лимитом
     void suggestMerged(void);
 
+    // Активные языки решают: французский видит bonjour,
+    // английский при выключенном не видит hello
+    void activeLanguagesGate(void);
+
+    // Пустой набор языков: проверка молча выключена
+    void noLanguagesFailOpen(void);
+
     // Без словарей проверка молча выключена: все верно, подсказок нет
     void missingDictsFailOpen(void);
 
@@ -116,6 +123,27 @@ void TestSpellCheck::missingDictsFailOpen(void)
     QVERIFY(!checker.isAvailable());
     QVERIFY(checker.isCorrect(QStringLiteral("абракадабра")));
     QVERIFY(checker.suggest(QStringLiteral("helo")).isEmpty());
+}
+
+void TestSpellCheck::activeLanguagesGate(void)
+{
+    SpellChecker checker(nullptr, m_dictDir, m_customPath);
+    checker.setActiveLanguages(QStringList() << QStringLiteral("fr"));
+
+    QVERIFY(checker.isCorrect(QStringLiteral("bonjour")));
+    QVERIFY(!checker.isCorrect(QStringLiteral("hello")));
+    QVERIFY(!checker.isCorrect(QStringLiteral("привет")));
+    QVERIFY(!checker.isCorrect(QStringLiteral("ciao")));
+}
+
+void TestSpellCheck::noLanguagesFailOpen(void)
+{
+    SpellChecker checker(nullptr, m_dictDir, m_customPath);
+    checker.setActiveLanguages(QStringList());
+
+    QVERIFY(!checker.isAvailable());
+    QVERIFY(checker.isCorrect(QStringLiteral("bonjour")));
+    QVERIFY(checker.suggest(QStringLiteral("bonjour")).isEmpty());
 }
 
 QTEST_MAIN(TestSpellCheck)

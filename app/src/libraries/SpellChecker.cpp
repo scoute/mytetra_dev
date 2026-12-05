@@ -9,6 +9,8 @@
 #include "libraries/SpellChecker.h"
 #include "libraries/AppContext.h"
 #include "libraries/GlobalParameters.h"
+#include "libraries/helpers/ObjectHelper.h"
+#include "libraries/wyedit/EditorConfig.h"
 
 
 SpellChecker::SpellChecker(QObject *parent,
@@ -23,17 +25,91 @@ SpellChecker::SpellChecker(QObject *parent,
 
 SpellChecker::~SpellChecker(void)
 {
-    delete ruChecker;
-    delete enChecker;
+    qDeleteAll(checkers);
 }
 
 
-// Оба словаря загружены и движок готов
+// Коды поддерживаемых языков в каноническом порядке
+QStringList SpellChecker::supportedLanguages(void)
+{
+    return QStringList() << QStringLiteral("ru")
+                         << QStringLiteral("en")
+                         << QStringLiteral("fr")
+                         << QStringLiteral("de")
+                         << QStringLiteral("hy")
+                         << QStringLiteral("es")
+                         << QStringLiteral("it")
+                         << QStringLiteral("pt")
+                         << QStringLiteral("nl");
+}
+
+
+// Стем файлов словаря для кода языка: ru->ru_RU и т.д.
+QString SpellChecker::dictStem(const QString &code)
+{
+    if(code==QStringLiteral("ru"))
+        return QStringLiteral("ru_RU");
+
+    if(code==QStringLiteral("en"))
+        return QStringLiteral("en_US");
+
+    if(code==QStringLiteral("fr"))
+        return QStringLiteral("fr_FR");
+
+    if(code==QStringLiteral("de"))
+        return QStringLiteral("de_DE");
+
+    if(code==QStringLiteral("hy"))
+        return QStringLiteral("hy_AM");
+
+    if(code==QStringLiteral("es"))
+        return QStringLiteral("es_ES");
+
+    if(code==QStringLiteral("it"))
+        return QStringLiteral("it_IT");
+
+    if(code==QStringLiteral("pt"))
+        return QStringLiteral("pt_PT");
+
+    if(code==QStringLiteral("nl"))
+        return QStringLiteral("nl_NL");
+
+    return QString();
+}
+
+
+// Активные языки: переопределение из тестов или живьем
+// из настроек редактора. Пусто значит все выключены
+QStringList SpellChecker::activeLanguages(void) const
+{
+    if(hasActiveOverride)
+        return activeOverride;
+
+    EditorConfig *editorConfig=find_object<EditorConfig>("editorconfig");
+
+    // Вне приложения (тесты без редактора): поведение как раньше,
+    // только русский и английский
+    if(editorConfig==nullptr)
+        return QStringList() << QStringLiteral("ru") << QStringLiteral("en");
+
+    return editorConfig->get_spellcheck_langs();
+}
+
+
+// Переопределение активных языков (для тестов)
+void SpellChecker::setActiveLanguages(const QStringList &langs)
+{
+    activeOverride=langs;
+    hasActiveOverride=true;
+}
+
+
+// Хотя бы один активный словарь загружен
 bool SpellChecker::isAvailable(void) const
 {
     const_cast<SpellChecker *>(this)->ensureInit();
 
-    return ruChecker!=nullptr && enChecker!=nullptr;
+    return !checkers.isEmpty();
 }
 
 
@@ -53,35 +129,60 @@ QString SpellChecker::customWordsPath(void)
 }
 
 
-// Ленивая загрузка движка и словарей при первом обращении
-void SpellChecker::ensureInit(void)
+// Загрузка движка для языка, файлы должны существовать.
+// Нет файлов: молча пропускается, повторных попыток и спама нет
+static Hunspell *loadChecker(const QString &dir, const QString &stem, bool *loaded)
 {
-    if(initialized)
-        return;
+    const QString affPath=QDir(dir).absoluteFilePath(stem + QStringLiteral(".aff"));
+    const QString dicPath=QDir(dir).absoluteFilePath(stem + QStringLiteral(".dic"));
 
-    initialized=true;
+    if(!QFile::exists(affPath) || !QFile::exists(dicPath))
+    {
+        qWarning() << "SpellChecker: no dictionary" << stem << "in" << dir;
+        *loaded=false;
+        return nullptr;
+    }
 
-    const QString dir=dictDirOverride.isEmpty() ? dictDir() : dictDirOverride;
-    const QString ruAff=QDir(dir).absoluteFilePath(QStringLiteral("ru_RU.aff"));
-    const QString ruDic=QDir(dir).absoluteFilePath(QStringLiteral("ru_RU.dic"));
-    const QString enAff=QDir(dir).absoluteFilePath(QStringLiteral("en_US.aff"));
-    const QString enDic=QDir(dir).absoluteFilePath(QStringLiteral("en_US.dic"));
+    *loaded=true;
 
-    if(QFile::exists(ruAff) && QFile::exists(ruDic))
-        ruChecker=new Hunspell(ruAff.toUtf8().constData(), ruDic.toUtf8().constData());
-    else
-        qWarning() << "SpellChecker: no Russian dictionary in" << dir;
-
-    if(QFile::exists(enAff) && QFile::exists(enDic))
-        enChecker=new Hunspell(enAff.toUtf8().constData(), enDic.toUtf8().constData());
-    else
-        qWarning() << "SpellChecker: no English dictionary in" << dir;
-
-    loadCustomWords();
+    return new Hunspell(affPath.toUtf8().constData(), dicPath.toUtf8().constData());
 }
 
 
-// Слово верно если есть в любом словаре или в своем списке
+// Ленивая загрузка движка и словарей при первом обращении.
+// Догружает языки, включенные позже: выгружения назад нет
+void SpellChecker::ensureInit(void)
+{
+    const QString dir=dictDirOverride.isEmpty() ? dictDir() : dictDirOverride;
+
+    foreach(const QString &code, activeLanguages())
+    {
+        if(checkers.contains(code) || attempted.contains(code))
+            continue;
+
+        attempted.insert(code);
+
+        const QString stem=dictStem(code);
+
+        if(stem.isEmpty())
+            continue;
+
+        bool loaded=false;
+        Hunspell *checker=loadChecker(dir, stem, &loaded);
+
+        if(loaded)
+            checkers.insert(code, checker);
+    }
+
+    if(!customLoaded)
+    {
+        customLoaded=true;
+        loadCustomWords();
+    }
+}
+
+
+// Слово верно если есть в любом активном словаре или в своем списке
 bool SpellChecker::isCorrect(const QString &word)
 {
     if(word.isEmpty())
@@ -89,7 +190,7 @@ bool SpellChecker::isCorrect(const QString &word)
 
     ensureInit();
 
-    if(ruChecker==nullptr || enChecker==nullptr)
+    if(checkers.isEmpty())
         return true;
 
     if(customLower.contains(word.toLower()))
@@ -97,30 +198,34 @@ bool SpellChecker::isCorrect(const QString &word)
 
     const std::string utfWord=word.toUtf8().toStdString();
 
-    if(ruChecker->spell(utfWord))
-        return true;
+    foreach(Hunspell *checker, checkers)
+        if(checker->spell(utfWord))
+            return true;
 
-    return enChecker->spell(utfWord);
+    return false;
 }
 
 
-// Кириллица в слове есть или слово чисто латинское:
-// порядок словарей в подсказках
-static bool hasCyrillic(const QString &s)
+// Письменность слова: кириллица, армянский или остальное (латиница)
+static QString scriptPrimary(const QString &s)
 {
     for(int i=0; i<s.size(); ++i)
     {
         const ushort u=s.at(i).unicode();
 
         if((u>=0x0400 && u<=0x04FF) || u==0x0451 || u==0x0401)
-            return true;
+            return QStringLiteral("ru");
+
+        if((u>=0x0530 && u<=0x058F) || (u>=0xFB13 && u<=0xFB17))
+            return QStringLiteral("hy");
     }
 
-    return false;
+    return QStringLiteral("en");
 }
 
 
-// Варианты исправления из обоих словарей, без дублей
+// Варианты исправления из активных словарей, без дублей.
+// Первым словарь по письменности, дальше остальные по порядку
 QStringList SpellChecker::suggest(const QString &word, int maxCount)
 {
     QStringList out;
@@ -130,41 +235,41 @@ QStringList SpellChecker::suggest(const QString &word, int maxCount)
 
     ensureInit();
 
-    if(ruChecker==nullptr || enChecker==nullptr)
+    if(checkers.isEmpty())
         return out;
 
     const std::string utfWord=word.toUtf8().toStdString();
 
-    const Hunspell *first=hasCyrillic(word) ? ruChecker : enChecker;
-    const Hunspell *second=hasCyrillic(word) ? enChecker : ruChecker;
+    QStringList ordered;
+    const QString primary=scriptPrimary(word);
 
-    const std::vector<std::string> firstList=const_cast<Hunspell *>(first)->suggest(utfWord);
-    const std::vector<std::string> secondList=const_cast<Hunspell *>(second)->suggest(utfWord);
+    if(checkers.contains(primary))
+        ordered << primary;
+
+    foreach(const QString &code, supportedLanguages())
+        if(code!=primary && checkers.contains(code))
+            ordered << code;
 
     QSet<QString> seen;
 
-    for(size_t i=0; i<firstList.size() && out.size()<maxCount; ++i)
+    foreach(const QString &code, ordered)
     {
-        const QString candidate=QString::fromUtf8(firstList[i].c_str());
-        const QString key=candidate.toLower();
+        const std::vector<std::string> fixes=checkers.value(code)->suggest(utfWord);
 
-        if(!seen.contains(key))
+        for(size_t i=0; i<fixes.size() && out.size()<maxCount; ++i)
         {
-            seen.insert(key);
-            out << candidate;
-        }
-    }
+            const QString candidate=QString::fromUtf8(fixes[i].c_str());
+            const QString key=candidate.toLower();
 
-    for(size_t i=0; i<secondList.size() && out.size()<maxCount; ++i)
-    {
-        const QString candidate=QString::fromUtf8(secondList[i].c_str());
-        const QString key=candidate.toLower();
-
-        if(!seen.contains(key))
-        {
-            seen.insert(key);
-            out << candidate;
+            if(!seen.contains(key))
+            {
+                seen.insert(key);
+                out << candidate;
+            }
         }
+
+        if(out.size()>=maxCount)
+            break;
     }
 
     return out;

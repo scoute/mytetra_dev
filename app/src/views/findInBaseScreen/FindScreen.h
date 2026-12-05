@@ -8,6 +8,7 @@
 
 class QStandardItemModel;
 class QCompleter;
+class VariantPrefixProxy;
 class QTimer;
 
 class QLineEdit;
@@ -177,9 +178,13 @@ private:
 
     // Автодополнение строки запроса словами из отмеченных полей.
     // Модель с иконками типов, привод ручной: QLineEdit ищет совпадение
-    // всей строки и подсказка после пробела не появилась бы
+    // всей строки и подсказка после пробела не появилась бы.
+    // Отбор строк делает variantPrefixProxy (варианты раскладки
+    // и транслита), completer только витрина с пустым префиксом:
+    // его собственный contains-фильтр иначе выкинул бы варианты
     QStandardItemModel *fieldCompleterModel=nullptr;
     QCompleter *fieldCompleter=nullptr;
+    VariantPrefixProxy *variantPrefixProxy=nullptr;
     bool fieldCompleterEnabled=false;
 
     // Словарь собирается один раз и дальше только по грязи:
@@ -296,16 +301,28 @@ private:
         int firstSnap=-1;
     };
 
-    // Чистая проверка текста по словам запроса. Общее ядро для
-    // линейного пути и потоков: поведение одно, дублирования нет
+    // Чистая проверка текста по группам вариантов слов запроса.
+    // Группа совпала если совпал любой ее вариант (раскладка, транслит).
+    // Общее ядро для линейного пути и потоков: поведение одно,
+    // дублирования нет.
+    // Сырой проход без схлопываний, побайтово честно
+    static bool matchWordsRaw(const QString &text,
+                              const QList<QStringList> &groups,
+                              bool wholeWord,
+                              bool matchAll);
+
+    // Проверка со вторым шансом: если сырой проход не совпал,
+    // повторяется по схлопнутому тексту и группам (ё->е, ь/ъ
+    // выброшены). Поэтому мед находит мёд и наоборот, кон — конь.
+    // Вызывается везде вместо прямого matchWordsRaw
     static bool matchWords(const QString &text,
-                           const QStringList &words,
+                           const QList<QStringList> &groups,
                            bool wholeWord,
                            bool matchAll);
 
     // Проверка записи из снапшота в потоке: только чтение своих полей
     static bool matchSnapRecord(const RecSnap &snap,
-                                const QStringList &words,
+                                const QList<QStringList> &groups,
                                 bool wholeWord,
                                 bool matchAll,
                                 bool checkName,
@@ -341,6 +358,12 @@ private:
 
     // Список слов, которые нужно искать
     QStringList searchWordList;
+
+    // Пословные группы вариантов (раскладка, транслит): строятся
+    // из searchWordList в findClicked, ядро matchWords проверяет OR
+    // внутри группы. Плоский список для моста в редактор отдает
+    // getSearchWordList
+    QList<QStringList> searchWordGroups;
 
     // Кандидаты FTS5-индекса текстов для текущего поиска.
     // Активны только когда текст ищется через индекс: проверка

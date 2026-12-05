@@ -103,6 +103,14 @@ void AppConfigPage_Main::setupUi(void)
  interfaceLanguage->setItemIcon(interfaceLanguage->count()-1, QIcon(":/resource/pic/countryFlags/China.png"));
  interfaceLanguage->addItem("hy");
  interfaceLanguage->setItemIcon(interfaceLanguage->count()-1, QIcon(":/resource/pic/countryFlags/Armenia.png"));
+ interfaceLanguage->addItem("es");
+ interfaceLanguage->setItemIcon(interfaceLanguage->count()-1, QIcon(":/resource/pic/countryFlags/Spain.png"));
+ interfaceLanguage->addItem("it");
+ interfaceLanguage->setItemIcon(interfaceLanguage->count()-1, QIcon(":/resource/pic/countryFlags/Italy.png"));
+ interfaceLanguage->addItem("pt");
+ interfaceLanguage->setItemIcon(interfaceLanguage->count()-1, QIcon(":/resource/pic/countryFlags/Portugal.png"));
+ interfaceLanguage->addItem("nl");
+ interfaceLanguage->setItemIcon(interfaceLanguage->count()-1, QIcon(":/resource/pic/countryFlags/Netherlands.png"));
  interfaceLanguage->setCurrentIndex(interfaceLanguage->findText(AppContext::instance().appConfig()->generalSection()->get_interfacelanguage(), Qt::MatchCaseSensitive));
 
  // Блок работы с отображением даты и времени

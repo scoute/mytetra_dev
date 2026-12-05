@@ -50,6 +50,7 @@ private:
     QListWidgetItem *pageKeyboard;
     QListWidgetItem *pageHistory;
     QListWidgetItem *pageSearch;
+    QListWidgetItem *pageSpellcheck;
     QListWidgetItem *pageFavorites;
     QListWidgetItem *pageClipper;
     QListWidgetItem *pageMcp;

@@ -119,7 +119,7 @@ QStringList EditorConfig::get_actual_parameter_table(bool withEndSignature)
 {
     // Актуальная таблица = последняя по номеру версии.
     // При добавлении get_parameter_table_N поменять здесь один вызов
-    return get_parameter_table_52(withEndSignature);
+    return get_parameter_table_53(withEndSignature);
 }
 
 
@@ -522,6 +522,21 @@ void EditorConfig::set_spellcheck_enabled(bool i)
 }
 
 
+QStringList EditorConfig::get_spellcheck_langs(void)
+{
+    // Чтение напрямую из conf: пустое значение легально и значит
+    // "все языки выключены". get_parameter() на пустом упал бы
+    return conf->value("spellcheck_langs", QStringLiteral("ru,en")).toString().split(QStringLiteral(","),
+                                                                                      Qt::SkipEmptyParts);
+}
+
+
+void EditorConfig::set_spellcheck_langs(const QStringList &langs)
+{
+    conf->setValue("spellcheck_langs", langs.join(QStringLiteral(",")));
+}
+
+
 // -------------------------------------------
 // Счетчик для таймера обновления картинки формулы в редакторе формулы
 // -------------------------------------------
@@ -780,6 +795,7 @@ void EditorConfig::update_version_process(void)
     parameterFunctions << get_parameter_table_50;
     parameterFunctions << get_parameter_table_51;
     parameterFunctions << get_parameter_table_52;
+    parameterFunctions << get_parameter_table_53;
 
     for(int i=1; i<parameterFunctions.count()-1; ++i)
         if(fromVersion<=i)
@@ -1838,6 +1854,27 @@ QStringList EditorConfig::get_parameter_table_52(bool withEndSignature)
     // Проверка орфографии в редакторе (см. 265).
     // Чистое добавление ключа: update_version_change_value() не трогается
     table << "spellcheck_enabled" << "bool" << "1";
+
+    if(withEndSignature)
+        table << "0" << "0" << "0";
+
+    return table;
+}
+
+
+QStringList EditorConfig::get_parameter_table_53(bool withEndSignature)
+{
+    // Таблица параметров
+    // Имя, Тип, Значение на случай когда в конфиге параметра прочему-то нет
+    QStringList table;
+
+    // Старые параметры, аналогичные версии 52
+    table << get_parameter_table_52(false);
+
+    // Новые параметры.
+    // Языки проверки орфографии через запятую (см. 270).
+    // Чистое добавление ключа: update_version_change_value() не трогается
+    table << "spellcheck_langs" << "QString" << "ru,en";
 
     if(withEndSignature)
         table << "0" << "0" << "0";

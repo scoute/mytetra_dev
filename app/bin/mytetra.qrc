@@ -103,6 +103,10 @@
         <file>resource/translations/mytetra_ja.qm</file>
         <file>resource/translations/mytetra_zh.qm</file>
         <file>resource/translations/mytetra_hy.qm</file>
+        <file>resource/translations/mytetra_es.qm</file>
+        <file>resource/translations/mytetra_it.qm</file>
+        <file>resource/translations/mytetra_pt.qm</file>
+        <file>resource/translations/mytetra_nl.qm</file>
 
         <file>resource/standartconfig/any/conf.ini</file>
         <file>resource/standartconfig/any/editorconf.ini</file>

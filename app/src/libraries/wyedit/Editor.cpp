@@ -27,6 +27,8 @@
 
 #include "Editor.h"
 #include "EditorConfig.h"
+#include "libraries/SpellChecker.h"
+#include "libraries/SpellHighlighter.h"
 #include "EditorFloatToc.h"
 #include "libraries/ShortcutManager.h"
 
@@ -194,6 +196,7 @@ void Editor::init(int mode)
   setupIndentSliderAssistant(); // Инициализируется обязательно только после TextArea
   setupEditorToolBarAssistant(mode, textArea, initDataDisableToolList);
   setupFormatters();
+  setupSpellCheck();
 
   setupSignals();
 
@@ -276,6 +279,21 @@ void Editor::setupCursorPositionDetector(void)
   cursorPositionDetector=new EditorCursorPositionDetector();
   cursorPositionDetector->setTextArea(textArea);
 }
+
+// Проверка орфографии: движок, живая подсветка документа
+// и выключатель из настроек. После форматтеров: хайлайтеру нужен
+// typefaceFormatter для пропуска блоков кода
+void Editor::setupSpellCheck(void)
+{
+  spellChecker=new SpellChecker(this);
+
+  spellHighlighter=new SpellHighlighter(textArea->document(),
+                                        typefaceFormatter,
+                                        spellChecker);
+
+  spellHighlighter->setEnabled(editorConfig->get_spellcheck_enabled());
+}
+
 
 void Editor::setupFormatters(void)
 {
@@ -962,6 +980,11 @@ void Editor::setTextarea(QString text)
   // Секреты подтягиваются под глобальный цвет из настроек
   if(secretFormatter!=nullptr)
     secretFormatter->repaintSecrets();
+
+  // Настройки могли поменять из общего диалога: выключатель
+  // орфографии перечитывается при каждой открытой заметке
+  if(spellHighlighter!=nullptr && editorConfig!=nullptr)
+    spellHighlighter->setEnabled(editorConfig->get_spellcheck_enabled());
 }
 
 void Editor::previewTextarea(const QString &text)
@@ -2803,6 +2826,74 @@ void Editor::onCustomContextMenuRequested(const QPoint &pos)
     editorContextMenu->exec(textArea->viewport()->mapToGlobal(pos));
 }
 
+
+// Слово с ошибкой под курсором для контекстного меню.
+// Пусто если проверка выключена, словарей нет, слово верное
+// или курсор в блоке кода (там проверка не работает)
+QString Editor::misspelledWordUnderCursor(void) const
+{
+    if(spellChecker==nullptr || textArea==nullptr)
+        return QString();
+
+    if(editorConfig==nullptr || !editorConfig->get_spellcheck_enabled())
+        return QString();
+
+    if(!spellChecker->isAvailable())
+        return QString();
+
+    QTextCursor cursor=textArea->textCursor();
+    cursor.select(QTextCursor::WordUnderCursor);
+
+    const QString word=cursor.selectedText();
+
+    if(word.isEmpty())
+        return QString();
+
+    if(typefaceFormatter!=nullptr && typefaceFormatter->isCodeBlock(cursor.block()))
+        return QString();
+
+    if(spellChecker->isCorrect(word))
+        return QString();
+
+    return word;
+}
+
+
+// Замена слова под курсором выбранной подсказкой
+void Editor::applySpellSuggestion(const QString &replacement)
+{
+    if(textArea==nullptr || replacement.isEmpty())
+        return;
+
+    QTextCursor cursor=textArea->textCursor();
+    cursor.select(QTextCursor::WordUnderCursor);
+
+    if(cursor.selectedText().isEmpty())
+        return;
+
+    cursor.beginEditBlock();
+    cursor.insertText(replacement);
+    cursor.endEditBlock();
+}
+
+
+// Слово под курсором в свой словарь + снять подчеркивания
+void Editor::addWordToDictionary(void)
+{
+    if(spellChecker==nullptr)
+        return;
+
+    const QString word=misspelledWordUnderCursor();
+
+    if(word.isEmpty())
+        return;
+
+    spellChecker->addCustomWord(word);
+
+    if(spellHighlighter!=nullptr)
+        spellHighlighter->rehighlight();
+}
+
 void Editor::onSettingsClicked(void)
 {
   openSettings();
@@ -2826,6 +2917,10 @@ void Editor::openSettings(const QString &page)
 
   // Устанавка размера табуляции для клавиши Tab
   setTabSize();
+
+  // Живая проверка орфографии: галка в настройках могла переключиться
+  if(spellHighlighter!=nullptr)
+    spellHighlighter->setEnabled(editorConfig->get_spellcheck_enabled());
 }
 
 void Editor::onShowformattingClicked(bool ok)

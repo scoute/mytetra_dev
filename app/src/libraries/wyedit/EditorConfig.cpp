@@ -119,7 +119,7 @@ QStringList EditorConfig::get_actual_parameter_table(bool withEndSignature)
 {
     // Актуальная таблица = последняя по номеру версии.
     // При добавлении get_parameter_table_N поменять здесь один вызов
-    return get_parameter_table_51(withEndSignature);
+    return get_parameter_table_52(withEndSignature);
 }
 
 
@@ -501,6 +501,28 @@ void EditorConfig::set_floatTocBgColor(QString color)
 
 
 // -------------------------------------------
+// Живая проверка орфографии в редакторе (см. 265)
+// -------------------------------------------
+
+bool EditorConfig::get_spellcheck_enabled(void)
+{
+    if(get_parameter("spellcheck_enabled").toInt()==1)
+        return true;
+    else
+        return false;
+}
+
+
+void EditorConfig::set_spellcheck_enabled(bool i)
+{
+    if(i==true)
+        conf->setValue("spellcheck_enabled", 1);
+    else
+        conf->setValue("spellcheck_enabled", 0);
+}
+
+
+// -------------------------------------------
 // Счетчик для таймера обновления картинки формулы в редакторе формулы
 // -------------------------------------------
 
@@ -757,6 +779,7 @@ void EditorConfig::update_version_process(void)
     parameterFunctions << get_parameter_table_49;
     parameterFunctions << get_parameter_table_50;
     parameterFunctions << get_parameter_table_51;
+    parameterFunctions << get_parameter_table_52;
 
     for(int i=1; i<parameterFunctions.count()-1; ++i)
         if(fromVersion<=i)
@@ -1794,6 +1817,27 @@ QStringList EditorConfig::get_parameter_table_51(bool withEndSignature)
 
     // Новые параметры
     table << "float_toc_bgcolor" << "QString" << "#20242C";
+
+    if(withEndSignature)
+        table << "0" << "0" << "0";
+
+    return table;
+}
+
+
+QStringList EditorConfig::get_parameter_table_52(bool withEndSignature)
+{
+    // Таблица параметров
+    // Имя, Тип, Значение на случай когда в конфиге параметра прочему-то нет
+    QStringList table;
+
+    // Старые параметры, аналогичные версии 51
+    table << get_parameter_table_51(false);
+
+    // Новые параметры.
+    // Проверка орфографии в редакторе (см. 265).
+    // Чистое добавление ключа: update_version_change_value() не трогается
+    table << "spellcheck_enabled" << "bool" << "1";
 
     if(withEndSignature)
         table << "0" << "0" << "0";

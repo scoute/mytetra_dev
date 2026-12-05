@@ -396,6 +396,8 @@ HEADERS+=\
     src/libraries/Favorites.h \
     src/libraries/BacklinkIndex.h \
     src/libraries/FtsTextIndex.h \
+    src/libraries/SpellChecker.h \
+    src/libraries/SpellHighlighter.h \
     src/libraries/SearchVariants.h \
     src/libraries/Clipper.h \
     src/libraries/ClipperPrivate.h \
@@ -693,6 +695,8 @@ SOURCES+=\
     src/libraries/Favorites.cpp \
     src/libraries/BacklinkIndex.cpp \
     src/libraries/FtsTextIndex.cpp \
+    src/libraries/SpellChecker.cpp \
+    src/libraries/SpellHighlighter.cpp \
     src/libraries/SearchVariants.cpp \
     src/libraries/Clipper.cpp \
     src/libraries/ClipperParse.cpp \
@@ -835,3 +839,23 @@ FORMS += \
 # Подключается строго в конце: списки SOURCES/HEADERS выше заданы
 # через "=", которое затирает все накопленное ранее
 include(../thirdParty/qcodeeditor/qcodeeditor.pri)
+
+# Вендорный Hunspell 1.7.2 для проверки орфографии (см. feat/265).
+# Подключается здесь же последним по той же причине
+include(../thirdParty/hunspell/hunspell.pri)
+
+# Словари Hunspell обязаны лежать в подкаталоге dicts рядом
+# с бинарем, иначе SpellChecker молча выключен. Копируются как
+# mimetex выше, из вендора thirdParty/hunspell/dicts.
+# Каталог dicts создается заранее: cp сам его не делает
+!android {
+QMAKE_POST_LINK += $$QMAKE_MKDIR $$shell_path($${OUT_PWD}/bin/dicts)$$escape_expand(\\n\\t)$$copyToDir($${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/en_US.aff $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/en_US.dic $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/ru_RU.aff $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/ru_RU.dic, $${OUT_PWD}/bin/dicts)
+}
+
+# Установленное приложение без словарей тоже молча осталось бы
+# без орфографии: ставятся вместе с бинарем как mimetex_binary выше
+!android {
+  spellcheck_dicts.path=$${BINARY_INSTALL_PATH}/dicts
+  spellcheck_dicts.files=$${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/en_US.aff $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/en_US.dic $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/ru_RU.aff $${_PRO_FILE_PWD_}/../thirdParty/hunspell/dicts/ru_RU.dic
+  INSTALLS+=spellcheck_dicts
+}

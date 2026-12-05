@@ -4,6 +4,7 @@
 
 #include "EditorContextMenu.h"
 #include "Editor.h"
+#include "libraries/SpellChecker.h"
 #include "EditorCursorPositionDetector.h"
 #include "libraries/ShortcutManager.h"
 #include "libraries/helpers/LinkHelper.h"
@@ -124,6 +125,9 @@ void EditorContextMenu::setupShortcuts(void)
 
 void EditorContextMenu::update(void)
 {
+    // Подсказки орфографии сверху: слово под курсором с ошибкой
+    updateSpellActions();
+
     // Сначала скрываются пункты редактирования формулы и картинки
     setEditMathExpression( false );
     setImageProperties( false );
@@ -198,6 +202,68 @@ void EditorContextMenu::update(void)
         setPasteAsPlainText( false );
     }
 }
+
+// Подсказки орфографии сверху меню: слово под курсором с ошибкой,
+// за ним варианты исправления и добавление в словарь.
+// Пункты динамические: старые убираются при каждом показе,
+// первыми вставляются в обратном порядке чтобы сохранить очередность
+void EditorContextMenu::updateSpellActions(void)
+{
+    foreach(QAction *action, spellActions)
+    {
+        removeAction(action);
+        delete action;
+    }
+
+    spellActions.clear();
+
+    Editor *editor=static_cast<Editor *>(parent());
+
+    if(editor==nullptr || editor->spellChecker==nullptr)
+        return;
+
+    const QString badWord=editor->misspelledWordUnderCursor();
+
+    if(badWord.isEmpty())
+        return;
+
+    const QStringList fixes=editor->spellChecker->suggest(badWord, 5);
+
+    QList<QAction *> fresh;
+
+    foreach(const QString &fix, fixes)
+    {
+        QAction *action=new QAction(fix, this);
+
+        connect(action, &QAction::triggered,
+                this, [editor, fix]() { editor->applySpellSuggestion(fix); });
+
+        fresh << action;
+    }
+
+    if(!fixes.isEmpty())
+    {
+        QAction *separator=new QAction(this);
+        separator->setSeparator(true);
+        fresh << separator;
+    }
+
+    QAction *addAction=new QAction(tr("Add to dictionary"), this);
+
+    connect(addAction, &QAction::triggered,
+            this, [editor]() { editor->addWordToDictionary(); });
+
+    fresh << addAction;
+
+    QAction *firstAction=actions().value(0, nullptr);
+
+    for(int i=fresh.size()-1; i>=0; --i)
+    {
+        insertAction(firstAction, fresh.at(i));
+        spellActions << fresh.at(i);
+    }
+}
+
 
 QList<QAction *> EditorContextMenu::getActionsList()
 {

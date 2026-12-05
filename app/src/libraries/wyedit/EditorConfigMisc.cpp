@@ -148,6 +148,12 @@ void EditorConfigMisc::setupUi(void)
  specialCharCloseOnInsertCheckBox->setToolTip(tr("Inserting a symbol closes the window. Off keeps it open for typing several symbols in a row. On by default."));
  specialCharCloseOnInsertCheckBox->setChecked(conf->get_specialCharCloseOnInsert());
 
+ // Живая проверка орфографии сразу на русском и английском
+ spellcheckEnabledCheckBox=new QCheckBox(this);
+ spellcheckEnabledCheckBox->setText(tr("Spellcheck (Russian and English)"));
+ spellcheckEnabledCheckBox->setToolTip(tr("Misspelled words are underlined in red. Works in Russian and English at once, code blocks are skipped. Dictionaries ship next to the program, without them checking silently does nothing. On by default."));
+ spellcheckEnabledCheckBox->setChecked(conf->get_spellcheck_enabled());
+
  // Кнопка редактирования файла конфигурации WyEdit
  editWyEditConfigFile=new QPushButton(this);
  editWyEditConfigFile->setText(tr("Edit config file"));
@@ -207,6 +213,7 @@ void EditorConfigMisc::assembly(void)
   QVBoxLayout *centralLayout=new QVBoxLayout();
   centralLayout->addLayout(configLayout);
   centralLayout->addWidget(specialCharCloseOnInsertCheckBox);
+  centralLayout->addWidget(spellcheckEnabledCheckBox);
   centralLayout->addWidget(dangerBox);
   centralLayout->addStretch();
 
@@ -298,6 +305,11 @@ int EditorConfigMisc::applyChanges(void)
  // Цвет фона содержания
  if(conf->get_floatTocBgColor()!=floatTocBgColor->name()) {
    conf->set_floatTocBgColor(floatTocBgColor->name());
+ }
+
+ // Живая проверка орфографии
+ if(conf->get_spellcheck_enabled()!=spellcheckEnabledCheckBox->isChecked()) {
+   conf->set_spellcheck_enabled(spellcheckEnabledCheckBox->isChecked());
  }
  
  return difficultChanges;

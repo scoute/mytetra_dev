@@ -45,6 +45,8 @@ class EditorTextArea;
 class EditorIndentSliderAssistant;
 class EditorToolBarAssistant;
 class EditorFloatToc;
+class SpellChecker;
+class SpellHighlighter;
 class EditorShowTextDispatcher;
 class Formatter;
 class MetaEditor;
@@ -362,6 +364,17 @@ private slots:
  // Открытие контекстного меню
  void onCustomContextMenuRequested(const QPoint &pos);
 
+ // Слово с ошибкой под курсором для контекстного меню (см. 265).
+ // Пусто если проверка выключена, словарей нет, слово верное
+ // или курсор в блоке кода. Вызывается меню при каждом показе
+ QString misspelledWordUnderCursor(void) const;
+
+ // Замена слова под курсором выбранной подсказкой
+ void applySpellSuggestion(const QString &replacement);
+
+ // Слово под курсором в свой словарь + снять подчеркивания
+ void addWordToDictionary(void);
+
  // void onModificationChanged(bool flag);
 
 private:
@@ -374,6 +387,7 @@ private:
  void setupFloatToc(void);
  void setupCursorPositionDetector(void);
  void setupFormatters(void);
+ void setupSpellCheck(void);
  void assembly(void);
 
  // Устанавка размера табуляции для клавиши Tab
@@ -406,6 +420,12 @@ private:
  MathExpressionFormatter *mathExpressionFormatter=nullptr;
  ReferenceFormatter      *referenceFormatter=nullptr;
  SecretFormatter         *secretFormatter=nullptr;
+
+ // Проверка орфографии: движок и живая подсветка документа.
+ // Создаются после форматтеров: хайлайтеру нужен typefaceFormatter
+ // для пропуска блоков кода
+ SpellChecker            *spellChecker=nullptr;
+ SpellHighlighter        *spellHighlighter=nullptr;
 
  bool isInit;
 

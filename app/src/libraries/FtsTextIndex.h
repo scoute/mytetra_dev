@@ -81,6 +81,12 @@ public:
     // ok=false если индекс неприменим: поиск идет линейно
     QSet<QString> search(const QStringList &words, bool matchAll, bool *ok);
 
+    // Кандидаты по пословным группам вариантов (см. SearchVariants):
+    // внутри группы объединение вариантов, между группами AND или OR
+    // по matchAll. ok=false (линейный поиск) если хоть один вариант
+    // непригоден для FTS или при ошибке SQL
+    QSet<QString> searchGroups(const QList<QStringList> &groups, bool matchAll, bool *ok);
+
     // Плоский текст записи из кеша индекса. ok=false если кеш выключен
     // или строки нет: тогда читать файл как раньше.
     // Выключатель кеша под будущую галку в настройках (см. setCachePlainText)

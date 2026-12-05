@@ -8,6 +8,7 @@
 #include <QHash>
 
 #include "libraries/FtsTextIndex.h"
+#include "libraries/SearchVariants.h"
 #include "libraries/AppContext.h"
 #include "libraries/GlobalParameters.h"
 #include "models/appConfig/AppConfig.h"
@@ -28,9 +29,11 @@ FtsTextIndex::~FtsTextIndex(void)
 }
 
 
-// Версия схемы индекса. 2: добавлен кеш плоских текстов fts_plain.
+// Версия схемы индекса. 3: граммы считаются со схлопыванием
+// (ё->е, ь/ъ выброшены, см. SearchVariants::foldSearch) чтобы
+// мед находил мёд и наоборот на уровне кандидатов.
 // Несовпадение молча пересобирает индекс при следующем поиске
-static const char *FtsSchemaVersion="2";
+static const char *FtsSchemaVersion="3";
 
 
 // Путь к файлу индекса: рабочая директория (там же conf.ini),
@@ -55,17 +58,22 @@ QString FtsTextIndex::plainFromHtml(const QString &html)
 
 // Плоский текст в строку триграмм через пробел для FTS5 unicode61.
 // Оставляются только буквы и цифры (регистр отдает FTS),
-// остальное выброшено. Склейка монотонна: если исходный текст
-// содержит слово, склейка содержит склейку слова, поэтому
-// кандидаты FTS всегда надмножество точных совпадений
+// остальное выброшено. Перед склейкой текст схлопывается
+// (ё->е, ь/ъ выброшены): иначе мед не нашел бы мёд на уровне
+// кандидатов, а точное подтверждение идет по схлопнутому тоже.
+// Склейка монотонна: если исходный текст содержит слово, склейка
+// содержит склейку слова, поэтому кандидаты FTS всегда
+// надмножество точных совпадений
 QString FtsTextIndex::gramsOf(const QString &plain)
 {
-    QString norm;
-    norm.reserve(plain.size());
+    const QString folded=SearchVariants::foldSearch(plain);
 
-    for(int i=0; i<plain.size(); ++i)
+    QString norm;
+    norm.reserve(folded.size());
+
+    for(int i=0; i<folded.size(); ++i)
     {
-        QChar c=plain.at(i);
+        QChar c=folded.at(i);
 
         if(c.isLetterOrNumber())
             norm.append(c);
@@ -688,6 +696,63 @@ QSet<QString> FtsTextIndex::search(const QStringList &words, bool matchAll, bool
 
     while(q.next())
         result.insert(q.value(0).toString());
+
+    if(ok!=nullptr)
+        *ok=true;
+
+    return result;
+}
+
+
+// Кандидаты по пословным группам вариантов: внутри группы объединение
+// вариантов слова, между группами пересечение (matchAll) или
+// объединение. Комбинация идет готовыми однофразовыми MATCH-запросами
+// поверх search: синтаксис проверен, скобок с OR в MATCH нет.
+// Любой непригодный вариант дает ok=false: кандидаты обязаны оставаться
+// надмножеством точных совпадений, иначе только линейный поиск
+QSet<QString> FtsTextIndex::searchGroups(const QList<QStringList> &groups, bool matchAll, bool *ok)
+{
+    QSet<QString> result;
+
+    if(ok!=nullptr)
+        *ok=false;
+
+    if(!ensureOpen())
+        return result;
+
+    bool first=true;
+
+    foreach(const QStringList &group, groups)
+    {
+        QSet<QString> groupSet;
+
+        foreach(const QString &variant, group)
+        {
+            bool variantOk=false;
+            QSet<QString> variantSet=search(QStringList(variant), false, &variantOk);
+
+            if(!variantOk)
+                return QSet<QString>();
+
+            groupSet.unite(variantSet);
+        }
+
+        if(matchAll)
+        {
+            if(first)
+            {
+                result=groupSet;
+                first=false;
+            }
+            else
+                result.intersect(groupSet);
+
+            if(result.isEmpty())
+                break;
+        }
+        else
+            result.unite(groupSet);
+    }
 
     if(ok!=nullptr)
         *ok=true;

@@ -30,6 +30,7 @@
 
 #include "views/mainWindow/MainWindow.h"
 #include "FindScreen.h"
+#include "views/findInBaseScreen/VariantPrefixProxy.h"
 #include "FindTableWidget.h"
 #include "models/tree/KnowTreeModel.h"
 #include "models/appConfig/AppConfig.h"
@@ -37,6 +38,7 @@
 #include "models/tree/TreeItem.h"
 #include "libraries/GlobalParameters.h"
 #include "libraries/FtsTextIndex.h"
+#include "libraries/SearchVariants.h"
 #include "views/tree/TreeScreen.h"
 #include "libraries/MtComboBox.h"
 #include "views/tree/KnowTreeView.h"
@@ -559,10 +561,12 @@ bool FindScreen::recordHasTag(const QString &tagsField, const QString &exactTag)
     return false;
 }
 
-// Слова запроса текущего поиска для моста в редактор
+// Слова запроса текущего поиска для моста в редактор.
+// Плоская развертка групп вариантов: прыжок берет самое раннее
+// совпадение из списка, чужая раскладка и транслит находятся тоже
 QStringList FindScreen::getSearchWordList(void) const
 {
-    return searchWordList;
+    return SearchVariants::flatten(searchWordGroups);
 }
 
 // Включен ли прыжок в текст заметки для моста в редактор
@@ -610,6 +614,10 @@ void FindScreen::findClicked(void)
     // целиком, пустой список не мешает (тег из одних разделителей
     // все равно ищется строго)
     searchWordList=textDelimiterDecompose(findText->text());
+
+    // Пословные группы вариантов для union-поиска: чужая раскладка
+    // и транслит каждого слова ищутся в том же проходе
+    searchWordGroups=SearchVariants::expandWords(searchWordList);
 
     if(searchWordList.size()==0 && !exactTagMode)
     {
@@ -775,7 +783,7 @@ void FindScreen::findParallel(const TreeItem *startItem)
     const bool checkAttach=searchArea.value("attach", false);
     const bool checkText=searchArea.value("text", false);
 
-    const QStringList words=searchWordList;
+    const QList<QStringList> groups=searchWordGroups;
 
     // Плоские тексты кандидатов одной пачкой вместо тысяч prepare.
     // Нет строки = нет в кеше: проверка чтением файла как раньше
@@ -816,7 +824,7 @@ void FindScreen::findParallel(const TreeItem *startItem)
         // Один таск на чанк: меньше оверхеда чем per-item mapped,
         // лямбда для run выводится без result_type
         QFuture< QVector<HitSnap> > future=QtConcurrent::run(
-            [chunk, words, wholeWord, matchAll,
+            [chunk, groups, wholeWord, matchAll,
              checkName, checkAuthor, checkUrl, checkTags, checkAttach, checkText]
             () -> QVector<HitSnap>
         {
@@ -830,7 +838,7 @@ void FindScreen::findParallel(const TreeItem *startItem)
                 HitSnap hit;
                 hit.branchSeq=snap.branchSeq;
 
-                if(matchSnapRecord(snap, words, wholeWord, matchAll,
+                if(matchSnapRecord(snap, groups, wholeWord, matchAll,
                                    checkName, checkAuthor, checkUrl, checkTags,
                                    checkAttach, checkText))
                 {
@@ -1045,10 +1053,13 @@ void FindScreen::findStart(void)
 bool FindScreen::setupFtsSearch(KnowTreeModel *searchModel, const TreeItem *startItem)
 {
     // Слова короче 3 букв/цифр FTS не берет: только линейный поиск.
-    // Проверка та же что в запросе: расхождение дало бы пустых кандидатов
-    foreach(const QString &word, searchWordList)
-        if(FtsTextIndex::wordGrams(word).isEmpty())
-            return false;
+    // Проверка та же что в запросе: расхождение дало бы пустых кандидатов.
+    // Варианты тоже проверяются: вырожденный вариант (пустые граммы)
+    // не выразим в MATCH, кандидаты перестали бы быть надмножеством
+    foreach(const QStringList &group, searchWordGroups)
+        foreach(const QString &variant, group)
+            if(FtsTextIndex::wordGrams(variant).isEmpty())
+                return false;
 
     FtsTextIndex *fts=AppContext::instance().ftsTextIndex();
 
@@ -1078,11 +1089,12 @@ bool FindScreen::setupFtsSearch(KnowTreeModel *searchModel, const TreeItem *star
             return false;
     }
 
-    // ИЛИ для wordRegard=0 (любое слово), И для остальных (все слова)
+    // ИЛИ для wordRegard=0 (любое слово), И для остальных (все слова).
+    // Внутри группы варианты объединяются, между группами по режиму
     const bool matchAll=(wordRegard->currentIndex()!=0);
 
     bool ok=false;
-    QSet<QString> candidates=fts->search(searchWordList, matchAll, &ok);
+    QSet<QString> candidates=fts->searchGroups(searchWordGroups, matchAll, &ok);
 
     if(!ok)
         return false;
@@ -1341,21 +1353,23 @@ void FindScreen::findRecurse(const TreeItem* curritem)
 bool FindScreen::findInTextProcess(const QString& text)
 {
     return matchWords(text,
-                      searchWordList,
+                      searchWordGroups,
                       howExtract->currentIndex()==0,
                       wordRegard->currentIndex()!=0);
 }
 
 
-// Чистая проверка текста по словам запроса. Общее ядро для
-// линейного пути и потоков: поведение одно, дублирования нет
-bool FindScreen::matchWords(const QString &text,
-                            const QStringList &words,
-                            bool wholeWord,
-                            bool matchAll)
+// Чистая проверка текста по группам вариантов слов запроса.
+// Группа совпала если совпал любой ее вариант (оригинал, чужая
+// раскладка, транслит). Общее ядро для линейного пути и потоков:
+// поведение одно, дублирования нет.
+// Сырой проход без схлопываний, побайтово честно
+bool FindScreen::matchWordsRaw(const QString &text,
+                               const QList<QStringList> &groups,
+                               bool wholeWord,
+                               bool matchAll)
 {
     int findWordCount=0;
-    int findFlag=0;
 
     // Токенизация один раз на проверку: раньше текст разбивался
     // на слова под каждое слово запроса, на 108k записях это
@@ -1363,31 +1377,44 @@ bool FindScreen::matchWords(const QString &text,
     const QStringList textWords=wholeWord ? textDelimiterDecompose(text)
                                           : QStringList();
 
-    // Перебираются искомые слова
-    for(int i=0; i< words.size(); ++i)
+    // Перебираются группы искомых слов
+    for(int i=0; i<groups.size(); ++i)
     {
-        findFlag=0;
+        const QStringList &variants=groups.at(i);
 
-        // Если надо найти совпадение целого слова
-        if(wholeWord)
+        bool groupFound=false;
+
+        // Перебираются варианты слова: достаточно одного совпадения
+        for(int v=0; v<variants.size(); ++v)
         {
-            // Текст уже разбит выше: проверяется, есть ли в полученном
-            // списке текущее слово
-            if(textWords.contains(words.at(i), Qt::CaseInsensitive))
-                findFlag=1;
-        }
-        else
-        {
-            // Если надо найти слово как подстроку
-            if(text.contains(words.at(i), Qt::CaseInsensitive))
-                findFlag=1;
+            // Если надо найти совпадение целого слова
+            if(wholeWord)
+            {
+                // Текст уже разбит выше: проверяется, есть ли в полученном
+                // списке текущий вариант
+                if(textWords.contains(variants.at(v), Qt::CaseInsensitive))
+                {
+                    groupFound=true;
+                    break;
+                }
+            }
+            else
+            {
+                // Если надо найти слово как подстроку
+                if(text.contains(variants.at(v), Qt::CaseInsensitive))
+                {
+                    groupFound=true;
+                    break;
+                }
+            }
         }
 
-        // Если слово было найдено, количество найденных слов увеличивается
-        if(findFlag==1)findWordCount++;
+        // Если группа совпала, количество совпавших групп увеличивается
+        if(groupFound)
+            findWordCount++;
 
         // Если ищется хотя бы одно совпадение
-        if(findFlag==1 && !matchAll)
+        if(groupFound && !matchAll)
             return true; // То при первом же совпадении цикл прекращается
     }
 
@@ -1396,7 +1423,7 @@ bool FindScreen::matchWords(const QString &text,
     else
     {
         // Иначе требовалось найти все слова в запросе
-        if( findWordCount==words.size() )
+        if( findWordCount==groups.size() )
             return true;
         else
             return false;
@@ -1405,10 +1432,61 @@ bool FindScreen::matchWords(const QString &text,
 }
 
 
+// Проверка со вторым шансом: если сырой проход не совпал,
+// повторяется по схлопнутому тексту и группам (ё->е, ь/ъ
+// выброшены). Второй проход ленивый: схлопывание текста стоит
+// проход, а сырой проход обычно уже все решил.
+// Инвариант с FTS держится тем же схлопыванием в gramsOf:
+// кандидаты считаются по тем же граммам
+bool FindScreen::matchWords(const QString &text,
+                            const QList<QStringList> &groups,
+                            bool wholeWord,
+                            bool matchAll)
+{
+    if(matchWordsRaw(text, groups, wholeWord, matchAll))
+        return true;
+
+    const QString foldedText=SearchVariants::foldSearch(text);
+    const bool textFolded=(foldedText!=text);
+
+    QList<QStringList> foldedGroups;
+    foldedGroups.reserve(groups.size());
+
+    bool groupsFolded=false;
+
+    for(int i=0; i<groups.size(); ++i)
+    {
+        QStringList folded;
+        folded.reserve(groups.at(i).size());
+
+        foreach(const QString &variant, groups.at(i))
+        {
+            const QString foldedVariant=SearchVariants::foldSearch(variant);
+
+            if(foldedVariant!=variant)
+                groupsFolded=true;
+
+            if(!folded.contains(foldedVariant))
+                folded << foldedVariant;
+        }
+
+        foldedGroups << folded;
+    }
+
+    if(!textFolded && !groupsFolded)
+        return false;
+
+    return matchWordsRaw(textFolded ? foldedText : text,
+                         foldedGroups,
+                         wholeWord,
+                         matchAll);
+}
+
+
 // Проверка записи из снапшота в потоке: только чтение своих полей.
 // Порядок полей и ранний выход как в линейном findRecurse
 bool FindScreen::matchSnapRecord(const RecSnap &snap,
-                                 const QStringList &words,
+                                 const QList<QStringList> &groups,
                                  bool wholeWord,
                                  bool matchAll,
                                  bool checkName,
@@ -1421,22 +1499,22 @@ bool FindScreen::matchSnapRecord(const RecSnap &snap,
     bool found=false;
 
     if(!found && checkName)
-        found=matchWords(snap.name, words, wholeWord, matchAll);
+        found=matchWords(snap.name, groups, wholeWord, matchAll);
 
     if(!found && checkAuthor)
-        found=matchWords(snap.author, words, wholeWord, matchAll);
+        found=matchWords(snap.author, groups, wholeWord, matchAll);
 
     if(!found && checkUrl)
-        found=matchWords(snap.url, words, wholeWord, matchAll);
+        found=matchWords(snap.url, groups, wholeWord, matchAll);
 
     if(!found && checkTags)
-        found=matchWords(snap.tags, words, wholeWord, matchAll);
+        found=matchWords(snap.tags, groups, wholeWord, matchAll);
 
     if(!found && checkAttach)
-        found=matchWords(snap.attachNames, words, wholeWord, matchAll);
+        found=matchWords(snap.attachNames, groups, wholeWord, matchAll);
 
     if(!found && checkText && snap.inCandidates)
-        found=matchWords(snap.plain, words, wholeWord, matchAll);
+        found=matchWords(snap.plain, groups, wholeWord, matchAll);
 
     return found;
 }
@@ -1688,8 +1766,14 @@ void FindScreen::setupFieldCompleter(void)
     // Модель с иконками типов: иконки из ресурсов рисуются везде
     fieldCompleterModel=new QStandardItemModel(this);
 
+    // Отбор строк вариантным прокси: completer'у скармливается
+    // уже отфильтрованное, его собственный фильтр с пустым
+    // префиксом пропускает все
+    variantPrefixProxy=new VariantPrefixProxy(this);
+    variantPrefixProxy->setSourceModel(fieldCompleterModel);
+
     fieldCompleter=new QCompleter(this);
-    fieldCompleter->setModel(fieldCompleterModel);
+    fieldCompleter->setModel(variantPrefixProxy);
     fieldCompleter->setCaseSensitivity(Qt::CaseInsensitive);
     fieldCompleter->setCompletionMode(QCompleter::PopupCompletion);
     fieldCompleter->setModelSorting(QCompleter::CaseInsensitivelySortedModel);
@@ -2204,7 +2288,12 @@ void FindScreen::doComplete(const QString &text)
 
     QString prefix=text.trimmed();
 
-    fieldCompleter->setCompletionPrefix(prefix);
+    // Варианты набранного (раскладка, транслит, схлоп) отбирает прокси.
+    // Префикс completer'а пустой: иначе его собственный contains-фильтр
+    // выкинул бы все вариантные строки (clipper не содержит клип)
+    variantPrefixProxy->setPrefixes(SearchVariants::completionPrefixes(prefix));
+
+    fieldCompleter->setCompletionPrefix(QString());
 
     if(fieldCompleter->completionCount()==0)
     {

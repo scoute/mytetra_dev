@@ -5,12 +5,12 @@
     <message>
         <location filename="../../../src/models/actionLog/ActionLogModel.cpp" line="113" />
         <source>Time</source>
-        <translation type="unfinished" />
+        <translation>Tijd</translation>
     </message>
     <message>
         <location filename="../../../src/models/actionLog/ActionLogModel.cpp" line="116" />
         <source>Action</source>
-        <translation type="unfinished" />
+        <translation>Actie</translation>
     </message>
 </context>
 <context>
@@ -18,7 +18,7 @@
     <message>
         <location filename="../../../src/views/actionLog/ActionLogScreen.cpp" line="24" />
         <source>Action log</source>
-        <translation type="unfinished" />
+        <translation>Actielogboek</translation>
     </message>
     <message>
         <location filename="../../../src/views/actionLog/ActionLogScreen.cpp" line="62" />
@@ -31,13 +31,15 @@
     <message>
         <source>Action log is empty
 Please set enable for action logging in Tools -&gt; Preferences -&gt; Misc</source>
-        <translation type="unfinished" />
+        <translation>Actielogboek is leeg
+Schakel actielogboek in via Extra -&gt; Voorkeuren -&gt; Overig</translation>
     </message>
     <message>
         <location filename="../../../src/views/actionLog/ActionLogView.cpp" line="100" />
         <source>Action log is empty
 Please enable action logging in Tools -&gt; Preferences -&gt; Misc</source>
-        <translation type="unfinished" />
+        <translation>Actielogboek is leeg
+Schakel actielogboek in via Extra -&gt; Voorkeuren -&gt; Overig</translation>
     </message>
 </context>
 <context>
@@ -45,172 +47,172 @@ Please enable action logging in Tools -&gt; Preferences -&gt; Misc</source>
     <message>
         <location filename="../../../src/libraries/ActionLogger.cpp" line="228" />
         <source>Program started</source>
-        <translation type="unfinished" />
+        <translation>Programma gestart</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ActionLogger.cpp" line="231" />
         <source>Program stop</source>
-        <translation type="unfinished" />
+        <translation>Programma gestopt</translation>
     </message>
     <message>
         <source>Create record "%1" with ID %2 in branch "%3" with ID %4</source>
-        <translation type="unfinished" />
+        <translation>Notitie "%1" met ID %2 aangemaakt in tak "%3" met ID %4</translation>
     </message>
     <message>
         <source>Create crypt record "%1" with ID %2 in branch "%3" with ID %4</source>
-        <translation type="unfinished" />
+        <translation>Versleutelde notitie "%1" met ID %2 aangemaakt in tak "%3" met ID %4</translation>
     </message>
     <message>
         <source>Create record "%1" with ID %2 in tree item "%3" with ID %4</source>
-        <translation type="unfinished" />
+        <translation>Notitie "%1" met ID %2 aangemaakt in tak "%3" met ID %4</translation>
     </message>
     <message>
         <source>Create crypt record "%1" with ID %2 in tree item "%3" with ID %4</source>
-        <translation type="unfinished" />
+        <translation>Versleutelde notitie "%1" met ID %2 aangemaakt in tak "%3" met ID %4</translation>
     </message>
     <message>
         <source>Edit fields of record "%1" with ID %2</source>
-        <translation type="unfinished" />
+        <translation>Velden van notitie "%1" met ID %2 bewerkt</translation>
     </message>
     <message>
         <source>Edit fields of crypt record "%1" with ID %2</source>
-        <translation type="unfinished" />
+        <translation>Velden van versleutelde notitie "%1" met ID %2 bewerkt</translation>
     </message>
     <message>
         <source>Move up record "%1" with ID %2</source>
-        <translation type="unfinished" />
+        <translation>Notitie "%1" met ID %2 omhoog verplaatst</translation>
     </message>
     <message>
         <source>Move down record "%1" with ID %2</source>
-        <translation type="unfinished" />
+        <translation>Notitie "%1" met ID %2 omlaag verplaatst</translation>
     </message>
     <message>
         <source>Delete record "%1" with ID %2</source>
-        <translation type="unfinished" />
+        <translation>Notitie "%1" met ID %2 verwijderd</translation>
     </message>
     <message>
         <source>Copy record "%1" with ID %2 to clipboard</source>
-        <translation type="unfinished" />
+        <translation>Notitie "%1" met ID %2 naar klembord gekopieerd</translation>
     </message>
     <message>
         <source>Cut record "%1" with ID %2 to clipboard</source>
-        <translation type="unfinished" />
+        <translation>Notitie "%1" met ID %2 naar klembord geknipt</translation>
     </message>
     <message>
         <source>Paste record "%1" with ID %2 from clipboard</source>
-        <translation type="unfinished" />
+        <translation>Notitie "%1" met ID %2 uit klembord geplakt</translation>
     </message>
     <message>
         <source>Start drag record "%1" with ID %2 from branch "%3" with ID %4</source>
-        <translation type="unfinished" />
+        <translation>Beginnen met slepen van notitie "%1" met ID %2 uit tak "%3" met ID %4</translation>
     </message>
     <message>
         <source>Drop record "%1" with ID %2 to branch "%3" with ID %4</source>
-        <translation type="unfinished" />
+        <translation>Notitie "%1" met ID %2 neergezet in tak "%3" met ID %4</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ActionLogger.cpp" line="234" />
         <source>Create note "%1" with ID %2 in tree item "%3" with ID %4</source>
-        <translation type="unfinished" />
+        <translation>Notitie "%1" met ID %2 aangemaakt in tak "%3" met ID %4</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ActionLogger.cpp" line="253" />
         <source>Create crypt note "%1" with ID %2 in tree item "%3" with ID %4</source>
-        <translation type="unfinished" />
+        <translation>Versleutelde notitie "%1" met ID %2 aangemaakt in tak "%3" met ID %4</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ActionLogger.cpp" line="260" />
         <source>Edit fields of note "%1" with ID %2</source>
-        <translation type="unfinished" />
+        <translation>Velden van notitie "%1" met ID %2 bewerkt</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ActionLogger.cpp" line="271" />
         <source>Edit fields of crypt note "%1" with ID %2</source>
-        <translation type="unfinished" />
+        <translation>Velden van versleutelde notitie "%1" met ID %2 bewerkt</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ActionLogger.cpp" line="277" />
         <source>Edit text of note "%1" with ID %2</source>
-        <translation type="unfinished" />
+        <translation>Tekst van notitie "%1" met ID %2 bewerkt</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ActionLogger.cpp" line="288" />
         <source>Edit text of crypt note "%1" with ID %2</source>
-        <translation type="unfinished" />
+        <translation>Tekst van versleutelde notitie "%1" met ID %2 bewerkt</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ActionLogger.cpp" line="294" />
         <source>Move up note "%1" with ID %2</source>
-        <translation type="unfinished" />
+        <translation>Notitie "%1" met ID %2 omhoog verplaatst</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ActionLogger.cpp" line="298" />
         <source>Move down note "%1" with ID %2</source>
-        <translation type="unfinished" />
+        <translation>Notitie "%1" met ID %2 omlaag verplaatst</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ActionLogger.cpp" line="302" />
         <source>Delete note "%1" with ID %2</source>
-        <translation type="unfinished" />
+        <translation>Notitie "%1" met ID %2 verwijderd</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ActionLogger.cpp" line="306" />
         <source>Copy note "%1" with ID %2 to clipboard</source>
-        <translation type="unfinished" />
+        <translation>Notitie "%1" met ID %2 naar klembord gekopieerd</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ActionLogger.cpp" line="310" />
         <source>Cut note "%1" with ID %2 to clipboard</source>
-        <translation type="unfinished" />
+        <translation>Notitie "%1" met ID %2 naar klembord geknipt</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ActionLogger.cpp" line="314" />
         <source>Paste note "%1" with ID %2 from clipboard</source>
-        <translation type="unfinished" />
+        <translation>Notitie "%1" met ID %2 uit klembord geplakt</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ActionLogger.cpp" line="318" />
         <source>Start drag note "%1" with ID %2 from tree item "%3" with ID %4</source>
-        <translation type="unfinished" />
+        <translation>Beginnen met slepen van notitie "%1" met ID %2 uit tak "%3" met ID %4</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ActionLogger.cpp" line="324" />
         <source>Drop note "%1" with ID %2 to tree item "%3" with ID %4</source>
-        <translation type="unfinished" />
+        <translation>Notitie "%1" met ID %2 neergezet in tak "%3" met ID %4</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ActionLogger.cpp" line="330" />
         <source>Start synchronization</source>
-        <translation type="unfinished" />
+        <translation>Synchronisatie gestart</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ActionLogger.cpp" line="333" />
         <source>Stop synchronization</source>
-        <translation type="unfinished" />
+        <translation>Synchronisatie gestopt</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ActionLogger.cpp" line="336" />
         <source>Synchronization process error detected. Error code: %1</source>
-        <translation type="unfinished" />
+        <translation>Fout in synchronisatieproces. Foutcode: %1</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ActionLogger.cpp" line="339" />
         <source>Synchronization error</source>
-        <translation type="unfinished" />
+        <translation>Synchronisatiefout</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ActionLogger.cpp" line="342" />
         <source>Critical error: %1</source>
-        <translation type="unfinished" />
+        <translation>Kritieke fout: %1</translation>
     </message>
     <message>
         <source>Config key "%1" is missing, fallback to default value "%2"</source>
-        <translation type="unfinished" />
+        <translation>Configsleutel "%1" ontbreekt, standaardwaarde "%2" wordt gebruikt</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ActionLogger.cpp" line="345" />
         <source>Unavailable action %1</source>
-        <translation type="unfinished" />
+        <translation>Niet-beschikbare actie %1</translation>
     </message>
 </context>
 <context>
@@ -218,26 +220,26 @@ Please enable action logging in Tools -&gt; Preferences -&gt; Misc</source>
     <message>
         <location filename="../../../src/views/record/AddNewRecord.cpp" line="49" />
         <source>Enter a new note</source>
-        <translation type="unfinished" />
+        <translation>Nieuwe notitie invoeren</translation>
     </message>
     <message>
         <source>Ctrl+Enter</source>
-        <translation type="unfinished" />
+        <translation>Ctrl+Enter</translation>
     </message>
     <message>
         <location filename="../../../src/views/record/AddNewRecord.cpp" line="166" />
         <source>Please enter the note's &lt;b&gt;title&lt;/b&gt;. </source>
-        <translation type="unfinished" />
+        <translation>Voer de &lt;b&gt;titel&lt;/b&gt; van de notitie in. </translation>
     </message>
     <message>
         <location filename="../../../src/views/record/AddNewRecord.cpp" line="176" />
         <source>Please enter the note's &lt;b&gt;text&lt;/b&gt;. </source>
-        <translation type="unfinished" />
+        <translation>Voer de &lt;b&gt;tekst&lt;/b&gt; van de notitie in. </translation>
     </message>
     <message>
         <location filename="../../../src/views/record/AddNewRecord.cpp" line="182" />
         <source>A new note cannot be added</source>
-        <translation type="unfinished" />
+        <translation>Nieuwe notitie kan niet worden toegevoegd</translation>
     </message>
 </context>
 <context>
@@ -246,26 +248,31 @@ Please enable action logging in Tools -&gt; Preferences -&gt; Misc</source>
         <location filename="../../../src/models/appConfig/AppConfig.cpp" line="102" />
         <source>Can not create config backup copy to trash directory
 </source>
-        <translation type="unfinished" />
+        <translation>Kan geen reservekopie van config naar prullenbakmap maken
+</translation>
     </message>
     <message>
         <location filename="../../../src/models/appConfig/AppConfig.cpp" line="103" />
         <source>
 Source file: %1</source>
-        <translation type="unfinished" />
+        <translation>
+Bronbestand: %1</translation>
     </message>
     <message>
         <location filename="../../../src/models/appConfig/AppConfig.cpp" line="104" />
         <source>
 Trash directory: %1
 </source>
-        <translation type="unfinished" />
+        <translation>
+Prullenbakmap: %1
+</translation>
     </message>
     <message>
         <location filename="../../../src/models/appConfig/AppConfig.cpp" line="105" />
         <source>
 This can happen if there is no free space left on the hard disk or it is impossible to write to the trash directory.</source>
-        <translation type="unfinished" />
+        <translation>
+Dit kan gebeuren als er geen vrije schijfruimte meer is of als naar de prullenbakmap niet geschreven kan worden.</translation>
     </message>
 </context>
 <context>
@@ -311,11 +318,11 @@ This can happen if there is no free space left on the hard disk or it is impossi
     <name>AppConfigPage_Appearance</name>
     <message>
         <source>Interface theme</source>
-        <translation type="unfinished" />
+        <translation>Thema van interface</translation>
     </message>
     <message>
         <source>Light</source>
-        <translation type="unfinished" />
+        <translation>Licht</translation>
     </message>
     <message>
         <source>Dark</source>
@@ -339,7 +346,7 @@ This can happen if there is no free space left on the hard disk or it is impossi
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Appearance.cpp" line="47" />
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Appearance.cpp" line="86" />
         <source>Hide detached windows if close main window</source>
-        <translation type="unfinished" />
+        <translation>Losgekoppelde vensters verbergen bij sluiten van hoofdvenster</translation>
     </message>
     <message>
         <source>Default</source>
@@ -347,21 +354,21 @@ This can happen if there is no free space left on the hard disk or it is impossi
     </message>
     <message>
         <source>Icon size</source>
-        <translation type="unfinished" />
+        <translation>Pictogramgrootte</translation>
     </message>
     <message>
         <source>System</source>
-        <translation type="unfinished" />
+        <translation>Systeem</translation>
     </message>
     <message>
         <source>Interface</source>
-        <translation type="unfinished" />
+        <translation>Interface</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Appearance.cpp" line="62" />
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Appearance.cpp" line="88" />
         <source>Windows behavior</source>
-        <translation type="unfinished" />
+        <translation>Venstergedrag</translation>
     </message>
 </context>
 <context>
@@ -370,282 +377,282 @@ This can happen if there is no free space left on the hard disk or it is impossi
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="47" />
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="171" />
         <source>Enable highlight notes with attachments</source>
-        <translation type="unfinished" />
+        <translation>Notities met bijlagen markeren inschakelen</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="52" />
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="172" />
         <source>Highlight color: </source>
-        <translation type="unfinished" />
+        <translation>Markeerkleur: </translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="110" />
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="173" />
         <source>Displaying notes with attachments</source>
-        <translation type="unfinished" />
+        <translation>Weergave van notities met bijlagen</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="126" />
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="174" />
         <source>File names on disk</source>
-        <translation type="unfinished" />
+        <translation>Bestandsnamen op schijf</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="64" />
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="175" />
         <source>File naming for uploaded attachments: system names (id.extension), system + original names (hybrid, id_name.extension), or original names (as uploaded). The choice applies to new attachments.</source>
-        <translation type="unfinished" />
+        <translation>Naamgeving van geüploade bijlagen: systeemnamen (id.extensie), systeem + originele namen (hybride, id_naam.extensie) of originele namen (zoals geüpload). De keuze geldt voor nieuwe bijlagen.</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="68" />
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="176" />
         <source>Name new attachments: </source>
-        <translation type="unfinished" />
+        <translation>Nieuwe bijlagen benoemen: </translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="71" />
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="177" />
         <source>System names (id.extension)</source>
-        <translation type="unfinished" />
+        <translation>Systeemnamen (id.extensie)</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="229" />
         <source>Database tree is unavailable.</source>
-        <translation type="unfinished" />
+        <translation>Databaseboom is niet beschikbaar.</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="304" />
         <source>Unable to rename file %1 to %2.</source>
-        <translation type="unfinished" />
+        <translation>Kan bestand %1 niet hernoemen naar %2.</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="72" />
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="178" />
         <source>System + original names (id_name.extension)</source>
-        <translation type="unfinished" />
+        <translation>Systeem + originele namen (id_naam.extensie)</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="73" />
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="179" />
         <source>Original names (as uploaded)</source>
-        <translation type="unfinished" />
+        <translation>Originele namen (zoals geüpload)</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="78" />
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="180" />
         <source>Convert attachments to the selected form</source>
-        <translation type="unfinished" />
+        <translation>Bijlagen naar de gekozen vorm converteren</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="83" />
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="181" />
         <source>Danger, beta version: back up your database directory before converting. If the database is encrypted, unlock it first. With original names, files with identical names in one note conflict and are skipped.</source>
-        <translation type="unfinished" />
+        <translation>Let op, bètaversie: maak eerst een reservekopie van uw databasemap. Als de database versleuteld is, ontgrendel deze eerst. Bij originele namen conflicteren bestanden met dezelfde naam in één notitie en worden ze overgeslagen.</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="324" />
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="354" />
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="356" />
         <source>Convert attachments</source>
-        <translation type="unfinished" />
+        <translation>Bijlagen converteren</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="325" />
         <source>All attachments will be brought to the form "%1". Back up your database directory first. Continue?</source>
-        <translation type="unfinished" />
+        <translation>Alle bijlagen worden naar de vorm "%1" gebracht. Maak eerst een reservekopie van uw databasemap. Doorgaan?</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="345" />
         <source>Converted files: %1.</source>
-        <translation type="unfinished" />
+        <translation>Geconverteerde bestanden: %1.</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="298" />
         <source>Name %1 in note "%2" is already taken, file %3 skipped.</source>
-        <translation type="unfinished" />
+        <translation>Naam %1 in notitie "%2" is al bezet, bestand %3 overgeslagen.</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="347" />
         <source>Not found on disk: %1.</source>
-        <translation type="unfinished" />
+        <translation>Niet gevonden op schijf: %1.</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="349" />
         <source>Skipped (encrypted record, unlock the database first): %1.</source>
-        <translation type="unfinished" />
+        <translation>Overgeslagen (versleutelde notitie, ontgrendel eerst de database): %1.</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="351" />
         <source>Errors: %1. First error: %2</source>
-        <translation type="unfinished" />
+        <translation>Fouten: %1. Eerste fout: %2</translation>
     </message>
     <message>
         <source>Notes with attachments decor</source>
-        <translation type="unfinished" />
+        <translation>Decoratie van notities met bijlagen</translation>
     </message>
     <message>
         <source>Record directory naming in base/: system names (id, as in stock MyTetra) or system + note names (hybrid, id_name). The choice applies to new notes and note renames.</source>
-        <translation type="unfinished" />
+        <translation>Naamgeving van notitiemappen in base/: systeemnamen (id, zoals in standaard-MyTetra) of systeem + notitienamen (hybride, id_naam). De keuze geldt voor nieuwe notities en hernoemingen.</translation>
     </message>
     <message>
         <source>Name new record directories: </source>
-        <translation type="unfinished" />
+        <translation>Nieuwe notitiemappen benoemen: </translation>
     </message>
     <message>
         <source>System names (id)</source>
-        <translation type="unfinished" />
+        <translation>Systeemnamen (id)</translation>
     </message>
     <message>
         <source>System + note names (id_name)</source>
-        <translation type="unfinished" />
+        <translation>Systeem + notitienamen (id_naam)</translation>
     </message>
     <message>
         <source>Convert record directories to the selected form</source>
-        <translation type="unfinished" />
+        <translation>Notitiemappen naar de gekozen vorm converteren</translation>
     </message>
     <message>
         <source>Danger, beta version: back up your database directory before converting. If the database is encrypted, unlock it first. The tree will be saved with new directory names.</source>
-        <translation type="unfinished" />
+        <translation>Let op, bètaversie: maak eerst een reservekopie van uw databasemap. Als de database versleuteld is, ontgrendel deze eerst. De boom wordt met nieuwe mapnamen opgeslagen.</translation>
     </message>
     <message>
         <source>Convert record directories</source>
-        <translation type="unfinished" />
+        <translation>Notitiemappen converteren</translation>
     </message>
     <message>
         <source>All record directories will be brought to the form "%1". Back up your database directory first. Continue?</source>
-        <translation type="unfinished" />
+        <translation>Alle notitiemappen worden naar de vorm "%1" gebracht. Maak eerst een reservekopie van uw databasemap. Doorgaan?</translation>
     </message>
     <message>
         <source>Converted directories: %1.</source>
-        <translation type="unfinished" />
+        <translation>Geconverteerde mappen: %1.</translation>
     </message>
     <message>
         <source>Not found on disk (field fixed): %1.</source>
-        <translation type="unfinished" />
+        <translation>Niet gevonden op schijf (veld gecorrigeerd): %1.</translation>
     </message>
     <message>
         <source>Record directories on disk</source>
-        <translation type="unfinished" />
+        <translation>Notitiemappen op schijf</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" />
         <source>Folder and file links</source>
-        <translation type="unfinished" />
+        <translation>Map- en bestandslinks</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" />
         <source>Folders and files attach as links without copying; folders also get a clickable link in note text. Absolute paths break when the database moves; relative paths are stored from the note directory and survive relocation. "Always ask" shows a choice dialog for every link. The choice applies to new links. Convert links only after decryption (database unlocked), otherwise the database ends up out of sync.</source>
-        <translation type="unfinished" />
+        <translation>Mappen en bestanden worden als links bijgevoegd zonder te kopiëren; mappen krijgen ook een klikbare link in de notitietekst. Absolute paden werken niet meer als de database verhuist; relatieve paden worden vanaf de notitiemap opgeslagen en blijven werken na verhuizing. "Altijd vragen" toont bij elke link een keuzedialoog. De keuze geldt voor nieuwe links. Converteer links pas na ontsleuteling (ontgrendelde database), anders raakt de database uit sync.</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" />
         <source>Always ask</source>
-        <translation type="unfinished" />
+        <translation>Altijd vragen</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" />
         <source>Attach links as: </source>
-        <translation type="unfinished" />
+        <translation>Links bijvoegen als: </translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" />
         <source>Absolute path</source>
-        <translation type="unfinished" />
+        <translation>Absoluut pad</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" />
         <source>Relative to note directory</source>
-        <translation type="unfinished" />
+        <translation>Relatief aan notitiemap</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" />
         <source>Convert folder and file links to the selected form</source>
-        <translation type="unfinished" />
+        <translation>Map- en bestandslinks naar de gekozen vorm converteren</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" />
         <source>Convert folder and file links</source>
-        <translation type="unfinished" />
+        <translation>Map- en bestandslinks converteren</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" />
         <source>All folder and file links will be brought to the form "%1". Back up your database directory first. Convert only after decryption (database unlocked): otherwise the database ends up out of sync and some links may get damaged. Continue?</source>
-        <translation type="unfinished" />
+        <translation>Alle map- en bestandslinks worden naar de vorm "%1" gebracht. Maak eerst een reservekopie van uw databasemap. Converteer pas na ontsleuteling (ontgrendelde database): anders raakt de database uit sync en kunnen links beschadigd raken. Doorgaan?</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" />
         <source>Select relative or absolute path form to convert folder and file links.</source>
-        <translation type="unfinished" />
+        <translation>Kies de relatieve of absolute padvorm om map- en bestandslinks naar te converteren.</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" />
         <source>Converted links: %1.</source>
-        <translation type="unfinished" />
+        <translation>Geconverteerde links: %1.</translation>
     </message>
 </context>
 <context>
     <name>AppConfigPage_Clipper</name>
     <message>
         <source>Web Clipper (global hotkey)</source>
-        <translation type="unfinished" />
+        <translation>Webclipper (globale sneltoets)</translation>
     </message>
     <message>
         <source>Paste clipboard to unsorted_notes by global hotkey (X11, Windows)</source>
-        <translation type="unfinished" />
+        <translation>Klembord naar unsorted_notes plakken met globale sneltoets (X11, Windows)</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Clipper.cpp" line="51" />
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Clipper.cpp" line="181" />
         <source>Global hotkey, for example Ctrl+Alt+V. Latin keys only.</source>
-        <translation type="unfinished" />
+        <translation>Globale sneltoets, bijvoorbeeld Ctrl+Alt+V. Alleen Latijnse toetsen.</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Clipper.cpp" line="58" />
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Clipper.cpp" line="183" />
         <source>Clip now</source>
-        <translation type="unfinished" />
+        <translation>Nu clippen</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Clipper.cpp" line="59" />
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Clipper.cpp" line="184" />
         <source>Paste clipboard to unsorted_notes right now (works everywhere, no hotkey needed)</source>
-        <translation type="unfinished" />
+        <translation>Klembord nu naar unsorted_notes plakken (werkt overal, geen sneltoets nodig)</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Clipper.cpp" line="69" />
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Clipper.cpp" line="186" />
         <source>How many clipboard images go into one note. Extra images stay as external links, the clipper reports them at once.</source>
-        <translation type="unfinished" />
+        <translation>Hoeveel klembordafbeeldingen in één notitie gaan. Extra afbeeldingen blijven externe links, de clipper meldt ze in één keer.</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Clipper.cpp" line="70" />
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Clipper.cpp" line="187" />
         <source>Images per note, the rest stay as links</source>
-        <translation type="unfinished" />
+        <translation>Afbeeldingen per notitie, de rest blijft als links</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Clipper.cpp" line="76" />
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Clipper.cpp" line="188" />
         <source> MB</source>
-        <translation type="unfinished" />
+        <translation> MB</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Clipper.cpp" line="77" />
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Clipper.cpp" line="190" />
         <source>Images larger than this stay as external links instead of files.</source>
-        <translation type="unfinished" />
+        <translation>Grotere afbeeldingen blijven externe links in plaats van bestanden.</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Clipper.cpp" line="78" />
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Clipper.cpp" line="191" />
         <source>Larger images stay as links, not files</source>
-        <translation type="unfinished" />
+        <translation>Grotere afbeeldingen blijven links, geen bestanden</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Clipper.cpp" line="85" />
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Clipper.cpp" line="193" />
         <source>How to use the clipper</source>
-        <translation type="unfinished" />
+        <translation>De clipper gebruiken</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Clipper.cpp" line="91" />
@@ -654,25 +661,28 @@ This can happen if there is no free space left on the hard disk or it is impossi
 Run: mytetra --control --clipboard [--url]
 Bind it to a global OS hotkey, for example: /path/to/start.sh --control --clipboard
 MyTetra must be running.</source>
-        <translation type="unfinished" />
+        <translation>Webclipper: selecteer in de browser de hele paginatekst of een deel ervan en druk op de globale sneltoets. De clip wordt in de notitie van de doeltak opgeslagen.
+Starten: mytetra --control --clipboard [--url]
+Bind het aan een globale sneltoets van het OS, bijvoorbeeld: /path/to/start.sh --control --clipboard
+MyTetra moet actief zijn.</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Clipper.cpp" line="92" />
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Clipper.cpp" line="196" />
         <source>Saves the OS clipboard into a note: mytetra --control --clipboard [--url]</source>
-        <translation type="unfinished" />
+        <translation>Slaat het klembord van het OS in een notitie op: mytetra --control --clipboard [--url]</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Clipper.cpp" line="105" />
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Clipper.cpp" line="198" />
         <source>Maximum images per note:</source>
-        <translation type="unfinished" />
+        <translation>Maximaal aantal afbeeldingen per notitie:</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Clipper.cpp" line="106" />
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Clipper.cpp" line="199" />
         <source>Maximum size of one image:</source>
-        <translation type="unfinished" />
+        <translation>Maximale grootte van één afbeelding:</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Clipper.cpp" line="111" />
@@ -684,65 +694,65 @@ MyTetra must be running.</source>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Clipper.cpp" line="124" />
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Clipper.cpp" line="216" />
         <source>Hotkey:</source>
-        <translation type="unfinished" />
+        <translation>Sneltoets:</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Clipper.cpp" line="125" />
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Clipper.cpp" line="217" />
         <source>Status:</source>
-        <translation type="unfinished" />
+        <translation>Status:</translation>
     </message>
     <message>
         <source>Target branch:</source>
-        <translation type="unfinished" />
+        <translation>Doeltak:</translation>
     </message>
     <message>
         <source>To default branch (unsorted_notes)</source>
-        <translation type="unfinished" />
+        <translation>Naar standaards tak (unsorted_notes)</translation>
     </message>
     <message>
         <source>To selected branch:</source>
-        <translation type="unfinished" />
+        <translation>Naar gekozen tak:</translation>
     </message>
     <message>
         <source>Root branches with two nesting levels</source>
-        <translation type="unfinished" />
+        <translation>Hoofdtakken met twee nestniveaus</translation>
     </message>
     <message>
         <source>Tiles:</source>
-        <translation type="unfinished" />
+        <translation>Tegels:</translation>
     </message>
     <message>
         <source>Last 16</source>
-        <translation type="unfinished" />
+        <translation>Laatste 16</translation>
     </message>
     <message>
         <source>Most frequent 16</source>
-        <translation type="unfinished" />
+        <translation>Meest gebruikte 16</translation>
     </message>
     <message>
         <source>Open original note on duplicate clip</source>
-        <translation type="unfinished" />
+        <translation>Originele notitie openen bij dubbele clip</translation>
     </message>
     <message>
         <source>Ask every time (popup window)</source>
-        <translation type="unfinished" />
+        <translation>Elke keer vragen (popupvenster)</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Clipper.cpp" line="161" />
         <source>Clipper status is unavailable.</source>
-        <translation type="unfinished" />
+        <translation>Clipperstatus is niet beschikbaar.</translation>
     </message>
 </context>
 <context>
     <name>ClipBranchDialog</name>
     <message>
         <source>Where to save the clip?</source>
-        <translation type="unfinished" />
+        <translation>Waar moet de clip worden opgeslagen?</translation>
     </message>
     <message>
         <source>Where do you want to paste?</source>
-        <translation type="unfinished" />
+        <translation>Waar wilt u plakken?</translation>
     </message>
     <message>
         <source>Filter branches...</source>
@@ -750,11 +760,11 @@ MyTetra must be running.</source>
     </message>
     <message>
         <source>Recent branches:</source>
-        <translation type="unfinished" />
+        <translation>Recente takken:</translation>
     </message>
     <message>
         <source>Frequent branches:</source>
-        <translation type="unfinished" />
+        <translation>Frequente takken:</translation>
     </message>
 </context>
 <context>
@@ -763,165 +773,167 @@ MyTetra must be running.</source>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Crypt.cpp" line="45" />
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Crypt.cpp" line="298" />
         <source>Password settings</source>
-        <translation type="unfinished" />
+        <translation>Wachtwoordinstellingen</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Crypt.cpp" line="69" />
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Crypt.cpp" line="300" />
         <source>Access to encrypted data</source>
-        <translation type="unfinished" />
+        <translation>Toegang tot versleutelde gegevens</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Crypt.cpp" line="71" />
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Crypt.cpp" line="301" />
         <source>Ask the password when you click on an encrypted item</source>
-        <translation type="unfinished" />
+        <translation>Wachtwoord vragen bij klikken op een versleuteld item</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Crypt.cpp" line="72" />
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Crypt.cpp" line="302" />
         <source>Ask the password at MyTetra startup</source>
-        <translation type="unfinished" />
+        <translation>Wachtwoord vragen bij opstarten van MyTetra</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Crypt.cpp" line="82" />
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Crypt.cpp" line="304" />
         <source>Store password</source>
-        <translation type="unfinished" />
+        <translation>Wachtwoord opslaan</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Crypt.cpp" line="84" />
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Crypt.cpp" line="305" />
         <source>Store password locally</source>
-        <translation type="unfinished" />
+        <translation>Wachtwoord lokaal opslaan</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Crypt.cpp" line="86" />
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Crypt.cpp" line="306" />
         <source>Password will be saved at first next entered.&lt;br&gt;Stored password will be cleared if uncheck this checkbox.</source>
-        <translation type="unfinished" />
+        <translation>Wachtwoord wordt bij de eerstvolgende invoer opgeslagen.&lt;br&gt;Opgeslagen wachtwoord wordt gewist als u dit vakje uitvinkt.</translation>
     </message>
     <message>
         <source>Store password locally.
 Password will be saved at first next entered.
 Stored password will be cleared if uncheck this checkbox.</source>
-        <translation type="unfinished" />
+        <translation>Wachtwoord lokaal opslaan.
+Wachtwoord wordt bij de eerstvolgende invoer opgeslagen.
+Opgeslagen wachtwoord wordt gewist als u dit vakje uitvinkt.</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Crypt.cpp" line="119" />
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Crypt.cpp" line="308" />
         <source>Auto closing password window</source>
-        <translation type="unfinished" />
+        <translation>Wachtwoordvenster automatisch sluiten</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Crypt.cpp" line="121" />
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Crypt.cpp" line="309" />
         <source>Enable auto closing password window, sec</source>
-        <translation type="unfinished" />
+        <translation>Wachtwoordvenster automatisch sluiten inschakelen, sec</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Crypt.cpp" line="140" />
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Crypt.cpp" line="311" />
         <source>File decrypt method for attach preview</source>
-        <translation type="unfinished" />
+        <translation>Methode voor ontsleutelen van bestanden voor bijlagevoorbeeld</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Crypt.cpp" line="142" />
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Crypt.cpp" line="312" />
         <source>Enable temporary decrypt attach file to trash directory</source>
-        <translation type="unfinished" />
+        <translation>Tijdelijk ontsleutelen van bijlage naar prullenbakmap inschakelen</translation>
     </message>
     <message>
         <source>Encryption method</source>
-        <translation type="unfinished" />
+        <translation>Versleutelingsmethode</translation>
     </message>
     <message>
         <source>RC5 (compatible)</source>
-        <translation type="unfinished" />
+        <translation>RC5 (compatibel)</translation>
     </message>
     <message>
         <source>XChaCha20-Poly1305 (modern)</source>
-        <translation type="unfinished" />
+        <translation>XChaCha20-Poly1305 (modern)</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Crypt.cpp" line="201" />
         <source>&lt;b&gt;Status:&lt;/b&gt; </source>
-        <translation type="unfinished" />
+        <translation>&lt;b&gt;Status:&lt;/b&gt; </translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Crypt.cpp" line="205" />
         <source>No password is set. </source>
-        <translation type="unfinished" />
+        <translation>Er is geen wachtwoord ingesteld. </translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Crypt.cpp" line="207" />
         <source>Password is set. </source>
-        <translation type="unfinished" />
+        <translation>Er is een wachtwoord ingesteld. </translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Crypt.cpp" line="212" />
         <source>Password is saved locally. </source>
-        <translation type="unfinished" />
+        <translation>Wachtwoord is lokaal opgeslagen. </translation>
     </message>
     <message>
         <source>&lt;b&gt;Status:&lt;/b&gt; No password is set</source>
-        <translation type="unfinished" />
+        <translation>&lt;b&gt;Status:&lt;/b&gt; Er is geen wachtwoord ingesteld</translation>
     </message>
     <message>
         <source>&lt;b&gt;Status:&lt;/b&gt; Password is set</source>
-        <translation type="unfinished" />
+        <translation>&lt;b&gt;Status:&lt;/b&gt; Er is een wachtwoord ingesteld</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Crypt.cpp" line="222" />
         <source>Set a password</source>
-        <translation type="unfinished" />
+        <translation>Wachtwoord instellen</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Crypt.cpp" line="224" />
         <source>Change password</source>
-        <translation type="unfinished" />
+        <translation>Wachtwoord wijzigen</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Crypt.cpp" line="232" />
         <source>A password will be used to encrypt the item that you selected. Use "Encrypt item" or "Decrypt item" in context menu.</source>
-        <translation type="unfinished" />
+        <translation>Een wachtwoord wordt gebruikt om het gekozen item te versleutelen. Gebruik "Tak versleutelen" of "Tak ontsleutelen" in het contextmenu.</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Crypt.cpp" line="234" />
         <source>If you change your password all encrypted item will be re-encrypted with a new password.</source>
-        <translation type="unfinished" />
+        <translation>Als u het wachtwoord wijzigt, worden alle versleutelde items met het nieuwe wachtwoord opnieuw versleuteld.</translation>
     </message>
     <message>
         <source>Re-encrypt data with selected method</source>
-        <translation type="unfinished" />
+        <translation>Gegevens opnieuw versleutelen met gekozen methode</translation>
     </message>
     <message>
         <source>Re-encrypt data</source>
-        <translation type="unfinished" />
+        <translation>Gegevens opnieuw versleutelen</translation>
     </message>
     <message>
         <source>Crypt is locked. Enter the password first.</source>
-        <translation type="unfinished" />
+        <translation>Encryptie is vergrendeld. Voer eerst het wachtwoord in.</translation>
     </message>
     <message>
         <source>All encrypted data will be re-encrypted with the selected method "%1". Back up your database directory first. Continue?</source>
-        <translation type="unfinished" />
+        <translation>Alle versleutelde gegevens worden opnieuw versleuteld met de gekozen methode "%1". Maak eerst een reservekopie van uw databasemap. Doorgaan?</translation>
     </message>
     <message>
         <source>Re-encrypting...</source>
-        <translation type="unfinished" />
+        <translation>Opnieuw versleutelen...</translation>
     </message>
     <message>
         <source>Database tree is unavailable.</source>
-        <translation type="unfinished" />
+        <translation>Databaseboom is niet beschikbaar.</translation>
     </message>
     <message>
         <source>Re-encryption canceled, converted branches: %1.</source>
-        <translation type="unfinished" />
+        <translation>Opnieuw versleutelen geannuleerd, geconverteerde takken: %1.</translation>
     </message>
     <message>
         <source>Done. Re-encrypted branches: %1.</source>
-        <translation type="unfinished" />
+        <translation>Klaar. Opnieuw versleutelde takken: %1.</translation>
     </message>
 </context>
 <context>
@@ -930,7 +942,7 @@ Stored password will be cleared if uncheck this checkbox.</source>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Favorites.cpp" line="73" />
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Favorites.cpp" line="104" />
         <source>Favorite notes</source>
-        <translation type="unfinished" />
+        <translation>Favoriete notities</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Favorites.cpp" line="41" />
@@ -942,25 +954,25 @@ Stored password will be cleared if uncheck this checkbox.</source>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Favorites.cpp" line="82" />
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Favorites.cpp" line="109" />
         <source>Favorites storage</source>
-        <translation type="unfinished" />
+        <translation>Opslag van favorieten</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Favorites.cpp" line="47" />
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Favorites.cpp" line="106" />
         <source>Sidecar file (data/favorites.xml)</source>
-        <translation type="unfinished" />
+        <translation>Sidecar-bestand (data/favorites.xml)</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Favorites.cpp" line="50" />
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Favorites.cpp" line="107" />
         <source>Main file (mytetra.xml)</source>
-        <translation type="unfinished" />
+        <translation>Hoofdbestand (mytetra.xml)</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Favorites.cpp" line="58" />
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Favorites.cpp" line="108" />
         <source>Switching storage moves existing stars</source>
-        <translation type="unfinished" />
+        <translation>Bij wisselen van opslag verhuizen bestaande sterren mee</translation>
     </message>
 </context>
 <context>
@@ -985,37 +997,39 @@ Stored password will be cleared if uncheck this checkbox.</source>
     </message>
     <message>
         <source>Note change history</source>
-        <translation type="unfinished" />
+        <translation>Wijzigingsgeschiedenis van notities</translation>
     </message>
     <message>
         <source>Keep versions:</source>
-        <translation type="unfinished" />
+        <translation>Versies bewaren:</translation>
     </message>
     <message>
         <source>Enable note history (git must be installed)</source>
-        <translation type="unfinished" />
+        <translation>Notitiegeschiedenis inschakelen (git moet geïnstalleerd zijn)</translation>
     </message>
     <message>
         <source>What to do on limit excess:</source>
-        <translation type="unfinished" />
+        <translation>Wat te doen bij overschrijding van limiet:</translation>
     </message>
     <message>
         <source>Delete oldest entries</source>
-        <translation type="unfinished" />
+        <translation>Oudste items verwijderen</translation>
     </message>
     <message>
         <source>Merge similar neighbors</source>
-        <translation type="unfinished" />
+        <translation>Gelijksoortige buren samenvoegen</translation>
     </message>
     <message>
         <source>Compress every 10 entries into one except the latest 10</source>
-        <translation type="unfinished" />
+        <translation>Elke 10 items samenvoegen tot één, behalve de laatste 10</translation>
     </message>
     <message>
         <source>Cannot enable note history:
 git is not installed.
 Linux: install the git package. Windows: https://git-scm.com.</source>
-        <translation type="unfinished" />
+        <translation>Notitiegeschiedenis kan niet worden ingeschakeld:
+git is niet geïnstalleerd.
+Linux: installeer het git-pakket. Windows: https://git-scm.com.</translation>
     </message>
 </context>
 <context>
@@ -1024,22 +1038,22 @@ Linux: install the git package. Windows: https://git-scm.com.</source>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Keyboard.cpp" line="36" />
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Keyboard.cpp" line="79" />
         <source>Edit shortcuts</source>
-        <translation type="unfinished" />
+        <translation>Sneltoetsen bewerken</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Keyboard.cpp" line="51" />
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Keyboard.cpp" line="80" />
         <source>Keyboard preferences</source>
-        <translation type="unfinished" />
+        <translation>Toetsenbordvoorkeuren</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Keyboard.cpp" line="71" />
         <source>Keyboard config</source>
-        <translation type="unfinished" />
+        <translation>Toetsenbordconfiguratie</translation>
     </message>
     <message>
         <source>Keyboard shortcut config</source>
-        <translation type="unfinished" />
+        <translation>Configuratie van sneltoetsen</translation>
     </message>
 </context>
 <context>
@@ -1161,25 +1175,25 @@ Linux: install the git package. Windows: https://git-scm.com.</source>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Mcp.cpp" line="46" />
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Mcp.cpp" line="215" />
         <source>Allow MCP access</source>
-        <translation type="unfinished" />
+        <translation>MCP-toegang toestaan</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Mcp.cpp" line="53" />
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Mcp.cpp" line="216" />
         <source>What is MCP and how to connect it?</source>
-        <translation type="unfinished" />
+        <translation>Wat is MCP en hoe verbind ik het?</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Mcp.cpp" line="57" />
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Mcp.cpp" line="218" />
         <source>Client setup (copy to client config)</source>
-        <translation type="unfinished" />
+        <translation>Clientinstellingen (kopieer naar clientconfiguratie)</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Mcp.cpp" line="60" />
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Mcp.cpp" line="219" />
         <source>OpenCode (opencode.json):</source>
-        <translation type="unfinished" />
+        <translation>OpenCode (opencode.json):</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Mcp.cpp" line="66" />
@@ -1193,7 +1207,7 @@ Linux: install the git package. Windows: https://git-scm.com.</source>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Mcp.cpp" line="69" />
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Mcp.cpp" line="221" />
         <source>Claude Code (.mcp.json):</source>
-        <translation type="unfinished" />
+        <translation>Claude Code (.mcp.json):</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Mcp.cpp" line="177" />
@@ -1210,32 +1224,44 @@ While the AI writes, MyTetra shows a banner. Keep read-only unless writes are ne
 
 Claude Code terminal way:
 claude mcp add --transport stdio mytetra -- BINARY --mcp-ro</source>
-        <translation type="unfinished" />
+        <translation>MCP laat een AI-client (opencode, Claude Code) MyTetra-notities lezen en doorzoeken.
+
+Vink het vakje aan en druk op Toepassen. De client start de server zelf via stdio, er wordt geen poort gebruikt. Paden in de voorbeelden hieronder wijzen al naar deze MyTetra.
+
+Servermodi:
+--mcp-ro: alleen lezen (aanbevolen)
+--mcp-rw: notities aanmaken en bijwerken, niet verwijderen
+--mcp-rw-with-delete: volledig schrijven, verwijderingen gaan naar prullenbak
+
+Terwijl de AI schrijft, toont MyTetra een banner. Houd alleen-lezen aan tenzij schrijven nodig is.
+
+Claude Code-terminalmanier:
+claude mcp add --transport stdio mytetra -- BINARY --mcp-ro</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Mcp.cpp" line="195" />
         <source>MCP help</source>
-        <translation type="unfinished" />
+        <translation>MCP-help</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Mcp.cpp" line="188" />
         <source>Available tools</source>
-        <translation type="unfinished" />
+        <translation>Beschikbare tools</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Mcp.cpp" line="190" />
         <source>Read-only (ro) — %1 tools</source>
-        <translation type="unfinished" />
+        <translation>Alleen lezen (ro) — %1 tools</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Mcp.cpp" line="191" />
         <source>Read-write (rw) — %1 tools</source>
-        <translation type="unfinished" />
+        <translation>Lezen-schrijven (rw) — %1 tools</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Mcp.cpp" line="192" />
         <source>Delete — %1 tools</source>
-        <translation type="unfinished" />
+        <translation>Verwijderen — %1 tools</translation>
     </message>
 </context>
 <context>
@@ -1373,25 +1399,25 @@ claude mcp add --transport stdio mytetra -- BINARY --mcp-ro</source>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Tree.cpp" line="37" />
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Tree.cpp" line="81" />
         <source>Only its own notes [n] (default)</source>
-        <translation type="unfinished" />
+        <translation>Alleen eigen notities [n] (standaard)</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Tree.cpp" line="40" />
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Tree.cpp" line="82" />
         <source>Its own and sub-branch notes [n][m]</source>
-        <translation type="unfinished" />
+        <translation>Eigen notities en notities van subtakken [n][m]</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Tree.cpp" line="54" />
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Tree.cpp" line="84" />
         <source>Show note count in branch</source>
-        <translation type="unfinished" />
+        <translation>Aantal notities in tak tonen</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Tree.cpp" line="60" />
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Tree.cpp" line="100" />
         <source>Edit toolbar buttons</source>
-        <translation type="unfinished" />
+        <translation>Werkbalkknoppen bewerken</translation>
     </message>
 </context>
 <context>
@@ -1416,56 +1442,56 @@ claude mcp add --transport stdio mytetra -- BINARY --mcp-ro</source>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_RecordTable.cpp" line="42" />
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_RecordTable.cpp" line="160" />
         <source>Show horisontal header</source>
-        <translation type="unfinished" />
+        <translation>Horizontale kop tonen</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_RecordTable.cpp" line="47" />
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_RecordTable.cpp" line="161" />
         <source>Show row number</source>
-        <translation type="unfinished" />
+        <translation>Rijnummer tonen</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_RecordTable.cpp" line="55" />
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_RecordTable.cpp" line="163" />
         <source>Headers and numbers visible</source>
-        <translation type="unfinished" />
+        <translation>Koppen en nummers zichtbaar</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_RecordTable.cpp" line="78" />
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_RecordTable.cpp" line="164" />
         <source>Columns visible</source>
-        <translation type="unfinished" />
+        <translation>Kolommen zichtbaar</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_RecordTable.cpp" line="69" />
         <source>Note header</source>
-        <translation type="unfinished" />
+        <translation>Notitiekop</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_RecordTable.cpp" line="86" />
         <source>To the right of the tree (default)</source>
-        <translation type="unfinished" />
+        <translation>Rechts van de boom (standaard)</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_RecordTable.cpp" line="89" />
         <source>Under the tree</source>
-        <translation type="unfinished" />
+        <translation>Onder de boom</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_RecordTable.cpp" line="97" />
         <source>Notes list position</source>
-        <translation type="unfinished" />
+        <translation>Positie van notitielijst</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_RecordTable.cpp" line="128" />
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_RecordTable.cpp" line="248" />
         <source>Edit toolbar buttons</source>
-        <translation type="unfinished" />
+        <translation>Werkbalkknoppen bewerken</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_RecordTable.cpp" line="62" />
         <source>Show note header (name and author)</source>
-        <translation type="unfinished" />
+        <translation>Notitiekop tonen (naam en auteur)</translation>
     </message>
 </context>
 <context>
@@ -1593,47 +1619,47 @@ Standaard aan.</translation>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Synchro.cpp" line="40" />
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Synchro.cpp" line="174" />
         <source>Synchronize at MyTetra startup</source>
-        <translation type="unfinished" />
+        <translation>Synchroniseren bij opstarten van MyTetra</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Synchro.cpp" line="44" />
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Synchro.cpp" line="175" />
         <source>Synchronize when exit from MyTetra</source>
-        <translation type="unfinished" />
+        <translation>Synchroniseren bij afsluiten van MyTetra</translation>
     </message>
     <message>
         <source>Enable periodic synchronize</source>
-        <translation type="unfinished" />
+        <translation>Periodieke synchronisatie inschakelen</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Synchro.cpp" line="48" />
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Synchro.cpp" line="176" />
         <source>Enable periodic background synchronize</source>
-        <translation type="unfinished" />
+        <translation>Periodieke achtergrondsynchronisatie inschakelen</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Synchro.cpp" line="53" />
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Synchro.cpp" line="178" />
         <source>Synchronization command</source>
-        <translation type="unfinished" />
+        <translation>Synchronisatieopdracht</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Synchro.cpp" line="56" />
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Synchro.cpp" line="179" />
         <source>Use &lt;b&gt;%a&lt;/b&gt; macro for get database directory path</source>
-        <translation type="unfinished" />
+        <translation>Gebruik macro &lt;b&gt;%a&lt;/b&gt; voor het pad van de databasemap</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Synchro.cpp" line="61" />
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Synchro.cpp" line="181" />
         <source>Automatic start synchronization</source>
-        <translation type="unfinished" />
+        <translation>Synchronisatie automatisch starten</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Synchro.cpp" line="70" />
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Synchro.cpp" line="183" />
         <source>Synchronization period: </source>
-        <translation type="unfinished" />
+        <translation>Synchronisatieperiode: </translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Synchro.cpp" line="77" />
@@ -1647,35 +1673,35 @@ Standaard aan.</translation>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Synchro.cpp" line="94" />
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Synchro.cpp" line="186" />
         <source>Periodic check database tree for change at 3rd-party app</source>
-        <translation type="unfinished" />
+        <translation>Databaseboom periodiek controleren op wijzigingen door apps van derden</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Synchro.cpp" line="98" />
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Synchro.cpp" line="187" />
         <source>Checking period: </source>
-        <translation type="unfinished" />
+        <translation>Controleperiode: </translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Synchro.cpp" line="114" />
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Synchro.cpp" line="189" />
         <source>Show message if a database tree was changed by external app</source>
-        <translation type="unfinished" />
+        <translation>Bericht tonen als de databaseboom door een externe app is gewijzigd</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Synchro.cpp" line="123" />
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Synchro.cpp" line="191" />
         <source>Periodic checking database tree</source>
-        <translation type="unfinished" />
+        <translation>Databaseboom periodiek controleren</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Synchro.cpp" line="232" />
         <source>The first background &lt;b&gt;synchronizing&lt;/b&gt; starting.&lt;br/&gt;Maybe a slight delay or freezing window...</source>
-        <translation type="unfinished" />
+        <translation>De eerste &lt;b&gt;synchronisatie&lt;/b&gt; op de achtergrond start.&lt;br/&gt;Mogelijk een kleine vertraging of bevriezing van het venster...</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Synchro.cpp" line="257" />
         <source>The first background &lt;b&gt;checking base&lt;/b&gt; starting.&lt;br/&gt;Maybe a slight delay or freezing window...</source>
-        <translation type="unfinished" />
+        <translation>De eerste &lt;b&gt;controle van de basis&lt;/b&gt; op de achtergrond start.&lt;br/&gt;Mogelijk een kleine vertraging of bevriezing van het venster...</translation>
     </message>
 </context>
 <context>
@@ -1691,21 +1717,21 @@ Standaard aan.</translation>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="827" />
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="829" />
         <source>Theme</source>
-        <translation type="unfinished" />
+        <translation>Thema</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="247" />
         <source>Size %1</source>
-        <translation type="unfinished" />
+        <translation>Grootte %1</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="252" />
         <source>%1, %2</source>
-        <translation type="unfinished" />
+        <translation>%1, %2</translation>
     </message>
     <message>
         <source>Interface theme</source>
-        <translation type="unfinished" />
+        <translation>Thema van interface</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="226" />
@@ -1739,40 +1765,40 @@ Standaard aan.</translation>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="264" />
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="794" />
         <source>Icon size</source>
-        <translation type="unfinished" />
+        <translation>Pictogramgrootte</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="267" />
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="795" />
         <source>System</source>
-        <translation type="unfinished" />
+        <translation>Systeem</translation>
     </message>
     <message>
         <source>Paper image: none</source>
-        <translation type="unfinished" />
+        <translation>Papierafbeelding: geen</translation>
     </message>
     <message>
         <source>Paper image: %1</source>
-        <translation type="unfinished" />
+        <translation>Papierafbeelding: %1</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="533" />
         <source>Select paper image</source>
-        <translation type="unfinished" />
+        <translation>Papierafbeelding kiezen</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="535" />
         <source>Images (*.png *.jpg *.jpeg *.bmp *.gif *.svg)</source>
-        <translation type="unfinished" />
+        <translation>Afbeeldingen (*.png *.jpg *.jpeg *.bmp *.gif *.svg)</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="785" />
         <source>Base theme</source>
-        <translation type="unfinished" />
+        <translation>Basisthema</translation>
     </message>
     <message>
         <source>Custom theme builds on Default plus settings below.</source>
-        <translation type="unfinished" />
+        <translation>Eigen thema bouwt voort op Standaard plus onderstaande instellingen.</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="797" />
@@ -1785,37 +1811,37 @@ Standaard aan.</translation>
     </message>
     <message>
         <source>Paper image: tx_fabric.jpg (default)</source>
-        <translation type="unfinished" />
+        <translation>Papierafbeelding: tx_fabric.jpg (standaard)</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="501" />
         <source>Texture: %1 (own file)</source>
-        <translation type="unfinished" />
+        <translation>Textuur: %1 (eigen bestand)</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="504" />
         <source>Texture: %1 (built-in)</source>
-        <translation type="unfinished" />
+        <translation>Textuur: %1 (ingebouwd)</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="786" />
         <source>Settings below apply to the Custom theme only.</source>
-        <translation type="unfinished" />
+        <translation>Onderstaande instellingen gelden alleen voor het eigen thema.</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="787" />
         <source>Switch to Custom theme</source>
-        <translation type="unfinished" />
+        <translation>Naar eigen thema schakelen</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="788" />
         <source>Custom base: </source>
-        <translation type="unfinished" />
+        <translation>Eigen basis: </translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="798" />
         <source>Paper color: </source>
-        <translation type="unfinished" />
+        <translation>Papierkleur: </translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="799" />
@@ -1843,87 +1869,87 @@ Standaard aan.</translation>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="805" />
         <source>Paper texture: </source>
-        <translation type="unfinished" />
+        <translation>Papiertextuur: </translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="806" />
         <source>Load...</source>
-        <translation type="unfinished" />
+        <translation>Laden...</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="807" />
         <source>Clear</source>
-        <translation type="unfinished" />
+        <translation>Wissen</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="809" />
         <source>Branches tree</source>
-        <translation type="unfinished" />
+        <translation>Takkenboom</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="810" />
         <source>Tree background: </source>
-        <translation type="unfinished" />
+        <translation>Boomachtergrond: </translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="812" />
         <source>Tree text color: </source>
-        <translation type="unfinished" />
+        <translation>Boomtekstkleur: </translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="814" />
         <source>Tree font size: </source>
-        <translation type="unfinished" />
+        <translation>Boomlettergrootte: </translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="816" />
         <source>Tree indentation: </source>
-        <translation type="unfinished" />
+        <translation>Boominspringing: </translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="819" />
         <source>Notes list</source>
-        <translation type="unfinished" />
+        <translation>Notitielijst</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="820" />
         <source>List background: </source>
-        <translation type="unfinished" />
+        <translation>Lijstachtergrond: </translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="822" />
         <source>List text color: </source>
-        <translation type="unfinished" />
+        <translation>Lijsttekstkleur: </translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="824" />
         <source>Alternate row color: </source>
-        <translation type="unfinished" />
+        <translation>Alternatieve rijkleur: </translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="826" />
         <source>List font size: </source>
-        <translation type="unfinished" />
+        <translation>Lijstlettergrootte: </translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="828" />
         <source>Row height: </source>
-        <translation type="unfinished" />
+        <translation>Rijhoogte: </translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="831" />
         <source>Interface font</source>
-        <translation type="unfinished" />
+        <translation>Interfacelettertype</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="832" />
         <source>Font: </source>
-        <translation type="unfinished" />
+        <translation>Lettertype: </translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="836" />
         <source>Reset all to theme</source>
-        <translation type="unfinished" />
+        <translation>Alles naar thema resetten</translation>
     </message>
 </context>
 <context>
@@ -1932,20 +1958,20 @@ Standaard aan.</translation>
         <location filename="../../../src/controllers/attachTable/AttachTableController.cpp" line="102" />
         <location filename="../../../src/controllers/attachTable/AttachTableController.cpp" line="103" />
         <source>Enter file URL</source>
-        <translation type="unfinished" />
+        <translation>Bestands-URL invoeren</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/attachTable/AttachTableController.cpp" line="118" />
         <source>Download file</source>
-        <translation type="unfinished" />
+        <translation>Bestand downloaden</translation>
     </message>
     <message>
         <source>Save the note first</source>
-        <translation type="unfinished" />
+        <translation>Sla eerst de notitie op</translation>
     </message>
     <message>
         <source>Can't add directory. Please, select files.</source>
-        <translation type="unfinished" />
+        <translation>Kan geen map toevoegen. Kies bestanden.</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/attachTable/AttachTableController.cpp" line="293" />
@@ -1955,7 +1981,7 @@ Standaard aan.</translation>
     <message>
         <location filename="../../../src/controllers/attachTable/AttachTableController.cpp" line="295" />
         <source>Add link to file</source>
-        <translation type="unfinished" />
+        <translation>Link naar bestand toevoegen</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/attachTable/AttachTableController.cpp" line="344" />
@@ -1965,193 +1991,195 @@ Standaard aan.</translation>
     <message>
         <location filename="../../../src/controllers/attachTable/AttachTableController.cpp" line="393" />
         <source>Save attaches to directory...</source>
-        <translation type="unfinished" />
+        <translation>Bijlagen opslaan in map...</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/attachTable/AttachTableController.cpp" line="137" />
         <source>Probably error in a process of files download.</source>
-        <translation type="unfinished" />
+        <translation>Waarschijnlijk een fout tijdens het downloaden van bestanden.</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/attachTable/AttachTableController.cpp" line="190" />
         <source>Cannot add a directory. Please select a file(s).</source>
-        <translation type="unfinished" />
+        <translation>Kan geen map toevoegen. Kies een of meer bestanden.</translation>
     </message>
     <message>
         <source>Folders cannot be inserted into note text. Drop the folder onto the attachments panel to add it as a link.</source>
-        <translation type="unfinished" />
+        <translation>Mappen kunnen niet in de notitietekst worden ingevoegd. Sleep de map naar het bijlagenpaneel om deze als link toe te voegen.</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/attachTable/AttachTableController.cpp" line="251" />
         <source>Error copying file(s). Unable to attach file(s).</source>
-        <translation type="unfinished" />
+        <translation>Fout bij kopiëren van bestand(en). Kan bestand(en) niet bijvoegen.</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/attachTable/AttachTableController.cpp" line="334" />
         <source>Please, select at least one attached file to save.</source>
-        <translation type="unfinished" />
+        <translation>Kies minimaal één bijgevoegd bestand om op te slaan.</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/attachTable/AttachTableController.cpp" line="378" />
         <source>To save single file you must set single result file name.</source>
-        <translation type="unfinished" />
+        <translation>Om één bestand op te slaan moet u één resultaatbestandsnaam opgeven.</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/attachTable/AttachTableController.cpp" line="439" />
         <source>Unable to save the file: file %1 not found in the database.</source>
-        <translation type="unfinished" />
+        <translation>Kan het bestand niet opslaan: bestand %1 niet gevonden in de database.</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/attachTable/AttachTableController.cpp" line="448" />
         <source>Unable to save the file: file %1 input/output error.</source>
-        <translation type="unfinished" />
+        <translation>Kan het bestand niet opslaan: bestand %1 invoer-/uitvoerfout.</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/attachTable/AttachTableController.cpp" line="469" />
         <source>Please select single attach for edit.</source>
-        <translation type="unfinished" />
+        <translation>Kies één bijlage om te bewerken.</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/attachTable/AttachTableController.cpp" line="481" />
         <source>File name editing</source>
-        <translation type="unfinished" />
+        <translation>Bestandsnaam bewerken</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/attachTable/AttachTableController.cpp" line="482" />
         <source>File name:</source>
-        <translation type="unfinished" />
+        <translation>Bestandsnaam:</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/attachTable/AttachTableController.cpp" line="492" />
         <source>Cant save file with empty name.</source>
-        <translation type="unfinished" />
+        <translation>Kan bestand met lege naam niet opslaan.</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/attachTable/AttachTableController.cpp" line="518" />
         <source>Please select any attach(es) for delete.</source>
-        <translation type="unfinished" />
+        <translation>Kies bijlage(n) om te verwijderen.</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/attachTable/AttachTableController.cpp" line="524" />
         <source>Do you want to delete attached file(s)?</source>
-        <translation type="unfinished" />
+        <translation>Wilt u de bijgevoegde bestand(en) verwijderen?</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/attachTable/AttachTableController.cpp" line="581" />
         <source>Unable to preview the encrypted attached file %1.
 Please, use «Save As...» button, or
 enable «Decrypt to a temporary file» option in Settings.</source>
-        <translation type="unfinished" />
+        <translation>Kan het versleutelde bijgevoegde bestand %1 niet vooraf bekijken.
+Gebruik de knop «Opslaan als...» of
+schakel «Naar tijdelijk bestand ontsleutelen» in bij instellingen.</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/attachTable/AttachTableController.cpp" line="606" />
         <source>Please, select a single file to see information about one.</source>
-        <translation type="unfinished" />
+        <translation>Kies één bestand om informatie over te zien.</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/attachTable/AttachTableController.cpp" />
         <source>Attach folder</source>
-        <translation type="unfinished" />
+        <translation>Map bijvoegen</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/attachTable/AttachTableController.cpp" />
         <source>Attach file as link</source>
-        <translation type="unfinished" />
+        <translation>Bestand als link bijvoegen</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/attachTable/AttachTableController.cpp" />
         <source>Attach dropped files</source>
-        <translation type="unfinished" />
+        <translation>Neergezette bestanden bijvoegen</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/attachTable/AttachTableController.cpp" />
         <source>Dropped files can be copied into the database or attached as links without copying. Relative links survive database relocation. Folders are always attached as links.</source>
-        <translation type="unfinished" />
+        <translation>Neergezette bestanden kunnen naar de database worden gekopieerd of als links worden bijgevoegd zonder te kopiëren. Relatieve links blijven werken na verhuizing van de database. Mappen worden altijd als links bijgevoegd.</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/attachTable/AttachTableController.cpp" />
         <source>Copy into database</source>
-        <translation type="unfinished" />
+        <translation>Naar database kopiëren</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/attachTable/AttachTableController.cpp" />
         <source>The folder is added to attachments and as a clickable link in note text. Relative links survive database relocation.</source>
-        <translation type="unfinished" />
+        <translation>De map wordt aan bijlagen toegevoegd en als klikbare link in de notitietekst. Relatieve links blijven werken na verhuizing van de database.</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/attachTable/AttachTableController.cpp" />
         <source>The file is added to attachments without copying. Relative links survive database relocation.</source>
-        <translation type="unfinished" />
+        <translation>Het bestand wordt aan bijlagen toegevoegd zonder te kopiëren. Relatieve links blijven werken na verhuizing van de database.</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/attachTable/AttachTableController.cpp" />
         <source>Relative link</source>
-        <translation type="unfinished" />
+        <translation>Relatieve link</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/attachTable/AttachTableController.cpp" />
         <source>Absolute link</source>
-        <translation type="unfinished" />
+        <translation>Absolute link</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/attachTable/AttachTableController.cpp" />
         <source>Always relative links</source>
-        <translation type="unfinished" />
+        <translation>Altijd relatieve links</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/attachTable/AttachTableController.cpp" />
         <source>Always absolute links</source>
-        <translation type="unfinished" />
+        <translation>Altijd absolute links</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/attachTable/AttachTableController.cpp" />
         <source>Delete folder link</source>
-        <translation type="unfinished" />
+        <translation>Maplink verwijderen</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/attachTable/AttachTableController.cpp" />
         <source>Remove the folder link from note text as well?</source>
-        <translation type="unfinished" />
+        <translation>Ook de maplink uit de notitietekst verwijderen?</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/attachTable/AttachTableController.cpp" />
         <source>Folder already attached: %1</source>
-        <translation type="unfinished" />
+        <translation>Map al bijgevoegd: %1</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/attachTable/AttachTableController.cpp" />
         <source>File already attached: %1</source>
-        <translation type="unfinished" />
+        <translation>Bestand al bijgevoegd: %1</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/attachTable/AttachTableController.cpp" />
         <source>Folder already attached</source>
-        <translation type="unfinished" />
+        <translation>Map al bijgevoegd</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/attachTable/AttachTableController.cpp" />
         <source>Folder "%1" is already attached as %2.</source>
-        <translation type="unfinished" />
+        <translation>Map "%1" is al bijgevoegd als %2.</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/attachTable/AttachTableController.cpp" />
         <source>File already attached</source>
-        <translation type="unfinished" />
+        <translation>Bestand al bijgevoegd</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/attachTable/AttachTableController.cpp" />
         <source>File "%1" is already attached as %2.</source>
-        <translation type="unfinished" />
+        <translation>Bestand "%1" is al bijgevoegd als %2.</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/attachTable/AttachTableController.cpp" />
         <source>Switch to %1</source>
-        <translation type="unfinished" />
+        <translation>Schakelen naar %1</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/attachTable/AttachTableController.cpp" />
         <source>Keep as %1</source>
-        <translation type="unfinished" />
+        <translation>Houden als %1</translation>
     </message>
 </context>
 <context>
@@ -2159,20 +2187,20 @@ enable «Decrypt to a temporary file» option in Settings.</source>
     <message>
         <location filename="../../../src/models/attachTable/AttachTableModel.cpp" line="197" />
         <source>File name</source>
-        <translation type="unfinished" />
+        <translation>Bestandsnaam</translation>
     </message>
     <message>
         <location filename="../../../src/models/attachTable/AttachTableModel.cpp" line="199" />
         <source>File size</source>
-        <translation type="unfinished" />
+        <translation>Bestandsgrootte</translation>
     </message>
     <message>
         <source>Description</source>
-        <translation type="unfinished" />
+        <translation>Beschrijving</translation>
     </message>
     <message>
         <source>Link</source>
-        <translation type="unfinished" />
+        <translation>Link</translation>
     </message>
 </context>
 <context>
@@ -2231,7 +2259,7 @@ enable «Decrypt to a temporary file» option in Settings.</source>
     <message>
         <location filename="../../../src/views/attachTable/AttachTableView.cpp" line="126" />
         <source>No attach files</source>
-        <translation type="unfinished" />
+        <translation>Geen bijgevoegde bestanden</translation>
     </message>
 </context>
 <context>
@@ -2240,39 +2268,39 @@ enable «Decrypt to a temporary file» option in Settings.</source>
         <location filename="../../../src/views/backlinksPanel/BacklinksPanel.cpp" line="235" />
         <location filename="../../../src/views/backlinksPanel/BacklinksPanel.cpp" line="246" />
         <source>Incoming links</source>
-        <translation type="unfinished" />
+        <translation>Inkomende links</translation>
     </message>
     <message>
         <location filename="../../../src/views/backlinksPanel/BacklinksPanel.cpp" line="252" />
         <source>Incoming links (%1)</source>
-        <translation type="unfinished" />
+        <translation>Inkomende links (%1)</translation>
     </message>
     <message>
         <location filename="../../../src/views/backlinksPanel/BacklinksPanel.cpp" line="289" />
         <source>Missing record %1</source>
-        <translation type="unfinished" />
+        <translation>Ontbrekende notitie %1</translation>
     </message>
     <message>
         <location filename="../../../src/views/backlinksPanel/BacklinksPanel.cpp" line="52" />
         <source>Remove missing sources</source>
-        <translation type="unfinished" />
+        <translation>Ontbrekende bronnen verwijderen</translation>
     </message>
     <message>
         <location filename="../../../src/views/backlinksPanel/BacklinksPanel.cpp" line="56" />
         <source>Recheck all links</source>
-        <translation type="unfinished" />
+        <translation>Alle links opnieuw controleren</translation>
     </message>
     <message>
         <location filename="../../../src/views/backlinksPanel/BacklinksPanel.cpp" line="236" />
         <location filename="../../../src/views/backlinksPanel/BacklinksPanel.cpp" line="247" />
         <source>Outgoing links</source>
-        <translation type="unfinished" />
+        <translation>Uitgaande links</translation>
     </message>
     <message>
         <location filename="../../../src/views/backlinksPanel/BacklinksPanel.cpp" line="193" />
         <location filename="../../../src/views/backlinksPanel/BacklinksPanel.cpp" line="261" />
         <source>Outgoing links (%1)</source>
-        <translation type="unfinished" />
+        <translation>Uitgaande links (%1)</translation>
     </message>
 </context>
 <context>
@@ -2280,35 +2308,35 @@ enable «Decrypt to a temporary file» option in Settings.</source>
     <message>
         <location filename="../../../src/libraries/Clipper.cpp" line="387" />
         <source>X11 hotkey active: %1</source>
-        <translation type="unfinished" />
+        <translation>X11-sneltoets actief: %1</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/Clipper.cpp" line="385" />
         <source>Windows hotkey active: %1</source>
-        <translation type="unfinished" />
+        <translation>Windows-sneltoets actief: %1</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/Clipper.cpp" line="392" />
         <source>Global hotkey works only on X11 (current: %1). Use the Clip Now button.</source>
-        <translation type="unfinished" />
+        <translation>Globale sneltoets werkt alleen op X11 (huidig: %1). Gebruik de knop Nu clippen.</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/Clipper.cpp" line="397" />
         <source>Clipper disabled in settings.</source>
-        <translation type="unfinished" />
+        <translation>Clipper uitgeschakeld in instellingen.</translation>
     </message>
     <message>
         <source>Global hotkey unavailable.</source>
-        <translation type="unfinished" />
+        <translation>Globale sneltoets niet beschikbaar.</translation>
     </message>
     <message>
         <source>SSL unavailable</source>
-        <translation type="unfinished" />
+        <translation>SSL niet beschikbaar</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/Clipper.cpp" line="421" />
         <source>Clipped note </source>
-        <translation type="unfinished" />
+        <translation>Geclipte notitie </translation>
     </message>
     <message>
         <location filename="../../../src/libraries/Clipper.cpp" line="475" />
@@ -2318,88 +2346,88 @@ enable «Decrypt to a temporary file» option in Settings.</source>
         <location filename="../../../src/libraries/Clipper.cpp" line="515" />
         <location filename="../../../src/libraries/Clipper.cpp" line="530" />
         <source>Web Clipper</source>
-        <translation type="unfinished" />
+        <translation>Webclipper</translation>
     </message>
     <message>
         <source>Already clipped, skipped.</source>
-        <translation type="unfinished" />
+        <translation>Al geclipt, overgeslagen.</translation>
     </message>
     <message>
         <source>Already clipped, opened existing note.</source>
-        <translation type="unfinished" />
+        <translation>Al geclipt, bestaande notitie geopend.</translation>
     </message>
     <message>
         <source>No selection to clip.</source>
-        <translation type="unfinished" />
+        <translation>Geen selectie om te clippen.</translation>
     </message>
     <message>
         <source>Saved to %1: %2</source>
-        <translation type="unfinished" />
+        <translation>Opgeslagen in %1: %2</translation>
     </message>
     <message>
         <source>Selected branch is gone.</source>
-        <translation type="unfinished" />
+        <translation>Gekozen tak is verdwenen.</translation>
     </message>
     <message>
         <source>Cancelled, nothing saved.</source>
-        <translation type="unfinished" />
+        <translation>Geannuleerd, niets opgeslagen.</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/Clipper.cpp" line="526" />
         <source> (skipped %1 image(s), see limits in settings)</source>
-        <translation type="unfinished" />
+        <translation> (%1 afbeelding(en) overgeslagen, zie limieten in instellingen)</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/Clipper.cpp" line="556" />
         <source>No clipboard available.</source>
-        <translation type="unfinished" />
+        <translation>Geen klembord beschikbaar.</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/Clipper.cpp" line="563" />
         <source>Clipboard is empty.</source>
-        <translation type="unfinished" />
+        <translation>Klembord is leeg.</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/Clipper.cpp" line="579" />
         <source>Clipboard image is not readable.</source>
-        <translation type="unfinished" />
+        <translation>Klembordafbeelding is niet leesbaar.</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/Clipper.cpp" line="594" />
         <source>Clipboard has no text, HTML or image.</source>
-        <translation type="unfinished" />
+        <translation>Klembord bevat geen tekst, HTML of afbeelding.</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/Clipper.cpp" line="810" />
         <location filename="../../../src/libraries/Clipper.cpp" line="829" />
         <source>Knowledge tree is not ready.</source>
-        <translation type="unfinished" />
+        <translation>Kennisboom is niet gereed.</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/Clipper.cpp" line="852" />
         <source>Can not create unsorted_notes branch.</source>
-        <translation type="unfinished" />
+        <translation>Kan tak unsorted_notes niet aanmaken.</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/Clipper.cpp" line="922" />
         <source>Target branch is not ready.</source>
-        <translation type="unfinished" />
+        <translation>Doeltak is niet gereed.</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/Clipper.cpp" line="930" />
         <source>Target branch has no record table.</source>
-        <translation type="unfinished" />
+        <translation>Doeltak heeft geen notitietabel.</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/Clipper.cpp" line="950" />
         <location filename="../../../src/libraries/Clipper.cpp" line="958" />
         <source>Can not insert note into unsorted_notes.</source>
-        <translation type="unfinished" />
+        <translation>Kan geen notitie in unsorted_notes invoegen.</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/Clipper.cpp" line="474" />
         <source>Read-only mode is enabled.</source>
-        <translation type="unfinished" />
+        <translation>Alleen-lezen modus is ingeschakeld.</translation>
     </message>
 </context>
 <context>
@@ -2425,7 +2453,7 @@ enable «Decrypt to a temporary file» option in Settings.</source>
     <message>
         <location filename="../../../src/views/consoleEmulator/ConsoleEmulator.cpp" line="186" />
         <source>Commands running error</source>
-        <translation type="unfinished" />
+        <translation>Fout bij uitvoeren van opdrachten</translation>
     </message>
 </context>
 <context>
@@ -2434,7 +2462,7 @@ enable «Decrypt to a temporary file» option in Settings.</source>
         <location filename="../../../src/views/contentGallery/ContentGallery.cpp" line="73" />
         <location filename="../../../src/views/contentGallery/ContentGallery.cpp" line="781" />
         <source>Images gallery</source>
-        <translation type="unfinished" />
+        <translation>Afbeeldingengalerij</translation>
     </message>
     <message>
         <location filename="../../../src/views/contentGallery/ContentGallery.cpp" line="75" />
@@ -2442,12 +2470,12 @@ enable «Decrypt to a temporary file» option in Settings.</source>
         <location filename="../../../src/views/contentGallery/ContentGallery.cpp" line="728" />
         <location filename="../../../src/views/contentGallery/ContentGallery.cpp" line="744" />
         <source>Attached files</source>
-        <translation type="unfinished" />
+        <translation>Bijgevoegde bestanden</translation>
     </message>
     <message>
         <location filename="../../../src/views/contentGallery/ContentGallery.cpp" line="86" />
         <source>Tile size</source>
-        <translation type="unfinished" />
+        <translation>Tegelgrootte</translation>
     </message>
     <message>
         <location filename="../../../src/views/contentGallery/ContentGallery.cpp" line="93" />
@@ -2462,44 +2490,44 @@ enable «Decrypt to a temporary file» option in Settings.</source>
     <message>
         <location filename="../../../src/views/contentGallery/ContentGallery.cpp" line="122" />
         <source>Name</source>
-        <translation type="unfinished" />
+        <translation>Naam</translation>
     </message>
     <message>
         <location filename="../../../src/views/contentGallery/ContentGallery.cpp" line="122" />
         <source>Size</source>
-        <translation type="unfinished" />
+        <translation>Grootte</translation>
     </message>
     <message>
         <location filename="../../../src/views/contentGallery/ContentGallery.cpp" line="122" />
         <source>Type</source>
-        <translation type="unfinished" />
+        <translation>Type</translation>
     </message>
     <message>
         <location filename="../../../src/views/contentGallery/ContentGallery.cpp" line="122" />
         <source>Modified</source>
-        <translation type="unfinished" />
+        <translation>Gewijzigd</translation>
     </message>
     <message>
         <location filename="../../../src/views/contentGallery/ContentGallery.cpp" line="298" />
         <source>%1 images</source>
-        <translation type="unfinished" />
+        <translation>%1 afbeeldingen</translation>
     </message>
     <message>
         <location filename="../../../src/views/contentGallery/ContentGallery.cpp" line="300" />
         <source>%1 files</source>
-        <translation type="unfinished" />
+        <translation>%1 bestanden</translation>
     </message>
     <message>
         <location filename="../../../src/views/contentGallery/ContentGallery.cpp" line="721" />
         <location filename="../../../src/views/contentGallery/ContentGallery.cpp" line="729" />
         <location filename="../../../src/views/contentGallery/ContentGallery.cpp" line="745" />
         <source>Can not open file: %1</source>
-        <translation type="unfinished" />
+        <translation>Kan bestand niet openen: %1</translation>
     </message>
     <message>
         <location filename="../../../src/views/contentGallery/ContentGallery.cpp" line="782" />
         <source>Can not open image: %1</source>
-        <translation type="unfinished" />
+        <translation>Kan afbeelding niet openen: %1</translation>
     </message>
     <message>
         <location filename="../../../src/views/contentGallery/ContentGallery.cpp" line="761" />
@@ -2513,108 +2541,113 @@ enable «Decrypt to a temporary file» option in Settings.</source>
     <message>
         <location filename="../../../src/controllers/databasesManagement/DatabasesManagementController.cpp" line="128" />
         <source>Select database</source>
-        <translation type="unfinished" />
+        <translation>Database kiezen</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/databasesManagement/DatabasesManagementController.cpp" line="129" />
         <source>Errors detected when switching to database with
 path '%1'
 and trash path '%2'</source>
-        <translation type="unfinished" />
+        <translation>Fouten bij schakelen naar database met
+pad '%1'
+en prullenbakpad '%2'</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/databasesManagement/DatabasesManagementController.cpp" line="145" />
         <source>The selected database directory '%1' is not a database directory</source>
-        <translation type="unfinished" />
+        <translation>De gekozen databasemap '%1' is geen databasemap</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/databasesManagement/DatabasesManagementController.cpp" line="157" />
         <source>It is not possible to use the directory '%1' as a trash directory</source>
-        <translation type="unfinished" />
+        <translation>Het is niet mogelijk om de map '%1' als prullenbakmap te gebruiken</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/databasesManagement/DatabasesManagementController.cpp" line="207" />
         <source>Create new database</source>
-        <translation type="unfinished" />
+        <translation>Nieuwe database aanmaken</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/databasesManagement/DatabasesManagementController.cpp" line="212" />
         <source>&lt;b&gt;Select an empty directory&lt;/b&gt;</source>
-        <translation type="unfinished" />
+        <translation>&lt;b&gt;Kies een lege map&lt;/b&gt;</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/databasesManagement/DatabasesManagementController.cpp" line="213" />
         <source>To create a new database, please specify an existing empty directory.</source>
-        <translation type="unfinished" />
+        <translation>Geef een bestaande lege map op om een nieuwe database aan te maken.</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/databasesManagement/DatabasesManagementController.cpp" line="218" />
         <location filename="../../../src/controllers/databasesManagement/DatabasesManagementController.cpp" line="322" />
         <location filename="../../../src/controllers/databasesManagement/DatabasesManagementController.cpp" line="385" />
         <source>I understand</source>
-        <translation type="unfinished" />
+        <translation>Ik begrijp het</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/databasesManagement/DatabasesManagementController.cpp" line="230" />
         <source>Select empty directory for new DB</source>
-        <translation type="unfinished" />
+        <translation>Lege map voor nieuwe database kiezen</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/databasesManagement/DatabasesManagementController.cpp" line="245" />
         <source>It is not possible to create a new database.
 The specified directory is not empty.</source>
-        <translation type="unfinished" />
+        <translation>Kan geen nieuwe database aanmaken.
+De opgegeven map is niet leeg.</translation>
     </message>
     <message>
         <source>This database directory already using in databases list.
 First, please delete corresponding database from databases list</source>
-        <translation type="unfinished" />
+        <translation>Deze databasemap wordt al in de databaselijst gebruikt.
+Verwijder eerst de betreffende database uit de databaselijst</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/databasesManagement/DatabasesManagementController.cpp" line="81" />
         <source>Can't switch database</source>
-        <translation type="unfinished" />
+        <translation>Kan database niet wisselen</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/databasesManagement/DatabasesManagementController.cpp" line="82" />
         <source>It is not possible to switch to another database because synchronization is running.</source>
-        <translation type="unfinished" />
+        <translation>Kan niet naar een andere database schakelen omdat synchronisatie actief is.</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/databasesManagement/DatabasesManagementController.cpp" line="83" />
         <source>Wait for the synchronization to complete and try again.</source>
-        <translation type="unfinished" />
+        <translation>Wacht tot de synchronisatie is voltooid en probeer het opnieuw.</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/databasesManagement/DatabasesManagementController.cpp" line="271" />
         <source>This database directory already using in databases list.
 First, please delete corresponding database from databases list, and try again</source>
-        <translation type="unfinished" />
+        <translation>Deze databasemap wordt al in de databaselijst gebruikt.
+Verwijder eerst de betreffende database uit de databaselijst en probeer het opnieuw</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/databasesManagement/DatabasesManagementController.cpp" line="283" />
         <source>&lt;b&gt;The following database directories will be created&lt;/b&gt;&lt;br&gt;&lt;br&gt;</source>
-        <translation type="unfinished" />
+        <translation>&lt;b&gt;De volgende databasemappen worden aangemaakt&lt;/b&gt;&lt;br&gt;&lt;br&gt;</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/databasesManagement/DatabasesManagementController.cpp" line="284" />
         <source>Database data directory:&lt;br&gt;</source>
-        <translation type="unfinished" />
+        <translation>Gegevensmap van database:&lt;br&gt;</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/databasesManagement/DatabasesManagementController.cpp" line="286" />
         <source>Trash directory:&lt;br&gt;</source>
-        <translation type="unfinished" />
+        <translation>Prullenbakmap:&lt;br&gt;</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/databasesManagement/DatabasesManagementController.cpp" line="310" />
         <source>Append exists database</source>
-        <translation type="unfinished" />
+        <translation>Bestaande database toevoegen</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/databasesManagement/DatabasesManagementController.cpp" line="315" />
         <source>&lt;b&gt;First step:&lt;/b&gt; select database directiory</source>
-        <translation type="unfinished" />
+        <translation>&lt;b&gt;Eerste stap:&lt;/b&gt; kies databasemap</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/databasesManagement/DatabasesManagementController.cpp" line="316" />
@@ -2622,33 +2655,37 @@ First, please delete corresponding database from databases list, and try again</
 please select the directory
 where it is located.
 This directory should contain the file mytetra.xml.</source>
-        <translation type="unfinished" />
+        <translation>Om een bestaande database toe te voegen,
+kies de map
+waarin deze zich bevindt.
+Deze map moet het bestand mytetra.xml bevatten.</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/databasesManagement/DatabasesManagementController.cpp" line="335" />
         <source>Select directory with an existing database</source>
-        <translation type="unfinished" />
+        <translation>Map met bestaande database kiezen</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/databasesManagement/DatabasesManagementController.cpp" line="349" />
         <source>Can not find file mytetra.xml in this directory</source>
-        <translation type="unfinished" />
+        <translation>Kan bestand mytetra.xml niet vinden in deze map</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/databasesManagement/DatabasesManagementController.cpp" line="368" />
         <source>This database directory already using in databses list</source>
-        <translation type="unfinished" />
+        <translation>Deze databasemap wordt al in de databaselijst gebruikt</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/databasesManagement/DatabasesManagementController.cpp" line="377" />
         <source>&lt;b&gt;Second step:&lt;/b&gt; select trash directiory</source>
-        <translation type="unfinished" />
+        <translation>&lt;b&gt;Tweede stap:&lt;/b&gt; kies prullenbakmap</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/databasesManagement/DatabasesManagementController.cpp" line="378" />
         <source>For database append please select trash directory.
 MyTetra will put changed notes file copies and changed item tree copies to this directory</source>
-        <translation type="unfinished" />
+        <translation>Kies een prullenbakmap om de database toe te voegen.
+MyTetra plaatst kopieën van gewijzigde notitiebestanden en kopieën van gewijzigde takkenboom in deze map</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/databasesManagement/DatabasesManagementController.cpp" line="395" />
@@ -2658,81 +2695,81 @@ MyTetra will put changed notes file copies and changed item tree copies to this 
     <message>
         <location filename="../../../src/controllers/databasesManagement/DatabasesManagementController.cpp" line="420" />
         <source>You cannot add a trash directory in database directory.</source>
-        <translation type="unfinished" />
+        <translation>U kunt geen prullenbakmap in de databasemap toevoegen.</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/databasesManagement/DatabasesManagementController.cpp" line="437" />
         <source>You can select only one database for description edit.</source>
-        <translation type="unfinished" />
+        <translation>U kunt slechts één database kiezen om de beschrijving te bewerken.</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/databasesManagement/DatabasesManagementController.cpp" line="458" />
         <source>It is allowed to edit descriptions only for manually added databases.</source>
-        <translation type="unfinished" />
+        <translation>Beschrijvingen kunnen alleen worden bewerkt voor handmatig toegevoegde databases.</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/databasesManagement/DatabasesManagementController.cpp" line="473" />
         <source>Description edit</source>
-        <translation type="unfinished" />
+        <translation>Beschrijving bewerken</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/databasesManagement/DatabasesManagementController.cpp" line="474" />
         <source>Description:</source>
-        <translation type="unfinished" />
+        <translation>Beschrijving:</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/databasesManagement/DatabasesManagementController.cpp" line="487" />
         <source>Error when applying the changes.</source>
-        <translation type="unfinished" />
+        <translation>Fout bij toepassen van de wijzigingen.</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/databasesManagement/DatabasesManagementController.cpp" line="504" />
         <source>You can select only one database for deletion.</source>
-        <translation type="unfinished" />
+        <translation>U kunt slechts één database kiezen om te verwijderen.</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/databasesManagement/DatabasesManagementController.cpp" line="519" />
         <source>You cannot delete the current working database.</source>
-        <translation type="unfinished" />
+        <translation>U kunt de huidige werkdatabase niet verwijderen.</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/databasesManagement/DatabasesManagementController.cpp" line="527" />
         <source>Deleting a database</source>
-        <translation type="unfinished" />
+        <translation>Database verwijderen</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/databasesManagement/DatabasesManagementController.cpp" line="528" />
         <source>&lt;b&gt;Select delete mode&lt;/b&gt;</source>
-        <translation type="unfinished" />
+        <translation>&lt;b&gt;Kies verwijdermodus&lt;/b&gt;</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/databasesManagement/DatabasesManagementController.cpp" line="554" />
         <source>Delete a database with all its contents</source>
-        <translation type="unfinished" />
+        <translation>Database met alle inhoud verwijderen</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/databasesManagement/DatabasesManagementController.cpp" line="563" />
         <source>You did not write "yes", the database deletion is canceled.</source>
-        <translation type="unfinished" />
+        <translation>U schreef geen "ja", het verwijderen van de database is geannuleerd.</translation>
     </message>
     <message>
         <source>&lt;b&gt;Select delete mode</source>
-        <translation type="unfinished" />
+        <translation>&lt;b&gt;Kies verwijdermodus</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/databasesManagement/DatabasesManagementController.cpp" line="529" />
         <source>Select the mode in which you want to delete</source>
-        <translation type="unfinished" />
+        <translation>Kies de modus waarin u wilt verwijderen</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/databasesManagement/DatabasesManagementController.cpp" line="530" />
         <source>Remove from list</source>
-        <translation type="unfinished" />
+        <translation>Uit lijst verwijderen</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/databasesManagement/DatabasesManagementController.cpp" line="531" />
         <source>Delete with the data</source>
-        <translation type="unfinished" />
+        <translation>Met gegevens verwijderen</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/databasesManagement/DatabasesManagementController.cpp" line="532" />
@@ -2741,61 +2778,61 @@ MyTetra will put changed notes file copies and changed item tree copies to this 
     </message>
     <message>
         <source>You are trying to delete a database with all its contents</source>
-        <translation type="unfinished" />
+        <translation>U probeert een database met alle inhoud te verwijderen</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/databasesManagement/DatabasesManagementController.cpp" line="555" />
         <source>Write "yes" to confirm:</source>
-        <translation type="unfinished" />
+        <translation>Schrijf "ja" ter bevestiging:</translation>
     </message>
 </context>
 <context>
     <name>DatabasesManagementModel</name>
     <message>
         <source>Knowledge base in executable binary file directory %1</source>
-        <translation type="unfinished" />
+        <translation>Kennisbank in map van uitvoerbaar bestand %1</translation>
     </message>
     <message>
         <location filename="../../../src/models/databasesManagement/DatabasesManagementModel.cpp" line="51" />
         <source>Knowledge base in application executable binary file directory %1</source>
-        <translation type="unfinished" />
+        <translation>Kennisbank in map van uitvoerbaar programmabestand %1</translation>
     </message>
     <message>
         <location filename="../../../src/models/databasesManagement/DatabasesManagementModel.cpp" line="59" />
         <location filename="../../../src/models/databasesManagement/DatabasesManagementModel.cpp" line="67" />
         <source>Knowledge base in user directory %1</source>
-        <translation type="unfinished" />
+        <translation>Kennisbank in gebruikersmap %1</translation>
     </message>
     <message>
         <location filename="../../../src/models/databasesManagement/DatabasesManagementModel.cpp" line="87" />
         <source>Knowledge base from current config file %1</source>
-        <translation type="unfinished" />
+        <translation>Kennisbank uit huidig configbestand %1</translation>
     </message>
     <message>
         <location filename="../../../src/models/databasesManagement/DatabasesManagementModel.cpp" line="95" />
         <location filename="../../../src/models/databasesManagement/DatabasesManagementModel.cpp" line="103" />
         <source>Knowledge base from config file in user directory %1</source>
-        <translation type="unfinished" />
+        <translation>Kennisbank uit configbestand in gebruikersmap %1</translation>
     </message>
     <message>
         <location filename="../../../src/models/databasesManagement/DatabasesManagementModel.cpp" line="517" />
         <source>Sel.</source>
-        <translation type="unfinished" />
+        <translation>Gek.</translation>
     </message>
     <message>
         <location filename="../../../src/models/databasesManagement/DatabasesManagementModel.cpp" line="520" />
         <source>Database path</source>
-        <translation type="unfinished" />
+        <translation>Databasepad</translation>
     </message>
     <message>
         <location filename="../../../src/models/databasesManagement/DatabasesManagementModel.cpp" line="523" />
         <source>Trash path</source>
-        <translation type="unfinished" />
+        <translation>Prullenbakpad</translation>
     </message>
     <message>
         <location filename="../../../src/models/databasesManagement/DatabasesManagementModel.cpp" line="526" />
         <source>Description</source>
-        <translation type="unfinished" />
+        <translation>Beschrijving</translation>
     </message>
 </context>
 <context>
@@ -2808,27 +2845,27 @@ MyTetra will put changed notes file copies and changed item tree copies to this 
     <message>
         <location filename="../../../src/views/databasesManagement/DatabasesManagementScreen.cpp" line="46" />
         <source>Select database</source>
-        <translation type="unfinished" />
+        <translation>Database kiezen</translation>
     </message>
     <message>
         <location filename="../../../src/views/databasesManagement/DatabasesManagementScreen.cpp" line="51" />
         <source>Create new database</source>
-        <translation type="unfinished" />
+        <translation>Nieuwe database aanmaken</translation>
     </message>
     <message>
         <location filename="../../../src/views/databasesManagement/DatabasesManagementScreen.cpp" line="56" />
         <source>Append exists database</source>
-        <translation type="unfinished" />
+        <translation>Bestaande database toevoegen</translation>
     </message>
     <message>
         <location filename="../../../src/views/databasesManagement/DatabasesManagementScreen.cpp" line="61" />
         <source>Edit database description</source>
-        <translation type="unfinished" />
+        <translation>Databasebeschrijving bewerken</translation>
     </message>
     <message>
         <location filename="../../../src/views/databasesManagement/DatabasesManagementScreen.cpp" line="66" />
         <source>Remove database</source>
-        <translation type="unfinished" />
+        <translation>Database verwijderen</translation>
     </message>
     <message>
         <location filename="../../../src/views/databasesManagement/DatabasesManagementScreen.cpp" line="71" />
@@ -2842,7 +2879,8 @@ MyTetra will put changed notes file copies and changed item tree copies to this 
         <location filename="../../../src/views/databasesManagement/DatabasesManagementTable.cpp" line="136" />
         <source>Action log is empty
 Please enable action logging in Tools -&gt; Preferences -&gt; Misc</source>
-        <translation type="unfinished" />
+        <translation>Actielogboek is leeg
+Schakel actielogboek in via Extra -&gt; Voorkeuren -&gt; Overig</translation>
     </message>
 </context>
 <context>
@@ -2850,12 +2888,12 @@ Please enable action logging in Tools -&gt; Preferences -&gt; Misc</source>
     <message>
         <location filename="../../../src/samples/buttonwidth.ui" line="14" />
         <source>Dialog</source>
-        <translation type="unfinished" />
+        <translation>Dialoog</translation>
     </message>
     <message>
         <location filename="../../../src/samples/buttonwidth.ui" line="60" />
         <source>PushButton</source>
-        <translation type="unfinished" />
+        <translation>Knop</translation>
     </message>
 </context>
 <context>
@@ -2868,7 +2906,7 @@ Please enable action logging in Tools -&gt; Preferences -&gt; Misc</source>
     <message>
         <location filename="../../../src/libraries/Downloader.cpp" line="38" />
         <source>%</source>
-        <translation type="unfinished" />
+        <translation>%</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/Downloader.cpp" line="75" />
@@ -2878,33 +2916,33 @@ Please enable action logging in Tools -&gt; Preferences -&gt; Misc</source>
     <message>
         <location filename="../../../src/libraries/Downloader.cpp" line="357" />
         <source>Has problem with save file to directory %1</source>
-        <translation type="unfinished" />
+        <translation>Probleem met opslaan van bestand in map %1</translation>
     </message>
 </context>
 <context>
     <name>EditRecord</name>
     <message>
         <source>Please enter the note's &lt;b&gt;title&lt;/b&gt;.</source>
-        <translation type="unfinished" />
+        <translation>Voer de &lt;b&gt;titel&lt;/b&gt; van de notitie in.</translation>
     </message>
     <message>
         <source>The note's fields cannot be modified</source>
-        <translation type="unfinished" />
+        <translation>De velden van de notitie kunnen niet worden gewijzigd</translation>
     </message>
 </context>
 <context>
     <name>Editor</name>
     <message>
         <source>Ctrl+T</source>
-        <translation type="unfinished" />
+        <translation>Ctrl+T</translation>
     </message>
     <message>
         <source>Ctrl+M</source>
-        <translation type="unfinished" />
+        <translation>Ctrl+M</translation>
     </message>
     <message>
         <source>Ctrl+K</source>
-        <translation type="unfinished" />
+        <translation>Ctrl+K</translation>
     </message>
     <message>
         <source>Numeric list</source>
@@ -2916,35 +2954,35 @@ Please enable action logging in Tools -&gt; Preferences -&gt; Misc</source>
     </message>
     <message>
         <source>Find text (Ctrl+F)</source>
-        <translation type="unfinished" />
+        <translation>Tekst zoeken (Ctrl+F)</translation>
     </message>
     <message>
         <source>Show HTML code</source>
-        <translation type="unfinished" />
+        <translation>HTML-code tonen</translation>
     </message>
     <message>
         <source>Bold (Ctrl+B)</source>
-        <translation type="unfinished" />
+        <translation>Vet (Ctrl+B)</translation>
     </message>
     <message>
         <source>Italic (Ctrl+I)</source>
-        <translation type="unfinished" />
+        <translation>Cursief (Ctrl+I)</translation>
     </message>
     <message>
         <source>Underline (Ctrl+U)</source>
-        <translation type="unfinished" />
+        <translation>Onderstrepen (Ctrl+U)</translation>
     </message>
     <message>
         <source>Monospace (Ctrl+T)</source>
-        <translation type="unfinished" />
+        <translation>Monospace (Ctrl+T)</translation>
     </message>
     <message>
         <source>Code (Ctrl+M). Select a whole paragraphs to format text as code.</source>
-        <translation type="unfinished" />
+        <translation>Code (Ctrl+M). Selecteer hele alinea's om tekst als code op te maken.</translation>
     </message>
     <message>
         <source>Reset format (Ctrl+K). When selected whole paragraph both text and paragraph format is reset to default or just text format in other case.</source>
-        <translation type="unfinished" />
+        <translation>Opmaak resetten (Ctrl+K). Bij een geselecteerde hele alinea worden tekst- en alineaopmaak naar standaard gereset, anders alleen de tekstopmaak.</translation>
     </message>
     <message>
         <source>Increase indent</source>
@@ -2956,19 +2994,19 @@ Please enable action logging in Tools -&gt; Preferences -&gt; Misc</source>
     </message>
     <message>
         <source>Align left (Ctrl+L)</source>
-        <translation type="unfinished" />
+        <translation>Links uitlijnen (Ctrl+L)</translation>
     </message>
     <message>
         <source>Align center (Ctrl+E)</source>
-        <translation type="unfinished" />
+        <translation>Centreren (Ctrl+E)</translation>
     </message>
     <message>
         <source>Align right (Ctrl+R)</source>
-        <translation type="unfinished" />
+        <translation>Rechts uitlijnen (Ctrl+R)</translation>
     </message>
     <message>
         <source>Align width (Ctrl+J)</source>
-        <translation type="unfinished" />
+        <translation>Uitvullen (Ctrl+J)</translation>
     </message>
     <message>
         <source>Text color</source>
@@ -2988,35 +3026,35 @@ Please enable action logging in Tools -&gt; Preferences -&gt; Misc</source>
     </message>
     <message>
         <source>Create a new table</source>
-        <translation type="unfinished" />
+        <translation>Nieuwe tabel aanmaken</translation>
     </message>
     <message>
         <source>Remove row(s)</source>
-        <translation type="unfinished" />
+        <translation>Rij(en) verwijderen</translation>
     </message>
     <message>
         <source>Remove column(s)</source>
-        <translation type="unfinished" />
+        <translation>Kolom(men) verwijderen</translation>
     </message>
     <message>
         <source>Add row(s)</source>
-        <translation type="unfinished" />
+        <translation>Rij(en) toevoegen</translation>
     </message>
     <message>
         <source>Add column(s)</source>
-        <translation type="unfinished" />
+        <translation>Kolom(men) toevoegen</translation>
     </message>
     <message>
         <source>Merge cells</source>
-        <translation type="unfinished" />
+        <translation>Cellen samenvoegen</translation>
     </message>
     <message>
         <source>Split cell</source>
-        <translation type="unfinished" />
+        <translation>Cel splitsen</translation>
     </message>
     <message>
         <source>Insert image from file / edit image properties of selected image</source>
-        <translation type="unfinished" />
+        <translation>Afbeelding uit bestand invoegen / eigenschappen van gekozen afbeelding bewerken</translation>
     </message>
     <message>
         <source>Expand edit area</source>
@@ -3028,109 +3066,109 @@ Please enable action logging in Tools -&gt; Preferences -&gt; Misc</source>
     </message>
     <message>
         <source>Save (Ctrl+S)</source>
-        <translation type="unfinished" />
+        <translation>Opslaan (Ctrl+S)</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/Editor.cpp" line="1521" />
         <source>Edit HTML source</source>
-        <translation type="unfinished" />
+        <translation>HTML-bron bewerken</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/Editor.cpp" line="1606" />
         <location filename="../../../src/libraries/wyedit/Editor.cpp" line="2068" />
         <source>Search result</source>
-        <translation type="unfinished" />
+        <translation>Zoekresultaat</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/Editor.cpp" line="1607" />
         <source>String '&lt;b&gt;</source>
-        <translation type="unfinished" />
+        <translation>Tekenreeks '&lt;b&gt;</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/Editor.cpp" line="1607" />
         <source>&lt;/b&gt;' not found</source>
-        <translation type="unfinished" />
+        <translation>&lt;/b&gt;' niet gevonden</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/Editor.cpp" line="2069" />
         <source>Replaced </source>
-        <translation type="unfinished" />
+        <translation>Vervangen </translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/Editor.cpp" line="2069" />
         <source> occurrence(s)</source>
-        <translation type="unfinished" />
+        <translation> keer</translation>
     </message>
     <message>
         <source>Real image size </source>
-        <translation type="unfinished" />
+        <translation>Werkelijke afbeeldingsgrootte </translation>
     </message>
     <message>
         <source> pixels</source>
-        <translation type="unfinished" />
+        <translation> pixels</translation>
     </message>
     <message>
         <source>Insert image</source>
-        <translation type="unfinished" />
+        <translation>Afbeelding invoegen</translation>
     </message>
     <message>
         <source>String "&lt;b&gt;</source>
-        <translation type="unfinished" />
+        <translation>Tekenreeks "&lt;b&gt;</translation>
     </message>
     <message>
         <source>&lt;/b&gt;" not found</source>
-        <translation type="unfinished" />
+        <translation>'&lt;/b&gt;" niet gevonden</translation>
     </message>
     <message>
         <source>Append rows to table</source>
-        <translation type="unfinished" />
+        <translation>Rijen aan tabel toevoegen</translation>
     </message>
     <message>
         <source>Append rows:</source>
-        <translation type="unfinished" />
+        <translation>Rijen toevoegen:</translation>
     </message>
     <message>
         <source>Append columns to table</source>
-        <translation type="unfinished" />
+        <translation>Kolommen aan tabel toevoegen</translation>
     </message>
     <message>
         <source>Append columns:</source>
-        <translation type="unfinished" />
+        <translation>Kolommen toevoegen:</translation>
     </message>
     <message>
         <source>Select a single cell.</source>
-        <translation type="unfinished" />
+        <translation>Kies één cel.</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/Editor.cpp" line="1772" />
         <source>No matches</source>
-        <translation type="unfinished" />
+        <translation>Geen overeenkomsten</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/Editor.cpp" line="1776" />
         <source>%1 of %2</source>
-        <translation type="unfinished" />
+        <translation>%1 van %2</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/Editor.cpp" line="1933" />
         <source>Replaced %1</source>
-        <translation type="unfinished" />
+        <translation>%1 vervangen</translation>
     </message>
     <message>
         <source>Show note in folder</source>
-        <translation type="unfinished" />
+        <translation>Notitie in map tonen</translation>
     </message>
     <message>
         <source>Note directory is unknown or does not exist, there is nothing to open.</source>
-        <translation type="unfinished" />
+        <translation>Notitiemap is onbekend of bestaat niet, er is niets te openen.</translation>
     </message>
     <message>
         <source>Can not open directory: %1</source>
-        <translation type="unfinished" />
+        <translation>Kan map niet openen: %1</translation>
     </message>
     <message>
         <source>Switch to this note in the main window to attach files</source>
-        <translation type="unfinished" />
+        <translation>Schakel naar deze notitie in het hoofdvenster om bestanden bij te voegen</translation>
     </message>
 </context>
 <context>
@@ -3138,27 +3176,27 @@ Please enable action logging in Tools -&gt; Preferences -&gt; Misc</source>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorAddTableForm.cpp" line="14" />
         <source>Create a new table</source>
-        <translation type="unfinished" />
+        <translation>Nieuwe tabel aanmaken</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorAddTableForm.cpp" line="16" />
         <source>Columns: </source>
-        <translation type="unfinished" />
+        <translation>Kolommen: </translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorAddTableForm.cpp" line="17" />
         <source>Rows: </source>
-        <translation type="unfinished" />
+        <translation>Rijen: </translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorAddTableForm.cpp" line="18" />
         <source>Width: </source>
-        <translation type="unfinished" />
+        <translation>Breedte: </translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorAddTableForm.cpp" line="19" />
         <source>%</source>
-        <translation type="unfinished" />
+        <translation>%</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorAddTableForm.cpp" line="36" />
@@ -3181,17 +3219,17 @@ Please enable action logging in Tools -&gt; Preferences -&gt; Misc</source>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorConfigDialog.cpp" line="19" />
         <source>Fonts</source>
-        <translation type="unfinished" />
+        <translation>Lettertypen</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorConfigDialog.cpp" line="20" />
         <source>Toolbars</source>
-        <translation type="unfinished" />
+        <translation>Werkbalken</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorConfigDialog.cpp" line="21" />
         <source>Formulas</source>
-        <translation type="unfinished" />
+        <translation>Formules</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorConfigDialog.cpp" line="22" />
@@ -3201,7 +3239,7 @@ Please enable action logging in Tools -&gt; Preferences -&gt; Misc</source>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorConfigDialog.cpp" line="29" />
         <source>MyTetra settings...</source>
-        <translation type="unfinished" />
+        <translation>MyTetra-instellingen...</translation>
     </message>
 </context>
 <context>
@@ -3209,67 +3247,67 @@ Please enable action logging in Tools -&gt; Preferences -&gt; Misc</source>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorConfigFont.cpp" line="35" />
         <source>Default font</source>
-        <translation type="unfinished" />
+        <translation>Standaardlettertype</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorConfigFont.cpp" line="52" />
         <source>Monospace font</source>
-        <translation type="unfinished" />
+        <translation>Monospace-lettertype</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorConfigFont.cpp" line="68" />
         <location filename="../../../src/libraries/wyedit/EditorConfigFont.cpp" line="90" />
         <source>Font size follows formatting</source>
-        <translation type="unfinished" />
+        <translation>Lettergrootte volgt opmaak</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorConfigFont.cpp" line="101" />
         <source>Indent size follows formatting</source>
-        <translation type="unfinished" />
+        <translation>Inspringgrootte volgt opmaak</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorConfigFont.cpp" line="107" />
         <source>Apply last text/background color</source>
-        <translation type="unfinished" />
+        <translation>Laatste tekst-/achtergrondkleur toepassen</translation>
     </message>
     <message>
         <source>Clicking the text or background color button or its hotkey paints in the last used color without opening the picker</source>
-        <translation type="unfinished" />
+        <translation>Klikken op de tekst- of achtergrondkleurknop of de sneltoets schildert in de laatst gebruikte kleur zonder de kiezer te openen</translation>
     </message>
     <message>
         <source>Code color</source>
-        <translation type="unfinished" />
+        <translation>Codekleur</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorConfigFont.cpp" line="158" />
         <source>Monospace font options</source>
-        <translation type="unfinished" />
+        <translation>Monospace-lettertypeopties</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorConfigFont.cpp" line="179" />
         <source>Code font options</source>
-        <translation type="unfinished" />
+        <translation>Codelettertypeopties</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorConfigFont.cpp" line="74" />
         <source>Code font</source>
-        <translation type="unfinished" />
+        <translation>Codelettertype</translation>
     </message>
     <message>
         <source>Link colors</source>
-        <translation type="unfinished" />
+        <translation>Linkkleuren</translation>
     </message>
     <message>
         <source>External link color</source>
-        <translation type="unfinished" />
+        <translation>Kleur externe link</translation>
     </message>
     <message>
         <source>Internal link color</source>
-        <translation type="unfinished" />
+        <translation>Kleur interne link</translation>
     </message>
     <message>
         <source>Section link color</source>
-        <translation type="unfinished" />
+        <translation>Kleur sectielink</translation>
     </message>
 </context>
 <context>
@@ -3405,12 +3443,12 @@ Please enable action logging in Tools -&gt; Preferences -&gt; Misc</source>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorConfigToolbars.cpp" line="29" />
         <source>Edit tool buttons</source>
-        <translation type="unfinished" />
+        <translation>Werkbalkknoppen bewerken</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorConfigToolbars.cpp" line="46" />
         <source>Toolbars preferences</source>
-        <translation type="unfinished" />
+        <translation>Werkbalkvoorkeuren</translation>
     </message>
 </context>
 <context>
@@ -3502,52 +3540,52 @@ Please enable action logging in Tools -&gt; Preferences -&gt; Misc</source>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorFindBar.cpp" line="36" />
         <source>Aa</source>
-        <translation type="unfinished" />
+        <translation>Aa</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorFindBar.cpp" line="37" />
         <source>Match case</source>
-        <translation type="unfinished" />
+        <translation>Hoofdlettergevoelig</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorFindBar.cpp" line="38" />
         <source>"ab"</source>
-        <translation type="unfinished" />
+        <translation>"ab"</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorFindBar.cpp" line="39" />
         <source>Whole words only</source>
-        <translation type="unfinished" />
+        <translation>Alleen hele woorden</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorFindBar.cpp" line="46" />
         <source>Replace with</source>
-        <translation type="unfinished" />
+        <translation>Vervangen door</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorFindBar.cpp" line="48" />
         <source>&amp;Replace</source>
-        <translation type="unfinished" />
+        <translation>&amp;Vervangen</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorFindBar.cpp" line="51" />
         <source>Replace &amp;all</source>
-        <translation type="unfinished" />
+        <translation>&amp;Alles vervangen</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorFindBar.cpp" line="54" />
         <source>&amp;Find</source>
-        <translation type="unfinished" />
+        <translation>&amp;Zoeken</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorFindBar.cpp" line="87" />
         <source>Previous match (Shift+Enter)</source>
-        <translation type="unfinished" />
+        <translation>Vorige overeenkomst (Shift+Enter)</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorFindBar.cpp" line="93" />
         <source>Next match (Enter)</source>
-        <translation type="unfinished" />
+        <translation>Volgende overeenkomst (Enter)</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorFindBar.cpp" line="105" />
@@ -3557,33 +3595,33 @@ Please enable action logging in Tools -&gt; Preferences -&gt; Misc</source>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorFindBar.cpp" line="106" />
         <source>Search this text in the whole base</source>
-        <translation type="unfinished" />
+        <translation>Deze tekst in de hele basis zoeken</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorFindBar.cpp" line="113" />
         <source>Close find bar (Esc)</source>
-        <translation type="unfinished" />
+        <translation>Zoekbalk sluiten (Esc)</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorFindBar.cpp" line="119" />
         <source>Open as separate window</source>
-        <translation type="unfinished" />
+        <translation>Als apart venster openen</translation>
     </message>
 </context>
 <context>
     <name>EditorFloatToc</name>
     <message>
         <source>Contents</source>
-        <translation type="unfinished" />
+        <translation>Inhoud</translation>
     </message>
     <message>
         <source>(empty heading)</source>
-        <translation type="unfinished" />
+        <translation>(lege kop)</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorFloatToc.cpp" />
         <source>Configure...</source>
-        <translation type="unfinished" />
+        <translation>Configureren...</translation>
     </message>
 </context>
 <context>
@@ -3591,61 +3629,61 @@ Please enable action logging in Tools -&gt; Preferences -&gt; Misc</source>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorFindDialog.cpp" line="36" />
         <source>&amp;Case sensitive</source>
-        <translation type="unfinished" />
+        <translation>&amp;Hoofdlettergevoelig</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorFindDialog.cpp" line="37" />
         <source>&amp;Whole words only</source>
-        <translation type="unfinished" />
+        <translation>Alleen &amp;hele woorden</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorFindDialog.cpp" line="38" />
         <source>&amp;Loop search</source>
-        <translation type="unfinished" />
+        <translation>&amp;Zoeken in kring</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorFindDialog.cpp" line="41" />
         <source>&amp;Find</source>
-        <translation type="unfinished" />
+        <translation>&amp;Zoeken</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorFindDialog.cpp" line="49" />
         <source>Find previous</source>
-        <translation type="unfinished" />
+        <translation>Vorige zoeken</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorFindDialog.cpp" line="54" />
         <source>Find next</source>
-        <translation type="unfinished" />
+        <translation>Volgende zoeken</translation>
     </message>
     <message>
         <source>Find in the text</source>
-        <translation type="unfinished" />
+        <translation>In de tekst zoeken</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorFindDialog.cpp" line="34" />
         <source>Replace with</source>
-        <translation type="unfinished" />
+        <translation>Vervangen door</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorFindDialog.cpp" line="57" />
         <source>&amp;Replace</source>
-        <translation type="unfinished" />
+        <translation>&amp;Vervangen</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorFindDialog.cpp" line="58" />
         <source>Replace &amp;all</source>
-        <translation type="unfinished" />
+        <translation>&amp;Alles vervangen</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorFindDialog.cpp" line="66" />
         <source>Find and replace</source>
-        <translation type="unfinished" />
+        <translation>Zoeken en vervangen</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorFindDialog.cpp" line="63" />
         <source>Show as embedded bar</source>
-        <translation type="unfinished" />
+        <translation>Als ingebedde balk tonen</translation>
     </message>
 </context>
 <context>
@@ -3653,37 +3691,37 @@ Please enable action logging in Tools -&gt; Preferences -&gt; Misc</source>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorImageOpenDialog.cpp" line="33" />
         <source>Open image with</source>
-        <translation type="unfinished" />
+        <translation>Afbeelding openen met</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorImageOpenDialog.cpp" line="51" />
         <source>%1 (default)</source>
-        <translation type="unfinished" />
+        <translation>%1 (standaard)</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorImageOpenDialog.cpp" line="59" />
         <source>Browse...</source>
-        <translation type="unfinished" />
+        <translation>Bladeren...</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorImageOpenDialog.cpp" line="62" />
         <source>Open</source>
-        <translation type="unfinished" />
+        <translation>Openen</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorImageOpenDialog.cpp" line="82" />
         <source>Program to open %1:</source>
-        <translation type="unfinished" />
+        <translation>Programma om %1 te openen:</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorImageOpenDialog.cpp" line="106" />
         <source>Select program</source>
-        <translation type="unfinished" />
+        <translation>Programma kiezen</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorImageOpenDialog.cpp" line="113" />
         <source>%1 (custom)</source>
-        <translation type="unfinished" />
+        <translation>%1 (eigen)</translation>
     </message>
 </context>
 <context>
@@ -3691,22 +3729,22 @@ Please enable action logging in Tools -&gt; Preferences -&gt; Misc</source>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorImageProperties.cpp" line="39" />
         <source>Size (%): </source>
-        <translation type="unfinished" />
+        <translation>Grootte (%): </translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorImageProperties.cpp" line="46" />
         <source>Width (pixels): </source>
-        <translation type="unfinished" />
+        <translation>Breedte (pixels): </translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorImageProperties.cpp" line="53" />
         <source>Height (pixels): </source>
-        <translation type="unfinished" />
+        <translation>Hoogte (pixels): </translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorImageProperties.cpp" line="60" />
         <source>Reset to real image size</source>
-        <translation type="unfinished" />
+        <translation>Naar werkelijke afbeeldingsgrootte resetten</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorImageProperties.cpp" line="65" />
@@ -3721,133 +3759,133 @@ Please enable action logging in Tools -&gt; Preferences -&gt; Misc</source>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorImageProperties.cpp" line="69" />
         <source>Image properties</source>
-        <translation type="unfinished" />
+        <translation>Afbeeldingseigenschappen</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorImageProperties.cpp" line="114" />
         <source>Image info</source>
-        <translation type="unfinished" />
+        <translation>Afbeeldingsinfo</translation>
     </message>
     <message>
         <source>Apply size to file</source>
-        <translation type="unfinished" />
+        <translation>Grootte op bestand toepassen</translation>
     </message>
     <message>
         <source>Rewrite the image file to the size above. The original is moved to trash.</source>
-        <translation type="unfinished" />
+        <translation>Het afbeeldingsbestand naar bovenstaande grootte herschrijven. Het origineel gaat naar de prullenbak.</translation>
     </message>
     <message>
         <source>Rewrite the image to %1?</source>
-        <translation type="unfinished" />
+        <translation>Afbeelding herschrijven naar %1?</translation>
     </message>
     <message>
         <source>Current: %1</source>
-        <translation type="unfinished" />
+        <translation>Huidig: %1</translation>
     </message>
     <message>
         <source>Quality loss is irreversible!</source>
-        <translation type="unfinished" />
+        <translation>Kwaliteitsverlies is onomkeerbaar!</translation>
     </message>
     <message>
         <source>The original file will be moved to trash.</source>
-        <translation type="unfinished" />
+        <translation>Het originele bestand gaat naar de prullenbak.</translation>
     </message>
     <message>
         <source>The file is not saved yet, only the image in the note will change.</source>
-        <translation type="unfinished" />
+        <translation>Het bestand is nog niet opgeslagen, alleen de afbeelding in de notitie verandert.</translation>
     </message>
     <message>
         <source>Change true image size</source>
-        <translation type="unfinished" />
+        <translation>Werkelijke afbeeldingsgrootte wijzigen</translation>
     </message>
     <message>
         <source>Apply</source>
-        <translation type="unfinished" />
+        <translation>Toepassen</translation>
     </message>
     <message>
         <source>Can not scale image.</source>
-        <translation type="unfinished" />
+        <translation>Kan afbeelding niet schalen.</translation>
     </message>
     <message>
         <source>Can not move original to trash, nothing changed.</source>
-        <translation type="unfinished" />
+        <translation>Kan origineel niet naar prullenbak verplaatsen, niets gewijzigd.</translation>
     </message>
     <message>
         <source>Can not write resized file. The original stays in trash.</source>
-        <translation type="unfinished" />
+        <translation>Kan vergroot/verkleind bestand niet schrijven. Het origineel blijft in de prullenbak.</translation>
     </message>
     <message>
         <source>bytes</source>
-        <translation type="unfinished" />
+        <translation>bytes</translation>
     </message>
 </context>
 <context>
     <name>EditorSpecialCharDialog</name>
     <message>
         <source>Special character</source>
-        <translation type="unfinished" />
+        <translation>Speciaal teken</translation>
     </message>
     <message>
         <source>Recent:</source>
-        <translation type="unfinished" />
+        <translation>Recent:</translation>
     </message>
     <message>
         <source>All symbols:</source>
-        <translation type="unfinished" />
+        <translation>Alle symbolen:</translation>
     </message>
     <message>
         <source>Insert %1</source>
-        <translation type="unfinished" />
+        <translation>%1 invoegen</translation>
     </message>
 </context>
 <context>
     <name>EditorMathExpressionDialog</name>
     <message>
         <source>Picture formula</source>
-        <translation type="unfinished" />
+        <translation>Afbeeldingsformule</translation>
     </message>
     <message>
         <source>Fit to scroll area for big formula</source>
-        <translation type="unfinished" />
+        <translation>Aanpassen aan scrollgebied voor grote formule</translation>
     </message>
     <message>
         <source>Timer update (%1) sec.</source>
-        <translation type="unfinished" />
+        <translation>Timerupdate (%1) sec.</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorMathExpressionDialog.cpp" line="153" />
         <source>Formula image</source>
-        <translation type="unfinished" />
+        <translation>Formuleafbeelding</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorMathExpressionDialog.cpp" line="156" />
         <source>Fit to scroll area (for large formulas)</source>
-        <translation type="unfinished" />
+        <translation>Aanpassen aan scrollgebied (voor grote formules)</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorMathExpressionDialog.cpp" line="160" />
         <source>Update every %1 sec.</source>
-        <translation type="unfinished" />
+        <translation>Elke %1 sec. bijwerken.</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorMathExpressionDialog.cpp" line="163" />
         <source>Real time update</source>
-        <translation type="unfinished" />
+        <translation>Realtime bijwerken</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorMathExpressionDialog.cpp" line="186" />
         <source>Formula text</source>
-        <translation type="unfinished" />
+        <translation>Formuletekst</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorMathExpressionDialog.cpp" line="190" />
         <source>Zoom in</source>
-        <translation type="unfinished" />
+        <translation>Inzoomen</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorMathExpressionDialog.cpp" line="194" />
         <source>Zoom out</source>
-        <translation type="unfinished" />
+        <translation>Uitzoomen</translation>
     </message>
 </context>
 <context>
@@ -3862,67 +3900,73 @@ Please enable action logging in Tools -&gt; Preferences -&gt; Misc</source>
     </message>
     <message>
         <source>Ctrl+Enter</source>
-        <translation type="unfinished" />
+        <translation>Ctrl+Enter</translation>
     </message>
     <message>
         <source>Find:</source>
-        <translation type="unfinished" />
+        <translation>Zoeken:</translation>
     </message>
     <message>
         <source>Replace:</source>
-        <translation type="unfinished" />
+        <translation>Vervangen:</translation>
     </message>
     <message>
         <source>Prev</source>
-        <translation type="unfinished" />
+        <translation>Vorige</translation>
     </message>
     <message>
         <source>Next</source>
-        <translation type="unfinished" />
+        <translation>Volgende</translation>
     </message>
     <message>
         <source>Replace</source>
-        <translation type="unfinished" />
+        <translation>Vervangen</translation>
     </message>
     <message>
         <source>All</source>
-        <translation type="unfinished" />
+        <translation>Alles</translation>
     </message>
     <message>
         <source>Aa</source>
-        <translation type="unfinished" />
+        <translation>Aa</translation>
     </message>
     <message>
         <source>x</source>
-        <translation type="unfinished" />
+        <translation>x</translation>
     </message>
     <message>
         <source>Case sensitive</source>
-        <translation type="unfinished" />
+        <translation>Hoofdlettergevoelig</translation>
     </message>
     <message numerus="yes">
         <source>%n match(es)</source>
-        <translation type="unfinished" />
+        <translation>
+            <numerusform>%n overeenkomst</numerusform>
+            <numerusform>%n overeenkomsten</numerusform>
+        </translation>
     </message>
     <message>
         <source>Not found</source>
-        <translation type="unfinished" />
+        <translation>Niet gevonden</translation>
     </message>
     <message numerus="yes">
         <source>Replaced %n time(s)</source>
-        <translation type="unfinished" />
+        <translation>
+            <numerusform>%n keer vervangen</numerusform>
+            <numerusform>%n keer vervangen</numerusform>
+        </translation>
     </message>
     <message>
         <source>Go to line</source>
-        <translation type="unfinished" />
+        <translation>Naar regel gaan</translation>
     </message>
     <message>
         <source>Line:</source>
-        <translation type="unfinished" />
+        <translation>Regel:</translation>
     </message>
     <message>
         <source>Ln %1, Col %2</source>
-        <translation type="unfinished" />
+        <translation>Rij %1, kol %2</translation>
     </message>
 </context>
 <context>
@@ -3940,14 +3984,14 @@ Please enable action logging in Tools -&gt; Preferences -&gt; Misc</source>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorShowTextContextMenu.cpp" line="34" />
         <source>Go to current note</source>
-        <translation type="unfinished" />
+        <translation>Naar huidige notitie gaan</translation>
     </message>
 </context>
     <context>
         <name>EditorShowText</name>
         <message>
             <source>Always on top</source>
-            <translation type="unfinished" />
+            <translation>Altijd bovenaan</translation>
         </message>
     </context>
 <context>
@@ -3955,17 +3999,17 @@ Please enable action logging in Tools -&gt; Preferences -&gt; Misc</source>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorSplitCellForm.cpp" line="15" />
         <source>Split cell</source>
-        <translation type="unfinished" />
+        <translation>Cel splitsen</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorSplitCellForm.cpp" line="42" />
         <source>Split horizontally by: </source>
-        <translation type="unfinished" />
+        <translation>Horizontaal splitsen in: </translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorSplitCellForm.cpp" line="43" />
         <source>Split vertically by: </source>
-        <translation type="unfinished" />
+        <translation>Verticaal splitsen in: </translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorSplitCellForm.cpp" line="53" />
@@ -3983,62 +4027,62 @@ Please enable action logging in Tools -&gt; Preferences -&gt; Misc</source>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorTablePropertiesForm.cpp" line="27" />
         <source>Table properties</source>
-        <translation type="unfinished" />
+        <translation>Tabeleigenschappen</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorTablePropertiesForm.cpp" line="30" />
         <source>Width: </source>
-        <translation type="unfinished" />
+        <translation>Breedte: </translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorTablePropertiesForm.cpp" line="31" />
         <source>%</source>
-        <translation type="unfinished" />
+        <translation>%</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorTablePropertiesForm.cpp" line="35" />
         <source>Border lines width: </source>
-        <translation type="unfinished" />
+        <translation>Lijndikte rand: </translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorTablePropertiesForm.cpp" line="36" />
         <source>px</source>
-        <translation type="unfinished" />
+        <translation>px</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorTablePropertiesForm.cpp" line="40" />
         <source>Background color: </source>
-        <translation type="unfinished" />
+        <translation>Achtergrondkleur: </translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorTablePropertiesForm.cpp" line="41" />
         <source>Select color</source>
-        <translation type="unfinished" />
+        <translation>Kleur kiezen</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorTablePropertiesForm.cpp" line="42" />
         <source>No color</source>
-        <translation type="unfinished" />
+        <translation>Geen kleur</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorTablePropertiesForm.cpp" line="45" />
         <source>Table align: </source>
-        <translation type="unfinished" />
+        <translation>Tabeluitlijning: </translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorTablePropertiesForm.cpp" line="47" />
         <source>Table align left</source>
-        <translation type="unfinished" />
+        <translation>Tabel links uitlijnen</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorTablePropertiesForm.cpp" line="51" />
         <source>Table align center</source>
-        <translation type="unfinished" />
+        <translation>Tabel centreren</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorTablePropertiesForm.cpp" line="55" />
         <source>Table align right</source>
-        <translation type="unfinished" />
+        <translation>Tabel rechts uitlijnen</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorTablePropertiesForm.cpp" line="60" />
@@ -4053,54 +4097,54 @@ Please enable action logging in Tools -&gt; Preferences -&gt; Misc</source>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorTablePropertiesForm.cpp" line="238" />
         <source>Select table background color</source>
-        <translation type="unfinished" />
+        <translation>Tabelachtergrondkleur kiezen</translation>
     </message>
 </context>
 <context>
     <name>EditorToolBar</name>
     <message>
         <source>Bold (Ctrl+B)</source>
-        <translation type="unfinished" />
+        <translation>Vet (Ctrl+B)</translation>
     </message>
     <message>
         <source>Italic (Ctrl+I)</source>
-        <translation type="unfinished" />
+        <translation>Cursief (Ctrl+I)</translation>
     </message>
     <message>
         <source>Underline (Ctrl+U)</source>
-        <translation type="unfinished" />
+        <translation>Onderstrepen (Ctrl+U)</translation>
     </message>
     <message>
         <source>Ctrl+T</source>
-        <translation type="unfinished" />
+        <translation>Ctrl+T</translation>
     </message>
     <message>
         <source>Monospace (Ctrl+T)</source>
-        <translation type="unfinished" />
+        <translation>Monospace (Ctrl+T)</translation>
     </message>
     <message>
         <source>Ctrl+M</source>
-        <translation type="unfinished" />
+        <translation>Ctrl+M</translation>
     </message>
     <message>
         <source>Code (Ctrl+M). Select a whole paragraphs to format text as code.</source>
-        <translation type="unfinished" />
+        <translation>Code (Ctrl+M). Selecteer hele alinea's om tekst als code op te maken.</translation>
     </message>
     <message>
         <source>Ctrl+K</source>
-        <translation type="unfinished" />
+        <translation>Ctrl+K</translation>
     </message>
     <message>
         <source>Reset format (Ctrl+K). When selected whole paragraph both text and paragraph format is reset to default or just text format in other case.</source>
-        <translation type="unfinished" />
+        <translation>Opmaak resetten (Ctrl+K). Bij een geselecteerde hele alinea worden tekst- en alineaopmaak naar standaard gereset, anders alleen de tekstopmaak.</translation>
     </message>
     <message>
         <source>Reset selected text to text only</source>
-        <translation type="unfinished" />
+        <translation>Gekozen tekst naar alleen tekst resetten</translation>
     </message>
     <message>
         <source>Replace soft carriage return to standard carriage return.</source>
-        <translation type="unfinished" />
+        <translation>Zachte regeleinden naar standaard regeleinden vervangen.</translation>
     </message>
     <message>
         <source>Numeric list</source>
@@ -4120,35 +4164,35 @@ Please enable action logging in Tools -&gt; Preferences -&gt; Misc</source>
     </message>
     <message>
         <source>Ctrl+L</source>
-        <translation type="unfinished" />
+        <translation>Ctrl+L</translation>
     </message>
     <message>
         <source>Align left (Ctrl+L)</source>
-        <translation type="unfinished" />
+        <translation>Links uitlijnen (Ctrl+L)</translation>
     </message>
     <message>
         <source>Ctrl+E</source>
-        <translation type="unfinished" />
+        <translation>Ctrl+E</translation>
     </message>
     <message>
         <source>Align center (Ctrl+E)</source>
-        <translation type="unfinished" />
+        <translation>Centreren (Ctrl+E)</translation>
     </message>
     <message>
         <source>Ctrl+R</source>
-        <translation type="unfinished" />
+        <translation>Ctrl+R</translation>
     </message>
     <message>
         <source>Align right (Ctrl+R)</source>
-        <translation type="unfinished" />
+        <translation>Rechts uitlijnen (Ctrl+R)</translation>
     </message>
     <message>
         <source>Ctrl+J</source>
-        <translation type="unfinished" />
+        <translation>Ctrl+J</translation>
     </message>
     <message>
         <source>Align width (Ctrl+J)</source>
-        <translation type="unfinished" />
+        <translation>Uitvullen (Ctrl+J)</translation>
     </message>
     <message>
         <source>Text color</source>
@@ -4156,11 +4200,11 @@ Please enable action logging in Tools -&gt; Preferences -&gt; Misc</source>
     </message>
     <message>
         <source>Ctrl+F</source>
-        <translation type="unfinished" />
+        <translation>Ctrl+F</translation>
     </message>
     <message>
         <source>Find text (Ctrl+F)</source>
-        <translation type="unfinished" />
+        <translation>Tekst zoeken (Ctrl+F)</translation>
     </message>
     <message>
         <source>Editor settings</source>
@@ -4168,7 +4212,7 @@ Please enable action logging in Tools -&gt; Preferences -&gt; Misc</source>
     </message>
     <message>
         <source>Edit reference (URL)</source>
-        <translation type="unfinished" />
+        <translation>Verwijzing bewerken (URL)</translation>
     </message>
     <message>
         <source>Edit HTML code</source>
@@ -4180,43 +4224,43 @@ Please enable action logging in Tools -&gt; Preferences -&gt; Misc</source>
     </message>
     <message>
         <source>Create a new table</source>
-        <translation type="unfinished" />
+        <translation>Nieuwe tabel aanmaken</translation>
     </message>
     <message>
         <source>Remove row(s)</source>
-        <translation type="unfinished" />
+        <translation>Rij(en) verwijderen</translation>
     </message>
     <message>
         <source>Remove column(s)</source>
-        <translation type="unfinished" />
+        <translation>Kolom(men) verwijderen</translation>
     </message>
     <message>
         <source>Add row(s)</source>
-        <translation type="unfinished" />
+        <translation>Rij(en) toevoegen</translation>
     </message>
     <message>
         <source>Add column(s)</source>
-        <translation type="unfinished" />
+        <translation>Kolom(men) toevoegen</translation>
     </message>
     <message>
         <source>Merge cells</source>
-        <translation type="unfinished" />
+        <translation>Cellen samenvoegen</translation>
     </message>
     <message>
         <source>Split cell</source>
-        <translation type="unfinished" />
+        <translation>Cel splitsen</translation>
     </message>
     <message>
         <source>Table properties</source>
-        <translation type="unfinished" />
+        <translation>Tabeleigenschappen</translation>
     </message>
     <message>
         <source>Insert image from file / edit image properties of selected image</source>
-        <translation type="unfinished" />
+        <translation>Afbeelding uit bestand invoegen / eigenschappen van gekozen afbeelding bewerken</translation>
     </message>
     <message>
         <source>Insert math expression / edit math expression</source>
-        <translation type="unfinished" />
+        <translation>Wiskundige uitdrukking invoegen / wiskundige uitdrukking bewerken</translation>
     </message>
     <message>
         <source>Expand edit area</source>
@@ -4229,11 +4273,11 @@ Please enable action logging in Tools -&gt; Preferences -&gt; Misc</source>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="345" />
         <source>Save (Ctrl+S)</source>
-        <translation type="unfinished" />
+        <translation>Opslaan (Ctrl+S)</translation>
     </message>
     <message>
         <source>Ctrl+S</source>
-        <translation type="unfinished" />
+        <translation>Ctrl+S</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="242" />
@@ -4241,7 +4285,7 @@ Please enable action logging in Tools -&gt; Preferences -&gt; Misc</source>
         <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="459" />
         <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="462" />
         <source>Select color</source>
-        <translation type="unfinished" />
+        <translation>Kleur kiezen</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="243" />
@@ -4249,13 +4293,13 @@ Please enable action logging in Tools -&gt; Preferences -&gt; Misc</source>
         <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="460" />
         <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="463" />
         <source>No color</source>
-        <translation type="unfinished" />
+        <translation>Geen kleur</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="352" />
         <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="467" />
         <source>Back</source>
-        <translation type="unfinished" />
+        <translation>Terug</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="358" />
@@ -4267,198 +4311,198 @@ Please enable action logging in Tools -&gt; Preferences -&gt; Misc</source>
         <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="170" />
         <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="559" />
         <source>Plain code</source>
-        <translation type="unfinished" />
+        <translation>Platte code</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="171" />
         <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="560" />
         <source>Angular</source>
-        <translation type="unfinished" />
+        <translation>Angular</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="172" />
         <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="561" />
         <source>Bash</source>
-        <translation type="unfinished" />
+        <translation>Bash</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="173" />
         <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="562" />
         <source>C</source>
-        <translation type="unfinished" />
+        <translation>C</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="174" />
         <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="563" />
         <source>CMake</source>
-        <translation type="unfinished" />
+        <translation>CMake</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="175" />
         <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="564" />
         <source>CSS</source>
-        <translation type="unfinished" />
+        <translation>CSS</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="176" />
         <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="565" />
         <source>C++</source>
-        <translation type="unfinished" />
+        <translation>C++</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="177" />
         <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="566" />
         <source>C#</source>
-        <translation type="unfinished" />
+        <translation>C#</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="178" />
         <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="567" />
         <source>GLSL</source>
-        <translation type="unfinished" />
+        <translation>GLSL</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="179" />
         <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="568" />
         <source>Go</source>
-        <translation type="unfinished" />
+        <translation>Go</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="180" />
         <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="569" />
         <source>HTML</source>
-        <translation type="unfinished" />
+        <translation>HTML</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="181" />
         <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="570" />
         <source>INI</source>
-        <translation type="unfinished" />
+        <translation>INI</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="182" />
         <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="571" />
         <source>Java</source>
-        <translation type="unfinished" />
+        <translation>Java</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="183" />
         <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="572" />
         <source>JavaScript</source>
-        <translation type="unfinished" />
+        <translation>JavaScript</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="184" />
         <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="573" />
         <source>JSON</source>
-        <translation type="unfinished" />
+        <translation>JSON</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="185" />
         <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="574" />
         <source>Lua</source>
-        <translation type="unfinished" />
+        <translation>Lua</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="186" />
         <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="575" />
         <source>Make</source>
-        <translation type="unfinished" />
+        <translation>Make</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="187" />
         <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="576" />
         <source>PHP</source>
-        <translation type="unfinished" />
+        <translation>PHP</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="188" />
         <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="577" />
         <source>Python</source>
-        <translation type="unfinished" />
+        <translation>Python</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="189" />
         <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="578" />
         <source>QML</source>
-        <translation type="unfinished" />
+        <translation>QML</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="190" />
         <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="579" />
         <source>React</source>
-        <translation type="unfinished" />
+        <translation>React</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="191" />
         <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="580" />
         <source>Rust</source>
-        <translation type="unfinished" />
+        <translation>Rust</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="192" />
         <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="581" />
         <source>SQL</source>
-        <translation type="unfinished" />
+        <translation>SQL</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="193" />
         <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="582" />
         <source>TypeScript</source>
-        <translation type="unfinished" />
+        <translation>TypeScript</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="194" />
         <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="583" />
         <source>XML</source>
-        <translation type="unfinished" />
+        <translation>XML</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="195" />
         <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="584" />
         <source>YAML</source>
-        <translation type="unfinished" />
+        <translation>YAML</translation>
     </message>
     <message>
         <source>Heading 1</source>
-        <translation type="unfinished" />
+        <translation>Kop 1</translation>
     </message>
     <message>
         <source>Heading 2</source>
-        <translation type="unfinished" />
+        <translation>Kop 2</translation>
     </message>
     <message>
         <source>Heading 3</source>
-        <translation type="unfinished" />
+        <translation>Kop 3</translation>
     </message>
     <message>
         <source>Heading 4</source>
-        <translation type="unfinished" />
+        <translation>Kop 4</translation>
     </message>
     <message>
         <source>Heading 5</source>
-        <translation type="unfinished" />
+        <translation>Kop 5</translation>
     </message>
     <message>
         <source>Heading 6</source>
-        <translation type="unfinished" />
+        <translation>Kop 6</translation>
     </message>
     <message>
         <source>Normal text</source>
-        <translation type="unfinished" />
+        <translation>Normale tekst</translation>
     </message>
     <message>
         <source>Heading</source>
-        <translation type="unfinished" />
+        <translation>Kop</translation>
     </message>
 
     <message>
         <source>Show text in detached window</source>
-        <translation type="unfinished" />
+        <translation>Tekst in losgekoppeld venster tonen</translation>
     </message>
     <message>
         <source>Show attach files</source>
-        <translation type="unfinished" />
+        <translation>Bijgevoegde bestanden tonen</translation>
     </message>
     <message>
         <source>Editor settings...</source>
@@ -4469,11 +4513,11 @@ Please enable action logging in Tools -&gt; Preferences -&gt; Misc</source>
     <name>EditorToolbarAvailableCommandsModel</name>
     <message>
         <source>Command</source>
-        <translation type="unfinished" />
+        <translation>Opdracht</translation>
     </message>
     <message>
         <source>&lt;SEPARATOR&gt;</source>
-        <translation type="unfinished" />
+        <translation>&lt;SEPARATOR&gt;</translation>
     </message>
 </context>
 <context>
@@ -4481,19 +4525,19 @@ Please enable action logging in Tools -&gt; Preferences -&gt; Misc</source>
     <message>
         <location filename="../../../src/libraries/wyedit/mvc/models/editorToolbarSettings/EditorToolbarSettingsAbstractModel.cpp" line="30" />
         <source>Command</source>
-        <translation type="unfinished" />
+        <translation>Opdracht</translation>
     </message>
 </context>
 <context>
     <name>EditorToolbarSettingsAvailableToolsModel</name>
     <message>
         <source>&lt;SEPARATOR&gt;</source>
-        <translation type="unfinished" />
+        <translation>&lt;SEPARATOR&gt;</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/mvc/models/editorToolbarSettings/EditorToolbarSettingsAvailableToolsModel.cpp" line="58" />
         <source>&lt;Separator&gt;</source>
-        <translation type="unfinished" />
+        <translation>&lt;Separator&gt;</translation>
     </message>
 </context>
 <context>
@@ -4501,120 +4545,120 @@ Please enable action logging in Tools -&gt; Preferences -&gt; Misc</source>
     <message>
         <location filename="../../../src/libraries/wyedit/mvc/views/editorToolbarSettings/EditorToolbarSettingsScreen.cpp" line="17" />
         <source>Toolbars settings</source>
-        <translation type="unfinished" />
+        <translation>Werkbalkinstellingen</translation>
     </message>
     <message>
         <source>Available Toolbars Commands</source>
-        <translation type="unfinished" />
+        <translation>Beschikbare werkbalkopdrachten</translation>
     </message>
     <message>
         <source>Toolbar 1</source>
-        <translation type="unfinished" />
+        <translation>Werkbalk 1</translation>
     </message>
     <message>
         <source>Toolbar 2</source>
-        <translation type="unfinished" />
+        <translation>Werkbalk 2</translation>
     </message>
     <message>
         <source>Current Toolbar Commands</source>
-        <translation type="unfinished" />
+        <translation>Huidige werkbalkopdrachten</translation>
     </message>
     <message>
         <source>Commands for</source>
-        <translation type="unfinished" />
+        <translation>Opdrachten voor</translation>
     </message>
     <message>
         <source>Available toolbars buttons</source>
-        <translation type="unfinished" />
+        <translation>Beschikbare werkbalkknoppen</translation>
     </message>
     <message>
         <source>Toolbar line 1</source>
-        <translation type="unfinished" />
+        <translation>Werkbalkregel 1</translation>
     </message>
     <message>
         <source>Toolbar line 2</source>
-        <translation type="unfinished" />
+        <translation>Werkbalkregel 2</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/mvc/views/editorToolbarSettings/EditorToolbarSettingsScreen.cpp" line="83" />
         <source>Current buttons</source>
-        <translation type="unfinished" />
+        <translation>Huidige knoppen</translation>
     </message>
     <message>
         <source>Buttons for</source>
-        <translation type="unfinished" />
+        <translation>Knoppen voor</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/mvc/views/editorToolbarSettings/EditorToolbarSettingsScreen.cpp" line="56" />
         <source>Available tools</source>
-        <translation type="unfinished" />
+        <translation>Beschikbare tools</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/mvc/views/editorToolbarSettings/EditorToolbarSettingsScreen.cpp" line="61" />
         <source>Line 1</source>
-        <translation type="unfinished" />
+        <translation>Regel 1</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/mvc/views/editorToolbarSettings/EditorToolbarSettingsScreen.cpp" line="62" />
         <source>Line 2</source>
-        <translation type="unfinished" />
+        <translation>Regel 2</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/mvc/views/editorToolbarSettings/EditorToolbarSettingsScreen.cpp" line="189" />
         <source>Tools at</source>
-        <translation type="unfinished" />
+        <translation>Tools bij</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/mvc/views/editorToolbarSettings/EditorToolbarSettingsScreen.cpp" line="228" />
         <source>&lt;b&gt;%1:&lt;/b&gt; This command is already in &lt;b&gt;%2&lt;/b&gt;.</source>
-        <translation type="unfinished" />
+        <translation>&lt;b&gt;%1:&lt;/b&gt; Deze opdracht staat al in &lt;b&gt;%2&lt;/b&gt;.</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/mvc/views/editorToolbarSettings/EditorToolbarSettingsScreen.cpp" line="228" />
         <source>ToolBar 1</source>
-        <translation type="unfinished" />
+        <translation>Werkbalk 1</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/mvc/views/editorToolbarSettings/EditorToolbarSettingsScreen.cpp" line="239" />
         <source>&lt;b&gt;%1&lt;/b&gt;: This command is already in &lt;b&gt;%2&lt;/b&gt;.</source>
-        <translation type="unfinished" />
+        <translation>&lt;b&gt;%1&lt;/b&gt;: Deze opdracht staat al in &lt;b&gt;%2&lt;/b&gt;.</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/mvc/views/editorToolbarSettings/EditorToolbarSettingsScreen.cpp" line="239" />
         <source>ToolBar 2</source>
-        <translation type="unfinished" />
+        <translation>Werkbalk 2</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/mvc/views/editorToolbarSettings/EditorToolbarSettingsScreen.cpp" line="370" />
         <source>&lt;b&gt;Information&lt;/b&gt; for inserting the selected command (from list of all available commands) to the list of working toolbars:</source>
-        <translation type="unfinished" />
+        <translation>&lt;b&gt;Informatie&lt;/b&gt; voor het invoegen van de gekozen opdracht (uit de lijst van alle beschikbare opdrachten) in de lijst van werkende werkbalken:</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/mvc/views/editorToolbarSettings/EditorToolbarSettingsScreen.cpp" line="373" />
         <source>The command is inserted &lt;b&gt;above the cursor&lt;/b&gt; in the command list of the toolbar.</source>
-        <translation type="unfinished" />
+        <translation>De opdracht wordt &lt;b&gt;boven de cursor&lt;/b&gt; in de opdrachtenlijst van de werkbalk ingevoegd.</translation>
     </message>
     <message>
         <source>&lt;b&gt;Information&lt;/b&gt; for inserting the selected command (list of all available commands) in the list of working toolbars:</source>
-        <translation type="unfinished" />
+        <translation>&lt;b&gt;Informatie&lt;/b&gt; voor het invoegen van de gekozen opdracht (lijst van alle beschikbare opdrachten) in de lijst van werkende werkbalken:</translation>
     </message>
     <message>
         <source>The command is inserted &lt;b&gt;above the cursor&lt;/b&gt; in the command list of the text editor toolbar.</source>
-        <translation type="unfinished" />
+        <translation>De opdracht wordt &lt;b&gt;boven de cursor&lt;/b&gt; in de opdrachtenlijst van de werkbalk van de teksteditor ingevoegd.</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/mvc/views/editorToolbarSettings/EditorToolbarSettingsScreen.cpp" line="386" />
         <source>Information</source>
-        <translation type="unfinished" />
+        <translation>Informatie</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/mvc/views/editorToolbarSettings/EditorToolbarSettingsScreen.cpp" line="409" />
         <source>The Settings command &lt;b&gt;%1&lt;/b&gt; must be on the toolbar line 1!</source>
-        <translation type="unfinished" />
+        <translation>De opdracht Instellingen &lt;b&gt;%1&lt;/b&gt; moet op werkbalkregel 1 staan!</translation>
     </message>
     <message>
         <source>The Settings command &lt;b&gt;%1&lt;/b&gt; must be on the ToolBar 1 or ToolBar 2!</source>
-        <translation type="unfinished" />
+        <translation>De opdracht Instellingen &lt;b&gt;%1&lt;/b&gt; moet op Werkbalk 1 of Werkbalk 2 staan!</translation>
     </message>
 </context>
 <context>
@@ -4622,7 +4666,7 @@ Please enable action logging in Tools -&gt; Preferences -&gt; Misc</source>
     <message>
         <location filename="../../../src/libraries/wyedit/mvc/models/editorToolbarSettings/EditorToolbarSettingsUsedToolsModel.cpp" line="42" />
         <source>&lt;Separator&gt;</source>
-        <translation type="unfinished" />
+        <translation>&lt;Separator&gt;</translation>
     </message>
 </context>
 <context>
@@ -4630,14 +4674,14 @@ Please enable action logging in Tools -&gt; Preferences -&gt; Misc</source>
     <message>
         <location filename="../../../src/libraries/wyedit/mvc/controllers/editorToolbarSettings/EditorToolbarUsedCommandsController.cpp" line="75" />
         <source>Select the command from the toolbar commands list.</source>
-        <translation type="unfinished" />
+        <translation>Kies de opdracht uit de lijst met werkbalkopdrachten.</translation>
     </message>
 </context>
 <context>
     <name>EditorToolbarUsedCommandsModel</name>
     <message>
         <source>Command</source>
-        <translation type="unfinished" />
+        <translation>Opdracht</translation>
     </message>
 </context>
 <context>
@@ -4645,23 +4689,23 @@ Please enable action logging in Tools -&gt; Preferences -&gt; Misc</source>
     <message>
         <location filename="../../../src/views/enterPassword/EnterPassword.cpp" line="44" />
         <source>Enter a your password for access to encrypted data</source>
-        <translation type="unfinished" />
+        <translation>Voer uw wachtwoord in voor toegang tot versleutelde gegevens</translation>
     </message>
     <message>
         <location filename="../../../src/views/enterPassword/EnterPassword.cpp" line="47" />
         <location filename="../../../src/views/enterPassword/EnterPassword.cpp" line="54" />
         <source>Password:</source>
-        <translation type="unfinished" />
+        <translation>Wachtwoord:</translation>
     </message>
     <message>
         <location filename="../../../src/views/enterPassword/EnterPassword.cpp" line="51" />
         <source>Enter your password. This password is used to encrypt your notes. Do not forget it, otherwise you can not access to your encrypted data.</source>
-        <translation type="unfinished" />
+        <translation>Voer uw wachtwoord in. Dit wachtwoord wordt gebruikt om uw notities te versleutelen. Vergeet het niet, anders krijgt u geen toegang meer tot uw versleutelde gegevens.</translation>
     </message>
     <message>
         <location filename="../../../src/views/enterPassword/EnterPassword.cpp" line="55" />
         <source>Confirm password:</source>
-        <translation type="unfinished" />
+        <translation>Wachtwoord bevestigen:</translation>
     </message>
     <message>
         <location filename="../../../src/views/enterPassword/EnterPassword.cpp" line="59" />
@@ -4670,22 +4714,26 @@ Please enable action logging in Tools -&gt; Preferences -&gt; Misc</source>
 Enter your old password and new password.
 
 &lt;b&gt;Note!&lt;/b&gt; After clicking the OK button starts reencryption of all encrypted data.</source>
-        <translation type="unfinished" />
+        <translation>Wachtwoord wijzigen.
+
+Voer uw oude wachtwoord en nieuwe wachtwoord in.
+
+&lt;b&gt;Let op!&lt;/b&gt; Na klikken op OK begint het opnieuw versleutelen van alle versleutelde gegevens.</translation>
     </message>
     <message>
         <location filename="../../../src/views/enterPassword/EnterPassword.cpp" line="62" />
         <source>Old password:</source>
-        <translation type="unfinished" />
+        <translation>Oud wachtwoord:</translation>
     </message>
     <message>
         <location filename="../../../src/views/enterPassword/EnterPassword.cpp" line="63" />
         <source>New password:</source>
-        <translation type="unfinished" />
+        <translation>Nieuw wachtwoord:</translation>
     </message>
     <message>
         <location filename="../../../src/views/enterPassword/EnterPassword.cpp" line="64" />
         <source>Confirm new password:</source>
-        <translation type="unfinished" />
+        <translation>Nieuw wachtwoord bevestigen:</translation>
     </message>
     <message>
         <location filename="../../../src/views/enterPassword/EnterPassword.cpp" line="78" />
@@ -4702,26 +4750,26 @@ Enter your old password and new password.
     <message>
         <location filename="../../../src/views/enterPassword/EnterPassword.cpp" line="85" />
         <source>MyTetra: Password</source>
-        <translation type="unfinished" />
+        <translation>MyTetra: wachtwoord</translation>
     </message>
     <message>
         <source>Password</source>
-        <translation type="unfinished" />
+        <translation>Wachtwoord</translation>
     </message>
     <message>
         <location filename="../../../src/views/enterPassword/EnterPassword.cpp" line="270" />
         <location filename="../../../src/views/enterPassword/EnterPassword.cpp" line="316" />
         <source>Password and confirm it is not equivalent!</source>
-        <translation type="unfinished" />
+        <translation>Wachtwoord en bevestiging komen niet overeen!</translation>
     </message>
     <message>
         <location filename="../../../src/views/enterPassword/EnterPassword.cpp" line="298" />
         <source>Old and new passwords is equivalent.</source>
-        <translation type="unfinished" />
+        <translation>Oude en nieuwe wachtwoorden zijn gelijk.</translation>
     </message>
     <message>
         <source>Enter password</source>
-        <translation type="unfinished" />
+        <translation>Wachtwoord invoeren</translation>
     </message>
     <message>
         <location filename="../../../src/views/enterPassword/EnterPassword.cpp" line="237" />
@@ -4731,18 +4779,18 @@ Enter your old password and new password.
         <location filename="../../../src/views/enterPassword/EnterPassword.cpp" line="297" />
         <location filename="../../../src/views/enterPassword/EnterPassword.cpp" line="315" />
         <source>Error passwords entering</source>
-        <translation type="unfinished" />
+        <translation>Fout bij invoeren van wachtwoorden</translation>
     </message>
     <message>
         <location filename="../../../src/views/enterPassword/EnterPassword.cpp" line="238" />
         <location filename="../../../src/views/enterPassword/EnterPassword.cpp" line="252" />
         <location filename="../../../src/views/enterPassword/EnterPassword.cpp" line="285" />
         <source>The password must not be empty.</source>
-        <translation type="unfinished" />
+        <translation>Het wachtwoord mag niet leeg zijn.</translation>
     </message>
     <message>
         <source>Passwords not equal!</source>
-        <translation type="unfinished" />
+        <translation>Wachtwoorden zijn niet gelijk!</translation>
     </message>
 </context>
 <context>
@@ -4756,33 +4804,33 @@ Enter your old password and new password.
     <message>
         <location filename="../../../src/views/favoritesPanel/FavoritesPanel.cpp" line="319" />
         <source>Go to note</source>
-        <translation type="unfinished" />
+        <translation>Naar notitie gaan</translation>
     </message>
     <message>
         <location filename="../../../src/views/favoritesPanel/FavoritesPanel.cpp" line="321" />
         <source>Remove from favorites</source>
-        <translation type="unfinished" />
+        <translation>Uit favorieten verwijderen</translation>
     </message>
     <message>
         <source>Move up</source>
-        <translation type="unfinished" />
+        <translation>Omhoog verplaatsen</translation>
     </message>
     <message>
         <source>Move down</source>
-        <translation type="unfinished" />
+        <translation>Omlaag verplaatsen</translation>
     </message>
     <message>
         <source>Move to top</source>
-        <translation type="unfinished" />
+        <translation>Naar boven verplaatsen</translation>
     </message>
     <message>
         <source>Move to bottom</source>
-        <translation type="unfinished" />
+        <translation>Naar onderen verplaatsen</translation>
     </message>
     <message>
         <location filename="../../../src/views/favoritesPanel/FavoritesPanel.cpp" line="582" />
         <source>Note is missing from the base</source>
-        <translation type="unfinished" />
+        <translation>Notitie ontbreekt in de basis</translation>
     </message>
 </context>
 <context>
@@ -4979,31 +5027,31 @@ Probeer in de hele basis te zoeken.</translation>
     <name>FtsTextIndex</name>
     <message>
         <source>Cannot open index file</source>
-        <translation type="unfinished" />
+        <translation>Kan indexbestand niet openen</translation>
     </message>
     <message>
         <source>Index schema mismatch</source>
-        <translation type="unfinished" />
+        <translation>Indexschema komt niet overeen</translation>
     </message>
     <message>
         <source>Another knowledge base</source>
-        <translation type="unfinished" />
+        <translation>Andere kennisbank</translation>
     </message>
     <message>
         <source>Knowledge base changed</source>
-        <translation type="unfinished" />
+        <translation>Kennisbank gewijzigd</translation>
     </message>
     <message>
         <source>Record count changed</source>
-        <translation type="unfinished" />
+        <translation>Aantal notities gewijzigd</translation>
     </message>
     <message>
         <source>Encrypted records changed</source>
-        <translation type="unfinished" />
+        <translation>Versleutelde notities gewijzigd</translation>
     </message>
     <message>
         <source>Index rebuild is in progress</source>
-        <translation type="unfinished" />
+        <translation>Index wordt opnieuw opgebouwd</translation>
     </message>
 </context>
 <context>
@@ -5026,7 +5074,7 @@ Probeer in de hele basis te zoeken.</translation>
     <message>
         <location filename="../../../src/libraries/FixedParameters.cpp" line="102" />
         <source>ID</source>
-        <translation type="unfinished" />
+        <translation>ID</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/FixedParameters.cpp" line="103" />
@@ -5036,7 +5084,7 @@ Probeer in de hele basis te zoeken.</translation>
     <message>
         <location filename="../../../src/libraries/FixedParameters.cpp" line="104" />
         <source>Author</source>
-        <translation type="unfinished" />
+        <translation>Auteur</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/FixedParameters.cpp" line="105" />
@@ -5051,45 +5099,45 @@ Probeer in de hele basis te zoeken.</translation>
     <message>
         <location filename="../../../src/libraries/FixedParameters.cpp" line="107" />
         <source>Create time</source>
-        <translation type="unfinished" />
+        <translation>Aanmaaktijd</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/FixedParameters.cpp" line="108" />
         <source>Directory name</source>
-        <translation type="unfinished" />
+        <translation>Mapnaam</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/FixedParameters.cpp" line="109" />
         <source>File name</source>
-        <translation type="unfinished" />
+        <translation>Bestandsnaam</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/FixedParameters.cpp" line="110" />
         <source>Is crypt</source>
-        <translation type="unfinished" />
+        <translation>Is versleuteld</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/FixedParameters.cpp" line="111" />
         <source>Has attaches</source>
-        <translation type="unfinished" />
+        <translation>Heeft bijlagen</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/FixedParameters.cpp" line="112" />
         <source>Attaches count</source>
-        <translation type="unfinished" />
+        <translation>Aantal bijlagen</translation>
     </message>
     <message>
         <source>Has attachs</source>
-        <translation type="unfinished" />
+        <translation>Heeft bijlagen</translation>
     </message>
     <message>
         <source>Attachs count</source>
-        <translation type="unfinished" />
+        <translation>Aantal bijlagen</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/FixedParameters.cpp" line="113" />
         <source>Block</source>
-        <translation type="unfinished" />
+        <translation>Blok</translation>
     </message>
 </context>
 <context>
@@ -5098,7 +5146,7 @@ Probeer in de hele basis te zoeken.</translation>
         <location filename="../../../src/views/historyPanel/HistoryPanel.cpp" line="82" />
         <location filename="../../../src/views/historyPanel/HistoryPanel.cpp" line="340" />
         <source>Filter by note title</source>
-        <translation type="unfinished" />
+        <translation>Filteren op notitietitel</translation>
     </message>
     <message>
         <location filename="../../../src/views/historyPanel/HistoryPanel.cpp" line="89" />
@@ -5116,13 +5164,13 @@ Probeer in de hele basis te zoeken.</translation>
         <location filename="../../../src/views/historyPanel/HistoryPanel.cpp" line="90" />
         <location filename="../../../src/views/historyPanel/HistoryPanel.cpp" line="342" />
         <source>Last visit</source>
-        <translation type="unfinished" />
+        <translation>Laatst bezocht</translation>
     </message>
     <message>
         <location filename="../../../src/views/historyPanel/HistoryPanel.cpp" line="90" />
         <location filename="../../../src/views/historyPanel/HistoryPanel.cpp" line="342" />
         <source>Visits</source>
-        <translation type="unfinished" />
+        <translation>Bezoeken</translation>
     </message>
     <message>
         <location filename="../../../src/views/historyPanel/HistoryPanel.cpp" line="91" />
@@ -5140,74 +5188,74 @@ Probeer in de hele basis te zoeken.</translation>
         <location filename="../../../src/views/historyPanel/HistoryPanel.cpp" line="91" />
         <location filename="../../../src/views/historyPanel/HistoryPanel.cpp" line="343" />
         <source>Size</source>
-        <translation type="unfinished" />
+        <translation>Grootte</translation>
     </message>
     <message>
         <location filename="../../../src/views/historyPanel/HistoryPanel.cpp" line="109" />
         <location filename="../../../src/views/historyPanel/HistoryPanel.cpp" line="344" />
         <source>Clear</source>
-        <translation type="unfinished" />
+        <translation>Wissen</translation>
     </message>
     <message>
         <location filename="../../../src/views/historyPanel/HistoryPanel.cpp" line="110" />
         <location filename="../../../src/views/historyPanel/HistoryPanel.cpp" line="345" />
         <source>Forget all visit history</source>
-        <translation type="unfinished" />
+        <translation>Alle bezoekgeschiedenis vergeten</translation>
     </message>
     <message>
         <location filename="../../../src/views/historyPanel/HistoryPanel.cpp" line="241" />
         <source>Go to note</source>
-        <translation type="unfinished" />
+        <translation>Naar notitie gaan</translation>
     </message>
     <message>
         <location filename="../../../src/views/historyPanel/HistoryPanel.cpp" line="242" />
         <source>Forget this note</source>
-        <translation type="unfinished" />
+        <translation>Deze notitie vergeten</translation>
     </message>
     <message>
         <location filename="../../../src/views/historyPanel/HistoryPanel.cpp" line="258" />
         <source>Clear visit history</source>
-        <translation type="unfinished" />
+        <translation>Bezoekgeschiedenis wissen</translation>
     </message>
     <message>
         <location filename="../../../src/views/historyPanel/HistoryPanel.cpp" line="259" />
         <source>Forget all visit history?</source>
-        <translation type="unfinished" />
+        <translation>Alle bezoekgeschiedenis vergeten?</translation>
     </message>
     <message>
         <location filename="../../../src/views/historyPanel/HistoryPanel.cpp" line="300" />
         <source>just now</source>
-        <translation type="unfinished" />
+        <translation>zojuist</translation>
     </message>
     <message>
         <location filename="../../../src/views/historyPanel/HistoryPanel.cpp" line="304" />
         <source>%1 min ago</source>
-        <translation type="unfinished" />
+        <translation>%1 min geleden</translation>
     </message>
     <message>
         <location filename="../../../src/views/historyPanel/HistoryPanel.cpp" line="308" />
         <source>%1 h ago</source>
-        <translation type="unfinished" />
+        <translation>%1 u geleden</translation>
     </message>
     <message>
         <location filename="../../../src/views/historyPanel/HistoryPanel.cpp" line="312" />
         <source>%1 d ago</source>
-        <translation type="unfinished" />
+        <translation>%1 d geleden</translation>
     </message>
     <message>
         <location filename="../../../src/views/historyPanel/HistoryPanel.cpp" line="493" />
         <source>(encrypted note)</source>
-        <translation type="unfinished" />
+        <translation>(versleutelde notitie)</translation>
     </message>
     <message>
         <location filename="../../../src/views/historyPanel/HistoryPanel.cpp" line="494" />
         <source>(encrypted)</source>
-        <translation type="unfinished" />
+        <translation>(versleuteld)</translation>
     </message>
     <message>
         <location filename="../../../src/views/historyPanel/HistoryPanel.cpp" line="515" />
         <source>Visits: %1</source>
-        <translation type="unfinished" />
+        <translation>Bezoeken: %1</translation>
     </message>
 </context>
 <context>
@@ -5215,17 +5263,17 @@ Probeer in de hele basis te zoeken.</translation>
     <message>
         <location filename="../../../src/libraries/IconSelectDialog.cpp" line="122" />
         <source>Select icon</source>
-        <translation type="unfinished" />
+        <translation>Pictogram kiezen</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/IconSelectDialog.cpp" line="125" />
         <source>Section</source>
-        <translation type="unfinished" />
+        <translation>Sectie</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/IconSelectDialog.cpp" line="135" />
         <source>Unset icon</source>
-        <translation type="unfinished" />
+        <translation>Pictogram verwijderen</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/IconSelectDialog.cpp" line="137" />
@@ -5240,22 +5288,22 @@ Probeer in de hele basis te zoeken.</translation>
     <message>
         <location filename="../../../src/libraries/IconSelectDialog.cpp" line="221" />
         <source>The icons directory %1 is not readable.</source>
-        <translation type="unfinished" />
+        <translation>De pictogrammenmap %1 is niet leesbaar.</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/IconSelectDialog.cpp" line="236" />
         <source>The directory %1 has not any icon section.</source>
-        <translation type="unfinished" />
+        <translation>De map %1 heeft geen pictogramsectie.</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/IconSelectDialog.cpp" line="259" />
         <source>Unable to set a default section %1.</source>
-        <translation type="unfinished" />
+        <translation>Kan standaardsectie %1 niet instellen.</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/IconSelectDialog.cpp" line="337" />
         <source>The section "%1" has not any icons</source>
-        <translation type="unfinished" />
+        <translation>De sectie "%1" heeft geen pictogrammen</translation>
     </message>
 </context>
 <context>
@@ -5263,32 +5311,32 @@ Probeer in de hele basis te zoeken.</translation>
     <message>
         <location filename="../../../src/libraries/wyedit/formatters/ImageFormatter.cpp" line="105" />
         <source>Real image size </source>
-        <translation type="unfinished" />
+        <translation>Werkelijke afbeeldingsgrootte </translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/formatters/ImageFormatter.cpp" line="109" />
         <source> pixels</source>
-        <translation type="unfinished" />
+        <translation> pixels</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/formatters/ImageFormatter.cpp" line="225" />
         <source>Insert image</source>
-        <translation type="unfinished" />
+        <translation>Afbeelding invoegen</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/formatters/ImageFormatter.cpp" line="584" />
         <source>Images download initiating...</source>
-        <translation type="unfinished" />
+        <translation>Downloaden van afbeeldingen starten...</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/formatters/ImageFormatter.cpp" line="641" />
         <source>Download images</source>
-        <translation type="unfinished" />
+        <translation>Afbeeldingen downloaden</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/formatters/ImageFormatter.cpp" line="660" />
         <source>Probably error in a process of images download.</source>
-        <translation type="unfinished" />
+        <translation>Waarschijnlijk een fout tijdens het downloaden van afbeeldingen.</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/formatters/ImageFormatter.cpp" line="370" />
@@ -5300,39 +5348,42 @@ Probeer in de hele basis te zoeken.</translation>
         <location filename="../../../src/libraries/wyedit/formatters/ImageFormatter.cpp" line="371" />
         <source>Image file not found:
 %1</source>
-        <translation type="unfinished" />
+        <translation>Afbeeldingsbestand niet gevonden:
+%1</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/formatters/ImageFormatter.cpp" line="357" />
         <source>Place the cursor on the image to open it</source>
-        <translation type="unfinished" />
+        <translation>Plaats de cursor op de afbeelding om deze te openen</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/formatters/ImageFormatter.cpp" line="396" />
         <source>Can not open image file:
 %1</source>
-        <translation type="unfinished" />
+        <translation>Kan afbeeldingsbestand niet openen:
+%1</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/formatters/ImageFormatter.cpp" line="433" />
         <source>Open image with</source>
-        <translation type="unfinished" />
+        <translation>Afbeelding openen met</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/formatters/ImageFormatter.cpp" line="434" />
         <source>Can not start program:
 %1</source>
-        <translation type="unfinished" />
+        <translation>Kan programma niet starten:
+%1</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/formatters/ImageFormatter.cpp" line="534" />
         <source>Download %1 external image(s) from the Internet?</source>
-        <translation type="unfinished" />
+        <translation>%1 externe afbeelding(en) van internet downloaden?</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/formatters/ImageFormatter.cpp" line="535" />
         <source>The pasted text contains images stored on external sites. They will be downloaded now.</source>
-        <translation type="unfinished" />
+        <translation>De geplakte tekst bevat afbeeldingen op externe sites. Deze worden nu gedownload.</translation>
     </message>
 </context>
 <context>
@@ -5360,12 +5411,12 @@ Probeer in de hele basis te zoeken.</translation>
     <message>
         <location filename="../../../src/views/record/InfoFieldEnter.cpp" line="83" />
         <source>Id</source>
-        <translation type="unfinished" />
+        <translation>Id</translation>
     </message>
     <message>
         <location filename="../../../src/views/record/InfoFieldEnter.cpp" line="89" />
         <source>Directory name</source>
-        <translation type="unfinished" />
+        <translation>Mapnaam</translation>
     </message>
 </context>
 <context>
@@ -5373,7 +5424,7 @@ Probeer in de hele basis te zoeken.</translation>
     <message>
         <location filename="../../../src/views/installDialog/InstallDialog.ui" line="14" />
         <source>Dialog</source>
-        <translation type="unfinished" />
+        <translation>Dialoog</translation>
     </message>
     <message>
         <location filename="../../../src/views/installDialog/InstallDialog.ui" line="66" />
@@ -5383,69 +5434,74 @@ Probeer in de hele basis te zoeken.</translation>
     <message>
         <location filename="../../../src/views/installDialog/InstallDialog.ui" line="92" />
         <source>Any text</source>
-        <translation type="unfinished" />
+        <translation>Willekeurige tekst</translation>
     </message>
     <message>
         <location filename="../../../src/views/installDialog/InstallDialog.ui" line="121" />
         <source>Standart</source>
-        <translation type="unfinished" />
+        <translation>Standaard</translation>
     </message>
     <message>
         <location filename="../../../src/views/installDialog/InstallDialog.ui" line="128" />
         <source>Standart text</source>
-        <translation type="unfinished" />
+        <translation>Standaardtekst</translation>
     </message>
     <message>
         <location filename="../../../src/views/installDialog/InstallDialog.ui" line="150" />
         <source>Portable</source>
-        <translation type="unfinished" />
+        <translation>Draagbaar</translation>
     </message>
     <message>
         <location filename="../../../src/views/installDialog/InstallDialog.ui" line="157" />
         <source>Portable text</source>
-        <translation type="unfinished" />
+        <translation>Draagbare tekst</translation>
     </message>
     <message>
         <location filename="../../../src/views/installDialog/InstallDialog.cpp" line="23" />
         <source>Welcome to MyTetra v.</source>
-        <translation type="unfinished" />
+        <translation>Welkom bij MyTetra v.</translation>
     </message>
     <message>
         <source>Please, select application mode:</source>
-        <translation type="unfinished" />
+        <translation>Kies de toepassingsmodus:</translation>
     </message>
     <message>
         <source>Please, select install application mode:</source>
-        <translation type="unfinished" />
+        <translation>Kies de installatiemodus van de toepassing:</translation>
     </message>
     <message>
         <location filename="../../../src/views/installDialog/InstallDialog.cpp" line="25" />
         <source>Please select a knowledge base installation mode:</source>
-        <translation type="unfinished" />
+        <translation>Kies een installatiemodus voor de kennisbank:</translation>
     </message>
     <message>
         <location filename="../../../src/views/installDialog/InstallDialog.cpp" line="103" />
         <source>Create subdirectory "%1"
 in user directory "%2",
 and create application files in it.</source>
-        <translation type="unfinished" />
+        <translation>Submap "%1"
+in gebruikersmap "%2"
+aanmaken
+en daar toepassingsbestanden in aanmaken.</translation>
     </message>
     <message>
         <location filename="../../../src/views/installDialog/InstallDialog.cpp" line="109" />
         <source>Create application files
 in current directory "%1".</source>
-        <translation type="unfinished" />
+        <translation>Toepassingsbestanden aanmaken
+in huidige map "%1".</translation>
     </message>
     <message>
         <location filename="../../../src/views/installDialog/InstallDialog.cpp" line="114" />
         <source>Can't create portable version.
 Сan't write data to MyTetra binary file directory "%1".</source>
-        <translation type="unfinished" />
+        <translation>Kan draagbare versie niet aanmaken.
+Kan geen gegevens naar de map van het MyTetra-binaire bestand "%1" schrijven.</translation>
     </message>
     <message>
         <location filename="../../../src/views/installDialog/InstallDialog.cpp" line="142" />
         <source>Please select one of install mode.</source>
-        <translation type="unfinished" />
+        <translation>Kies een van de installatiemodi.</translation>
     </message>
 </context>
 <context>
@@ -5454,118 +5510,123 @@ in current directory "%1".</source>
         <location filename="../../../src/models/tree/KnowTreeModel.cpp" line="100" />
         <source>Unsupported version of the database format.
 You need to update MyTetra.</source>
-        <translation type="unfinished" />
+        <translation>Niet-ondersteunde versie van het databaseformaat.
+U moet MyTetra bijwerken.</translation>
     </message>
     <message>
         <location filename="../../../src/models/tree/KnowTreeModel.cpp" line="335" />
         <source>The exporting file %1 is not writable.</source>
-        <translation type="unfinished" />
+        <translation>Het exportbestand %1 is niet beschrijfbaar.</translation>
     </message>
     <message>
         <location filename="../../../src/models/tree/KnowTreeModel.cpp" line="475" />
         <source>Import error: unable to read the XML file %1.</source>
-        <translation type="unfinished" />
+        <translation>Importfout: kan XML-bestand %1 niet lezen.</translation>
     </message>
     <message>
         <location filename="../../../src/models/tree/KnowTreeModel.cpp" line="548" />
         <source>Import error: incorrect record directory name "%1".</source>
-        <translation type="unfinished" />
+        <translation>Importfout: onjuiste notitiemapnaam "%1".</translation>
     </message>
     <message>
         <location filename="../../../src/models/tree/KnowTreeModel.cpp" line="556" />
         <source>Import error: incorrect record file name "%1".</source>
-        <translation type="unfinished" />
+        <translation>Importfout: onjuiste notitiebestandsnaam "%1".</translation>
     </message>
     <message>
         <location filename="../../../src/models/tree/KnowTreeModel.cpp" line="589" />
         <source>Find record id="%1" without dir attribute</source>
-        <translation type="unfinished" />
+        <translation>Notitie id="%1" gevonden zonder dir-attribuut</translation>
     </message>
     <message>
         <location filename="../../../src/models/tree/KnowTreeModel.cpp" line="403" />
         <source>Export error: unable to copy record data from %1 to %2.</source>
-        <translation type="unfinished" />
+        <translation>Exportfout: kan notitiegegevens niet kopiëren van %1 naar %2.</translation>
     </message>
     <message>
         <location filename="../../../src/models/tree/KnowTreeModel.cpp" line="579" />
         <source>Import error: unable to copy record data from %1 to %2.</source>
-        <translation type="unfinished" />
+        <translation>Importfout: kan notitiegegevens niet kopiëren van %1 naar %2.</translation>
     </message>
     <message>
         <source>Knowledge base file is missing:
 %1</source>
-        <translation type="unfinished" />
+        <translation>Kennisbankbestand ontbreekt:
+%1</translation>
     </message>
     <message>
         <source>Knowledge base file is corrupted and cannot be loaded:
 %1</source>
-        <translation type="unfinished" />
+        <translation>Kennisbankbestand is beschadigd en kan niet worden geladen:
+%1</translation>
     </message>
     <message>
         <source>
 Usable backups (date, branches, records, size):
 </source>
-        <translation type="unfinished" />
+        <translation>
+Bruikbare reservekopieën (datum, takken, notities, grootte):
+</translation>
     </message>
     <message>
         <source>%1 — %2 branches, %3 records, %4 MB</source>
-        <translation type="unfinished" />
+        <translation>%1 — %2 takken, %3 notities, %4 MB</translation>
     </message>
     <message>
         <source>Restore knowledge base?</source>
-        <translation type="unfinished" />
+        <translation>Kennisbank herstellen?</translation>
     </message>
     <message>
         <source>Restore backup from %1</source>
-        <translation type="unfinished" />
+        <translation>Reservekopie herstellen van %1</translation>
     </message>
     <message>
         <source>Continue without restore</source>
-        <translation type="unfinished" />
+        <translation>Doorgaan zonder herstel</translation>
     </message>
     <message>
         <source>Export error: unable to decrypt field %1.</source>
-        <translation type="unfinished" />
+        <translation>Exportfout: kan veld %1 niet ontsleutelen.</translation>
     </message>
     <message>
         <source>Export error: incorrect record directory name "%1".</source>
-        <translation type="unfinished" />
+        <translation>Exportfout: onjuiste notitiemapnaam "%1".</translation>
     </message>
     <message>
         <source>Export error: incorrect record file name "%1".</source>
-        <translation type="unfinished" />
+        <translation>Exportfout: onjuiste notitiebestandsnaam "%1".</translation>
     </message>
     <message>
         <source>Export error: unable to create directory %1.</source>
-        <translation type="unfinished" />
+        <translation>Exportfout: kan map %1 niet aanmaken.</translation>
     </message>
     <message>
         <source>Import error: imported branch was not found after reload.</source>
-        <translation type="unfinished" />
+        <translation>Importfout: geïmporteerde tak niet gevonden na herladen.</translation>
     </message>
     <message>
         <source>Import error: record directory "%1" escapes the exchange directory.</source>
-        <translation type="unfinished" />
+        <translation>Importfout: notitiemap "%1" ontsnapt uit de uitwisselingsmap.</translation>
     </message>
     <message>
         <source>Import error: destination directory escapes the database.</source>
-        <translation type="unfinished" />
+        <translation>Importfout: doelmap ontsnapt uit de database.</translation>
     </message>
     <message>
         <source>Import error: unable to create directory %1.</source>
-        <translation type="unfinished" />
+        <translation>Importfout: kan map %1 niet aanmaken.</translation>
     </message>
     <message>
         <source>Record tree is unavailable.</source>
-        <translation type="unfinished" />
+        <translation>Notitieboom is niet beschikbaar.</translation>
     </message>
     <message>
         <source>Name %1 is already taken, note "%2" skipped.</source>
-        <translation type="unfinished" />
+        <translation>Naam %1 is al bezet, notitie "%2" overgeslagen.</translation>
     </message>
     <message>
         <source>Unable to rename directory %1 to %2.</source>
-        <translation type="unfinished" />
+        <translation>Kan map %1 niet hernoemen naar %2.</translation>
     </message>
 </context>
 <context>
@@ -5578,7 +5639,7 @@ Usable backups (date, branches, records, size):
     <message>
         <location filename="../../../src/views/tree/KnowTreeView.cpp" line="261" />
         <source>Unable to move the item to an encrypted item. You have to enter the password for this action.</source>
-        <translation type="unfinished" />
+        <translation>Kan het item niet naar een versleuteld item verplaatsen. Voer voor deze actie het wachtwoord in.</translation>
     </message>
 </context>
 <context>
@@ -5586,7 +5647,7 @@ Usable backups (date, branches, records, size):
     <message>
         <location filename="../../../src/models/databasesManagement/KnownBasesConfig.cpp" line="305" />
         <source>Incorrect parameter name:</source>
-        <translation type="unfinished" />
+        <translation>Onjuiste parameternaam:</translation>
     </message>
 </context>
 <context>
@@ -6313,17 +6374,17 @@ De autodrempel is in te stellen bij voorkeuren.</translation>
     <message>
         <location filename="../../../src/libraries/wyedit/formatters/MathExpressionFormatter.cpp" line="180" />
         <source>Edit TeX math expression</source>
-        <translation type="unfinished" />
+        <translation>TeX-wiskundige uitdrukking bewerken</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/formatters/MathExpressionFormatter.cpp" line="193" />
         <source>Error while input TeX source</source>
-        <translation type="unfinished" />
+        <translation>Fout bij invoer van TeX-bron</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/formatters/MathExpressionFormatter.cpp" line="334" />
         <source>Error while parse TeX syntax</source>
-        <translation type="unfinished" />
+        <translation>Fout bij parsen van TeX-syntaxis</translation>
     </message>
 </context>
 <context>
@@ -6332,41 +6393,41 @@ De autodrempel is in te stellen bij voorkeuren.</translation>
         <location filename="../../../src/views/mcpHistory/McpHistoryDialog.cpp" line="14" />
         <location filename="../../../src/views/mcpHistory/McpHistoryDialog.cpp" line="111" />
         <source>MCP action history</source>
-        <translation type="unfinished" />
+        <translation>MCP-actiegeschiedenis</translation>
     </message>
     <message>
         <location filename="../../../src/views/mcpHistory/McpHistoryDialog.cpp" line="22" />
         <location filename="../../../src/views/mcpHistory/McpHistoryDialog.cpp" line="116" />
         <source>Show:</source>
-        <translation type="unfinished" />
+        <translation>Tonen:</translation>
     </message>
     <message>
         <location filename="../../../src/views/mcpHistory/McpHistoryDialog.cpp" line="25" />
         <location filename="../../../src/views/mcpHistory/McpHistoryDialog.cpp" line="121" />
         <source>All</source>
-        <translation type="unfinished" />
+        <translation>Alles</translation>
     </message>
     <message>
         <location filename="../../../src/views/mcpHistory/McpHistoryDialog.cpp" line="26" />
         <location filename="../../../src/views/mcpHistory/McpHistoryDialog.cpp" line="122" />
         <source>Reads</source>
-        <translation type="unfinished" />
+        <translation>Lezingen</translation>
     </message>
     <message>
         <location filename="../../../src/views/mcpHistory/McpHistoryDialog.cpp" line="27" />
         <location filename="../../../src/views/mcpHistory/McpHistoryDialog.cpp" line="123" />
         <source>Writes</source>
-        <translation type="unfinished" />
+        <translation>Schrijfopdrachten</translation>
     </message>
     <message>
         <location filename="../../../src/views/mcpHistory/McpHistoryDialog.cpp" line="95" />
         <source>read</source>
-        <translation type="unfinished" />
+        <translation>lezen</translation>
     </message>
     <message>
         <location filename="../../../src/views/mcpHistory/McpHistoryDialog.cpp" line="97" />
         <source>write</source>
-        <translation type="unfinished" />
+        <translation>schrijven</translation>
     </message>
 </context>
 <context>
@@ -6375,52 +6436,52 @@ De autodrempel is in te stellen bij voorkeuren.</translation>
         <location filename="../../../src/views/record/MetaEditor.cpp" line="117" />
         <location filename="../../../src/views/record/MetaEditor.cpp" line="693" />
         <source>&lt;B&gt;Url:&lt;/B&gt; </source>
-        <translation type="unfinished" />
+        <translation>&lt;B&gt;Url:&lt;/B&gt; </translation>
     </message>
     <message>
         <location filename="../../../src/views/record/MetaEditor.cpp" line="131" />
         <location filename="../../../src/views/record/MetaEditor.cpp" line="694" />
         <source>&lt;B&gt;Tags:&lt;/B&gt; </source>
-        <translation type="unfinished" />
+        <translation>&lt;B&gt;Tags:&lt;/B&gt; </translation>
     </message>
     <message>
         <location filename="../../../src/views/record/MetaEditor.cpp" line="295" />
         <source>&lt;b&gt;Path: &lt;/b&gt;</source>
-        <translation type="unfinished" />
+        <translation>&lt;b&gt;Pad: &lt;/b&gt;</translation>
     </message>
     <message>
         <location filename="../../../src/views/record/MetaEditor.cpp" line="685" />
         <source>Cursor: line %1, position %2</source>
-        <translation type="unfinished" />
+        <translation>Cursor: regel %1, positie %2</translation>
     </message>
     <message>
         <location filename="../../../src/views/record/MetaEditor.cpp" line="193" />
         <source>Outline</source>
-        <translation type="unfinished" />
+        <translation>Overzicht</translation>
     </message>
     <message>
         <source>Hide</source>
-        <translation type="unfinished" />
+        <translation>Verbergen</translation>
     </message>
     <message>
         <source>Bottom</source>
-        <translation type="unfinished" />
+        <translation>Onder</translation>
     </message>
     <message>
         <source>Left</source>
-        <translation type="unfinished" />
+        <translation>Links</translation>
     </message>
     <message>
         <source>Right</source>
-        <translation type="unfinished" />
+        <translation>Rechts</translation>
     </message>
     <message>
         <source>Window</source>
-        <translation type="unfinished" />
+        <translation>Venster</translation>
     </message>
     <message>
         <source>HTML source</source>
-        <translation type="unfinished" />
+        <translation>HTML-bron</translation>
     </message>
 </context>
 <context>
@@ -6428,33 +6489,33 @@ De autodrempel is in te stellen bij voorkeuren.</translation>
     <message>
         <location filename="../../../src/views/notePicker/NotePickerDialog.cpp" line="29" />
         <source>Select note</source>
-        <translation type="unfinished" />
+        <translation>Notitie kiezen</translation>
     </message>
     <message>
         <location filename="../../../src/views/notePicker/NotePickerDialog.cpp" line="32" />
         <source>Search note</source>
-        <translation type="unfinished" />
+        <translation>Notitie zoeken</translation>
     </message>
     <message>
         <location filename="../../../src/views/notePicker/NotePickerDialog.cpp" line="84" />
         <location filename="../../../src/views/notePicker/NotePickerDialog.cpp" line="251" />
         <source>Type a name, branch or tag to search</source>
-        <translation type="unfinished" />
+        <translation>Typ een naam, tak of tag om te zoeken</translation>
     </message>
     <message>
         <location filename="../../../src/views/notePicker/NotePickerDialog.cpp" line="285" />
         <source>Shown %1 of %2</source>
-        <translation type="unfinished" />
+        <translation>%1 van %2 getoond</translation>
     </message>
     <message>
         <location filename="../../../src/views/notePicker/NotePickerDialog.cpp" line="257" />
         <source>Nothing found</source>
-        <translation type="unfinished" />
+        <translation>Niets gevonden</translation>
     </message>
     <message>
         <location filename="../../../src/views/notePicker/NotePickerDialog.cpp" line="48" />
         <source>Select</source>
-        <translation type="unfinished" />
+        <translation>Kiezen</translation>
     </message>
     <message>
         <location filename="../../../src/views/notePicker/NotePickerDialog.cpp" line="50" />
@@ -6482,37 +6543,37 @@ De autodrempel is in te stellen bij voorkeuren.</translation>
     <message>
         <location filename="../../../src/libraries/crypt/Password.cpp" line="167" />
         <source>Wrong old password</source>
-        <translation type="unfinished" />
+        <translation>Verkeerd oud wachtwoord</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/crypt/Password.cpp" line="197" />
         <source>Change Password</source>
-        <translation type="unfinished" />
+        <translation>Wachtwoord wijzigen</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/crypt/Password.cpp" line="198" />
         <source>Password successfully changed</source>
-        <translation type="unfinished" />
+        <translation>Wachtwoord succesvol gewijzigd</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/crypt/Password.cpp" line="300" />
         <source>Password</source>
-        <translation type="unfinished" />
+        <translation>Wachtwoord</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/crypt/Password.cpp" line="301" />
         <source>The password is saved</source>
-        <translation type="unfinished" />
+        <translation>Het wachtwoord is opgeslagen</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/crypt/Password.cpp" line="429" />
         <source>Reset crypt password</source>
-        <translation type="unfinished" />
+        <translation>Encryptiewachtwoord resetten</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/crypt/Password.cpp" line="430" />
         <source>Your items tree no more of encrypted data. Would you like to remove the encrypt password?</source>
-        <translation type="unfinished" />
+        <translation>Uw takkenboom bevat geen versleutelde gegevens meer. Wilt u het encryptiewachtwoord verwijderen?</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/crypt/Password.cpp" line="431" />
@@ -6522,18 +6583,18 @@ De autodrempel is in te stellen bij voorkeuren.</translation>
     <message>
         <location filename="../../../src/libraries/crypt/Password.cpp" line="432" />
         <source>Remove password</source>
-        <translation type="unfinished" />
+        <translation>Wachtwoord verwijderen</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/crypt/Password.cpp" line="166" />
         <location filename="../../../src/libraries/crypt/Password.cpp" line="411" />
         <source>Password entering</source>
-        <translation type="unfinished" />
+        <translation>Wachtwoord invoeren</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/crypt/Password.cpp" line="109" />
         <source>Detect incorrect saved password</source>
-        <translation type="unfinished" />
+        <translation>Onjuist opgeslagen wachtwoord gedetecteerd</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/crypt/Password.cpp" line="110" />
@@ -6541,12 +6602,15 @@ De autodrempel is in te stellen bij voorkeuren.</translation>
 Saved password removed.
 You can set correct saved password again
 in application settings in Crypt section.</source>
-        <translation type="unfinished" />
+        <translation>Onjuist opgeslagen wachtwoord.
+Opgeslagen wachtwoord verwijderd.
+U kunt opnieuw het juiste opgeslagen wachtwoord instellen
+in de toepassingsinstellingen in de sectie Encryptie.</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/crypt/Password.cpp" line="412" />
         <source>Wrong password</source>
-        <translation type="unfinished" />
+        <translation>Verkeerd wachtwoord</translation>
     </message>
 </context>
 <context>
@@ -6554,13 +6618,15 @@ in application settings in Crypt section.</source>
     <message>
         <source>The database was changed by external application.
 MyTetra needs to reload the database tree to keep data consistency.</source>
-        <translation type="unfinished" />
+        <translation>De database is door een externe toepassing gewijzigd.
+MyTetra moet de databaseboom herladen om gegevensconsistentie te behouden.</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/PeriodicCheckBase.cpp" line="65" />
         <source>The database was changed by external application or services.
 MyTetra reload the database tree to keep data consistency.</source>
-        <translation type="unfinished" />
+        <translation>De database is door een externe toepassing of diensten gewijzigd.
+MyTetra herlaadt de databaseboom om gegevensconsistentie te behouden.</translation>
     </message>
 </context>
 <context>
@@ -6568,14 +6634,14 @@ MyTetra reload the database tree to keep data consistency.</source>
     <message>
         <location filename="../../../src/libraries/PreviewFileDialog.cpp" line="16" />
         <source>Preview</source>
-        <translation type="unfinished" />
+        <translation>Voorbeeld</translation>
     </message>
 </context>
     <context>
         <name>PageThumbnailBar</name>
         <message>
             <source>Page %1</source>
-            <translation type="unfinished" />
+            <translation>Pagina %1</translation>
         </message>
     </context>
 <context>
@@ -6583,7 +6649,7 @@ MyTetra reload the database tree to keep data consistency.</source>
     <message>
         <location filename="../../../src/views/printPreview/PrintPreview.cpp" line="40" />
         <source>MyTetra - Print Preview</source>
-        <translation type="unfinished" />
+        <translation>MyTetra - Afdrukvoorbeeld</translation>
     </message>
     <message>
         <source>&amp;Print...</source>
@@ -6592,42 +6658,42 @@ MyTetra reload the database tree to keep data consistency.</source>
     <message>
         <location filename="../../../src/views/printPreview/PrintPreview.cpp" line="88" />
         <source>Print...</source>
-        <translation type="unfinished" />
+        <translation>Afdrukken...</translation>
     </message>
     <message>
         <location filename="../../../src/views/printPreview/PrintPreview.cpp" line="92" />
         <source>Page Setup...</source>
-        <translation type="unfinished" />
+        <translation>Pagina-instelling...</translation>
     </message>
     <message>
         <location filename="../../../src/views/printPreview/PrintPreview.cpp" />
         <source>Export PDF...</source>
-        <translation type="unfinished" />
+        <translation>PDF exporteren...</translation>
     </message>
     <message>
         <location filename="../../../src/views/printPreview/PrintPreview.cpp" />
         <source>Export to PDF file with current page settings</source>
-        <translation type="unfinished" />
+        <translation>Naar PDF-bestand exporteren met huidige pagina-instellingen</translation>
     </message>
     <message>
         <location filename="../../../src/views/printPreview/PrintPreview.cpp" />
         <source>Export to PDF</source>
-        <translation type="unfinished" />
+        <translation>Naar PDF exporteren</translation>
     </message>
     <message>
         <location filename="../../../src/views/printPreview/PrintPreview.cpp" />
         <source>PDF files (*.pdf)</source>
-        <translation type="unfinished" />
+        <translation>PDF-bestanden (*.pdf)</translation>
     </message>
     <message>
         <location filename="../../../src/views/printPreview/PrintPreview.cpp" line="96" />
         <source>Zoom In</source>
-        <translation type="unfinished" />
+        <translation>Inzoomen</translation>
     </message>
     <message>
         <location filename="../../../src/views/printPreview/PrintPreview.cpp" line="100" />
         <source>Zoom Out</source>
-        <translation type="unfinished" />
+        <translation>Uitzoomen</translation>
     </message>
     <message>
         <location filename="../../../src/views/printPreview/PrintPreview.cpp" line="104" />
@@ -6640,55 +6706,55 @@ MyTetra reload the database tree to keep data consistency.</source>
     </message>
     <message>
         <source>&amp;Close</source>
-        <translation type="unfinished" />
+        <translation>&amp;Sluiten</translation>
     </message>
     <message>
         <source>100%</source>
-        <translation type="unfinished" />
+        <translation>100%</translation>
     </message>
     <message>
         <source>Normal size</source>
-        <translation type="unfinished" />
+        <translation>Normale grootte</translation>
     </message>
     <message>
         <location filename="../../../src/views/printPreview/PrintPreview.cpp" />
         <source>Left</source>
-        <translation type="unfinished" />
+        <translation>Links</translation>
     </message>
     <message>
         <location filename="../../../src/views/printPreview/PrintPreview.cpp" />
         <source>Center</source>
-        <translation type="unfinished" />
+        <translation>Centreren</translation>
     </message>
     <message>
         <location filename="../../../src/views/printPreview/PrintPreview.cpp" />
         <source>Right</source>
-        <translation type="unfinished" />
+        <translation>Rechts</translation>
     </message>
     <message>
         <location filename="../../../src/views/printPreview/PrintPreview.cpp" />
         <source>Page number position</source>
-        <translation type="unfinished" />
+        <translation>Positie paginanummer</translation>
     </message>
     <message>
         <location filename="../../../src/views/printPreview/PrintPreview.cpp" />
         <source>Page numbers</source>
-        <translation type="unfinished" />
+        <translation>Paginanummers</translation>
     </message>
     <message>
         <location filename="../../../src/views/printPreview/PrintPreview.cpp" />
         <source>Show page numbers in footer, in preview and in print</source>
-        <translation type="unfinished" />
+        <translation>Paginanummers in voettekst tonen, in voorbeeld en bij afdrukken</translation>
     </message>
     <message>
         <location filename="../../../src/views/printPreview/PrintPreview.cpp" />
         <source>Fit</source>
-        <translation type="unfinished" />
+        <translation>Aanpassen</translation>
     </message>
     <message>
         <location filename="../../../src/views/printPreview/PrintPreview.cpp" />
         <source>Fit page to window size</source>
-        <translation type="unfinished" />
+        <translation>Pagina aanpassen aan venstergrootte</translation>
     </message>
 </context>
 <context>
@@ -7425,17 +7491,17 @@ Meld dit aan de ontwikkelaars.</translation>
     <name>RecordInfoFieldsEditor</name>
     <message>
         <source>Ctrl+Enter</source>
-        <translation type="unfinished" />
+        <translation>Ctrl+Enter</translation>
     </message>
     <message>
         <location filename="../../../src/views/record/RecordInfoFieldsEditor.cpp" line="99" />
         <source>Please enter the note's &lt;b&gt;title&lt;/b&gt;.</source>
-        <translation type="unfinished" />
+        <translation>Voer de &lt;b&gt;titel&lt;/b&gt; van de notitie in.</translation>
     </message>
     <message>
         <location filename="../../../src/views/record/RecordInfoFieldsEditor.cpp" line="104" />
         <source>The note's fields cannot be modified</source>
-        <translation type="unfinished" />
+        <translation>De velden van de notitie kunnen niet worden gewijzigd</translation>
     </message>
 </context>
 <context>
@@ -7443,7 +7509,7 @@ Meld dit aan de ontwikkelaars.</translation>
     <message>
         <location filename="../../../src/controllers/recordTable/RecordTableController.cpp" line="752" />
         <source>Unblock this note?</source>
-        <translation type="unfinished" />
+        <translation>Deze notitie deblokkeren?</translation>
     </message>
     <message>
         <location filename="../../../src/controllers/recordTable/RecordTableController.cpp" line="861" />
@@ -7466,25 +7532,27 @@ Meld dit aan de ontwikkelaars.</translation>
     </message>
     <message>
         <source>Change history is unavailable for encrypted notes.</source>
-        <translation type="unfinished" />
+        <translation>Wijzigingsgeschiedenis is niet beschikbaar voor versleutelde notities.</translation>
     </message>
     <message>
         <source>Cannot show history: git is not installed.
 Linux: install the git package. Windows: https://git-scm.com.</source>
-        <translation type="unfinished" />
+        <translation>Kan geschiedenis niet tonen: git is niet geïnstalleerd.
+Linux: installeer het git-pakket. Windows: https://git-scm.com.</translation>
     </message>
     <message>
         <source>Note history is disabled.
 Enable it in Settings on the History page.</source>
-        <translation type="unfinished" />
+        <translation>Notitiegeschiedenis is uitgeschakeld.
+Schakel deze in bij Instellingen op de pagina Geschiedenis.</translation>
     </message>
     <message>
         <source>Rename directory</source>
-        <translation type="unfinished" />
+        <translation>Map hernoemen</translation>
     </message>
     <message>
         <source>Note renamed, but record directory was kept: %1</source>
-        <translation type="unfinished" />
+        <translation>Notitie hernoemd, maar notitiemap is behouden: %1</translation>
     </message>
 </context>
 <context>
@@ -7506,7 +7574,7 @@ Enable it in Settings on the History page.</source>
     <message>
         <location filename="../../../src/views/recordTable/RecordTablePrint.cpp" line="52" />
         <source>Save</source>
-        <translation type="unfinished" />
+        <translation>Opslaan</translation>
     </message>
     <message>
         <location filename="../../../src/views/recordTable/RecordTablePrint.cpp" line="53" />
@@ -7516,22 +7584,22 @@ Enable it in Settings on the History page.</source>
     <message>
         <location filename="../../../src/views/recordTable/RecordTablePrint.cpp" line="74" />
         <source>Print notes table</source>
-        <translation type="unfinished" />
+        <translation>Notitietabel afdrukken</translation>
     </message>
     <message>
         <location filename="../../../src/views/recordTable/RecordTablePrint.cpp" line="173" />
         <source>Save File</source>
-        <translation type="unfinished" />
+        <translation>Bestand opslaan</translation>
     </message>
     <message>
         <location filename="../../../src/views/recordTable/RecordTablePrint.cpp" line="173" />
         <source>HTML Files (*.html)</source>
-        <translation type="unfinished" />
+        <translation>HTML-bestanden (*.html)</translation>
     </message>
     <message>
         <location filename="../../../src/views/recordTable/RecordTablePrint.cpp" line="179" />
         <source>The file has been write only.</source>
-        <translation type="unfinished" />
+        <translation>Het bestand is alleen geschreven.</translation>
     </message>
 </context>
 <context>
@@ -7841,42 +7909,42 @@ Enable it in Settings on the History page.</source>
     <message>
         <location filename="../../../src/views/recordTable/RecordTableView.cpp" line="348" />
         <source>Unblock note</source>
-        <translation type="unfinished" />
+        <translation>Notitie deblokkeren</translation>
     </message>
     <message>
         <location filename="../../../src/views/recordTable/RecordTableView.cpp" line="352" />
         <source>Block note</source>
-        <translation type="unfinished" />
+        <translation>Notitie blokkeren</translation>
     </message>
     <message>
         <location filename="../../../src/views/recordTable/RecordTableView.cpp" line="373" />
         <source>Set multiple selection</source>
-        <translation type="unfinished" />
+        <translation>Meervoudige selectie instellen</translation>
     </message>
     <message>
         <location filename="../../../src/views/recordTable/RecordTableView.cpp" line="377" />
         <source>Set single selection</source>
-        <translation type="unfinished" />
+        <translation>Enkelvoudige selectie instellen</translation>
     </message>
     <message>
         <location filename="../../../src/views/recordTable/RecordTableView.cpp" line="383" />
         <source>Enable sorting</source>
-        <translation type="unfinished" />
+        <translation>Sorteren inschakelen</translation>
     </message>
     <message>
         <location filename="../../../src/views/recordTable/RecordTableView.cpp" line="387" />
         <source>Disable sorting</source>
-        <translation type="unfinished" />
+        <translation>Sorteren uitschakelen</translation>
     </message>
     <message>
         <location filename="../../../src/views/recordTable/RecordTableView.cpp" line="363" />
         <source>Remove from favorites</source>
-        <translation type="unfinished" />
+        <translation>Uit favorieten verwijderen</translation>
     </message>
     <message>
         <location filename="../../../src/views/recordTable/RecordTableView.cpp" line="365" />
         <source>Add to favorites</source>
-        <translation type="unfinished" />
+        <translation>Aan favorieten toevoegen</translation>
     </message>
 </context>
 <context>
@@ -7885,137 +7953,139 @@ Enable it in Settings on the History page.</source>
         <location filename="../../../src/libraries/wyedit/formatters/ReferenceFormatter.cpp" line="53" />
         <location filename="../../../src/libraries/wyedit/formatters/ReferenceFormatter.cpp" line="59" />
         <source>Reference or URL</source>
-        <translation type="unfinished" />
+        <translation>Verwijzing of URL</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/formatters/ReferenceFormatter.cpp" line="60" />
         <source>Link text</source>
-        <translation type="unfinished" />
+        <translation>Linktekst</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/formatters/ReferenceFormatter.cpp" line="66" />
         <source>Browse...</source>
-        <translation type="unfinished" />
+        <translation>Bladeren...</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/formatters/ReferenceFormatter.cpp" line="117" />
         <source>Reference or URL (record not found)</source>
-        <translation type="unfinished" />
+        <translation>Verwijzing of URL (notitie niet gevonden)</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/formatters/ReferenceFormatter.cpp" line="136" />
         <source>Self reference</source>
-        <translation type="unfinished" />
+        <translation>Zelfverwijzing</translation>
     </message>
     <message>
         <source>A link to the note itself makes no sense.</source>
-        <translation type="unfinished" />
+        <translation>Een link naar de notitie zelf heeft geen zin.</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/formatters/ReferenceFormatter.cpp" line="137" />
         <source>A link to the note itself makes no sense.</source>
-        <translation type="unfinished" />
+        <translation>Een link naar de notitie zelf heeft geen zin.</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/formatters/ReferenceFormatter.cpp" line="140" />
         <source>Insert anyway</source>
-        <translation type="unfinished" />
+        <translation>Toch invoegen</translation>
     </message>
     <message>
         <source>Empty attach badge</source>
-        <translation type="unfinished" />
+        <translation>Lege bijlagebadge</translation>
     </message>
     <message>
         <source>Target note text file unknown</source>
-        <translation type="unfinished" />
+        <translation>Tekstbestand van doelnotitie onbekend</translation>
     </message>
     <message>
         <source>Can not write target note: %1</source>
-        <translation type="unfinished" />
+        <translation>Kan doelnotitie niet schrijven: %1</translation>
     </message>
     <message>
         <source>Can not read target note: %1</source>
-        <translation type="unfinished" />
+        <translation>Kan doelnotitie niet lezen: %1</translation>
     </message>
     <message>
         <source>Move attachment</source>
-        <translation type="unfinished" />
+        <translation>Bijlage verplaatsen</translation>
     </message>
     <message>
         <source>Attachments are unavailable</source>
-        <translation type="unfinished" />
+        <translation>Bijlagen zijn niet beschikbaar</translation>
     </message>
     <message>
         <source>Attachment not found</source>
-        <translation type="unfinished" />
+        <translation>Bijlage niet gevonden</translation>
     </message>
     <message>
         <source>Attachment file not found</source>
-        <translation type="unfinished" />
+        <translation>Bijlagebestand niet gevonden</translation>
     </message>
     <message>
         <source>Notes tree unavailable</source>
-        <translation type="unfinished" />
+        <translation>Notitieboom niet beschikbaar</translation>
     </message>
     <message>
         <source>Target note not found</source>
-        <translation type="unfinished" />
+        <translation>Doelnotitie niet gevonden</translation>
     </message>
     <message>
         <source>Can not move into encrypted note</source>
-        <translation type="unfinished" />
+        <translation>Kan niet naar versleutelde notitie verplaatsen</translation>
     </message>
     <message>
         <source>Unlock the database first</source>
-        <translation type="unfinished" />
+        <translation>Ontgrendel eerst de database</translation>
     </message>
     <message>
         <source>Move attachment %1 to note "%2"? Badge will be removed from current note.</source>
-        <translation type="unfinished" />
+        <translation>Bijlage %1 naar notitie "%2" verplaatsen? Badge wordt uit huidige notitie verwijderd.</translation>
     </message>
     <message>
         <source>Can not decrypt attachment file</source>
-        <translation type="unfinished" />
+        <translation>Kan bijlagebestand niet ontsleutelen</translation>
     </message>
     <message>
         <source>Moved to "%1"</source>
-        <translation type="unfinished" />
+        <translation>Verplaatst naar "%1"</translation>
     </message>
     <message>
         <source>Unable to preview the encrypted attached file.
 Please, use «Save As...» button, or
 enable «Decrypt to a temporary file» option in Settings.</source>
-        <translation type="unfinished" />
+        <translation>Kan het versleutelde bijgevoegde bestand niet vooraf bekijken.
+Gebruik de knop «Opslaan als...» of
+schakel «Naar tijdelijk bestand ontsleutelen» in bij Instellingen.</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/formatters/ReferenceFormatter.cpp" />
         <source>Open folder link</source>
-        <translation type="unfinished" />
+        <translation>Maplink openen</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/formatters/ReferenceFormatter.cpp" />
         <source>Folder not found: %1</source>
-        <translation type="unfinished" />
+        <translation>Map niet gevonden: %1</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/formatters/ReferenceFormatter.cpp" />
         <source>Remove folder link</source>
-        <translation type="unfinished" />
+        <translation>Maplink verwijderen</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/formatters/ReferenceFormatter.cpp" />
         <source>Remove the link "%1" from note text?</source>
-        <translation type="unfinished" />
+        <translation>De link "%1" uit de notitietekst verwijderen?</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/formatters/ReferenceFormatter.cpp" />
         <source>Delete completely</source>
-        <translation type="unfinished" />
+        <translation>Volledig verwijderen</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/formatters/ReferenceFormatter.cpp" />
         <source>Keep in attachments</source>
-        <translation type="unfinished" />
+        <translation>In bijlagen behouden</translation>
     </message>
 </context>
 <context>
@@ -8023,38 +8093,38 @@ enable «Decrypt to a temporary file» option in Settings.</source>
     <message>
         <location filename="../../../src/libraries/wyedit/formatters/SecretFormatter.cpp" line="62" />
         <source>Select text to hide as secret</source>
-        <translation type="unfinished" />
+        <translation>Kies tekst om als geheim te verbergen</translation>
     </message>
     <message>
         <source>Secret revealed</source>
-        <translation type="unfinished" />
+        <translation>Geheim onthuld</translation>
     </message>
 </context>
 <context>
     <name>SettingsTransfer</name>
     <message>
         <source>Can not create backup copy of %1</source>
-        <translation type="unfinished" />
+        <translation>Kan geen reservekopie van %1 aanmaken</translation>
     </message>
     <message>
         <source>Settings storage is unavailable</source>
-        <translation type="unfinished" />
+        <translation>Instellingenopslag is niet beschikbaar</translation>
     </message>
     <message>
         <source>Can not write file %1</source>
-        <translation type="unfinished" />
+        <translation>Kan bestand %1 niet schrijven</translation>
     </message>
     <message>
         <source>File not found: %1</source>
-        <translation type="unfinished" />
+        <translation>Bestand niet gevonden: %1</translation>
     </message>
     <message>
         <source>Unsupported settings file format</source>
-        <translation type="unfinished" />
+        <translation>Niet-ondersteund instellingenbestandsformaat</translation>
     </message>
     <message>
         <source>Can not write settings files</source>
-        <translation type="unfinished" />
+        <translation>Kan instellingenbestanden niet schrijven</translation>
     </message>
 </context>
 <context>
@@ -8066,15 +8136,15 @@ enable «Decrypt to a temporary file» option in Settings.</source>
     </message>
     <message>
         <source>Move attachment to another note</source>
-        <translation type="unfinished" />
+        <translation>Bijlage naar andere notitie verplaatsen</translation>
     </message>
     <message>
         <source>Move attach file and badge into another note</source>
-        <translation type="unfinished" />
+        <translation>Bijlagebestand en badge naar andere notitie verplaatsen</translation>
     </message>
     <message>
         <source>Odd a new note</source>
-        <translation type="unfinished" />
+        <translation>Nieuwe notitie toevoegen</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="82" />
@@ -8084,7 +8154,7 @@ enable «Decrypt to a temporary file» option in Settings.</source>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="82" />
         <source>Add a note before current selected note</source>
-        <translation type="unfinished" />
+        <translation>Notitie toevoegen vóór de huidige gekozen notitie</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="83" />
@@ -8094,7 +8164,7 @@ enable «Decrypt to a temporary file» option in Settings.</source>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="83" />
         <source>Add a note after current selected note</source>
-        <translation type="unfinished" />
+        <translation>Notitie toevoegen na de huidige gekozen notitie</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="84" />
@@ -8114,7 +8184,7 @@ enable «Decrypt to a temporary file» option in Settings.</source>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="85" />
         <source>Block or unblock current selected note</source>
-        <translation type="unfinished" />
+        <translation>Huidige gekozen notitie blokkeren of deblokkeren</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="86" />
@@ -8154,22 +8224,22 @@ enable «Decrypt to a temporary file» option in Settings.</source>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="90" />
         <source>Move up</source>
-        <translation type="unfinished" />
+        <translation>Omhoog verplaatsen</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="90" />
         <source>Move up current note</source>
-        <translation type="unfinished" />
+        <translation>Huidige notitie omhoog verplaatsen</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="91" />
         <source>Move down</source>
-        <translation type="unfinished" />
+        <translation>Omlaag verplaatsen</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="91" />
         <source>Move down current note</source>
-        <translation type="unfinished" />
+        <translation>Huidige notitie omlaag verplaatsen</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="92" />
@@ -8324,7 +8394,7 @@ enable «Decrypt to a temporary file» option in Settings.</source>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="111" />
         <source>Select all</source>
-        <translation type="unfinished" />
+        <translation>Alles selecteren</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="112" />
@@ -8359,147 +8429,147 @@ enable «Decrypt to a temporary file» option in Settings.</source>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="119" />
         <source>Bold</source>
-        <translation type="unfinished" />
+        <translation>Vet</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="120" />
         <source>Italic</source>
-        <translation type="unfinished" />
+        <translation>Cursief</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="121" />
         <source>Underline</source>
-        <translation type="unfinished" />
+        <translation>Onderstrepen</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="122" />
         <source>Strike out</source>
-        <translation type="unfinished" />
+        <translation>Doorhalen</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="123" />
         <source>Superscript</source>
-        <translation type="unfinished" />
+        <translation>Superscript</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="124" />
         <source>Subscript</source>
-        <translation type="unfinished" />
+        <translation>Subscript</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="125" />
         <source>Monospace</source>
-        <translation type="unfinished" />
+        <translation>Monospace</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="126" />
         <source>Code</source>
-        <translation type="unfinished" />
+        <translation>Code</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="126" />
         <source>Format text as code with a choice of highlighting language</source>
-        <translation type="unfinished" />
+        <translation>Tekst als code opmaken met keuze van markeertaal</translation>
     </message>
     <message>
         <source>Heading 1</source>
-        <translation type="unfinished" />
+        <translation>Kop 1</translation>
     </message>
     <message>
         <source>Format paragraphs as first-level heading</source>
-        <translation type="unfinished" />
+        <translation>Alinea's opmaken als kop van eerste niveau</translation>
     </message>
     <message>
         <source>Heading 2</source>
-        <translation type="unfinished" />
+        <translation>Kop 2</translation>
     </message>
     <message>
         <source>Format paragraphs as second-level heading</source>
-        <translation type="unfinished" />
+        <translation>Alinea's opmaken als kop van tweede niveau</translation>
     </message>
     <message>
         <source>Heading 3</source>
-        <translation type="unfinished" />
+        <translation>Kop 3</translation>
     </message>
     <message>
         <source>Format paragraphs as third-level heading</source>
-        <translation type="unfinished" />
+        <translation>Alinea's opmaken als kop van derde niveau</translation>
     </message>
     <message>
         <source>Heading 4</source>
-        <translation type="unfinished" />
+        <translation>Kop 4</translation>
     </message>
     <message>
         <source>Format paragraphs as fourth-level heading</source>
-        <translation type="unfinished" />
+        <translation>Alinea's opmaken als kop van vierde niveau</translation>
     </message>
     <message>
         <source>Heading 5</source>
-        <translation type="unfinished" />
+        <translation>Kop 5</translation>
     </message>
     <message>
         <source>Format paragraphs as fifth-level heading</source>
-        <translation type="unfinished" />
+        <translation>Alinea's opmaken als kop van vijfde niveau</translation>
     </message>
     <message>
         <source>Heading 6</source>
-        <translation type="unfinished" />
+        <translation>Kop 6</translation>
     </message>
     <message>
         <source>Format paragraphs as sixth-level heading</source>
-        <translation type="unfinished" />
-        <translation type="unfinished" />
+        <translation>Alinea's opmaken als kop van zesde niveau</translation>
+        <translation>Alinea's opmaken als kop van zesde niveau</translation>
     </message>
     <message>
         <source>Show/hide document structure</source>
-        <translation type="unfinished" />
+        <translation>Documentstructuur tonen/verbergen</translation>
     </message>
     <message>
         <source>Show headings outline with jump to section</source>
-        <translation type="unfinished" />
+        <translation>Koppenoverzicht tonen met sprong naar sectie</translation>
     </message>
     <message>
         <source>Insert table of contents</source>
-        <translation type="unfinished" />
+        <translation>Inhoudsopgave invoegen</translation>
     </message>
     <message>
         <source>Insert or refresh the table of contents snapshot</source>
-        <translation type="unfinished" />
+        <translation>Momentopname van inhoudsopgave invoegen of vernieuwen</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="127" />
         <source>Lowercase</source>
-        <translation type="unfinished" />
+        <translation>Kleine letters</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="128" />
         <source>Uppercase</source>
-        <translation type="unfinished" />
+        <translation>Hoofdletters</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="129" />
         <source>Clear format</source>
-        <translation type="unfinished" />
+        <translation>Opmaak wissen</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="129" />
         <source>When selected whole paragraph both text and paragraph format is reset to default or just text format in other case</source>
-        <translation type="unfinished" />
+        <translation>Bij een gekozen hele alinea worden tekst- en alineaopmaak naar standaard gereset, anders alleen de tekstopmaak</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="130" />
         <source>Text only</source>
-        <translation type="unfinished" />
+        <translation>Alleen tekst</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="131" />
         <source>Return type replace</source>
-        <translation type="unfinished" />
+        <translation>Regeleindetype vervangen</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="131" />
         <source>Replace soft carriage return to standard carriage return</source>
-        <translation type="unfinished" />
+        <translation>Zachte regeleinden naar standaard regeleinden vervangen</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="132" />
@@ -8524,22 +8594,22 @@ enable «Decrypt to a temporary file» option in Settings.</source>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="136" />
         <source>Align left</source>
-        <translation type="unfinished" />
+        <translation>Links uitlijnen</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="137" />
         <source>Align center</source>
-        <translation type="unfinished" />
+        <translation>Centreren</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="138" />
         <source>Align right</source>
-        <translation type="unfinished" />
+        <translation>Rechts uitlijnen</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="139" />
         <source>Align width</source>
-        <translation type="unfinished" />
+        <translation>Uitvullen</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="140" />
@@ -8549,79 +8619,79 @@ enable «Decrypt to a temporary file» option in Settings.</source>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="141" />
         <source>Background color</source>
-        <translation type="unfinished" />
+        <translation>Achtergrondkleur</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="142" />
         <source>Select font</source>
-        <translation type="unfinished" />
+        <translation>Lettertype kiezen</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="143" />
         <source>Select font size</source>
-        <translation type="unfinished" />
+        <translation>Lettergrootte kiezen</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="144" />
         <source>Find text</source>
-        <translation type="unfinished" />
+        <translation>Tekst zoeken</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="144" />
         <source>Find text in current note</source>
-        <translation type="unfinished" />
+        <translation>Tekst zoeken in huidige notitie</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="145" />
         <source>Find next</source>
-        <translation type="unfinished" />
+        <translation>Volgende zoeken</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="145" />
         <source>Go to next match in current note</source>
-        <translation type="unfinished" />
+        <translation>Naar volgende overeenkomst in huidige notitie gaan</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="146" />
         <source>Find previous</source>
-        <translation type="unfinished" />
+        <translation>Vorige zoeken</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="146" />
         <source>Go to previous match in current note</source>
-        <translation type="unfinished" />
+        <translation>Naar vorige overeenkomst in huidige notitie gaan</translation>
     </message>
     <message>
         <source>Scroll up</source>
-        <translation type="unfinished" />
+        <translation>Omhoog scrollen</translation>
     </message>
     <message>
         <source>Scroll text up without moving cursor</source>
-        <translation type="unfinished" />
+        <translation>Tekst omhoog scrollen zonder cursor te verplaatsen</translation>
     </message>
     <message>
         <source>Scroll down</source>
-        <translation type="unfinished" />
+        <translation>Omlaag scrollen</translation>
     </message>
     <message>
         <source>Scroll text down without moving cursor</source>
-        <translation type="unfinished" />
+        <translation>Tekst omlaag scrollen zonder cursor te verplaatsen</translation>
     </message>
     <message>
         <source>Toggle tools</source>
-        <translation type="unfinished" />
+        <translation>Tools wisselen</translation>
     </message>
     <message>
         <source>Show or hide the editor toolbar</source>
-        <translation type="unfinished" />
+        <translation>Editorwerkbalk tonen of verbergen</translation>
     </message>
     <message>
         <source>Replace tab characters with spaces</source>
-        <translation type="unfinished" />
+        <translation>Tabtekens door spaties vervangen</translation>
     </message>
     <message>
         <source>Replace tab characters with spaces in selection or whole note</source>
-        <translation type="unfinished" />
+        <translation>Tabtekens door spaties vervangen in selectie of hele notitie</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="145" />
@@ -8631,7 +8701,7 @@ enable «Decrypt to a temporary file» option in Settings.</source>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="146" />
         <source>Edit reference URL</source>
-        <translation type="unfinished" />
+        <translation>Verwijzings-URL bewerken</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="148" />
@@ -8646,87 +8716,87 @@ enable «Decrypt to a temporary file» option in Settings.</source>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="150" />
         <source>Create a new table</source>
-        <translation type="unfinished" />
+        <translation>Nieuwe tabel aanmaken</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="151" />
         <source>Remove row(s)</source>
-        <translation type="unfinished" />
+        <translation>Rij(en) verwijderen</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="152" />
         <source>Remove column(s)</source>
-        <translation type="unfinished" />
+        <translation>Kolom(men) verwijderen</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="153" />
         <source>Add row(s)</source>
-        <translation type="unfinished" />
+        <translation>Rij(en) toevoegen</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="154" />
         <source>Add column(s)</source>
-        <translation type="unfinished" />
+        <translation>Kolom(men) toevoegen</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="155" />
         <source>Merge cells</source>
-        <translation type="unfinished" />
+        <translation>Cellen samenvoegen</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="156" />
         <source>Split cell</source>
-        <translation type="unfinished" />
+        <translation>Cel splitsen</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="157" />
         <source>Table properties</source>
-        <translation type="unfinished" />
+        <translation>Tabeleigenschappen</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="158" />
         <source>Insert/edit image</source>
-        <translation type="unfinished" />
+        <translation>Afbeelding invoegen/bewerken</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="158" />
         <source>Insert image from file or edit selected image properties</source>
-        <translation type="unfinished" />
+        <translation>Afbeelding uit bestand invoegen of eigenschappen van gekozen afbeelding bewerken</translation>
     </message>
     <message>
         <source>Insert image from file or edit image properties of selected image</source>
-        <translation type="unfinished" />
+        <translation>Afbeelding uit bestand invoegen of eigenschappen van gekozen afbeelding bewerken</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="160" />
         <source>Insert horizontal line</source>
-        <translation type="unfinished" />
+        <translation>Horizontale lijn invoegen</translation>
     </message>
     <message>
         <source>Insert page break</source>
-        <translation type="unfinished" />
+        <translation>Pagina-einde invoegen</translation>
     </message>
     <message>
         <source>Insert a page break marker into the empty paragraph from cursor</source>
-        <translation type="unfinished" />
+        <translation>Pagina-eindemarkering invoegen in de lege alinea vanaf de cursor</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="160" />
         <source>Insert special character</source>
-        <translation type="unfinished" />
+        <translation>Speciaal teken invoegen</translation>
     </message>
     <message>
         <source>Insert a special character from the symbol table</source>
-        <translation type="unfinished" />
+        <translation>Speciaal teken uit de symbolentabel invoegen</translation>
     </message>
     <message>
         <source>Insert a horizontal line into the empty paragraph from cursor</source>
-        <translation type="unfinished" />
+        <translation>Horizontale lijn invoegen in de lege alinea vanaf de cursor</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="161" />
         <source>Insert/edit math expression</source>
-        <translation type="unfinished" />
+        <translation>Wiskundige uitdrukking invoegen/bewerken</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="162" />
@@ -8741,12 +8811,12 @@ enable «Decrypt to a temporary file» option in Settings.</source>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="164" />
         <source>Forse save note</source>
-        <translation type="unfinished" />
+        <translation>Notitie geforceerd opslaan</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="165" />
         <source>Show detached window</source>
-        <translation type="unfinished" />
+        <translation>Losgekoppeld venster tonen</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="166" />
@@ -8816,17 +8886,17 @@ enable «Decrypt to a temporary file» option in Settings.</source>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="184" />
         <source>Set focus to items tree</source>
-        <translation type="unfinished" />
+        <translation>Focus op takkenboom zetten</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="185" />
         <source>Set focus to notes table</source>
-        <translation type="unfinished" />
+        <translation>Focus op notitietabel zetten</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="186" />
         <source>Set focus to editor</source>
-        <translation type="unfinished" />
+        <translation>Focus op editor zetten</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="187" />
@@ -8836,7 +8906,7 @@ enable «Decrypt to a temporary file» option in Settings.</source>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="191" />
         <source>History panel</source>
-        <translation type="unfinished" />
+        <translation>Geschiedenispaneel</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="196" />
@@ -8861,17 +8931,17 @@ enable «Decrypt to a temporary file» option in Settings.</source>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="205" />
         <source>Direct print</source>
-        <translation type="unfinished" />
+        <translation>Direct afdrukken</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="199" />
         <source>Export PDF</source>
-        <translation type="unfinished" />
+        <translation>PDF exporteren</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="200" />
         <source>Quit</source>
-        <translation type="unfinished" />
+        <translation>Afsluiten</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="190" />
@@ -8881,57 +8951,57 @@ enable «Decrypt to a temporary file» option in Settings.</source>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="195" />
         <source>Images gallery</source>
-        <translation type="unfinished" />
+        <translation>Afbeeldingengalerij</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="192" />
         <source>Direct and backlinks panel</source>
-        <translation type="unfinished" />
+        <translation>Paneel directe en backlinks</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="147" />
         <source>Reveal/hide as secret</source>
-        <translation type="unfinished" />
+        <translation>Als geheim onthullen/verbergen</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="147" />
         <source>Paint selected text as secret, click on a secret reveals it</source>
-        <translation type="unfinished" />
+        <translation>Gekozen tekst als geheim schilderen, klikken op een geheim onthult het</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="194" />
         <source>Clip from clipboard</source>
-        <translation type="unfinished" />
+        <translation>Clippen uit klembord</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="194" />
         <source>Create note in unsorted_notes branch from clipboard content</source>
-        <translation type="unfinished" />
+        <translation>Notitie in tak unsorted_notes aanmaken uit klembordinhoud</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="193" />
         <source>Read-only mode</source>
-        <translation type="unfinished" />
+        <translation>Alleen-lezen modus</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="193" />
         <source>Forbid any changes to the base</source>
-        <translation type="unfinished" />
+        <translation>Alle wijzigingen in de basis verbieden</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="168" />
         <source>Edit reference...</source>
-        <translation type="unfinished" />
+        <translation>Verwijzing bewerken...</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="169" />
         <source>Paste note reference from clipboard</source>
-        <translation type="unfinished" />
+        <translation>Notitieverwijzing uit klembord plakken</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="170" />
         <source>Insert note reference using search...</source>
-        <translation type="unfinished" />
+        <translation>Notitieverwijzing invoegen via zoeken...</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="159" />
@@ -8941,55 +9011,55 @@ enable «Decrypt to a temporary file» option in Settings.</source>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="159" />
         <source>Open selected image in external viewer</source>
-        <translation type="unfinished" />
+        <translation>Gekozen afbeelding in externe viewer openen</translation>
     </message>
     <message>
         <source>Record voice note</source>
-        <translation type="unfinished" />
+        <translation>Spraaknotitie opnemen</translation>
     </message>
     <message>
         <source>Record voice note from microphone</source>
-        <translation type="unfinished" />
+        <translation>Spraaknotitie opnemen via microfoon</translation>
     </message>
     <message>
         <source>Play voice note</source>
-        <translation type="unfinished" />
+        <translation>Spraaknotitie afspelen</translation>
     </message>
     <message>
         <source>Play voice note under cursor</source>
-        <translation type="unfinished" />
+        <translation>Spraaknotitie onder cursor afspelen</translation>
     </message>
     <message>
         <source>Show note in folder</source>
-        <translation type="unfinished" />
+        <translation>Notitie in map tonen</translation>
     </message>
     <message>
         <source>Open record directory in file manager</source>
-        <translation type="unfinished" />
+        <translation>Notitiemap in bestandsbeheer openen</translation>
     </message>
     <message>
         <source>Delete voice note</source>
-        <translation type="unfinished" />
+        <translation>Spraaknotitie verwijderen</translation>
     </message>
     <message>
         <source>Remove voice link and move file to trash</source>
-        <translation type="unfinished" />
+        <translation>Spraaklink verwijderen en bestand naar prullenbak verplaatsen</translation>
     </message>
     <message>
         <source>Rename voice note</source>
-        <translation type="unfinished" />
+        <translation>Spraaknotitie hernoemen</translation>
     </message>
     <message>
         <source>Rename voice file under cursor</source>
-        <translation type="unfinished" />
+        <translation>Spraakbestand onder cursor hernoemen</translation>
     </message>
     <message>
         <source>Move voice note to another note</source>
-        <translation type="unfinished" />
+        <translation>Spraaknotitie naar andere notitie verplaatsen</translation>
     </message>
     <message>
         <source>Move voice file and link into another note</source>
-        <translation type="unfinished" />
+        <translation>Spraakbestand en link naar andere notitie verplaatsen</translation>
     </message>
 </context>
 <context>
@@ -8997,27 +9067,27 @@ enable «Decrypt to a temporary file» option in Settings.</source>
     <message>
         <location filename="../../../src/models/shortcutSettings/ShortcutSettingsModel.cpp" line="184" />
         <source>Found duplicate key sequense &lt;b&gt;%3&lt;/b&gt; for action &lt;b&gt;%1&lt;/b&gt; and &lt;b&gt;%2&lt;/b&gt;</source>
-        <translation type="unfinished" />
+        <translation>Dubbele toetscombinatie &lt;b&gt;%3&lt;/b&gt; gevonden voor actie &lt;b&gt;%1&lt;/b&gt; en &lt;b&gt;%2&lt;/b&gt;</translation>
     </message>
     <message>
         <location filename="../../../src/models/shortcutSettings/ShortcutSettingsModel.cpp" line="212" />
         <source>Command</source>
-        <translation type="unfinished" />
+        <translation>Opdracht</translation>
     </message>
     <message>
         <location filename="../../../src/models/shortcutSettings/ShortcutSettingsModel.cpp" line="216" />
         <source>Name</source>
-        <translation type="unfinished" />
+        <translation>Naam</translation>
     </message>
     <message>
         <location filename="../../../src/models/shortcutSettings/ShortcutSettingsModel.cpp" line="220" />
         <source>Shortcut</source>
-        <translation type="unfinished" />
+        <translation>Sneltoets</translation>
     </message>
     <message>
         <location filename="../../../src/models/shortcutSettings/ShortcutSettingsModel.cpp" line="224" />
         <source>Default Shortcut</source>
-        <translation type="unfinished" />
+        <translation>Standaardsneltoets</translation>
     </message>
 </context>
 <context>
@@ -9025,72 +9095,72 @@ enable «Decrypt to a temporary file» option in Settings.</source>
     <message>
         <location filename="../../../src/views/shortcutSettings/ShortcutSettingsScreen.cpp" line="41" />
         <source>Grab shortcut</source>
-        <translation type="unfinished" />
+        <translation>Sneltoets vastleggen</translation>
     </message>
     <message>
         <location filename="../../../src/views/shortcutSettings/ShortcutSettingsScreen.cpp" line="64" />
         <source>Search command</source>
-        <translation type="unfinished" />
+        <translation>Opdracht zoeken</translation>
     </message>
     <message>
         <location filename="../../../src/views/shortcutSettings/ShortcutSettingsScreen.cpp" line="42" />
         <source>Reset shortcut to default</source>
-        <translation type="unfinished" />
+        <translation>Sneltoets naar standaard resetten</translation>
     </message>
     <message>
         <location filename="../../../src/views/shortcutSettings/ShortcutSettingsScreen.cpp" line="44" />
         <source>Reset all shortcuts to default</source>
-        <translation type="unfinished" />
+        <translation>Alle sneltoetsen naar standaard resetten</translation>
     </message>
     <message>
         <location filename="../../../src/views/shortcutSettings/ShortcutSettingsScreen.cpp" line="48" />
         <source>Shortcut settings</source>
-        <translation type="unfinished" />
+        <translation>Sneltoetsinstellingen</translation>
     </message>
     <message>
         <location filename="../../../src/views/shortcutSettings/ShortcutSettingsScreen.cpp" line="50" />
         <source>Command:</source>
-        <translation type="unfinished" />
+        <translation>Opdracht:</translation>
     </message>
     <message>
         <location filename="../../../src/views/shortcutSettings/ShortcutSettingsScreen.cpp" line="53" />
         <source>Description:</source>
-        <translation type="unfinished" />
+        <translation>Beschrijving:</translation>
     </message>
     <message>
         <location filename="../../../src/views/shortcutSettings/ShortcutSettingsScreen.cpp" line="56" />
         <source>Hot keys:</source>
-        <translation type="unfinished" />
+        <translation>Sneltoetsen:</translation>
     </message>
     <message>
         <location filename="../../../src/views/shortcutSettings/ShortcutSettingsScreen.cpp" line="195" />
         <source>Are you sure to reset all keys shortcuts to default?</source>
-        <translation type="unfinished" />
+        <translation>Weet u zeker dat u alle sneltoetsen naar standaard wilt resetten?</translation>
     </message>
     <message>
         <location filename="../../../src/views/shortcutSettings/ShortcutSettingsScreen.cpp" line="215" />
         <source>In some WM and DE shortcut grabbing works incorrectly. </source>
-        <translation type="unfinished" />
+        <translation>In sommige WM en DE werkt het vastleggen van sneltoetsen niet correct. </translation>
     </message>
     <message>
         <location filename="../../../src/views/shortcutSettings/ShortcutSettingsScreen.cpp" line="216" />
         <source>In this case, manually write the keyboard shortcut in hot keys field.&lt;br/&gt;</source>
-        <translation type="unfinished" />
+        <translation>Schrijf in dat geval de sneltoets handmatig in het sneltoetsveld.&lt;br/&gt;</translation>
     </message>
     <message>
         <location filename="../../../src/views/shortcutSettings/ShortcutSettingsScreen.cpp" line="218" />
         <source>For example:&lt;br/&gt;</source>
-        <translation type="unfinished" />
+        <translation>Bijvoorbeeld:&lt;br/&gt;</translation>
     </message>
     <message>
         <location filename="../../../src/views/shortcutSettings/ShortcutSettingsScreen.cpp" line="226" />
         <source>&lt;b&gt;Warning:&lt;/b&gt; Some keys sequences are bindings as global hot keys in your OS. </source>
-        <translation type="unfinished" />
+        <translation>&lt;b&gt;Waarschuwing:&lt;/b&gt; Sommige toetscombinaties zijn als globale sneltoetsen in uw OS gebonden. </translation>
     </message>
     <message>
         <location filename="../../../src/views/shortcutSettings/ShortcutSettingsScreen.cpp" line="227" />
         <source>Do not use these shortcuts in MyTetra.</source>
-        <translation type="unfinished" />
+        <translation>Gebruik deze sneltoetsen niet in MyTetra.</translation>
     </message>
 </context>
 <context>
@@ -9098,37 +9168,37 @@ enable «Decrypt to a temporary file» option in Settings.</source>
     <message>
         <location filename="../../../src/libraries/wyedit/formatters/TableFormatter.cpp" line="100" />
         <source>Append rows to table</source>
-        <translation type="unfinished" />
+        <translation>Rijen aan tabel toevoegen</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/formatters/TableFormatter.cpp" line="100" />
         <source>Append rows:</source>
-        <translation type="unfinished" />
+        <translation>Rijen toevoegen:</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/formatters/TableFormatter.cpp" line="119" />
         <source>Append columns to table</source>
-        <translation type="unfinished" />
+        <translation>Kolommen aan tabel toevoegen</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/formatters/TableFormatter.cpp" line="119" />
         <source>Append columns:</source>
-        <translation type="unfinished" />
+        <translation>Kolommen toevoegen:</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/formatters/TableFormatter.cpp" line="157" />
         <source>Split cell</source>
-        <translation type="unfinished" />
+        <translation>Cel splitsen</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/formatters/TableFormatter.cpp" line="158" />
         <source>Select a single cell.</source>
-        <translation type="unfinished" />
+        <translation>Kies één cel.</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/formatters/TableFormatter.cpp" line="255" />
         <source>Can't modify table properties. Please set cursor into table.</source>
-        <translation type="unfinished" />
+        <translation>Kan tabeleigenschappen niet wijzigen. Zet de cursor in de tabel.</translation>
     </message>
 </context>
 <context>
@@ -9137,24 +9207,24 @@ enable «Decrypt to a temporary file» option in Settings.</source>
         <location filename="../../../src/views/tagsPanel/TagsPanel.cpp" line="95" />
         <location filename="../../../src/views/tagsPanel/TagsPanel.cpp" line="382" />
         <source>Filter tags</source>
-        <translation type="unfinished" />
+        <translation>Tags filteren</translation>
     </message>
     <message>
         <location filename="../../../src/views/tagsPanel/TagsPanel.cpp" line="112" />
         <location filename="../../../src/views/tagsPanel/TagsPanel.cpp" line="383" />
         <source>Tag</source>
-        <translation type="unfinished" />
+        <translation>Tag</translation>
     </message>
     <message>
         <location filename="../../../src/views/tagsPanel/TagsPanel.cpp" line="112" />
         <location filename="../../../src/views/tagsPanel/TagsPanel.cpp" line="383" />
         <source>Count</source>
-        <translation type="unfinished" />
+        <translation>Aantal</translation>
     </message>
     <message>
         <location filename="../../../src/views/tagsPanel/TagsPanel.cpp" line="226" />
         <source>Tags [%1]</source>
-        <translation type="unfinished" />
+        <translation>Tags [%1]</translation>
     </message>
     <message>
         <location filename="../../../src/views/tagsPanel/TagsPanel.cpp" line="227" />
@@ -9164,12 +9234,12 @@ enable «Decrypt to a temporary file» option in Settings.</source>
     <message>
         <location filename="../../../src/views/tagsPanel/TagsPanel.cpp" line="463" />
         <source>Rename tag...</source>
-        <translation type="unfinished" />
+        <translation>Tag hernoemen...</translation>
     </message>
     <message>
         <location filename="../../../src/views/tagsPanel/TagsPanel.cpp" line="464" />
         <source>Delete tag...</source>
-        <translation type="unfinished" />
+        <translation>Tag verwijderen...</translation>
     </message>
     <message>
         <location filename="../../../src/views/tagsPanel/TagsPanel.cpp" line="495" />
@@ -9178,42 +9248,42 @@ enable «Decrypt to a temporary file» option in Settings.</source>
         <location filename="../../../src/views/tagsPanel/TagsPanel.cpp" line="539" />
         <location filename="../../../src/views/tagsPanel/TagsPanel.cpp" line="545" />
         <source>Rename tag</source>
-        <translation type="unfinished" />
+        <translation>Tag hernoemen</translation>
     </message>
     <message>
         <location filename="../../../src/views/tagsPanel/TagsPanel.cpp" line="496" />
         <source>New name for tag "%1":</source>
-        <translation type="unfinished" />
+        <translation>Nieuwe naam voor tag "%1":</translation>
     </message>
     <message>
         <location filename="../../../src/views/tagsPanel/TagsPanel.cpp" line="513" />
         <source>Empty name removes nothing. Use Delete tag to remove it.</source>
-        <translation type="unfinished" />
+        <translation>Lege naam verwijdert niets. Gebruik Tag verwijderen om deze te verwijderen.</translation>
     </message>
     <message>
         <location filename="../../../src/views/tagsPanel/TagsPanel.cpp" line="521" />
         <source>Name must be a single tag without comma or semicolon.</source>
-        <translation type="unfinished" />
+        <translation>Naam moet één tag zijn zonder komma of puntkomma.</translation>
     </message>
     <message>
         <location filename="../../../src/views/tagsPanel/TagsPanel.cpp" line="540" />
         <source>Tag "%1" already exists. Merging is not implemented yet.</source>
-        <translation type="unfinished" />
+        <translation>Tag "%1" bestaat al. Samenvoegen is nog niet geïmplementeerd.</translation>
     </message>
     <message>
         <location filename="../../../src/views/tagsPanel/TagsPanel.cpp" line="546" />
         <source>Rename tag "%1" to "%2" in %3 note(s)? Undo is not available.</source>
-        <translation type="unfinished" />
+        <translation>Tag "%1" hernoemen naar "%2" in %3 notitie(s)? Ongedaan maken is niet mogelijk.</translation>
     </message>
     <message>
         <location filename="../../../src/views/tagsPanel/TagsPanel.cpp" line="597" />
         <source>Delete tag</source>
-        <translation type="unfinished" />
+        <translation>Tag verwijderen</translation>
     </message>
     <message>
         <location filename="../../../src/views/tagsPanel/TagsPanel.cpp" line="598" />
         <source>Remove tag "%1" from %2 note(s)? Undo is not available.</source>
-        <translation type="unfinished" />
+        <translation>Tag "%1" uit %2 notitie(s) verwijderen? Ongedaan maken is niet mogelijk.</translation>
     </message>
 </context>
 <context>
@@ -9565,26 +9635,26 @@ Please select single item for enabling edit operation.</source>
     <message>
         <location filename="../../../src/libraries/wyedit/formatters/TypefaceFormatter.cpp" line="754" />
         <source>Unreliable parsing of complexly formatted text. Expect formatting inconsistencies.</source>
-        <translation type="unfinished" />
+        <translation>Onbetrouwbare parsing van complex opgemaakte tekst. Verwacht opmaakinconsistenties.</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/formatters/TypefaceFormatter.cpp" line="1013" />
         <source>Code copied to clipboard</source>
-        <translation type="unfinished" />
+        <translation>Code naar klembord gekopieerd</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/formatters/TypefaceFormatter.cpp" line="1299" />
         <source>Select text color</source>
-        <translation type="unfinished" />
+        <translation>Tekstkleur kiezen</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/formatters/TypefaceFormatter.cpp" line="1852" />
         <source>Select background color</source>
-        <translation type="unfinished" />
+        <translation>Achtergrondkleur kiezen</translation>
     </message>
     <message>
         <source>Page break</source>
-        <translation type="unfinished" />
+        <translation>Pagina-einde</translation>
     </message>
 </context>
 <context>
@@ -9592,142 +9662,144 @@ Please select single item for enabling edit operation.</source>
     <message>
         <location filename="../../../src/models/tree/XmlTree.cpp" line="27" />
         <source>Error</source>
-        <translation type="unfinished" />
+        <translation>Fout</translation>
     </message>
     <message>
         <location filename="../../../src/models/tree/XmlTree.cpp" line="28" />
         <source>Cannot read file %1:
 %2.</source>
-        <translation type="unfinished" />
+        <translation>Kan bestand %1 niet lezen:
+%2.</translation>
     </message>
     <message>
         <location filename="../../../src/models/tree/XmlTree.cpp" line="40" />
         <source>Error converting to DOM</source>
-        <translation type="unfinished" />
+        <translation>Fout bij converteren naar DOM</translation>
     </message>
     <message>
         <location filename="../../../src/models/tree/XmlTree.cpp" line="41" />
         <source>Parse error at line %1, column %2:
 %3</source>
-        <translation type="unfinished" />
+        <translation>Parsefout op regel %1, kolom %2:
+%3</translation>
     </message>
 </context>
 <context>
     <name>AudioFormatter</name>
     <message>
         <source>Voice note</source>
-        <translation type="unfinished" />
+        <translation>Spraaknotitie</translation>
     </message>
     <message>
         <source>Microphone not found</source>
-        <translation type="unfinished" />
+        <translation>Microfoon niet gevonden</translation>
     </message>
     <message>
         <source>Voice file not found</source>
-        <translation type="unfinished" />
+        <translation>Spraakbestand niet gevonden</translation>
     </message>
     <message>
         <source>Save the note first</source>
-        <translation type="unfinished" />
+        <translation>Sla eerst de notitie op</translation>
     </message>
     <message>
         <source>Delete voice note</source>
-        <translation type="unfinished" />
+        <translation>Spraaknotitie verwijderen</translation>
     </message>
     <message>
         <source>Delete voice note %1? Link text will be removed, file moved to trash.</source>
-        <translation type="unfinished" />
+        <translation>Spraaknotitie %1 verwijderen? Linktekst wordt verwijderd, bestand gaat naar prullenbak.</translation>
     </message>
     <message>
         <source>Rename voice note</source>
-        <translation type="unfinished" />
+        <translation>Spraaknotitie hernoemen</translation>
     </message>
     <message>
         <source>New file name:</source>
-        <translation type="unfinished" />
+        <translation>Nieuwe bestandsnaam:</translation>
     </message>
     <message>
         <source>Not a voice link</source>
-        <translation type="unfinished" />
+        <translation>Geen spraaklink</translation>
     </message>
     <message>
         <source>Empty file name</source>
-        <translation type="unfinished" />
+        <translation>Lege bestandsnaam</translation>
     </message>
     <message>
         <source>File already exists: %1</source>
-        <translation type="unfinished" />
+        <translation>Bestand bestaat al: %1</translation>
     </message>
     <message>
         <source>Can not rename voice file: %1</source>
-        <translation type="unfinished" />
+        <translation>Kan spraakbestand niet hernoemen: %1</translation>
     </message>
     <message>
         <source>Renamed to %1</source>
-        <translation type="unfinished" />
+        <translation>Hernoemd naar %1</translation>
     </message>
     <message>
         <source>Move voice note</source>
-        <translation type="unfinished" />
+        <translation>Spraaknotitie verplaatsen</translation>
     </message>
     <message>
         <source>Move voice note %1 to note "%2"? Link will be removed from current note.</source>
-        <translation type="unfinished" />
+        <translation>Spraaknotitie %1 naar notitie "%2" verplaatsen? Link wordt uit huidige notitie verwijderd.</translation>
     </message>
     <message>
         <source>Target note directory not found</source>
-        <translation type="unfinished" />
+        <translation>Doelnotitiemap niet gevonden</translation>
     </message>
     <message>
         <source>No free file name in target note</source>
-        <translation type="unfinished" />
+        <translation>Geen vrije bestandsnaam in doelnotitie</translation>
     </message>
     <message>
         <source>Can not move voice file: %1</source>
-        <translation type="unfinished" />
+        <translation>Kan spraakbestand niet verplaatsen: %1</translation>
     </message>
     <message>
         <source>Target note text file unknown</source>
-        <translation type="unfinished" />
+        <translation>Tekstbestand van doelnotitie onbekend</translation>
     </message>
     <message>
         <source>Can not read target note: %1</source>
-        <translation type="unfinished" />
+        <translation>Kan doelnotitie niet lezen: %1</translation>
     </message>
     <message>
         <source>Can not write target note: %1</source>
-        <translation type="unfinished" />
+        <translation>Kan doelnotitie niet schrijven: %1</translation>
     </message>
     <message>
         <source>Notes tree unavailable</source>
-        <translation type="unfinished" />
+        <translation>Notitieboom niet beschikbaar</translation>
     </message>
     <message>
         <source>Target note not found</source>
-        <translation type="unfinished" />
+        <translation>Doelnotitie niet gevonden</translation>
     </message>
     <message>
         <source>Can not move into encrypted note</source>
-        <translation type="unfinished" />
+        <translation>Kan niet naar versleutelde notitie verplaatsen</translation>
     </message>
     <message>
         <source>Moved to "%1"</source>
-        <translation type="unfinished" />
+        <translation>Verplaatst naar "%1"</translation>
     </message>
 </context>
 <context>
     <name>VoicePlayerDialog</name>
     <message>
         <source>Voice note</source>
-        <translation type="unfinished" />
+        <translation>Spraaknotitie</translation>
     </message>
     <message>
         <source>Play</source>
-        <translation type="unfinished" />
+        <translation>Afspelen</translation>
     </message>
     <message>
         <source>Pause</source>
-        <translation type="unfinished" />
+        <translation>Pauzeren</translation>
     </message>
     <message>
         <source>Close</source>
@@ -9735,11 +9807,11 @@ Please select single item for enabling edit operation.</source>
     </message>
     <message>
         <source>File not found</source>
-        <translation type="unfinished" />
+        <translation>Bestand niet gevonden</translation>
     </message>
     <message>
         <source>Can not open file</source>
-        <translation type="unfinished" />
+        <translation>Kan bestand niet openen</translation>
     </message>
 </context>
 <context>
@@ -9747,40 +9819,40 @@ Please select single item for enabling edit operation.</source>
     <message>
         <location filename="../../../src/views/voiceNote/VoiceRecorderDialog.cpp" line="435" />
         <source>Opus, %1 Hz, %2 kbit/s</source>
-        <translation type="unfinished" />
+        <translation>Opus, %1 Hz, %2 kbit/s</translation>
     </message>
     <message>
         <location filename="../../../src/views/voiceNote/VoiceRecorderDialog.cpp" line="402" />
         <source>MP3, %1 Hz</source>
-        <translation type="unfinished" />
+        <translation>MP3, %1 Hz</translation>
     </message>
     <message>
         <source>Voice note</source>
-        <translation type="unfinished" />
+        <translation>Spraaknotitie</translation>
     </message>
     <message>
         <source>Ready</source>
-        <translation type="unfinished" />
+        <translation>Gereed</translation>
     </message>
     <message>
         <source>Record</source>
-        <translation type="unfinished" />
+        <translation>Opnemen</translation>
     </message>
     <message>
         <source>Re-record</source>
-        <translation type="unfinished" />
+        <translation>Opnieuw opnemen</translation>
     </message>
     <message>
         <source>Old recording will be overwritten</source>
-        <translation type="unfinished" />
+        <translation>Oude opname wordt overschreven</translation>
     </message>
     <message>
         <source>Noise suppression works in Opus format</source>
-        <translation type="unfinished" />
+        <translation>Ruisonderdrukking werkt in Opus-formaat</translation>
     </message>
     <message>
         <source>Insert</source>
-        <translation type="unfinished" />
+        <translation>Invoegen</translation>
     </message>
     <message>
         <source>Cancel</source>
@@ -9788,153 +9860,153 @@ Please select single item for enabling edit operation.</source>
     </message>
     <message>
         <source>Format:</source>
-        <translation type="unfinished" />
+        <translation>Formaat:</translation>
     </message>
     <message>
         <source>File name:</source>
-        <translation type="unfinished" />
+        <translation>Bestandsnaam:</translation>
     </message>
     <message>
         <source>Opus (.opus)</source>
-        <translation type="unfinished" />
+        <translation>Opus (.opus)</translation>
     </message>
     <message>
         <source>MP3 (.mp3)</source>
-        <translation type="unfinished" />
+        <translation>MP3 (.mp3)</translation>
     </message>
     <message>
         <source>Suppress noise</source>
-        <translation type="unfinished" />
+        <translation>Ruis onderdrukken</translation>
     </message>
     <message>
         <source>Quality:</source>
-        <translation type="unfinished" />
+        <translation>Kwaliteit:</translation>
     </message>
     <message>
         <source>Super low (12 kbit/s), 1 minute ~ 90 KB</source>
-        <translation type="unfinished" />
+        <translation>Superlaag (12 kbit/s), 1 minuut ~ 90 kB</translation>
     </message>
     <message>
         <source>Extra low (16 kbit/s), 1 minute ~ 120 KB</source>
-        <translation type="unfinished" />
+        <translation>Extralaag (16 kbit/s), 1 minuut ~ 120 kB</translation>
     </message>
     <message>
         <source>Low (24 kbit/s), 1 minute ~ 180 KB</source>
-        <translation type="unfinished" />
+        <translation>Laag (24 kbit/s), 1 minuut ~ 180 kB</translation>
     </message>
     <message>
         <source>Middle (32 kbit/s), 1 minute ~ 240 KB</source>
-        <translation type="unfinished" />
+        <translation>Middel (32 kbit/s), 1 minuut ~ 240 kB</translation>
     </message>
     <message>
         <source>High (48 kbit/s), 1 minute ~ 360 KB</source>
-        <translation type="unfinished" />
+        <translation>Hoog (48 kbit/s), 1 minuut ~ 360 kB</translation>
     </message>
     <message>
         <source>Extra high (64 kbit/s), 1 minute ~ 480 KB</source>
-        <translation type="unfinished" />
+        <translation>Extrahoog (64 kbit/s), 1 minuut ~ 480 kB</translation>
     </message>
     <message>
         <source>Quality applies to Opus format</source>
-        <translation type="unfinished" />
+        <translation>Kwaliteit geldt voor Opus-formaat</translation>
     </message>
     <message>
         <source>Stop recording to change quality</source>
-        <translation type="unfinished" />
+        <translation>Stop opname om kwaliteit te wijzigen</translation>
     </message>
     <message>
         <source>Microphone:</source>
-        <translation type="unfinished" />
+        <translation>Microfoon:</translation>
     </message>
     <message>
         <source>Microphone not found</source>
-        <translation type="unfinished" />
+        <translation>Microfoon niet gevonden</translation>
     </message>
     <message>
         <source>Audio backend unavailable</source>
-        <translation type="unfinished" />
+        <translation>Audiobackend niet beschikbaar</translation>
     </message>
     <message>
         <source>No supported audio format</source>
-        <translation type="unfinished" />
+        <translation>Geen ondersteund audioformaat</translation>
     </message>
     <message>
         <source>Stop</source>
-        <translation type="unfinished" />
+        <translation>Stoppen</translation>
     </message>
     <message>
         <source>Recording...</source>
-        <translation type="unfinished" />
+        <translation>Opnemen...</translation>
     </message>
     <message>
         <source>Done</source>
-        <translation type="unfinished" />
+        <translation>Klaar</translation>
     </message>
     <message>
         <source>File is too small, backend wrote no audio</source>
-        <translation type="unfinished" />
+        <translation>Bestand is te klein, backend schreef geen audio</translation>
     </message>
     <message>
         <source>Nothing recorded</source>
-        <translation type="unfinished" />
+        <translation>Niets opgenomen</translation>
     </message>
     <message>
         <source>Can not record here</source>
-        <translation type="unfinished" />
+        <translation>Kan hier niet opnemen</translation>
     </message>
 </context>
 <context>
     <name>AppConfigPage_Voice</name>
     <message>
         <source>Default format</source>
-        <translation type="unfinished" />
+        <translation>Standaardformaat</translation>
     </message>
     <message>
         <source>Opus (.opus)</source>
-        <translation type="unfinished" />
+        <translation>Opus (.opus)</translation>
     </message>
     <message>
         <source>MP3 (.mp3)</source>
-        <translation type="unfinished" />
+        <translation>MP3 (.mp3)</translation>
     </message>
     <message>
         <source>Default Opus quality</source>
-        <translation type="unfinished" />
+        <translation>Standaard Opus-kwaliteit</translation>
     </message>
     <message>
         <source>Super low (12 kbit/s), 1 minute ~ 90 KB</source>
-        <translation type="unfinished" />
+        <translation>Superlaag (12 kbit/s), 1 minuut ~ 90 kB</translation>
     </message>
     <message>
         <source>Extra low (16 kbit/s), 1 minute ~ 120 KB</source>
-        <translation type="unfinished" />
+        <translation>Extralaag (16 kbit/s), 1 minuut ~ 120 kB</translation>
     </message>
     <message>
         <source>Low (24 kbit/s), 1 minute ~ 180 KB</source>
-        <translation type="unfinished" />
+        <translation>Laag (24 kbit/s), 1 minuut ~ 180 kB</translation>
     </message>
     <message>
         <source>Middle (32 kbit/s), 1 minute ~ 240 KB</source>
-        <translation type="unfinished" />
+        <translation>Middel (32 kbit/s), 1 minuut ~ 240 kB</translation>
     </message>
     <message>
         <source>High (48 kbit/s), 1 minute ~ 360 KB</source>
-        <translation type="unfinished" />
+        <translation>Hoog (48 kbit/s), 1 minuut ~ 360 kB</translation>
     </message>
     <message>
         <source>Extra high (64 kbit/s), 1 minute ~ 480 KB</source>
-        <translation type="unfinished" />
+        <translation>Extrahoog (64 kbit/s), 1 minuut ~ 480 kB</translation>
     </message>
 </context>
 <context>
     <name>ChangeHistoryDialog</name>
     <message>
         <source>Change history: %1</source>
-        <translation type="unfinished" />
+        <translation>Wijzigingsgeschiedenis: %1</translation>
     </message>
     <message>
         <source>Rollback to selected</source>
-        <translation type="unfinished" />
+        <translation>Naar gekozen terugzetten</translation>
     </message>
     <message>
         <source>Close</source>
@@ -9942,42 +10014,45 @@ Please select single item for enabling edit operation.</source>
     </message>
     <message>
         <source>No saved versions yet</source>
-        <translation type="unfinished" />
+        <translation>Nog geen opgeslagen versies</translation>
     </message>
     <message>
         <source>%1 versions</source>
-        <translation type="unfinished" />
+        <translation>%1 versies</translation>
     </message>
     <message>
         <source>Can not read version</source>
-        <translation type="unfinished" />
+        <translation>Kan versie niet lezen</translation>
     </message>
     <message>
         <source>No differences from current text</source>
-        <translation type="unfinished" />
+        <translation>Geen verschillen met huidige tekst</translation>
     </message>
     <message>
         <source>Destroy newer versions?</source>
-        <translation type="unfinished" />
+        <translation>Nieuwere versies vernietigen?</translation>
     </message>
     <message>
         <source>Rollback to "%1" (%2) will permanently destroy %3 newer version(s).
 The note text will be replaced by this version, no new commit will be created.
 This cannot be undone.</source>
-        <translation type="unfinished" />
+        <translation>Terugzetten naar "%1" (%2) vernietigt permanent %3 nieuwere versie(s).
+De notitietekst wordt door deze versie vervangen, er wordt geen nieuwe commit gemaakt.
+Dit kan niet ongedaan worden gemaakt.</translation>
     </message>
     <message>
         <source>Destroy and rollback</source>
-        <translation type="unfinished" />
+        <translation>Vernietigen en terugzetten</translation>
     </message>
     <message>
         <source>Rollback failed</source>
-        <translation type="unfinished" />
+        <translation>Terugzetten mislukt</translation>
     </message>
     <message>
         <source>Can not destroy newer versions:
 %1</source>
-        <translation type="unfinished" />
+        <translation>Kan nieuwere versies niet vernietigen:
+%1</translation>
     </message>
 </context>
 <context>
@@ -9985,12 +10060,12 @@ This cannot be undone.</source>
     <message>
         <location filename="../../../src/views/telegram/TelegramImportDialog.cpp" line="78" />
         <source>Import Telegram chat</source>
-        <translation type="unfinished" />
+        <translation>Telegram-chat importeren</translation>
     </message>
     <message>
         <location filename="../../../src/views/telegram/TelegramImportDialog.cpp" line="79" />
         <source>Import</source>
-        <translation type="unfinished" />
+        <translation>Importeren</translation>
     </message>
     <message>
         <location filename="../../../src/views/telegram/TelegramImportDialog.cpp" line="80" />
@@ -10000,27 +10075,27 @@ This cannot be undone.</source>
     <message>
         <location filename="../../../src/views/telegram/TelegramImportDialog.cpp" line="81" />
         <source>Select Telegram Desktop export file (result.json or messages.html).</source>
-        <translation type="unfinished" />
+        <translation>Kies Telegram Desktop-exportbestand (result.json of messages.html).</translation>
     </message>
     <message>
         <location filename="../../../src/views/telegram/TelegramImportDialog.cpp" line="94" />
         <source>Telegram export (result.json, messages.html)</source>
-        <translation type="unfinished" />
+        <translation>Telegram-export (result.json, messages.html)</translation>
     </message>
     <message>
         <location filename="../../../src/views/telegram/TelegramImportDialog.cpp" line="95" />
         <source>Select Telegram export file</source>
-        <translation type="unfinished" />
+        <translation>Telegram-exportbestand kiezen</translation>
     </message>
     <message>
         <location filename="../../../src/views/telegram/TelegramImportDialog.cpp" line="112" />
         <source>Parse error: </source>
-        <translation type="unfinished" />
+        <translation>Parsefout: </translation>
     </message>
     <message>
         <location filename="../../../src/views/telegram/TelegramImportDialog.cpp" line="136" />
         <source>Chat: %1. Messages: %2, months: %3, media files: %4.</source>
-        <translation type="unfinished" />
+        <translation>Chat: %1. Berichten: %2, maanden: %3, mediabestanden: %4.</translation>
     </message>
     <message>
         <location filename="../../../src/views/telegram/TelegramImportDialog.cpp" line="151" />
@@ -10030,42 +10105,42 @@ This cannot be undone.</source>
     <message>
         <location filename="../../../src/views/telegram/TelegramImportDialog.cpp" line="152" />
         <source>Database tree is unavailable.</source>
-        <translation type="unfinished" />
+        <translation>Databaseboom is niet beschikbaar.</translation>
     </message>
     <message>
         <location filename="../../../src/views/telegram/TelegramImportDialog.cpp" line="174" />
         <source>Import failed: </source>
-        <translation type="unfinished" />
+        <translation>Import mislukt: </translation>
     </message>
     <message>
         <location filename="../../../src/views/telegram/TelegramImportDialog.cpp" line="183" />
         <source>Done. Branches: %1, notes: %2, attached files: %3, missing: %4.</source>
-        <translation type="unfinished" />
+        <translation>Klaar. Takken: %1, notities: %2, bijgevoegde bestanden: %3, ontbrekend: %4.</translation>
     </message>
     <message>
         <location filename="../../../src/views/telegram/TelegramImportDialog.cpp" line="123" />
         <source>One note per year: chat</source>
-        <translation type="unfinished" />
+        <translation>Eén notitie per jaar: chat</translation>
     </message>
     <message>
         <location filename="../../../src/views/telegram/TelegramImportDialog.cpp" line="122" />
         <source>One note per month: chat - year (default)</source>
-        <translation type="unfinished" />
+        <translation>Eén notitie per maand: chat - jaar (standaard)</translation>
     </message>
     <message>
         <location filename="../../../src/views/telegram/TelegramImportDialog.cpp" line="124" />
         <source>One note per day: chat - year - month</source>
-        <translation type="unfinished" />
+        <translation>Eén notitie per dag: chat - jaar - maand</translation>
     </message>
     <message>
         <location filename="../../../src/views/telegram/TelegramImportDialog.cpp" line="125" />
         <source>One note per message: chat - year - month - day</source>
-        <translation type="unfinished" />
+        <translation>Eén notitie per bericht: chat - jaar - maand - dag</translation>
     </message>
     <message>
         <location filename="../../../src/views/telegram/TelegramImportDialog.cpp" line="127" />
         <source>Notes layout</source>
-        <translation type="unfinished" />
+        <translation>Notitie-indeling</translation>
     </message>
 </context>
 <context>
@@ -10073,88 +10148,88 @@ This cannot be undone.</source>
     <message>
         <location filename="../../../src/views/toolbarSettings/MainToolbarSettingsScreen.cpp" line="29" />
         <source>Toolbar settings</source>
-        <translation type="unfinished" />
+        <translation>Werkbalkinstellingen</translation>
     </message>
     <message>
         <location filename="../../../src/views/toolbarSettings/MainToolbarSettingsScreen.cpp" line="62" />
         <source>Branches</source>
-        <translation type="unfinished" />
+        <translation>Takken</translation>
     </message>
     <message>
         <location filename="../../../src/views/toolbarSettings/MainToolbarSettingsScreen.cpp" line="63" />
         <source>Notes</source>
-        <translation type="unfinished" />
+        <translation>Notities</translation>
     </message>
     <message>
         <location filename="../../../src/views/toolbarSettings/MainToolbarSettingsScreen.cpp" line="64" />
         <source>Notes second line</source>
-        <translation type="unfinished" />
+        <translation>Notities tweede regel</translation>
     </message>
     <message>
         <location filename="../../../src/views/toolbarSettings/MainToolbarSettingsScreen.cpp" line="56" />
         <source>Available buttons</source>
-        <translation type="unfinished" />
+        <translation>Beschikbare knoppen</translation>
     </message>
     <message>
         <location filename="../../../src/views/toolbarSettings/MainToolbarSettingsScreen.cpp" line="83" />
         <source>Current buttons</source>
-        <translation type="unfinished" />
+        <translation>Huidige knoppen</translation>
     </message>
     <message>
         <location filename="../../../src/views/toolbarSettings/MainToolbarSettingsScreen.cpp" line="234" />
         <source>&lt;Separator&gt;</source>
-        <translation type="unfinished" />
+        <translation>&lt;Separator&gt;</translation>
     </message>
     <message>
         <location filename="../../../src/views/toolbarSettings/MainToolbarSettingsScreen.cpp" line="248" />
         <source>&lt;Spring&gt;</source>
-        <translation type="unfinished" />
+        <translation>&lt;Spring&gt;</translation>
     </message>
     <message>
         <location filename="../../../src/views/toolbarSettings/MainToolbarSettingsScreen.cpp" line="330" />
         <source>&lt;b&gt;%1&lt;/b&gt; is already on this toolbar.</source>
-        <translation type="unfinished" />
+        <translation>&lt;b&gt;%1&lt;/b&gt; staat al op deze werkbalk.</translation>
     </message>
     <message>
         <location filename="../../../src/views/toolbarSettings/MainToolbarSettingsScreen.cpp" line="533" />
         <source>&lt;b&gt;Information&lt;/b&gt; for toolbar buttons setup:</source>
-        <translation type="unfinished" />
+        <translation>&lt;b&gt;Informatie&lt;/b&gt; voor het instellen van werkbalkknoppen:</translation>
     </message>
     <message>
         <location filename="../../../src/views/toolbarSettings/MainToolbarSettingsScreen.cpp" line="536" />
         <source>The command is inserted &lt;b&gt;above the cursor&lt;/b&gt; in the used commands list.</source>
-        <translation type="unfinished" />
+        <translation>De opdracht wordt &lt;b&gt;boven de cursor&lt;/b&gt; in de lijst met gebruikte opdrachten ingevoegd.</translation>
     </message>
     <message>
         <location filename="../../../src/views/toolbarSettings/MainToolbarSettingsScreen.cpp" line="538" />
         <source>Panel toggle buttons (tags, history, backlinks) always stay at the end of the second notes line and are not listed here. Hidden shortcut-only buttons stay active too.</source>
-        <translation type="unfinished" />
+        <translation>Paneelwisselknoppen (tags, geschiedenis, backlinks) blijven altijd aan het einde van de tweede notitieregel staan en worden hier niet vermeld. Verborgen sneltoetsknoppen blijven ook actief.</translation>
     </message>
     <message>
         <location filename="../../../src/views/toolbarSettings/MainToolbarSettingsScreen.cpp" line="541" />
         <source>&lt;b&gt;Shortcuts:&lt;/b&gt;</source>
-        <translation type="unfinished" />
+        <translation>&lt;b&gt;Sneltoetsen:&lt;/b&gt;</translation>
     </message>
     <message>
         <location filename="../../../src/views/toolbarSettings/MainToolbarSettingsScreen.cpp" line="548" />
         <source>Information</source>
-        <translation type="unfinished" />
+        <translation>Informatie</translation>
     </message>
 </context>
 <context>
     <name>EditorStructurePanel</name>
     <message>
         <source>No H1-H3 headings</source>
-        <translation type="unfinished" />
+        <translation>Geen H1-H3-koppen</translation>
     </message>
     <message>
         <source>(empty heading)</source>
-        <translation type="unfinished" />
+        <translation>(lege kop)</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/EditorStructurePanel.cpp" line="23" />
         <source>Outline</source>
-        <translation type="unfinished" />
+        <translation>Overzicht</translation>
     </message>
 </context>
 <context>

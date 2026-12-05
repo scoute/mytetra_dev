@@ -36,6 +36,12 @@ Please enable action logging in Tools -&gt; Preferences -&gt; Misc</source>
         <translation>Գործողությունների մատյանը դատարկ է։
 Խնդրում ենք միացնել գործողությունների գրանցումը Գործիքներ -&gt; Նախընտրանքներ -&gt; Այլ</translation>
     </message>
+    <message>
+        <source>Action log is empty
+Please set enable for action logging in Tools -&gt; Preferences -&gt; Misc</source>
+        <translation>Գործողությունների մատյանը դատարկ է
+Միացրեք գործողությունների գրանցումը Գործիքներ -&gt; Նախընտրանքներ -&gt; Այլ բաժնում</translation>
+    </message>
 </context>
 <context>
     <name>ActionLogger</name>
@@ -149,6 +155,66 @@ Please enable action logging in Tools -&gt; Preferences -&gt; Misc</source>
         <source>Unavailable action %1</source>
         <translation>Անհայտ գործողություն %1</translation>
     </message>
+    <message>
+        <source>Create record &quot;%1&quot; with ID %2 in branch &quot;%3&quot; with ID %4</source>
+        <translation>Ստեղծվեց «%1» գրառումը ID %2-ով «%3» ճյուղում ID %4-ով</translation>
+    </message>
+    <message>
+        <source>Create crypt record &quot;%1&quot; with ID %2 in branch &quot;%3&quot; with ID %4</source>
+        <translation>Ստեղծվեց գաղտնագրված «%1» գրառումը ID %2-ով «%3» ճյուղում ID %4-ով</translation>
+    </message>
+    <message>
+        <source>Create record &quot;%1&quot; with ID %2 in tree item &quot;%3&quot; with ID %4</source>
+        <translation>Ստեղծվեց «%1» գրառումը ID %2-ով «%3» ծառի տարրում ID %4-ով</translation>
+    </message>
+    <message>
+        <source>Create crypt record &quot;%1&quot; with ID %2 in tree item &quot;%3&quot; with ID %4</source>
+        <translation>Ստեղծվեց գաղտնագրված «%1» գրառումը ID %2-ով «%3» ծառի տարրում ID %4-ով</translation>
+    </message>
+    <message>
+        <source>Edit fields of record &quot;%1&quot; with ID %2</source>
+        <translation>Խմբագրվեցին «%1» գրառման դաշտերը ID %2-ով</translation>
+    </message>
+    <message>
+        <source>Edit fields of crypt record &quot;%1&quot; with ID %2</source>
+        <translation>Խմբագրվեցին գաղտնագրված «%1» գրառման դաշտերը ID %2-ով</translation>
+    </message>
+    <message>
+        <source>Move up record &quot;%1&quot; with ID %2</source>
+        <translation>«%1» գրառումը ID %2-ով տեղափոխվեց վեր</translation>
+    </message>
+    <message>
+        <source>Move down record &quot;%1&quot; with ID %2</source>
+        <translation>«%1» գրառումը ID %2-ով տեղափոխվեց վար</translation>
+    </message>
+    <message>
+        <source>Delete record &quot;%1&quot; with ID %2</source>
+        <translation>Ջնջվեց «%1» գրառումը ID %2-ով</translation>
+    </message>
+    <message>
+        <source>Copy record &quot;%1&quot; with ID %2 to clipboard</source>
+        <translation>«%1» գրառումը ID %2-ով պատճենվեց փոխանակման բուֆեր</translation>
+    </message>
+    <message>
+        <source>Cut record &quot;%1&quot; with ID %2 to clipboard</source>
+        <translation>«%1» գրառումը ID %2-ով կտրվեց փոխանակման բուֆեր</translation>
+    </message>
+    <message>
+        <source>Paste record &quot;%1&quot; with ID %2 from clipboard</source>
+        <translation>«%1» գրառումը ID %2-ով տեղադրվեց փոխանակման բուֆերից</translation>
+    </message>
+    <message>
+        <source>Start drag record &quot;%1&quot; with ID %2 from branch &quot;%3&quot; with ID %4</source>
+        <translation>«%1» գրառման քաշելը ID %2-ով սկսվեց «%3» ճյուղից ID %4-ով</translation>
+    </message>
+    <message>
+        <source>Drop record &quot;%1&quot; with ID %2 to branch &quot;%3&quot; with ID %4</source>
+        <translation>«%1» գրառման քաշելը ID %2-ով ավարտվեց «%3» ճյուղում ID %4-ով</translation>
+    </message>
+    <message>
+        <source>Config key &quot;%1&quot; is missing, fallback to default value &quot;%2&quot;</source>
+        <translation>Կարգավորման «%1» բանալին բացակայում է, փոխարինվեց հիմնական «%2» արժեքով</translation>
+    </message>
 </context>
 <context>
     <name>AddNewRecord</name>
@@ -171,6 +237,10 @@ Please enable action logging in Tools -&gt; Preferences -&gt; Misc</source>
         <location filename="../../../src/views/record/AddNewRecord.cpp" line="182"/>
         <source>A new note cannot be added</source>
         <translation>Հնարավոր չէ ավելացնել նոր նշում</translation>
+    </message>
+    <message>
+        <source>Ctrl+Enter</source>
+        <translation>Ctrl+Enter</translation>
     </message>
 </context>
 <context>
@@ -258,6 +328,10 @@ This can happen if there is no free space left on the hard disk or it is impossi
         <source>Windows behavior</source>
         <translation>Պատուհանների վարք</translation>
     </message>
+    <message>
+        <source>Light</source>
+        <translation>Բաց</translation>
+    </message>
 </context>
 <context>
     <name>AppConfigPage_Attach</name>
@@ -277,43 +351,43 @@ This can happen if there is no free space left on the hard disk or it is impossi
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="64"/>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="175"/>
         <source>File naming for uploaded attachments: system names (id.extension), system + original names (hybrid, id_name.extension), or original names (as uploaded). The choice applies to new attachments.</source>
-        <translation type="unfinished"></translation>
+        <translation>Վերբեռնվող կցորդների ֆայլերի անվանում․ համակարգային անուններ (id.ընդլայնում), համակարգային + բնօրինակ անուններ (համակցված, id_անուն.ընդլայնում) կամ բնօրինակ անուններ (ինչպես վերբեռնման ժամանակ)։ Ընտրությունը գործում է նոր կցորդների համար։</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="68"/>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="176"/>
         <source>Name new attachments: </source>
-        <translation type="unfinished"></translation>
+        <translation>Անվանել նոր կցորդները․ </translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="71"/>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="177"/>
         <source>System names (id.extension)</source>
-        <translation type="unfinished"></translation>
+        <translation>Համակարգային անուններ (id.ընդլայնում)</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="72"/>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="178"/>
         <source>System + original names (id_name.extension)</source>
-        <translation type="unfinished"></translation>
+        <translation>Համակարգային + բնօրինակ անուններ (id_անուն.ընդլայնում)</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="73"/>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="179"/>
         <source>Original names (as uploaded)</source>
-        <translation type="unfinished"></translation>
+        <translation>Բնօրինակ անուններ (ինչպես վերբեռնման ժամանակ)</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="78"/>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="180"/>
         <source>Convert attachments to the selected form</source>
-        <translation type="unfinished"></translation>
+        <translation>Փոխարկել կցորդները ընտրված տեսքի</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="83"/>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="181"/>
         <source>Danger, beta version: back up your database directory before converting. If the database is encrypted, unlock it first. With original names, files with identical names in one note conflict and are skipped.</source>
-        <translation type="unfinished"></translation>
+        <translation>Վտանգավոր է, բետա տարբերակ․ փոխարկելուց առաջ պահպանեք բազայի թղթապանակի կրկնօրինակը։ Եթե բազան գաղտնագրված է, նախ ապարգելափակեք այն։ Բնօրինակ անունների դեպքում միևնույն նշման մեջ նույն անուններով ֆայլերը հակասում են և բաց են թողնվում։</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="110"/>
@@ -325,54 +399,157 @@ This can happen if there is no free space left on the hard disk or it is impossi
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="126"/>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="174"/>
         <source>File names on disk</source>
-        <translation type="unfinished"></translation>
+        <translation>Ֆայլերի անունները սկավառակի վրա</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="229"/>
         <source>Database tree is unavailable.</source>
-        <translation type="unfinished"></translation>
+        <translation>Բազայի ծառն անհասանելի է։</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="298"/>
         <source>Name %1 in note &quot;%2&quot; is already taken, file %3 skipped.</source>
-        <translation type="unfinished"></translation>
+        <translation>&quot;%1&quot; անունն արդեն զբաղված է &quot;%2&quot; նշման մեջ, %3 ֆայլը բաց թողնվեց։</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="304"/>
         <source>Unable to rename file %1 to %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>Չհաջողվեց վերանվանել %1 ֆայլը %2-ի։</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="324"/>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="354"/>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="356"/>
         <source>Convert attachments</source>
-        <translation type="unfinished"></translation>
+        <translation>Կցորդների փոխարկում</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="325"/>
         <source>All attachments will be brought to the form &quot;%1&quot;. Back up your database directory first. Continue?</source>
-        <translation type="unfinished"></translation>
+        <translation>Բոլոր կցորդները կբերվեն «%1» տեսքի։ Նախ պահպանեք բազայի թղթապանակի կրկնօրինակը։ Շարունակե՞լ։</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="345"/>
         <source>Converted files: %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Փոխարկվեց ֆայլ․ %1։</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="347"/>
         <source>Not found on disk: %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Սկավառակի վրա չգտնվեց․ %1։</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="349"/>
         <source>Skipped (encrypted record, unlock the database first): %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Բաց թողնվեց (գրառումը գաղտնագրված է, նախ ապարգելափակեք բազան)․ %1։</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="351"/>
         <source>Errors: %1. First error: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Սխալներ․ %1։ Առաջին սխալը․ %2</translation>
+    </message>
+    <message>
+        <source>Notes with attachments decor</source>
+        <translation>Կցված ֆայլերով նշումների ձևավորում</translation>
+    </message>
+    <message>
+        <source>Record directory naming in base/: system names (id, as in stock MyTetra) or system + note names (hybrid, id_name). The choice applies to new notes and note renames.</source>
+        <translation>Գրառումների թղթապանակների անունները base/-ում․ համակարգային (id, ինչպես սովորական MyTetra-ում) կամ համակարգային + նշումների անուններ (համակցված, id_name)։ Ընտրությունը գործում է նոր նշումների և վերանվանումների համար։</translation>
+    </message>
+    <message>
+        <source>Name new record directories: </source>
+        <translation>Անվանել նոր գրառումների թղթապանակները․ </translation>
+    </message>
+    <message>
+        <source>System names (id)</source>
+        <translation>Համակարգային անուններ (id)</translation>
+    </message>
+    <message>
+        <source>System + note names (id_name)</source>
+        <translation>Համակարգային + նշումների անուններ (id_name)</translation>
+    </message>
+    <message>
+        <source>Convert record directories to the selected form</source>
+        <translation>Բերել գրառումների թղթապանակները ընտրված տեսքի</translation>
+    </message>
+    <message>
+        <source>Danger, beta version: back up your database directory before converting. If the database is encrypted, unlock it first. The tree will be saved with new directory names.</source>
+        <translation>Վտանգավոր է, բետա տարբերակ․ փոխարկելուց առաջ պահպանեք բազայի թղթապանակի կրկնօրինակը։ Եթե բազան գաղտնագրված է, նախ վերծանեք այն։ Ծառը կպահպանվի թղթապանակների նոր անուններով։</translation>
+    </message>
+    <message>
+        <source>Convert record directories</source>
+        <translation>Գրառումների թղթապանակների փոխարկում</translation>
+    </message>
+    <message>
+        <source>All record directories will be brought to the form &quot;%1&quot;. Back up your database directory first. Continue?</source>
+        <translation>Բոլոր գրառումների թղթապանակները կբերվեն «%1» տեսքի։ Նախ պահպանեք բազայի թղթապանակի կրկնօրինակը։ Շարունակե՞լ։</translation>
+    </message>
+    <message>
+        <source>Converted directories: %1.</source>
+        <translation>Փոխարկվեց թղթապանակ․ %1։</translation>
+    </message>
+    <message>
+        <source>Not found on disk (field fixed): %1.</source>
+        <translation>Սկավառակի վրա չգտնվեց (դաշտը ուղղվեց)․ %1։</translation>
+    </message>
+    <message>
+        <source>Record directories on disk</source>
+        <translation>Գրառումների թղթապանակները սկավառակի վրա</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp"/>
+        <source>Folder and file links</source>
+        <translation>Հղումներ թղթապանակներին և ֆայլերին</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp"/>
+        <source>Folders and files attach as links without copying; folders also get a clickable link in note text. Absolute paths break when the database moves; relative paths are stored from the note directory and survive relocation. &quot;Always ask&quot; shows a choice dialog for every link. The choice applies to new links. Convert links only after decryption (database unlocked), otherwise the database ends up out of sync.</source>
+        <translation>Թղթապանակներն ու ֆայլերը կցվում են հղումներով՝ առանց պատճենման․ թղթապանակները նաև ստանում են սեղմելի հղում նշման տեքստում։ Բացարձակ ուղիները խախտվում են բազան տեղափոխելիս․ հարաբերական ուղիները պահպանվում են նշման թղթապանակից և դիմանում տեղափոխմանը։ «Միշտ հարցնել» ցույց է տալիս ընտրության երկխոսություն յուրաքանչյուր հղման համար։ Ընտրությունը գործում է նոր հղումների համար։ Փոխարկեք հղումները միայն վերծանումից հետո (բազան ապարգելափակված է), հակառակ դեպքում բազան դուրս կգա համաժամեցումից։</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp"/>
+        <source>Always ask</source>
+        <translation>Միշտ հարցնել</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp"/>
+        <source>Attach links as: </source>
+        <translation>Կցել հղումները որպես․ </translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp"/>
+        <source>Absolute path</source>
+        <translation>Բացարձակ ուղի</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp"/>
+        <source>Relative to note directory</source>
+        <translation>Հարաբերական նշման թղթապանակին</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp"/>
+        <source>Convert folder and file links to the selected form</source>
+        <translation>Փոխարկել թղթապանակների և ֆայլերի հղումները ընտրված տեսքի</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp"/>
+        <source>Convert folder and file links</source>
+        <translation>Թղթապանակների և ֆայլերի հղումների փոխարկում</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp"/>
+        <source>All folder and file links will be brought to the form &quot;%1&quot;. Back up your database directory first. Convert only after decryption (database unlocked): otherwise the database ends up out of sync and some links may get damaged. Continue?</source>
+        <translation>Թղթապանակների և ֆայլերի բոլոր հղումները կբերվեն «%1» տեսքի։ Նախ պահպանեք բազայի թղթապանակի պահուստային պատճենը։ Փոխարկեք միայն վերծանումից հետո (բազան ապարգելափակված է)․ հակառակ դեպքում բազան դուրս կգա համաժամեցումից, իսկ հղումների մի մասը կարող է վնասվել։ Շարունակե՞լ։</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp"/>
+        <source>Select relative or absolute path form to convert folder and file links.</source>
+        <translation>Ընտրեք ուղու հարաբերական կամ բացարձակ տեսքը՝ թղթապանակների և ֆայլերի հղումները փոխարկելու համար։</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp"/>
+        <source>Converted links: %1.</source>
+        <translation>Փոխարկվեց հղում․ %1։</translation>
     </message>
 </context>
 <context>
@@ -490,6 +667,62 @@ MyTetra-ն պետք է աշխատի։</translation>
         <source>Clipper status is unavailable.</source>
         <translation>Կլիպպերի կարգավիճակն անհասանելի է։</translation>
     </message>
+    <message>
+        <source>Web Clipper (global hotkey)</source>
+        <translation>Վեբ-կլիպպեր (գլոբալ թեժ ստեղն)</translation>
+    </message>
+    <message>
+        <source>Paste clipboard to unsorted_notes by global hotkey (X11, Windows)</source>
+        <translation>Փոխանակման բուֆերի տեղադրում unsorted_notes՝ գլոբալ թեժ ստեղնով (X11, Windows)</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/appConfigWindow/AppConfigPage_Clipper.cpp" line="91"/>
+        <location filename="../../../src/views/appConfigWindow/AppConfigPage_Clipper.cpp" line="195"/>
+        <source>Web Clipper: in the browser, select all or part of the page text, then press the global hotkey. The clip is saved to the target branch note.
+Run: mytetra --control --clipboard [--url]
+Bind it to a global OS hotkey, for example: /path/to/start.sh --control --clipboard
+MyTetra must be running.</source>
+        <translation>Վեբ-կլիպպեր․ բրաուզերում ընտրեք էջի ամբողջ տեքստը կամ դրա մի մասը, ապա սեղմեք գլոբալ թեժ ստեղնը։ Կտորը պահպանվում է թիրախային ճյուղի նշման մեջ։
+Գործարկում․ mytetra --control --clipboard [--url]
+Կապեք այն ՕՀ գլոբալ թեժ ստեղնի հետ, օրինակ․ /path/to/start.sh --control --clipboard
+MyTetra-ն պետք է գործարկված լինի։</translation>
+    </message>
+    <message>
+        <source>Target branch:</source>
+        <translation>Թիրախային ճյուղ․</translation>
+    </message>
+    <message>
+        <source>To default branch (unsorted_notes)</source>
+        <translation>Հիմնական ճյուղ (unsorted_notes)</translation>
+    </message>
+    <message>
+        <source>To selected branch:</source>
+        <translation>Ընտրված ճյուղ․</translation>
+    </message>
+    <message>
+        <source>Root branches with two nesting levels</source>
+        <translation>Արմատային ճյուղեր՝ երկու մակարդակի ներդրումներով</translation>
+    </message>
+    <message>
+        <source>Tiles:</source>
+        <translation>Սալիկներ․</translation>
+    </message>
+    <message>
+        <source>Last 16</source>
+        <translation>Վերջին 16-ը</translation>
+    </message>
+    <message>
+        <source>Most frequent 16</source>
+        <translation>Հաճախակի 16-ը</translation>
+    </message>
+    <message>
+        <source>Open original note on duplicate clip</source>
+        <translation>Կրկնվող կտորի դեպքում բացել բնօրինակը</translation>
+    </message>
+    <message>
+        <source>Ask every time (popup window)</source>
+        <translation>Հարցնել ամեն անգամ (թռուցիկ պատուհան)</translation>
+    </message>
 </context>
 <context>
     <name>AppConfigPage_Crypt</name>
@@ -599,6 +832,66 @@ MyTetra-ն պետք է աշխատի։</translation>
         <source>If you change your password all encrypted item will be re-encrypted with a new password.</source>
         <translation>Գաղտնաբառը փոխելիս բոլոր գաղտնագրված ճյուղերը կվերգաղտնագրվեն նոր գաղտնաբառով։</translation>
     </message>
+    <message>
+        <source>Store password locally.
+Password will be saved at first next entered.
+Stored password will be cleared if uncheck this checkbox.</source>
+        <translation>Պահպանել գաղտնաբառը տեղական։
+Գաղտնաբառը կպահպանվի հաջորդ մուտքագրման ժամանակ։
+Պահպանված գաղտնաբառը կմաքրվի, եթե հանեք այս նշումը։</translation>
+    </message>
+    <message>
+        <source>Encryption method</source>
+        <translation>Գաղտնագրման եղանակ</translation>
+    </message>
+    <message>
+        <source>RC5 (compatible)</source>
+        <translation>RC5 (համատեղելի)</translation>
+    </message>
+    <message>
+        <source>XChaCha20-Poly1305 (modern)</source>
+        <translation>XChaCha20-Poly1305 (ժամանակակից)</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Status:&lt;/b&gt; No password is set</source>
+        <translation>&lt;b&gt;Կարգավիճակ․&lt;/b&gt; Գաղտնաբառ տրված չէ</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Status:&lt;/b&gt; Password is set</source>
+        <translation>&lt;b&gt;Կարգավիճակ․&lt;/b&gt; Գաղտնաբառը տրված է</translation>
+    </message>
+    <message>
+        <source>Re-encrypt data with selected method</source>
+        <translation>Վերագաղտնագրել տվյալները ընտրված եղանակով</translation>
+    </message>
+    <message>
+        <source>Re-encrypt data</source>
+        <translation>Տվյալների վերագաղտնագրում</translation>
+    </message>
+    <message>
+        <source>Crypt is locked. Enter the password first.</source>
+        <translation>Գաղտնարանը փակ է։ Նախ մուտքագրեք գաղտնաբառը։</translation>
+    </message>
+    <message>
+        <source>All encrypted data will be re-encrypted with the selected method &quot;%1&quot;. Back up your database directory first. Continue?</source>
+        <translation>Բոլոր գաղտնագրված տվյալները կվերագաղտնագրվեն ընտրված «%1» եղանակով։ Նախ պահպանեք բազայի թղթապանակի կրկնօրինակը։ Շարունակե՞լ։</translation>
+    </message>
+    <message>
+        <source>Re-encrypting...</source>
+        <translation>Վերագաղտնագրում...</translation>
+    </message>
+    <message>
+        <source>Database tree is unavailable.</source>
+        <translation>Բազայի ծառն անհասանելի է։</translation>
+    </message>
+    <message>
+        <source>Re-encryption canceled, converted branches: %1.</source>
+        <translation>Վերագաղտնագրումը չեղարկվեց, փոխարկվեց ճյուղ․ %1։</translation>
+    </message>
+    <message>
+        <source>Done. Re-encrypted branches: %1.</source>
+        <translation>Պատրաստ է։ Վերագաղտնագրվեց ճյուղ․ %1։</translation>
+    </message>
 </context>
 <context>
     <name>AppConfigPage_Favorites</name>
@@ -661,37 +954,39 @@ MyTetra-ն պետք է աշխատի։</translation>
     </message>
     <message>
         <source>Note change history</source>
-        <translation type="unfinished"></translation>
+        <translation>Նշման փոփոխությունների պատմություն</translation>
     </message>
     <message>
         <source>Keep versions:</source>
-        <translation type="unfinished"></translation>
+        <translation>Պահպանել տարբերակ․</translation>
     </message>
     <message>
         <source>Enable note history (git must be installed)</source>
-        <translation type="unfinished"></translation>
+        <translation>Միացնել նշումների պատմությունը (անհրաժեշտ է տեղադրված git)</translation>
     </message>
     <message>
         <source>What to do on limit excess:</source>
-        <translation type="unfinished"></translation>
+        <translation>Ի՞նչ անել սահմանը գերազանցելիս․</translation>
     </message>
     <message>
         <source>Delete oldest entries</source>
-        <translation type="unfinished"></translation>
+        <translation>Ջնջել ամենահին գրառումները</translation>
     </message>
     <message>
         <source>Merge similar neighbors</source>
-        <translation type="unfinished"></translation>
+        <translation>Միավորել հարևան նման գրառումները</translation>
     </message>
     <message>
         <source>Compress every 10 entries into one except the latest 10</source>
-        <translation type="unfinished"></translation>
+        <translation>Սեղմել յուրաքանչյուր 10 գրառումը մեկի մեջ՝ բացի վերջին 10-ից</translation>
     </message>
     <message>
         <source>Cannot enable note history:
 git is not installed.
 Linux: install the git package. Windows: https://git-scm.com.</source>
-        <translation type="unfinished"></translation>
+        <translation>Չեմ կարող միացնել նշումների պատմությունը․
+git-ը տեղադրված չէ։
+Linux․ տեղադրեք git փաթեթը։ Windows․ https://git-scm.com.</translation>
     </message>
 </context>
 <context>
@@ -711,6 +1006,10 @@ Linux: install the git package. Windows: https://git-scm.com.</source>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Keyboard.cpp" line="71"/>
         <source>Keyboard config</source>
+        <translation>Ստեղնաշարի կարգավորում</translation>
+    </message>
+    <message>
+        <source>Keyboard shortcut config</source>
         <translation>Ստեղնաշարի կարգավորում</translation>
     </message>
 </context>
@@ -810,6 +1109,22 @@ Linux: install the git package. Windows: https://git-scm.com.</source>
         <source>Warning</source>
         <translation>Ուշադրություն</translation>
     </message>
+    <message>
+        <source>Date and time show settings</source>
+        <translation>Ամսաթվի և ժամանակի ցուցադրում</translation>
+    </message>
+    <message>
+        <source>Show date and time by OS locale settings</source>
+        <translation>Ցույց տալ ամսաթիվն ու ժամանակը՝ օպերացիոն համակարգի կարգավորումներին համապատասխան</translation>
+    </message>
+    <message>
+        <source>Custom date and time show format</source>
+        <translation>Օգտագործել ձեռքով տրված ամսաթվի և ժամանակի ձևաչափ</translation>
+    </message>
+    <message>
+        <source>Date and time format</source>
+        <translation>Ժամանակի և ամսաթվի ձևաչափ</translation>
+    </message>
 </context>
 <context>
     <name>AppConfigPage_Mcp</name>
@@ -817,25 +1132,25 @@ Linux: install the git package. Windows: https://git-scm.com.</source>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Mcp.cpp" line="46"/>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Mcp.cpp" line="215"/>
         <source>Allow MCP access</source>
-        <translation type="unfinished"></translation>
+        <translation>Թույլատրել MCP մուտքը</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Mcp.cpp" line="53"/>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Mcp.cpp" line="216"/>
         <source>What is MCP and how to connect it?</source>
-        <translation type="unfinished"></translation>
+        <translation>Ի՞նչ է MCP-ն և ինչպե՞ս միացնել այն։</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Mcp.cpp" line="57"/>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Mcp.cpp" line="218"/>
         <source>Client setup (copy to client config)</source>
-        <translation type="unfinished"></translation>
+        <translation>Հաճախորդի միացում (պատճենել հաճախորդի կարգավորման մեջ)</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Mcp.cpp" line="60"/>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Mcp.cpp" line="219"/>
         <source>OpenCode (opencode.json):</source>
-        <translation type="unfinished"></translation>
+        <translation>OpenCode (opencode.json)․</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Mcp.cpp" line="66"/>
@@ -843,13 +1158,13 @@ Linux: install the git package. Windows: https://git-scm.com.</source>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Mcp.cpp" line="220"/>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Mcp.cpp" line="222"/>
         <source>Copy</source>
-        <translation type="unfinished">Պատճենել</translation>
+        <translation>Պատճենել</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Mcp.cpp" line="69"/>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Mcp.cpp" line="221"/>
         <source>Claude Code (.mcp.json):</source>
-        <translation type="unfinished"></translation>
+        <translation>Claude Code (.mcp.json)․</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Mcp.cpp" line="177"/>
@@ -866,12 +1181,44 @@ While the AI writes, MyTetra shows a banner. Keep read-only unless writes are ne
 
 Claude Code terminal way:
 claude mcp add --transport stdio mytetra -- BINARY --mcp-ro</source>
-        <translation type="unfinished"></translation>
+        <translation>MCP-ն թույլ է տալիս AI-հաճախորդին (opencode, Claude Code) կարդալ և որոնել MyTetra նշումները։
+
+Միացրեք նշումը և սեղմեք Կիրառել։ Հաճախորդն ինքն է գործարկում սերվերը stdio-ով, պորտ չի օգտագործվում։ Ներքևի օրինակների ուղիներն արդեն ցույց են տալիս այս MyTetra-ն։
+
+Սերվերի ռեժիմներ․
+--mcp-ro․ միայն ընթերցում (խորհուրդ է տրվում)
+--mcp-rw․ նշումների ստեղծում և փոփոխում, առանց ջնջման
+--mcp-rw-with-delete․ լրիվ գրառում, ջնջումները գնում են աղբարկղ
+
+Մինչ AI-ն գրում է, MyTetra-ն ցույց է տալիս պաստառ։ Մնացեք միայն ընթերցման վրա, եթե գրառում պետք չէ։
+
+Claude Code տերմինալով․
+claude mcp add --transport stdio mytetra -- BINARY --mcp-ro</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Mcp.cpp" line="195"/>
         <source>MCP help</source>
-        <translation type="unfinished"></translation>
+        <translation>MCP օգնություն</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/appConfigWindow/AppConfigPage_Mcp.cpp" line="188"/>
+        <source>Available tools</source>
+        <translation>Հասանելի գործիքներ</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/appConfigWindow/AppConfigPage_Mcp.cpp" line="190"/>
+        <source>Read-only (ro) — %1 tools</source>
+        <translation>Միայն ընթերցում (ro)․ %1</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/appConfigWindow/AppConfigPage_Mcp.cpp" line="191"/>
+        <source>Read-write (rw) — %1 tools</source>
+        <translation>Ընթերցում և գրառում (rw)․ %1</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/appConfigWindow/AppConfigPage_Mcp.cpp" line="192"/>
+        <source>Delete — %1 tools</source>
+        <translation>Ջնջում․ %1</translation>
     </message>
 </context>
 <context>
@@ -920,11 +1267,87 @@ claude mcp add --transport stdio mytetra -- BINARY --mcp-ro</source>
     </message>
     <message>
         <source>Autosave</source>
-        <translation type="unfinished"></translation>
+        <translation>Ինքնապահպանում</translation>
     </message>
     <message>
         <source>Enable autosave, min</source>
-        <translation type="unfinished"></translation>
+        <translation>Միացնել ինքնապահպանումը, րոպե</translation>
+    </message>
+    <message>
+        <source>Confirm branch cut</source>
+        <translation>Հարցնել հաստատում ճյուղը կտրելուց առաջ</translation>
+    </message>
+    <message>
+        <source>Confirm item cut</source>
+        <translation>Հաստատում ճյուղը կտրելուց առաջ</translation>
+    </message>
+    <message>
+        <source>Run MyTetra in a minimized window</source>
+        <translation>Գործարկել MyTetra-ն փոքրացված պատուհանով</translation>
+    </message>
+    <message>
+        <source>Save empty note enable</source>
+        <translation>Թույլատրել դատարկ գրառումների ստեղծումը</translation>
+    </message>
+    <message>
+        <source>History of visited notes</source>
+        <translation>Դիտված նշումների պատմություն</translation>
+    </message>
+    <message>
+        <source>Danger action (Attention!)</source>
+        <translation>Վտանգավոր գործողություններ (Զգույշ եղեք)</translation>
+    </message>
+    <message>
+        <source>Remember cursor position at history navigation</source>
+        <translation>Հիշել կուրսորի դիրքը պատմության մեջ նավարկելիս</translation>
+    </message>
+    <message>
+        <source>Try remember cursor position at ordinary selection</source>
+        <translation>Փորձել հիշել կուրսորի դիրքը գրառման սովորական ընտրության ժամանակ</translation>
+    </message>
+    <message>
+        <source>Note font color: </source>
+        <translation>Նշման տառատեսակի գույն․ </translation>
+    </message>
+    <message>
+        <source>Network and certificates</source>
+        <translation>Ցանց և վկայագրեր</translation>
+    </message>
+    <message>
+        <source>Allow loading with invalid or self-signed TLS certificates</source>
+        <translation>Թույլատրել բեռնումը անվավեր կամ ինքնաստորագրված TLS վկայագրերով</translation>
+    </message>
+    <message>
+        <source>Disables certificate verification for images and files downloaded from the network. This reduces protection against traffic substitution. Enable only if you understand the risk.</source>
+        <translation>Անջատում է վկայագրի ստուգումը ցանցից ներբեռնվող նկարների և ֆայլերի համար։ Սա նվազեցնում է պաշտպանությունը տրաֆիկի փոխարինումից։ Միացրեք միայն, եթե հասկանում եք ռիսկը։</translation>
+    </message>
+    <message>
+        <source>Normally a site with an expired, self-signed or otherwise invalid TLS certificate is refused. This option allows downloading images and files from such sites anyway, but an attacker on the network could substitute the content. Default: off.</source>
+        <translation>Սովորաբար ժամկետանց, ինքնաստորագրված կամ այլ անվավեր TLS վկայագրով կայքը մերժվում է։ Այս տարբերակը թույլ է տալիս այնուամենայնիվ ներբեռնել նկարներ և ֆայլեր նման կայքերից, բայց ցանցում գտնվող հարձակվողը կարող է փոխարինել բովանդակությունը։ Հիմնականում անջատված է։</translation>
+    </message>
+    <message>
+        <source>Statistics</source>
+        <translation>Վիճակագրություն</translation>
+    </message>
+    <message>
+        <source>Ask about full statistics each time</source>
+        <translation>Հարցնել լրիվ վիճակագրության մասին ամեն անգամ</translation>
+    </message>
+    <message>
+        <source>Always compute full statistics</source>
+        <translation>Միշտ հաշվել լրիվ վիճակագրությունը</translation>
+    </message>
+    <message>
+        <source>Never compute full statistics (fast only)</source>
+        <translation>Երբեք չհաշվել լրիվ վիճակագրությունը (միայն արագ)</translation>
+    </message>
+    <message>
+        <source>Auto-compute full statistics below this note count</source>
+        <translation>Հաշվել լրիվ վիճակագրությունն առանց հարցնելու, եթե գրառումները քիչ են</translation>
+    </message>
+    <message>
+        <source>Compute now</source>
+        <translation>Հաշվել հիմա</translation>
     </message>
 </context>
 <context>
@@ -963,6 +1386,27 @@ claude mcp add --transport stdio mytetra -- BINARY --mcp-ro</source>
         <source>Show note header (name and author)</source>
         <translation>Ցույց տալ նշման գլխամասը (անուն և հեղինակ)</translation>
     </message>
+    <message>
+        <location filename="../../../src/views/appConfigWindow/AppConfigPage_RecordTable.cpp" line="86"/>
+        <source>To the right of the tree (default)</source>
+        <translation>Ծառից աջ (հիմնական)</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/appConfigWindow/AppConfigPage_RecordTable.cpp" line="89"/>
+        <source>Under the tree</source>
+        <translation>Ծառի տակ</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/appConfigWindow/AppConfigPage_RecordTable.cpp" line="97"/>
+        <source>Notes list position</source>
+        <translation>Գրառումների ցանկի դիրքը</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/appConfigWindow/AppConfigPage_RecordTable.cpp" line="128"/>
+        <location filename="../../../src/views/appConfigWindow/AppConfigPage_RecordTable.cpp" line="248"/>
+        <source>Edit toolbar buttons</source>
+        <translation>Կարգավորել վահանակների կոճակները</translation>
+    </message>
 </context>
 <context>
     <name>AppConfigPage_Search</name>
@@ -983,6 +1427,88 @@ claude mcp add --transport stdio mytetra -- BINARY --mcp-ro</source>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Search.cpp" line="80"/>
         <source>Find in note</source>
         <translation>Որոնել նշման մեջ</translation>
+    </message>
+    <message>
+        <source>Find in base</source>
+        <translation>Որոնում բազայում</translation>
+    </message>
+    <message>
+        <source>Autocomplete search query</source>
+        <translation>Հարցման ինքնալրացում</translation>
+    </message>
+    <message>
+        <source>Suggest note titles, tags and names while typing in the find field.
+On by default.</source>
+        <translation>Հուշել վերնագրեր, պիտակներ և անուններ որոնման տողում մուտքագրելիս։
+Հիմնականում միացված է։</translation>
+    </message>
+    <message>
+        <source>Search with transliteration and wrong keyboard layout</source>
+        <translation>Որոնում տառադարձությամբ և սխալ դասավորությամբ</translation>
+    </message>
+    <message>
+        <source>Find computer by сщьзгеук and ветка by vetka:
+the query is also searched in the other keyboard layout and transliteration.
+On by default.</source>
+        <translation>Գտնել computer՝ сщьзгеук-ով, իսկ ветка՝ vetka-ով․
+հարցումը որոնվում է նաև օտար դասավորությամբ և տառադարձությամբ։
+Հիմնականում միացված է։</translation>
+    </message>
+    <message>
+        <source>Index note texts (FTS5)</source>
+        <translation>Նշումների տեքստերի ինդեքսավորում (FTS5)</translation>
+    </message>
+    <message>
+        <source>Keep a full-text index of notes for fast searching:
+speed at the cost of disk space (about 40 MB per 1000 notes next to conf.ini).
+The index rebuilds automatically when the base changes.
+Off gives exact linear search, slower on a big base.
+On by default.</source>
+        <translation>Պահպանել նշումների լրիվտեքստային ինդեքս արագ որոնման համար․
+արագություն՝ սկավառակի տարածության հաշվին (մոտ 40 ՄԲ 1000 նշման համար conf.ini-ի կողքին)։
+Ինդեքսը վերակառուցվում է ինքնուրույն բազան փոխվելիս։
+Անջատված՝ ճշգրիտ գծային որոնում, դանդաղ մեծ բազայի վրա։
+Հիմնականում միացված է։</translation>
+    </message>
+    <message>
+        <source>Text index (FTS5)</source>
+        <translation>Տեքստերի ինդեքս (FTS5)</translation>
+    </message>
+    <message>
+        <source>Compact index file</source>
+        <translation>Խտացնել ինդեքսի ֆայլը</translation>
+    </message>
+    <message>
+        <source>Reclaim free space in the text index file (about 40 MB per 1000 notes). May take minutes on a large base.</source>
+        <translation>Ազատել տարածություն տեքստերի ինդեքսի ֆայլում (մոտ 40 ՄԲ 1000 նշման համար)։ Մեծ բազայի վրա կարող է տևել րոպեներ։</translation>
+    </message>
+    <message>
+        <source>The text index is built on the first text search and lives next to conf.ini (mytetra-fts5.db, about 40 MB per 1000 notes). It grows on saves and shrinks logically on deletions, but the file itself only grows. Compacting (VACUUM) rewrites the file and returns free space to the disk.</source>
+        <translation>Տեքստերի ինդեքսը կառուցվում է տեքստով առաջին որոնման ժամանակ և գտնվում է conf.ini-ի կողքին (mytetra-fts5.db, մոտ 40 ՄԲ 1000 նշման համար)։ Այն աճում է պահպանումների ժամանակ և տրամաբանորեն փոքրանում ջնջումների ժամանակ, բայց ֆայլն ինքը միայն աճում է։ Խտացումը (VACUUM) վերագրում է ֆայլը և վերադարձնում տարածությունը սկավառակին։</translation>
+    </message>
+    <message>
+        <source>No index file yet. It is created on the first text search.</source>
+        <translation>Ինդեքսի ֆայլը դեռ չկա։ Այն կստեղծվի տեքստով առաջին որոնման ժամանակ։</translation>
+    </message>
+    <message>
+        <source>Index file: %1 MB</source>
+        <translation>Ինդեքսի ֆայլ․ %1 ՄԲ</translation>
+    </message>
+    <message>
+        <source>Text index</source>
+        <translation>Տեքստերի ինդեքս</translation>
+    </message>
+    <message>
+        <source>Compact the text index file now? It may take minutes on a large base.</source>
+        <translation>Խտացնե՞լ տեքստերի ինդեքսի ֆայլը հիմա։ Մեծ բազայի վրա կարող է տևել րոպեներ։</translation>
+    </message>
+    <message>
+        <source>Cannot compact index: %1</source>
+        <translation>Չհաջողվեց խտացնել ինդեքսը․ %1</translation>
+    </message>
+    <message>
+        <source>Index compacted: %1 MB → %2 MB</source>
+        <translation>Ինդեքսը խտացվեց․ %1 ՄԲ → %2 ՄԲ</translation>
     </message>
 </context>
 <context>
@@ -1071,6 +1597,10 @@ claude mcp add --transport stdio mytetra -- BINARY --mcp-ro</source>
         <source>The first background &lt;b&gt;checking base&lt;/b&gt; starting.&lt;br/&gt;Maybe a slight delay or freezing window...</source>
         <translation>Առաջին ֆոնային &lt;b&gt;բազայի ստուգումը&lt;/b&gt; մեկնարկում է։&lt;br/&gt;Հնարավոր է փոքր ուշացում կամ պատուհանի «սառեցում»...</translation>
     </message>
+    <message>
+        <source>Enable periodic synchronize</source>
+        <translation>Միացնել պարբերական համաժամեցումը</translation>
+    </message>
 </context>
 <context>
     <name>AppConfigPage_Theme</name>
@@ -1085,17 +1615,17 @@ claude mcp add --transport stdio mytetra -- BINARY --mcp-ro</source>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="827"/>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="829"/>
         <source>Theme</source>
-        <translation type="unfinished"></translation>
+        <translation>Թեմա</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="247"/>
         <source>Size %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Չափս %1</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="252"/>
         <source>%1, %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1, %2</translation>
     </message>
     <message>
         <source>Interface theme</source>
@@ -1105,57 +1635,57 @@ claude mcp add --transport stdio mytetra -- BINARY --mcp-ro</source>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="226"/>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="789"/>
         <source>Default</source>
-        <translation type="unfinished">Հիմնական</translation>
+        <translation>Հիմնական</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="227"/>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="790"/>
         <source>Dark</source>
-        <translation type="unfinished">Մուգ</translation>
+        <translation>Մուգ</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="228"/>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="791"/>
         <source>Modern</source>
-        <translation type="unfinished">Ժամանակակից</translation>
+        <translation>Ժամանակակից</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="229"/>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="792"/>
         <source>Midnight</source>
-        <translation type="unfinished">Կեսգիշերային</translation>
+        <translation>Կեսգիշերային</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="264"/>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="794"/>
         <source>Icon size</source>
-        <translation type="unfinished">Պատկերակների չափս</translation>
+        <translation>Պատկերակների չափս</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="267"/>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="795"/>
         <source>System</source>
-        <translation type="unfinished">Համակարգային</translation>
+        <translation>Համակարգային</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="533"/>
         <source>Select paper image</source>
-        <translation type="unfinished"></translation>
+        <translation>Թղթի նկարի ընտրություն</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="535"/>
         <source>Images (*.png *.jpg *.jpeg *.bmp *.gif *.svg)</source>
-        <translation type="unfinished"></translation>
+        <translation>Նկարներ (*.png *.jpg *.jpeg *.bmp *.gif *.svg)</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="785"/>
         <source>Base theme</source>
-        <translation type="unfinished"></translation>
+        <translation>Հիմնական թեմա</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="797"/>
         <source>Note</source>
-        <translation type="unfinished"></translation>
+        <translation>Նշում</translation>
     </message>
     <message>
         <source>Note paper color: </source>
@@ -1164,32 +1694,32 @@ claude mcp add --transport stdio mytetra -- BINARY --mcp-ro</source>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="501"/>
         <source>Texture: %1 (own file)</source>
-        <translation type="unfinished"></translation>
+        <translation>Ֆակտուրա․ %1 (սեփական ֆայլ)</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="504"/>
         <source>Texture: %1 (built-in)</source>
-        <translation type="unfinished"></translation>
+        <translation>Ֆակտուրա․ %1 (ներդրված)</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="786"/>
         <source>Settings below apply to the Custom theme only.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ներքևի կարգավորումները գործում են միայն Custom թեմայի համար։</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="787"/>
         <source>Switch to Custom theme</source>
-        <translation type="unfinished"></translation>
+        <translation>Անցնել կարգավորվող թեմայի</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="788"/>
         <source>Custom base: </source>
-        <translation type="unfinished"></translation>
+        <translation>Custom հիմք․ </translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="798"/>
         <source>Paper color: </source>
-        <translation type="unfinished"></translation>
+        <translation>Թղթի գույն․ </translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="799"/>
@@ -1202,102 +1732,122 @@ claude mcp add --transport stdio mytetra -- BINARY --mcp-ro</source>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="825"/>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="833"/>
         <source>Reset</source>
-        <translation type="unfinished">Վերականգնել</translation>
+        <translation>Վերականգնել</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="800"/>
         <source>Note font color: </source>
-        <translation type="unfinished"></translation>
+        <translation>Նշման տառատեսակի գույն․ </translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="802"/>
         <source>Secret color: </source>
-        <translation type="unfinished">Գաղտնիքի գույն․ </translation>
+        <translation>Գաղտնիքի գույն․ </translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="805"/>
         <source>Paper texture: </source>
-        <translation type="unfinished"></translation>
+        <translation>Թղթի ֆակտուրա․ </translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="806"/>
         <source>Load...</source>
-        <translation type="unfinished"></translation>
+        <translation>Բեռնել...</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="807"/>
         <source>Clear</source>
-        <translation type="unfinished">Մաքրել</translation>
+        <translation>Մաքրել</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="809"/>
         <source>Branches tree</source>
-        <translation type="unfinished"></translation>
+        <translation>Ճյուղերի ծառ</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="810"/>
         <source>Tree background: </source>
-        <translation type="unfinished"></translation>
+        <translation>Ծառի ֆոն․ </translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="812"/>
         <source>Tree text color: </source>
-        <translation type="unfinished"></translation>
+        <translation>Ծառի տեքստի գույն․ </translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="814"/>
         <source>Tree font size: </source>
-        <translation type="unfinished"></translation>
+        <translation>Ծառի տառաչափ․ </translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="816"/>
         <source>Tree indentation: </source>
-        <translation type="unfinished"></translation>
+        <translation>Ծառի ներքև․ </translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="819"/>
         <source>Notes list</source>
-        <translation type="unfinished"></translation>
+        <translation>Նշումների ցանկ</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="820"/>
         <source>List background: </source>
-        <translation type="unfinished"></translation>
+        <translation>Ցանկի ֆոն․ </translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="822"/>
         <source>List text color: </source>
-        <translation type="unfinished"></translation>
+        <translation>Ցանկի տեքստի գույն․ </translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="824"/>
         <source>Alternate row color: </source>
-        <translation type="unfinished"></translation>
+        <translation>Հերթագայող տողերի գույն․ </translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="826"/>
         <source>List font size: </source>
-        <translation type="unfinished"></translation>
+        <translation>Ցանկի տառաչափ․ </translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="828"/>
         <source>Row height: </source>
-        <translation type="unfinished"></translation>
+        <translation>Տողերի բարձրություն․ </translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="831"/>
         <source>Interface font</source>
-        <translation type="unfinished"></translation>
+        <translation>Միջերեսի տառատեսակ</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="832"/>
         <source>Font: </source>
-        <translation type="unfinished"></translation>
+        <translation>Տառատեսակ․ </translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="836"/>
         <source>Reset all to theme</source>
-        <translation type="unfinished"></translation>
+        <translation>Վերականգնել ամեն ինչ թեմային</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>Կարգավորվող</translation>
+    </message>
+    <message>
+        <source>Paper image: none</source>
+        <translation>Թղթի նկար․ չկա</translation>
+    </message>
+    <message>
+        <source>Paper image: %1</source>
+        <translation>Թղթի նկար․ %1</translation>
+    </message>
+    <message>
+        <source>Custom theme builds on Default plus settings below.</source>
+        <translation>Սեփական թեման կառուցվում է Default-ի հիման վրա՝ գումարած ներքևի կարգավորումները։</translation>
+    </message>
+    <message>
+        <source>Paper image: tx_fabric.jpg (default)</source>
+        <translation>Թղթի նկար․ tx_fabric.jpg (ներդրված)</translation>
     </message>
 </context>
 <context>
@@ -1412,6 +1962,123 @@ enable «Decrypt to a temporary file» option in Settings.</source>
         <source>Please, select a single file to see information about one.</source>
         <translation>Տեղեկության դիտումը հնարավոր է միայն մեկ ֆայլ ընտրված լինելու դեպքում։</translation>
     </message>
+    <message>
+        <source>Save the note first</source>
+        <translation>Նախ պահպանեք նշումը</translation>
+    </message>
+    <message>
+        <source>Can&apos;t add directory. Please, select files.</source>
+        <translation>Չեմ կարող ավելացնել թղթապանակ։ Խնդրում եմ ընտրեք ֆայլեր։</translation>
+    </message>
+    <message>
+        <source>Folders cannot be inserted into note text. Drop the folder onto the attachments panel to add it as a link.</source>
+        <translation>Թղթապանակները չեն կարող տեղադրվել նշման տեքստում։ Քաշեք թղթապանակը կցորդների վահանակի վրա՝ այն հղումով ավելացնելու համար։</translation>
+    </message>
+    <message>
+        <location filename="../../../src/controllers/attachTable/AttachTableController.cpp"/>
+        <source>Attach folder</source>
+        <translation>Կցել թղթապանակ</translation>
+    </message>
+    <message>
+        <location filename="../../../src/controllers/attachTable/AttachTableController.cpp"/>
+        <source>Attach file as link</source>
+        <translation>Կցել ֆայլ հղումով</translation>
+    </message>
+    <message>
+        <location filename="../../../src/controllers/attachTable/AttachTableController.cpp"/>
+        <source>Attach dropped files</source>
+        <translation>Կցել քաշվող ֆայլերը</translation>
+    </message>
+    <message>
+        <location filename="../../../src/controllers/attachTable/AttachTableController.cpp"/>
+        <source>Dropped files can be copied into the database or attached as links without copying. Relative links survive database relocation. Folders are always attached as links.</source>
+        <translation>Քաշվող ֆայլերը կարող են պատճենվել բազա կամ կցվել հղումներով՝ առանց պատճենման։ Հարաբերական հղումները դիմանում են բազայի տեղափոխմանը։ Թղթապանակները միշտ կցվում են հղումներով։</translation>
+    </message>
+    <message>
+        <location filename="../../../src/controllers/attachTable/AttachTableController.cpp"/>
+        <source>Copy into database</source>
+        <translation>Պատճենել բազա</translation>
+    </message>
+    <message>
+        <location filename="../../../src/controllers/attachTable/AttachTableController.cpp"/>
+        <source>The folder is added to attachments and as a clickable link in note text. Relative links survive database relocation.</source>
+        <translation>Թղթապանակը կավելացվի կցվածներին և սեղմելի հղումով նշման տեքստում։ Հարաբերական հղումները դիմանում են բազայի տեղափոխմանը։</translation>
+    </message>
+    <message>
+        <location filename="../../../src/controllers/attachTable/AttachTableController.cpp"/>
+        <source>The file is added to attachments without copying. Relative links survive database relocation.</source>
+        <translation>Ֆայլը կավելացվի կցվածներին՝ առանց պատճենման։ Հարաբերական հղումները դիմանում են բազայի տեղափոխմանը։</translation>
+    </message>
+    <message>
+        <location filename="../../../src/controllers/attachTable/AttachTableController.cpp"/>
+        <source>Relative link</source>
+        <translation>Հարաբերական հղում</translation>
+    </message>
+    <message>
+        <location filename="../../../src/controllers/attachTable/AttachTableController.cpp"/>
+        <source>Absolute link</source>
+        <translation>Բացարձակ հղում</translation>
+    </message>
+    <message>
+        <location filename="../../../src/controllers/attachTable/AttachTableController.cpp"/>
+        <source>Always relative links</source>
+        <translation>Միշտ հարաբերական հղումներ</translation>
+    </message>
+    <message>
+        <location filename="../../../src/controllers/attachTable/AttachTableController.cpp"/>
+        <source>Always absolute links</source>
+        <translation>Միշտ բացարձակ հղումներ</translation>
+    </message>
+    <message>
+        <location filename="../../../src/controllers/attachTable/AttachTableController.cpp"/>
+        <source>Delete folder link</source>
+        <translation>Ջնջել թղթապանակի հղումը</translation>
+    </message>
+    <message>
+        <location filename="../../../src/controllers/attachTable/AttachTableController.cpp"/>
+        <source>Remove the folder link from note text as well?</source>
+        <translation>Հեռացնե՞լ թղթապանակի հղումը նաև նշման տեքստից։</translation>
+    </message>
+    <message>
+        <location filename="../../../src/controllers/attachTable/AttachTableController.cpp"/>
+        <source>Folder already attached: %1</source>
+        <translation>Թղթապանակն արդեն կցված է․ %1</translation>
+    </message>
+    <message>
+        <location filename="../../../src/controllers/attachTable/AttachTableController.cpp"/>
+        <source>File already attached: %1</source>
+        <translation>Ֆայլն արդեն կցված է․ %1</translation>
+    </message>
+    <message>
+        <location filename="../../../src/controllers/attachTable/AttachTableController.cpp"/>
+        <source>Folder already attached</source>
+        <translation>Թղթապանակն արդեն կցված է</translation>
+    </message>
+    <message>
+        <location filename="../../../src/controllers/attachTable/AttachTableController.cpp"/>
+        <source>Folder &quot;%1&quot; is already attached as %2.</source>
+        <translation>«%1» թղթապանակն արդեն կցված է որպես %2։</translation>
+    </message>
+    <message>
+        <location filename="../../../src/controllers/attachTable/AttachTableController.cpp"/>
+        <source>File already attached</source>
+        <translation>Ֆայլն արդեն կցված է</translation>
+    </message>
+    <message>
+        <location filename="../../../src/controllers/attachTable/AttachTableController.cpp"/>
+        <source>File &quot;%1&quot; is already attached as %2.</source>
+        <translation>«%1» ֆայլն արդեն կցված է որպես %2։</translation>
+    </message>
+    <message>
+        <location filename="../../../src/controllers/attachTable/AttachTableController.cpp"/>
+        <source>Switch to %1</source>
+        <translation>Անցնել %1-ի</translation>
+    </message>
+    <message>
+        <location filename="../../../src/controllers/attachTable/AttachTableController.cpp"/>
+        <source>Keep as %1</source>
+        <translation>Թողնել որպես %1</translation>
+    </message>
 </context>
 <context>
     <name>AttachTableModel</name>
@@ -1424,6 +2091,14 @@ enable «Decrypt to a temporary file» option in Settings.</source>
         <location filename="../../../src/models/attachTable/AttachTableModel.cpp" line="199"/>
         <source>File size</source>
         <translation>Ֆայլի չափս</translation>
+    </message>
+    <message>
+        <source>Description</source>
+        <translation>Նկարագրություն</translation>
+    </message>
+    <message>
+        <source>Link</source>
+        <translation>Հղում</translation>
     </message>
 </context>
 <context>
@@ -1583,6 +2258,30 @@ enable «Decrypt to a temporary file» option in Settings.</source>
         <location filename="../../../src/libraries/Clipper.cpp" line="474"/>
         <source>Read-only mode is enabled.</source>
         <translation>Միացված է միայն ընթերցման ռեժիմը։</translation>
+    </message>
+    <message>
+        <source>SSL unavailable</source>
+        <translation>SSL անհասանելի է</translation>
+    </message>
+    <message>
+        <source>Already clipped, opened existing note.</source>
+        <translation>Արդեն տեղադրված է, բացվեց գոյություն ունեցող նշումը։</translation>
+    </message>
+    <message>
+        <source>No selection to clip.</source>
+        <translation>Տեղադրելու ընտրություն չկա։</translation>
+    </message>
+    <message>
+        <source>Saved to %1: %2</source>
+        <translation>Պահպանվեց %1․ %2</translation>
+    </message>
+    <message>
+        <source>Selected branch is gone.</source>
+        <translation>Ընտրված ճյուղն անհետացել է։</translation>
+    </message>
+    <message>
+        <source>Cancelled, nothing saved.</source>
+        <translation>Չեղարկվեց, ոչինչ չպահպանվեց։</translation>
     </message>
 </context>
 <context>
@@ -1926,6 +2625,20 @@ MyTetra-ն այդ թղթապանակում կդնի փոփոխված նշում�
         <source>Write &quot;yes&quot; to confirm:</source>
         <translation>Գրեք &quot;yes&quot; հաստատելու համար․</translation>
     </message>
+    <message>
+        <source>This database directory already using in databases list.
+First, please delete corresponding database from databases list</source>
+        <translation>Բազայի այս թղթապանակն արդեն օգտագործվում է բազաների ցանկում։
+Նախ խնդրում ենք հեռացնել համապատասխան բազան բազաների ցանկից</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Select delete mode</source>
+        <translation>&lt;b&gt;Ընտրեք ջնջման եղանակը</translation>
+    </message>
+    <message>
+        <source>You are trying to delete a database with all its contents</source>
+        <translation>Դուք փորձում եք ջնջել բազան իր ողջ բովանդակությամբ</translation>
+    </message>
 </context>
 <context>
     <name>DatabasesManagementModel</name>
@@ -1970,6 +2683,10 @@ MyTetra-ն այդ թղթապանակում կդնի փոփոխված նշում�
         <location filename="../../../src/models/databasesManagement/DatabasesManagementModel.cpp" line="526"/>
         <source>Description</source>
         <translation>Նկարագրություն</translation>
+    </message>
+    <message>
+        <source>Knowledge base in executable binary file directory %1</source>
+        <translation>Գիտելիքների բազա ծրագրի բինարյան ֆայլի թղթապանակում %1</translation>
     </message>
 </context>
 <context>
@@ -2104,6 +2821,198 @@ Please enable action logging in Tools -&gt; Preferences -&gt; Misc</source>
         <source>Replaced %1</source>
         <translation>Փոխարինվեց %1</translation>
     </message>
+    <message>
+        <source>Ctrl+T</source>
+        <translation>Ctrl+T</translation>
+    </message>
+    <message>
+        <source>Ctrl+M</source>
+        <translation>Ctrl+M</translation>
+    </message>
+    <message>
+        <source>Ctrl+K</source>
+        <translation>Ctrl+K</translation>
+    </message>
+    <message>
+        <source>Numeric list</source>
+        <translation>Համարակալված ցանկ</translation>
+    </message>
+    <message>
+        <source>Marked list</source>
+        <translation>Նշված ցանկ</translation>
+    </message>
+    <message>
+        <source>Find text (Ctrl+F)</source>
+        <translation>Տեքստի որոնում (Ctrl+F)</translation>
+    </message>
+    <message>
+        <source>Show HTML code</source>
+        <translation>Ցույց տալ HTML կոդը</translation>
+    </message>
+    <message>
+        <source>Bold (Ctrl+B)</source>
+        <translation>Թավ (Ctrl+B)</translation>
+    </message>
+    <message>
+        <source>Italic (Ctrl+I)</source>
+        <translation>Շեղ (Ctrl+I)</translation>
+    </message>
+    <message>
+        <source>Underline (Ctrl+U)</source>
+        <translation>Ընդգծված (Ctrl+U)</translation>
+    </message>
+    <message>
+        <source>Monospace (Ctrl+T)</source>
+        <translation>Միալայն (Ctrl+T)</translation>
+    </message>
+    <message>
+        <source>Code (Ctrl+M). Select a whole paragraphs to format text as code.</source>
+        <translation>Կոդ (Ctrl+M)։ Կոդ ձևաչափելու համար անհրաժեշտ է ամբողջությամբ ընտրել պարբերություն(ներ)ը։</translation>
+    </message>
+    <message>
+        <source>Reset format (Ctrl+K). When selected whole paragraph both text and paragraph format is reset to default or just text format in other case.</source>
+        <translation>Ձևաչափման վերականգնում ստանդարտի (Ctrl+K)։ Եթե ընտրված է տողի մի մասը, մաքրվում է գծագրությունը։ Եթե ընտրված է պարբերություն, մաքրվում է ողջ ձևաչափումը։</translation>
+    </message>
+    <message>
+        <source>Increase indent</source>
+        <translation>Մեծացնել ներքևը</translation>
+    </message>
+    <message>
+        <source>Decrease indent</source>
+        <translation>Փոքրացնել ներքևը</translation>
+    </message>
+    <message>
+        <source>Align left (Ctrl+L)</source>
+        <translation>Ձախ եզրով (Ctrl+L)</translation>
+    </message>
+    <message>
+        <source>Align center (Ctrl+E)</source>
+        <translation>Կենտրոնով (Ctrl+E)</translation>
+    </message>
+    <message>
+        <source>Align right (Ctrl+R)</source>
+        <translation>Աջ եզրով (Ctrl+R)</translation>
+    </message>
+    <message>
+        <source>Align width (Ctrl+J)</source>
+        <translation>Լայնությամբ (Ctrl+J)</translation>
+    </message>
+    <message>
+        <source>Text color</source>
+        <translation>Տեքստի գույն</translation>
+    </message>
+    <message>
+        <source>Editor settings</source>
+        <translation>Խմբագրիչի կարգավորումներ</translation>
+    </message>
+    <message>
+        <source>Edit HTML code</source>
+        <translation>Խմբագրել HTML կոդը</translation>
+    </message>
+    <message>
+        <source>Show special chars</source>
+        <translation>Ցույց տալ ձևաչափման նիշերը</translation>
+    </message>
+    <message>
+        <source>Create a new table</source>
+        <translation>Ստեղծել նոր աղյուսակ</translation>
+    </message>
+    <message>
+        <source>Remove row(s)</source>
+        <translation>Հեռացնել տող(եր)ը</translation>
+    </message>
+    <message>
+        <source>Remove column(s)</source>
+        <translation>Հեռացնել սյունակ(ներ)ը</translation>
+    </message>
+    <message>
+        <source>Add row(s)</source>
+        <translation>Ավելացնել տող(եր)</translation>
+    </message>
+    <message>
+        <source>Add column(s)</source>
+        <translation>Ավելացնել սյունակ</translation>
+    </message>
+    <message>
+        <source>Merge cells</source>
+        <translation>Միավորել բջիջները</translation>
+    </message>
+    <message>
+        <source>Split cell</source>
+        <translation>Բաժանել բջիջը</translation>
+    </message>
+    <message>
+        <source>Insert image from file / edit image properties of selected image</source>
+        <translation>Նկարի տեղադրում ֆայլից / ընտրված նկարի հատկությունների խմբագրում</translation>
+    </message>
+    <message>
+        <source>Expand edit area</source>
+        <translation>Ընդլայնել խմբագրման տիրույթը</translation>
+    </message>
+    <message>
+        <source>Expand tools</source>
+        <translation>Ընդլայնել գործիքները</translation>
+    </message>
+    <message>
+        <source>Save (Ctrl+S)</source>
+        <translation>Պահպանել (Ctrl+S)</translation>
+    </message>
+    <message>
+        <source>Real image size </source>
+        <translation>Պատկերի իրական չափս </translation>
+    </message>
+    <message>
+        <source> pixels</source>
+        <translation> կետ</translation>
+    </message>
+    <message>
+        <source>Insert image</source>
+        <translation>Տեղադրել նկար</translation>
+    </message>
+    <message>
+        <source>String &quot;&lt;b&gt;</source>
+        <translation>Տող «&lt;b&gt;</translation>
+    </message>
+    <message>
+        <source>&lt;/b&gt;&quot; not found</source>
+        <translation>&lt;/b&gt;» չգտնվեց</translation>
+    </message>
+    <message>
+        <source>Append rows to table</source>
+        <translation>Ավելացնել տողեր աղյուսակում</translation>
+    </message>
+    <message>
+        <source>Append rows:</source>
+        <translation>Ավելացվող տողեր․</translation>
+    </message>
+    <message>
+        <source>Append columns to table</source>
+        <translation>Ավելացնել սյունակներ աղյուսակում</translation>
+    </message>
+    <message>
+        <source>Append columns:</source>
+        <translation>Ավելացվող սյունակներ․</translation>
+    </message>
+    <message>
+        <source>Select a single cell.</source>
+        <translation>Անհրաժեշտ է ընտրել միայն մեկ բջիջ։</translation>
+    </message>
+    <message>
+        <source>Show note in folder</source>
+        <translation>Ցույց տալ նշումը թղթապանակում</translation>
+    </message>
+    <message>
+        <source>Note directory is unknown or does not exist, there is nothing to open.</source>
+        <translation>Նշման թղթապանակն անհայտ է կամ գոյություն չունի, բացելու բան չկա։</translation>
+    </message>
+    <message>
+        <source>Can not open directory: %1</source>
+        <translation>Չեմ կարող բացել թղթապանակը․ %1</translation>
+    </message>
+    <message>
+        <source>Switch to this note in the main window to attach files</source>
+        <translation>Անցեք այս նշմանը հիմնական պատուհանում՝ ֆայլեր կցելու համար</translation>
+    </message>
 </context>
 <context>
     <name>EditorAddTableForm</name>
@@ -2170,6 +3079,11 @@ Please enable action logging in Tools -&gt; Preferences -&gt; Misc</source>
         <source>Misc</source>
         <translation>Այլ</translation>
     </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/EditorConfigDialog.cpp" line="29"/>
+        <source>MyTetra settings...</source>
+        <translation>MyTetra կարգավորումներ...</translation>
+    </message>
 </context>
 <context>
     <name>EditorConfigFont</name>
@@ -2213,6 +3127,31 @@ Please enable action logging in Tools -&gt; Preferences -&gt; Misc</source>
         <location filename="../../../src/libraries/wyedit/EditorConfigFont.cpp" line="74"/>
         <source>Code font</source>
         <translation>Կոդի տառատեսակ</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/EditorConfigFont.cpp" line="107"/>
+        <source>Apply last text/background color</source>
+        <translation>Կիրառել տեքստի/ֆոնի վերջին գույնը</translation>
+    </message>
+    <message>
+        <source>Clicking the text or background color button or its hotkey paints in the last used color without opening the picker</source>
+        <translation>Տեքստի կամ ֆոնի գույնի կոճակի կամ դրա թեժ ստեղնի սեղմումը ներկում է վերջին օգտագործված գույնով՝ առանց գունապնակը բացելու</translation>
+    </message>
+    <message>
+        <source>Link colors</source>
+        <translation>Հղումների գույներ</translation>
+    </message>
+    <message>
+        <source>External link color</source>
+        <translation>Արտաքին հղումների գույն</translation>
+    </message>
+    <message>
+        <source>Internal link color</source>
+        <translation>Ներքին հղումների գույն</translation>
+    </message>
+    <message>
+        <source>Section link color</source>
+        <translation>Բաժինների հղումների գույն</translation>
     </message>
 </context>
 <context>
@@ -2259,6 +3198,87 @@ Please enable action logging in Tools -&gt; Preferences -&gt; Misc</source>
         <location filename="../../../src/libraries/wyedit/EditorConfigMisc.cpp" line="86"/>
         <source>Danger actions (Attention!)</source>
         <translation>Վտանգավոր գործողություններ (Ուշադրություն)</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/EditorConfigMisc.cpp"/>
+        <source>Image format</source>
+        <translation>Նկարների ձևաչափ</translation>
+    </message>
+    <message>
+        <source>PNG (lossless)</source>
+        <translation>PNG (առանց կորուստների)</translation>
+    </message>
+    <message>
+        <source>JPG (compact)</source>
+        <translation>JPG (կոմպակտ)</translation>
+    </message>
+    <message>
+        <source>Applies to newly inserted images</source>
+        <translation>Գործում է միայն նոր տեղադրվող նկարների համար</translation>
+    </message>
+    <message>
+        <source>Max image size</source>
+        <translation>Նկարի առավելագույն չափս</translation>
+    </message>
+    <message>
+        <source>No limit</source>
+        <translation>Առանց սահմանափակման</translation>
+    </message>
+    <message>
+        <source>Allow changing true image file size</source>
+        <translation>Թույլատրել նկարների ֆայլերի իրական չափսի փոփոխությունը</translation>
+    </message>
+    <message>
+        <source>Shows a button in Image properties that rewrites the image file. The original is moved to trash. Off by default.</source>
+        <translation>Ցույց է տալիս կոճակ նկարի հատկություններում, որը վերագրում է ֆայլը։ Բնօրինակը տեղափոխվում է աղբարկղ։ Հիմնականում անջատված է։</translation>
+    </message>
+    <message>
+        <source>Close special character window after insert</source>
+        <translation>Փակել հատուկ նիշերի պատուհանը տեղադրումից հետո</translation>
+    </message>
+    <message>
+        <source>Inserting a symbol closes the window. Off keeps it open for typing several symbols in a row. On by default.</source>
+        <translation>Նիշի տեղադրումը փակում է պատուհանը։ Անջատված՝ պատուհանը մնում է բաց՝ մի քանի նիշ անընդմեջ մուտքագրելու համար։ Հիմնականում միացված է։</translation>
+    </message>
+    <message>
+        <source>Spellcheck (Russian and English)</source>
+        <translation>Ուղղագրության ստուգում (ռուսերեն և անգլերեն)</translation>
+    </message>
+    <message>
+        <source>Misspelled words are underlined in red. Works in Russian and English at once, code blocks are skipped. Dictionaries ship next to the program, without them checking silently does nothing. On by default.</source>
+        <translation>Սխալ բառերն ընդգծվում են կարմիրով։ Աշխատում է միաժամանակ ռուսերենով և անգլերենով, կոդի բլոկները բաց են թողնվում։ Բառարանները գտնվում են ծրագրի կողքին, առանց դրանց ստուգումը լուռ չի աշխատում։ Հիմնականում միացված է։</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/EditorConfigMisc.cpp"/>
+        <source>Contents background opacity</source>
+        <translation>Բովանդակության ֆոնի թափանցիկություն</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/EditorConfigMisc.cpp"/>
+        <source>Background opacity of the floating contents overlay</source>
+        <translation>Լողացող բովանդակության ֆոնի թափանցիկություն</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/EditorConfigMisc.cpp"/>
+        <source>Contents background color</source>
+        <translation>Բովանդակության ֆոնի գույն</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/EditorConfigMisc.cpp"/>
+        <source>Background color of the floating contents overlay</source>
+        <translation>Լողացող բովանդակության ֆոնի գույն</translation>
+    </message>
+    <message>
+        <source>Formula update timer</source>
+        <translation>Բանաձևի թարմացման պարբերություն</translation>
+    </message>
+    <message>
+        <source>sec.</source>
+        <translation>վրկ․</translation>
+    </message>
+    <message>
+        <source>Danger action (Attention!)</source>
+        <translation>Վտանգավոր գործողություններ (Զգույշ եղեք)</translation>
     </message>
 </context>
 <context>
@@ -2310,6 +3330,52 @@ Please enable action logging in Tools -&gt; Preferences -&gt; Misc</source>
         <location filename="../../../src/libraries/wyedit/EditorContextMenu.cpp" line="106"/>
         <source>Change secret color...</source>
         <translation>Փոխել գաղտնիքի գույնը...</translation>
+    </message>
+    <message>
+        <source>Add to dictionary</source>
+        <translation>Ավելացնել բառարանում</translation>
+    </message>
+    <message>
+        <source>Undo</source>
+        <translation>Հետարկել</translation>
+    </message>
+    <message>
+        <source>Redo</source>
+        <translation>Կրկնել</translation>
+    </message>
+    <message>
+        <source>Cut</source>
+        <translation>Կտրել</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>Պատճենել</translation>
+    </message>
+    <message>
+        <source>Paste</source>
+        <translation>Տեղադրել</translation>
+    </message>
+    <message>
+        <source>Paste plain text</source>
+        <translation>Տեղադրել միայն տեքստը</translation>
+    </message>
+    <message>
+        <source>Select All</source>
+        <translation>Ընտրել բոլորը</translation>
+    </message>
+    <message>
+        <source>Go to URL or reference</source>
+        <translation>Անցնել URL կամ հղում</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/EditorContextMenu.cpp" line="118"/>
+        <source>Copy code</source>
+        <translation>Պատճենել կոդը</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/EditorContextMenu.cpp"/>
+        <source>Remove folder link...</source>
+        <translation>Հեռացնել թղթապանակի հղումը...</translation>
     </message>
 </context>
 <context>
@@ -2447,6 +3513,10 @@ Please enable action logging in Tools -&gt; Preferences -&gt; Misc</source>
         <source>Find and replace</source>
         <translation>Որոնում և փոխարինում</translation>
     </message>
+    <message>
+        <source>Find in the text</source>
+        <translation>Որոնում տեքստում</translation>
+    </message>
 </context>
 <context>
     <name>EditorImageOpenDialog</name>
@@ -2528,6 +3598,58 @@ Please enable action logging in Tools -&gt; Preferences -&gt; Misc</source>
         <source>Image info</source>
         <translation>Նկարի մասին</translation>
     </message>
+    <message>
+        <source>Apply size to file</source>
+        <translation>Կիրառել չափսը ֆայլի վրա</translation>
+    </message>
+    <message>
+        <source>Rewrite the image file to the size above. The original is moved to trash.</source>
+        <translation>Վերագրել նկարի ֆայլը վերևում տրված չափսով։ Բնօրինակը տեղափոխվում է աղբարկղ։</translation>
+    </message>
+    <message>
+        <source>Rewrite the image to %1?</source>
+        <translation>Վերագրե՞լ նկարը %1 չափսով։</translation>
+    </message>
+    <message>
+        <source>Current: %1</source>
+        <translation>Հիմա․ %1</translation>
+    </message>
+    <message>
+        <source>Quality loss is irreversible!</source>
+        <translation>Որակի կորուստն անդառնալի է։</translation>
+    </message>
+    <message>
+        <source>The original file will be moved to trash.</source>
+        <translation>Ֆայլի բնօրինակը կտեղափոխվի աղբարկղ։</translation>
+    </message>
+    <message>
+        <source>The file is not saved yet, only the image in the note will change.</source>
+        <translation>Ֆայլը դեռ պահպանված չէ, կփոխվի միայն նկարը գրառման մեջ։</translation>
+    </message>
+    <message>
+        <source>Change true image size</source>
+        <translation>Իրական չափսի փոփոխություն</translation>
+    </message>
+    <message>
+        <source>Apply</source>
+        <translation>Կիրառել</translation>
+    </message>
+    <message>
+        <source>Can not scale image.</source>
+        <translation>Չհաջողվեց մասշտաբավորել նկարը։</translation>
+    </message>
+    <message>
+        <source>Can not move original to trash, nothing changed.</source>
+        <translation>Չհաջողվեց բնօրինակը տեղափոխել աղբարկղ, ոչինչ չփոխվեց։</translation>
+    </message>
+    <message>
+        <source>Can not write resized file. The original stays in trash.</source>
+        <translation>Չհաջողվեց գրել փոքրացված ֆայլը։ Բնօրինակը մնաց աղբարկղում։</translation>
+    </message>
+    <message>
+        <source>bytes</source>
+        <translation>բայթ</translation>
+    </message>
 </context>
 <context>
     <name>EditorMathExpressionDialog</name>
@@ -2565,6 +3687,18 @@ Please enable action logging in Tools -&gt; Preferences -&gt; Misc</source>
         <location filename="../../../src/libraries/wyedit/EditorMathExpressionDialog.cpp" line="194"/>
         <source>Zoom out</source>
         <translation>Փոքրացնել</translation>
+    </message>
+    <message>
+        <source>Picture formula</source>
+        <translation>Բանաձևի նկար</translation>
+    </message>
+    <message>
+        <source>Fit to scroll area for big formula</source>
+        <translation>Տեղավորել պտտման տիրույթում մեծ բանաձևի համար</translation>
+    </message>
+    <message>
+        <source>Timer update (%1) sec.</source>
+        <translation>Թարմացնել յուրաքանչյուր (%1) վրկ․</translation>
     </message>
 </context>
 <context>
@@ -2726,6 +3860,378 @@ Please enable action logging in Tools -&gt; Preferences -&gt; Misc</source>
         <source>Find in base</source>
         <translation>Որոնել բազայում</translation>
     </message>
+    <message>
+        <source>Bold (Ctrl+B)</source>
+        <translation>Թավ (Ctrl+B)</translation>
+    </message>
+    <message>
+        <source>Italic (Ctrl+I)</source>
+        <translation>Շեղ (Ctrl+I)</translation>
+    </message>
+    <message>
+        <source>Underline (Ctrl+U)</source>
+        <translation>Ընդգծված (Ctrl+U)</translation>
+    </message>
+    <message>
+        <source>Ctrl+T</source>
+        <translation>Ctrl+T</translation>
+    </message>
+    <message>
+        <source>Monospace (Ctrl+T)</source>
+        <translation>Միալայն (Ctrl+T)</translation>
+    </message>
+    <message>
+        <source>Ctrl+M</source>
+        <translation>Ctrl+M</translation>
+    </message>
+    <message>
+        <source>Code (Ctrl+M). Select a whole paragraphs to format text as code.</source>
+        <translation>Կոդ (Ctrl+M)։ Կոդ ձևաչափելու համար անհրաժեշտ է ամբողջությամբ ընտրել պարբերություն(ներ)ը։</translation>
+    </message>
+    <message>
+        <source>Ctrl+K</source>
+        <translation>Ctrl+K</translation>
+    </message>
+    <message>
+        <source>Reset format (Ctrl+K). When selected whole paragraph both text and paragraph format is reset to default or just text format in other case.</source>
+        <translation>Ձևաչափման վերականգնում ստանդարտի (Ctrl+K)։ Եթե ընտրված է տողի մի մասը, մաքրվում է գծագրությունը։ Եթե ընտրված է պարբերություն, մաքրվում է ողջ ձևաչափումը։</translation>
+    </message>
+    <message>
+        <source>Reset selected text to text only</source>
+        <translation>Մնացնել ընտրված տեքստում միայն տեքստը</translation>
+    </message>
+    <message>
+        <source>Replace soft carriage return to standard carriage return.</source>
+        <translation>«Մեղմ» տողադարձը փոխարինել ստանդարտ տողադարձով։</translation>
+    </message>
+    <message>
+        <source>Numeric list</source>
+        <translation>Համարակալված ցանկ</translation>
+    </message>
+    <message>
+        <source>Marked list</source>
+        <translation>Նշված ցանկ</translation>
+    </message>
+    <message>
+        <source>Increase indent</source>
+        <translation>Մեծացնել ներքևը</translation>
+    </message>
+    <message>
+        <source>Decrease indent</source>
+        <translation>Փոքրացնել ներքևը</translation>
+    </message>
+    <message>
+        <source>Ctrl+L</source>
+        <translation>Ctrl+L</translation>
+    </message>
+    <message>
+        <source>Align left (Ctrl+L)</source>
+        <translation>Ձախ եզրով (Ctrl+L)</translation>
+    </message>
+    <message>
+        <source>Ctrl+E</source>
+        <translation>Ctrl+E</translation>
+    </message>
+    <message>
+        <source>Align center (Ctrl+E)</source>
+        <translation>Կենտրոնով (Ctrl+E)</translation>
+    </message>
+    <message>
+        <source>Ctrl+R</source>
+        <translation>Ctrl+R</translation>
+    </message>
+    <message>
+        <source>Align right (Ctrl+R)</source>
+        <translation>Աջ եզրով (Ctrl+R)</translation>
+    </message>
+    <message>
+        <source>Ctrl+J</source>
+        <translation>Ctrl+J</translation>
+    </message>
+    <message>
+        <source>Align width (Ctrl+J)</source>
+        <translation>Լայնությամբ (Ctrl+J)</translation>
+    </message>
+    <message>
+        <source>Text color</source>
+        <translation>Տեքստի գույն</translation>
+    </message>
+    <message>
+        <source>Ctrl+F</source>
+        <translation>Ctrl+F</translation>
+    </message>
+    <message>
+        <source>Find text (Ctrl+F)</source>
+        <translation>Տեքստի որոնում (Ctrl+F)</translation>
+    </message>
+    <message>
+        <source>Editor settings</source>
+        <translation>Խմբագրիչի կարգավորումներ</translation>
+    </message>
+    <message>
+        <source>Edit reference (URL)</source>
+        <translation>Խմբագրել հղումը (կամ URL)</translation>
+    </message>
+    <message>
+        <source>Edit HTML code</source>
+        <translation>Խմբագրել HTML կոդը</translation>
+    </message>
+    <message>
+        <source>Show special chars</source>
+        <translation>Ցույց տալ ձևաչափման նիշերը</translation>
+    </message>
+    <message>
+        <source>Create a new table</source>
+        <translation>Ստեղծել աղյուսակ</translation>
+    </message>
+    <message>
+        <source>Remove row(s)</source>
+        <translation>Հեռացնել տող(եր)ը</translation>
+    </message>
+    <message>
+        <source>Remove column(s)</source>
+        <translation>Հեռացնել սյունակ(ներ)ը</translation>
+    </message>
+    <message>
+        <source>Add row(s)</source>
+        <translation>Ավելացնել տող(եր)</translation>
+    </message>
+    <message>
+        <source>Add column(s)</source>
+        <translation>Ավելացնել սյունակ</translation>
+    </message>
+    <message>
+        <source>Merge cells</source>
+        <translation>Միավորել բջիջները</translation>
+    </message>
+    <message>
+        <source>Split cell</source>
+        <translation>Բաժանել բջիջը</translation>
+    </message>
+    <message>
+        <source>Table properties</source>
+        <translation>Աղյուսակի հատկություններ</translation>
+    </message>
+    <message>
+        <source>Insert image from file / edit image properties of selected image</source>
+        <translation>Նկարի տեղադրում ֆայլից / ընտրված նկարի հատկությունների խմբագրում</translation>
+    </message>
+    <message>
+        <source>Insert math expression / edit math expression</source>
+        <translation>Տեղադրել մաթ․ արտահայտություն / խմբագրել մաթ․ արտահայտությունը</translation>
+    </message>
+    <message>
+        <source>Expand edit area</source>
+        <translation>Ընդլայնել խմբագրման տիրույթը</translation>
+    </message>
+    <message>
+        <source>Expand tools</source>
+        <translation>Ընդլայնել գործիքները</translation>
+    </message>
+    <message>
+        <source>Ctrl+S</source>
+        <translation>Ctrl+S</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="170"/>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="559"/>
+        <source>Plain code</source>
+        <translation>Սովորական կոդ</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="171"/>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="560"/>
+        <source>Angular</source>
+        <translation>Angular</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="172"/>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="561"/>
+        <source>Bash</source>
+        <translation>Bash</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="173"/>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="562"/>
+        <source>C</source>
+        <translation>C</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="174"/>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="563"/>
+        <source>CMake</source>
+        <translation>CMake</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="175"/>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="564"/>
+        <source>CSS</source>
+        <translation>CSS</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="176"/>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="565"/>
+        <source>C++</source>
+        <translation>C++</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="177"/>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="566"/>
+        <source>C#</source>
+        <translation>C#</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="178"/>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="567"/>
+        <source>GLSL</source>
+        <translation>GLSL</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="179"/>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="568"/>
+        <source>Go</source>
+        <translation>Go</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="180"/>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="569"/>
+        <source>HTML</source>
+        <translation>HTML</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="181"/>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="570"/>
+        <source>INI</source>
+        <translation>INI</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="182"/>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="571"/>
+        <source>Java</source>
+        <translation>Java</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="183"/>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="572"/>
+        <source>JavaScript</source>
+        <translation>JavaScript</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="184"/>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="573"/>
+        <source>JSON</source>
+        <translation>JSON</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="185"/>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="574"/>
+        <source>Lua</source>
+        <translation>Lua</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="186"/>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="575"/>
+        <source>Make</source>
+        <translation>Make</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="187"/>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="576"/>
+        <source>PHP</source>
+        <translation>PHP</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="188"/>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="577"/>
+        <source>Python</source>
+        <translation>Python</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="189"/>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="578"/>
+        <source>QML</source>
+        <translation>QML</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="190"/>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="579"/>
+        <source>React</source>
+        <translation>React</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="191"/>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="580"/>
+        <source>Rust</source>
+        <translation>Rust</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="192"/>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="581"/>
+        <source>SQL</source>
+        <translation>SQL</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="193"/>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="582"/>
+        <source>TypeScript</source>
+        <translation>TypeScript</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="194"/>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="583"/>
+        <source>XML</source>
+        <translation>XML</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="195"/>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="584"/>
+        <source>YAML</source>
+        <translation>YAML</translation>
+    </message>
+    <message>
+        <source>Heading 1</source>
+        <translation>Վերնագիր 1</translation>
+    </message>
+    <message>
+        <source>Heading 2</source>
+        <translation>Վերնագիր 2</translation>
+    </message>
+    <message>
+        <source>Heading 3</source>
+        <translation>Վերնագիր 3</translation>
+    </message>
+    <message>
+        <source>Heading 4</source>
+        <translation>Վերնագիր 4</translation>
+    </message>
+    <message>
+        <source>Heading 5</source>
+        <translation>Վերնագիր 5</translation>
+    </message>
+    <message>
+        <source>Heading 6</source>
+        <translation>Վերնագիր 6</translation>
+    </message>
+    <message>
+        <source>Normal text</source>
+        <translation>Սովորական տեքստ</translation>
+    </message>
+    <message>
+        <source>Heading</source>
+        <translation>Վերնագիր</translation>
+    </message>
+    <message>
+        <source>Show text in detached window</source>
+        <translation>Ցույց տալ տեքստը անջատվող պատուհանում</translation>
+    </message>
+    <message>
+        <source>Show attach files</source>
+        <translation>Ցույց տալ կցված ֆայլերը</translation>
+    </message>
+    <message>
+        <source>Editor settings...</source>
+        <translation>Խմբագրիչի կարգավորումներ...</translation>
+    </message>
 </context>
 <context>
     <name>EditorToolbarSettingsAbstractModel</name>
@@ -2740,6 +4246,10 @@ Please enable action logging in Tools -&gt; Preferences -&gt; Misc</source>
     <message>
         <location filename="../../../src/libraries/wyedit/mvc/models/editorToolbarSettings/EditorToolbarSettingsAvailableToolsModel.cpp" line="58"/>
         <source>&lt;Separator&gt;</source>
+        <translation>&lt;Բաժանարար&gt;</translation>
+    </message>
+    <message>
+        <source>&lt;SEPARATOR&gt;</source>
         <translation>&lt;Բաժանարար&gt;</translation>
     </message>
 </context>
@@ -2814,6 +4324,54 @@ Please enable action logging in Tools -&gt; Preferences -&gt; Misc</source>
         <location filename="../../../src/libraries/wyedit/mvc/views/editorToolbarSettings/EditorToolbarSettingsScreen.cpp" line="409"/>
         <source>The Settings command &lt;b&gt;%1&lt;/b&gt; must be on the toolbar line 1!</source>
         <translation>Կարգավորումների &lt;b&gt;%1&lt;/b&gt; տարրը պետք է լինի միայն առաջին տողում։</translation>
+    </message>
+    <message>
+        <source>Available Toolbars Commands</source>
+        <translation>Հասանելի կոճակներ</translation>
+    </message>
+    <message>
+        <source>Toolbar 1</source>
+        <translation>Կոճակների գիծ 1</translation>
+    </message>
+    <message>
+        <source>Toolbar 2</source>
+        <translation>Կոճակների գիծ 2</translation>
+    </message>
+    <message>
+        <source>Current Toolbar Commands</source>
+        <translation>Կոճակներ</translation>
+    </message>
+    <message>
+        <source>Commands for</source>
+        <translation>Կոճակներ՝ նախատեսված</translation>
+    </message>
+    <message>
+        <source>Available toolbars buttons</source>
+        <translation>Վահանակի հասանելի տարրեր</translation>
+    </message>
+    <message>
+        <source>Toolbar line 1</source>
+        <translation>Գործիքաշարք, գիծ 1</translation>
+    </message>
+    <message>
+        <source>Toolbar line 2</source>
+        <translation>Գործիքաշարք, գիծ 2</translation>
+    </message>
+    <message>
+        <source>Buttons for</source>
+        <translation>Տարրեր՝ նախատեսված</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Information&lt;/b&gt; for inserting the selected command (list of all available commands) in the list of working toolbars:</source>
+        <translation>&lt;b&gt;Տեղեկություն&lt;/b&gt; ընտրված հրամանը (բոլոր հասանելի հրամանների ցանկից) աշխատանքային գործիքաշարքերի ցանկում տեղադրելու մասին․</translation>
+    </message>
+    <message>
+        <source>The command is inserted &lt;b&gt;above the cursor&lt;/b&gt; in the command list of the text editor toolbar.</source>
+        <translation>Հրամանը տեղադրվում է տեքստային խմբագրիչի գործիքաշարքի հրամանների ցանկում &lt;b&gt;կուրսորից վերև&lt;/b&gt;։</translation>
+    </message>
+    <message>
+        <source>The Settings command &lt;b&gt;%1&lt;/b&gt; must be on the ToolBar 1 or ToolBar 2!</source>
+        <translation>Կարգավորումների &lt;b&gt;%1&lt;/b&gt; կոճակը պետք է լինի Գործիքաշարք 1-ում կամ Գործիքաշարք 2-ում։</translation>
     </message>
 </context>
 <context>
@@ -2928,6 +4486,18 @@ Enter your old password and new password.
         <source>The password must not be empty.</source>
         <translation>Գաղտնաբառը չպետք է դատարկ լինի։</translation>
     </message>
+    <message>
+        <source>Password</source>
+        <translation>Գաղտնաբառ</translation>
+    </message>
+    <message>
+        <source>Enter password</source>
+        <translation>Գաղտնաբառի մուտքագրում</translation>
+    </message>
+    <message>
+        <source>Passwords not equal!</source>
+        <translation>Գաղտնաբառերը չեն համընկնում։</translation>
+    </message>
 </context>
 <context>
     <name>FavoritesPanel</name>
@@ -2951,6 +4521,22 @@ Enter your old password and new password.
         <location filename="../../../src/views/favoritesPanel/FavoritesPanel.cpp" line="582"/>
         <source>Note is missing from the base</source>
         <translation>Գրառումը բացակայում է բազայում</translation>
+    </message>
+    <message>
+        <source>Move up</source>
+        <translation>Վեր</translation>
+    </message>
+    <message>
+        <source>Move down</source>
+        <translation>Վար</translation>
+    </message>
+    <message>
+        <source>Move to top</source>
+        <translation>Սկիզբ</translation>
+    </message>
+    <message>
+        <source>Move to bottom</source>
+        <translation>Վերջ</translation>
     </message>
 </context>
 <context>
@@ -3109,6 +4695,38 @@ Try to search for entire database.</source>
         <source>Search...</source>
         <translation>Որոնում...</translation>
     </message>
+    <message>
+        <source>In current branch</source>
+        <translation>Ընթացիկ ճյուղ</translation>
+    </message>
+    <message>
+        <source>Jump to note text</source>
+        <translation>Թռիչք նշման տեքստ</translation>
+    </message>
+    <message>
+        <source>Jump by first word only</source>
+        <translation>Թռիչք միայն առաջին բառով</translation>
+    </message>
+    <message>
+        <source>Tree item</source>
+        <translation>Ճյուղ</translation>
+    </message>
+    <message>
+        <source>Updating suggestions...</source>
+        <translation>Հուշումների թարմացում...</translation>
+    </message>
+    <message>
+        <source>Find in base</source>
+        <translation>Որոնում բազայում</translation>
+    </message>
+    <message>
+        <source>Building text index...</source>
+        <translation>Տեքստերի ինդեքսի կառուցում...</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Չեղարկել</translation>
+    </message>
 </context>
 <context>
     <name>FindTableWidget</name>
@@ -3186,6 +4804,14 @@ Try to search for entire database.</source>
         <location filename="../../../src/libraries/FixedParameters.cpp" line="113"/>
         <source>Block</source>
         <translation>Արգելափակված</translation>
+    </message>
+    <message>
+        <source>Has attachs</source>
+        <translation>Կցվ․ ֆայլեր</translation>
+    </message>
+    <message>
+        <source>Attachs count</source>
+        <translation>Կցվ․ ֆայլերի քանակ</translation>
     </message>
 </context>
 <context>
@@ -3564,6 +5190,14 @@ in current directory &quot;%1&quot;.</source>
         <source>Please select one of install mode.</source>
         <translation>Խնդրում ենք ընտրել տեղադրման եղանակներից մեկը։</translation>
     </message>
+    <message>
+        <source>Please, select application mode:</source>
+        <translation>Խնդրում ենք ընտրել ծրագրի ռեժիմը․</translation>
+    </message>
+    <message>
+        <source>Please, select install application mode:</source>
+        <translation>Խնդրում ենք ընտրել ծրագրի տեղադրման ռեժիմը․</translation>
+    </message>
 </context>
 <context>
     <name>KnowTreeModel</name>
@@ -3609,6 +5243,86 @@ You need to update MyTetra.</source>
         <source>Find record id=&quot;%1&quot; without dir attribute</source>
         <translation>Գտնվեց id=&quot;%1&quot;-ով նշում առանց dir ատրիբուտի</translation>
     </message>
+    <message>
+        <source>Knowledge base file is missing:
+%1</source>
+        <translation>Գիտելիքների բազայի ֆայլը բացակայում է․
+%1</translation>
+    </message>
+    <message>
+        <source>Knowledge base file is corrupted and cannot be loaded:
+%1</source>
+        <translation>Գիտելիքների բազայի ֆայլը վնասված է և չի կարող բեռնվել․
+%1</translation>
+    </message>
+    <message>
+        <source>
+Usable backups (date, branches, records, size):
+</source>
+        <translation>
+Պիտանի կրկնօրինակներ (ամսաթիվ, ճյուղեր, գրառումներ, չափս)․
+</translation>
+    </message>
+    <message>
+        <source>%1 — %2 branches, %3 records, %4 MB</source>
+        <translation>%1 — %2 ճյուղ, %3 գրառում, %4 ՄԲ</translation>
+    </message>
+    <message>
+        <source>Restore knowledge base?</source>
+        <translation>Վերականգնե՞լ գիտելիքների բազան։</translation>
+    </message>
+    <message>
+        <source>Restore backup from %1</source>
+        <translation>Վերականգնել կրկնօրինակը %1-ից</translation>
+    </message>
+    <message>
+        <source>Continue without restore</source>
+        <translation>Շարունակել առանց վերականգնման</translation>
+    </message>
+    <message>
+        <source>Export error: unable to decrypt field %1.</source>
+        <translation>Արտահանման սխալ․ չհաջողվեց վերծանել %1 դաշտը։</translation>
+    </message>
+    <message>
+        <source>Export error: incorrect record directory name &quot;%1&quot;.</source>
+        <translation>Արտահանման սխալ․ գրառման թղթապանակի սխալ անուն «%1»։</translation>
+    </message>
+    <message>
+        <source>Export error: incorrect record file name &quot;%1&quot;.</source>
+        <translation>Արտահանման սխալ․ գրառման ֆայլի սխալ անուն «%1»։</translation>
+    </message>
+    <message>
+        <source>Export error: unable to create directory %1.</source>
+        <translation>Արտահանման սխալ․ չհաջողվեց ստեղծել %1 թղթապանակը։</translation>
+    </message>
+    <message>
+        <source>Import error: imported branch was not found after reload.</source>
+        <translation>Ներմուծման սխալ․ ներմուծված ճյուղը չգտնվեց վերաբեռնումից հետո։</translation>
+    </message>
+    <message>
+        <source>Import error: record directory &quot;%1&quot; escapes the exchange directory.</source>
+        <translation>Ներմուծման սխալ․ «%1» գրառման թղթապանակը դուրս է գալիս փոխանակման թղթապանակից։</translation>
+    </message>
+    <message>
+        <source>Import error: destination directory escapes the database.</source>
+        <translation>Ներմուծման սխալ․ նպատակային թղթապանակը դուրս է գալիս բազայից։</translation>
+    </message>
+    <message>
+        <source>Import error: unable to create directory %1.</source>
+        <translation>Ներմուծման սխալ․ չհաջողվեց ստեղծել %1 թղթապանակը։</translation>
+    </message>
+    <message>
+        <source>Record tree is unavailable.</source>
+        <translation>Գրառումների ծառն անհասանելի է։</translation>
+    </message>
+    <message>
+        <source>Name %1 is already taken, note &quot;%2&quot; skipped.</source>
+        <translation>%1 անունն արդեն զբաղված է, «%2» նշումը բաց թողնվեց։</translation>
+    </message>
+    <message>
+        <source>Unable to rename directory %1 to %2.</source>
+        <translation>Չհաջողվեց վերանվանել %1 թղթապանակը %2-ի։</translation>
+    </message>
 </context>
 <context>
     <name>KnowTreeView</name>
@@ -3646,7 +5360,7 @@ You need to update MyTetra.</source>
     <message>
         <location filename="../../../src/views/mainWindow/MainWindow.cpp" line="1710"/>
         <source>MCP session is active%1, MyTetra works in read-only mode</source>
-        <translation type="unfinished"></translation>
+        <translation>MCP սեսիան ակտիվ է%1, MyTetra-ն աշխատում է միայն ընթերցման ռեժիմում</translation>
     </message>
     <message>
         <location filename="../../../src/views/mainWindow/MainWindow.cpp" line="1814"/>
@@ -3829,7 +5543,7 @@ You need to update MyTetra.</source>
         <location filename="../../../src/views/mainWindow/MainWindow.cpp" line="1405"/>
         <location filename="../../../src/views/mainWindow/MainWindow.cpp" line="1996"/>
         <source>Custom</source>
-        <translation type="unfinished"></translation>
+        <translation>Կարգավորվող</translation>
     </message>
     <message>
         <location filename="../../../src/views/mainWindow/MainWindow.cpp" line="2105"/>
@@ -3972,6 +5686,136 @@ You need to update MyTetra.</source>
         <source>Show favorites panel</source>
         <translation>Ցույց տալ ընտրյալների վահանակը</translation>
     </message>
+    <message>
+        <source>Export branch</source>
+        <translation>Արտահանել ճյուղը</translation>
+    </message>
+    <message>
+        <source>Import branch</source>
+        <translation>Ներմուծել ճյուղը</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MainWindow.cpp" line="1323"/>
+        <location filename="../../../src/views/mainWindow/MainWindow.cpp" line="2177"/>
+        <source>Import Telegram chat...</source>
+        <translation>Ներմուծել Telegram չաթը...</translation>
+    </message>
+    <message>
+        <source>Find in ba&amp;se</source>
+        <translation>Որոնել բազայում</translation>
+    </message>
+    <message>
+        <source>Synchro</source>
+        <translation>Համաժամեցում</translation>
+    </message>
+    <message>
+        <source>RecordTable</source>
+        <translation>Գրառումների աղյուսակ</translation>
+    </message>
+    <message>
+        <source>Print</source>
+        <translation>Տպել</translation>
+    </message>
+    <message>
+        <source>Note Area</source>
+        <translation>Նշումների տիրույթ</translation>
+    </message>
+    <message>
+        <source>MCP session is active, the program is in read-only mode</source>
+        <translation>MCP սեսիան ակտիվ է, ծրագիրն աշխատում է միայն ընթերցման ռեժիմում</translation>
+    </message>
+    <message>
+        <source>Do not set synchronization command.
+Check the setting in &quot;Sync&quot; section in &quot;Tools&quot; menu</source>
+        <translation>Համաժամեցման հրամանը տրված չէ։
+Ստուգեք «Գործիքներ» ցանկի «Կարգավորումներ» կետի «Համաժամեցում» բաժինը։</translation>
+    </message>
+    <message>
+        <source>Show branch filter</source>
+        <translation>Ցույց տալ ճյուղերի զտիչը</translation>
+    </message>
+    <message>
+        <source>Show editor toolbar</source>
+        <translation>Ցույց տալ խմբագրիչի գործիքաշարքը</translation>
+    </message>
+    <message>
+        <source>Show HTML source</source>
+        <translation>Ցույց տալ HTML սկզբնակոդը</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MainWindow.cpp" line="1440"/>
+        <location filename="../../../src/views/mainWindow/MainWindow.cpp" line="2083"/>
+        <source>Configure theme...</source>
+        <translation>Կարգավորել թեման...</translation>
+    </message>
+    <message>
+        <source>; peers: %1</source>
+        <translation>; պիրեր․ %1</translation>
+    </message>
+    <message>
+        <source>Statistics (fast)</source>
+        <translation>Վիճակագրություն (արագ)</translation>
+    </message>
+    <message>
+        <source>The base holds %1 records. Full statistics (images on disk, links between notes) takes a while. Compute it now?
+
+The auto-count threshold can be changed in settings.</source>
+        <translation>Բազայում %1 գրառում կա։ Լրիվ վիճակագրությունը (նկարներ սկավառակի վրա, հղումներ նշումների միջև) երկար է հաշվվում։ Հաշվե՞լ հիմա։
+
+Ավտոհաշվարկի շեմը կարելի է փոխել կարգավորումներում։</translation>
+    </message>
+    <message>
+        <source>Ask each time</source>
+        <translation>Հարցնել ամեն անգամ</translation>
+    </message>
+    <message>
+        <source>Always compute full</source>
+        <translation>Միշտ հաշվել լրիվը</translation>
+    </message>
+    <message>
+        <source>Never compute (fast only)</source>
+        <translation>Երբեք չհաշվել (միայն արագ)</translation>
+    </message>
+    <message>
+        <source>Keep fast</source>
+        <translation>Մնացնել արագը</translation>
+    </message>
+    <message>
+        <source>Compute full</source>
+        <translation>Հաշվել լրիվը</translation>
+    </message>
+    <message>
+        <source>Counting records...</source>
+        <translation>Գրառումների հաշվարկ...</translation>
+    </message>
+    <message>
+        <source>Backlink index</source>
+        <translation>Հետադարձ հղումների ինդեքս</translation>
+    </message>
+    <message>
+        <source>The backlink index is missing for %1 records. Building it scans all note texts and takes a while. Build now?</source>
+        <translation>Հետադարձ հղումների ինդեքսը բացակայում է %1 գրառման համար։ Կառուցումը կարդում է բոլոր նշումների տեքստերը և ժամանակ է պահանջում։ Կառուցե՞լ հիմա։</translation>
+    </message>
+    <message>
+        <source>Later</source>
+        <translation>Ավելի ուշ</translation>
+    </message>
+    <message>
+        <source>Build</source>
+        <translation>Կառուցել</translation>
+    </message>
+    <message>
+        <source>Indexing notes...</source>
+        <translation>Նշումների ինդեքսավորում...</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Չեղարկել</translation>
+    </message>
+    <message>
+        <source>Loading...</source>
+        <translation>Բեռնում...</translation>
+    </message>
 </context>
 <context>
     <name>MathExpressionFormatter</name>
@@ -3997,41 +5841,41 @@ You need to update MyTetra.</source>
         <location filename="../../../src/views/mcpHistory/McpHistoryDialog.cpp" line="14"/>
         <location filename="../../../src/views/mcpHistory/McpHistoryDialog.cpp" line="111"/>
         <source>MCP action history</source>
-        <translation type="unfinished"></translation>
+        <translation>MCP գործողությունների պատմություն</translation>
     </message>
     <message>
         <location filename="../../../src/views/mcpHistory/McpHistoryDialog.cpp" line="22"/>
         <location filename="../../../src/views/mcpHistory/McpHistoryDialog.cpp" line="116"/>
         <source>Show:</source>
-        <translation type="unfinished"></translation>
+        <translation>Ցույց տալ․</translation>
     </message>
     <message>
         <location filename="../../../src/views/mcpHistory/McpHistoryDialog.cpp" line="25"/>
         <location filename="../../../src/views/mcpHistory/McpHistoryDialog.cpp" line="121"/>
         <source>All</source>
-        <translation type="unfinished"></translation>
+        <translation>Բոլորը</translation>
     </message>
     <message>
         <location filename="../../../src/views/mcpHistory/McpHistoryDialog.cpp" line="26"/>
         <location filename="../../../src/views/mcpHistory/McpHistoryDialog.cpp" line="122"/>
         <source>Reads</source>
-        <translation type="unfinished"></translation>
+        <translation>Ընթերցում</translation>
     </message>
     <message>
         <location filename="../../../src/views/mcpHistory/McpHistoryDialog.cpp" line="27"/>
         <location filename="../../../src/views/mcpHistory/McpHistoryDialog.cpp" line="123"/>
         <source>Writes</source>
-        <translation type="unfinished"></translation>
+        <translation>Գրառում</translation>
     </message>
     <message>
         <location filename="../../../src/views/mcpHistory/McpHistoryDialog.cpp" line="95"/>
         <source>read</source>
-        <translation type="unfinished"></translation>
+        <translation>ընթերցում</translation>
     </message>
     <message>
         <location filename="../../../src/views/mcpHistory/McpHistoryDialog.cpp" line="97"/>
         <source>write</source>
-        <translation type="unfinished"></translation>
+        <translation>գրառում</translation>
     </message>
 </context>
 <context>
@@ -4056,7 +5900,36 @@ You need to update MyTetra.</source>
     <message>
         <location filename="../../../src/views/record/MetaEditor.cpp" line="685"/>
         <source>Cursor: line %1, position %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Կուրսոր․ տող %1, դիրք %2</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/record/MetaEditor.cpp" line="193"/>
+        <source>Outline</source>
+        <translation>Ընդհանուր բովանդակություն</translation>
+    </message>
+    <message>
+        <source>Hide</source>
+        <translation>Թաքցնել</translation>
+    </message>
+    <message>
+        <source>Bottom</source>
+        <translation>Ներքևում</translation>
+    </message>
+    <message>
+        <source>Left</source>
+        <translation>Ձախից</translation>
+    </message>
+    <message>
+        <source>Right</source>
+        <translation>Աջից</translation>
+    </message>
+    <message>
+        <source>Window</source>
+        <translation>Պատուհանում</translation>
+    </message>
+    <message>
+        <source>HTML source</source>
+        <translation>HTML սկզբնակոդ</translation>
     </message>
 </context>
 <context>
@@ -4197,6 +6070,12 @@ MyTetra reload the database tree to keep data consistency.</source>
         <translation>Տվյալների բազան փոխվել է արտաքին ծրագրով կամ ծառայություններով։
 MyTetra-ն վերբեռնում է բազայի ծառը տվյալների հետևողականությունը պահպանելու համար։</translation>
     </message>
+    <message>
+        <source>The database was changed by external application.
+MyTetra needs to reload the database tree to keep data consistency.</source>
+        <translation>Բազան փոխվել է արտաքին ծրագրով։
+MyTetra-ն պետք է վերաբեռնի բազայի ծառը՝ տվյալների համաձայնությունը պահպանելու համար։</translation>
+    </message>
 </context>
 <context>
     <name>PreviewFileDialog</name>
@@ -4237,6 +6116,86 @@ MyTetra-ն վերբեռնում է բազայի ծառը տվյալների հե
         <location filename="../../../src/views/printPreview/PrintPreview.cpp" line="104"/>
         <source>Close</source>
         <translation>Փակել</translation>
+    </message>
+    <message>
+        <source>&amp;Print...</source>
+        <translation>&amp;Տպել...</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/printPreview/PrintPreview.cpp"/>
+        <source>Export PDF...</source>
+        <translation>Արտահանել PDF...</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/printPreview/PrintPreview.cpp"/>
+        <source>Export to PDF file with current page settings</source>
+        <translation>Բեռնել PDF ֆայլ՝ էջի ընթացիկ կարգավորումներով</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/printPreview/PrintPreview.cpp"/>
+        <source>Export to PDF</source>
+        <translation>Արտահանել PDF</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/printPreview/PrintPreview.cpp"/>
+        <source>PDF files (*.pdf)</source>
+        <translation>PDF ֆայլեր (*.pdf)</translation>
+    </message>
+    <message>
+        <source>Print</source>
+        <translation>Տպել</translation>
+    </message>
+    <message>
+        <source>&amp;Close</source>
+        <translation>&amp;Փակել</translation>
+    </message>
+    <message>
+        <source>100%</source>
+        <translation>100%</translation>
+    </message>
+    <message>
+        <source>Normal size</source>
+        <translation>Սովորական չափս</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/printPreview/PrintPreview.cpp"/>
+        <source>Left</source>
+        <translation>Ձախից</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/printPreview/PrintPreview.cpp"/>
+        <source>Center</source>
+        <translation>Կենտրոնում</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/printPreview/PrintPreview.cpp"/>
+        <source>Right</source>
+        <translation>Աջից</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/printPreview/PrintPreview.cpp"/>
+        <source>Page number position</source>
+        <translation>Էջերի համարների դիրքը</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/printPreview/PrintPreview.cpp"/>
+        <source>Page numbers</source>
+        <translation>Էջերի համարներ</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/printPreview/PrintPreview.cpp"/>
+        <source>Show page numbers in footer, in preview and in print</source>
+        <translation>Ցույց տալ էջերի համարները ստորագրում՝ նախադիտման և տպելու ժամանակ</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/printPreview/PrintPreview.cpp"/>
+        <source>Fit</source>
+        <translation>Տեղավորել</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/printPreview/PrintPreview.cpp"/>
+        <source>Fit page to window size</source>
+        <translation>Տեղավորել էջը պատուհանի չափսով</translation>
     </message>
 </context>
 <context>
@@ -4348,7 +6307,7 @@ MyTetra-ն կփորձի ստեղծել դատարկ գրառում՝ շտկել�
         <location filename="../../../src/views/appConfigWindow/AppConfigDialog.cpp" line="57"/>
         <location filename="../../../src/views/appConfigWindow/AppConfigDialog.cpp" line="122"/>
         <source>Themes</source>
-        <translation type="unfinished"></translation>
+        <translation>Թեմաներ</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigDialog.cpp" line="59"/>
@@ -4408,11 +6367,11 @@ MyTetra-ն կփորձի ստեղծել դատարկ գրառում՝ շտկել�
         <location filename="../../../src/views/appConfigWindow/AppConfigDialog.cpp" line="77"/>
         <location filename="../../../src/views/appConfigWindow/AppConfigDialog.cpp" line="132"/>
         <source>MCP</source>
-        <translation type="unfinished"></translation>
+        <translation>MCP</translation>
     </message>
     <message>
         <source>Voice notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Ձայնային նշումներ</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigDialog.cpp" line="79"/>
@@ -4438,6 +6397,534 @@ Please report about this problem to the developers.</source>
 
 Խնդրում ենք հայտնել այս խնդրի մասին մշակողներին։</translation>
     </message>
+    <message>
+        <source>Close</source>
+        <translation>Փակել</translation>
+    </message>
+    <message>
+        <source>Can&apos;t copy file %1. May be directory %2 not writable, or target file %3 already exists.</source>
+        <translation>Չեմ կարող պատճենել %1 ֆայլը։ Հնարավոր է՝ %2 թղթապանակը գրելի չէ, կամ %3 թիրախային ֆայլն արդեն գոյություն ունի։</translation>
+    </message>
+    <message>
+        <source>Edit config file (dangerous!)</source>
+        <translation>Կարգավորման ֆայլի խմբագրում (Զգույշ։)</translation>
+    </message>
+    <message>
+        <source>Add a new note</source>
+        <translation>Ավելացնել նոր նշում</translation>
+    </message>
+    <message>
+        <source>Add a note before</source>
+        <translation>Ավելացնել նշում ընտրվածից առաջ</translation>
+    </message>
+    <message>
+        <source>Add a note after</source>
+        <translation>Ավելացնել նշում ընտրվածից հետո</translation>
+    </message>
+    <message>
+        <source>Edit properties</source>
+        <translation>Խմբագրել հատկությունները</translation>
+    </message>
+    <message>
+        <source>Edit note properties (name, author, tags...)</source>
+        <translation>Խմբագրել նշման հատկությունները (անուն, հեղինակ, պիտակներ...)</translation>
+    </message>
+    <message>
+        <source>Block/Unblock note</source>
+        <translation>Արգելափակել/Ապաարգելափակել նշումը</translation>
+    </message>
+    <message>
+        <source>Delete note(s)</source>
+        <translation>Ջնջել</translation>
+    </message>
+    <message>
+        <source>Cut notes(s)</source>
+        <translation>Կտրել</translation>
+    </message>
+    <message>
+        <source>Cut notes(s) to clipboard</source>
+        <translation>Կտրել նշում(ներ)ը</translation>
+    </message>
+    <message>
+        <source>Copy note(s)</source>
+        <translation>Պատճենել</translation>
+    </message>
+    <message>
+        <source>Copy note(s) to clipboard</source>
+        <translation>Պատճենել նշում(ներ)ը փոխանակման բուֆեր</translation>
+    </message>
+    <message>
+        <source>Paste note(s)</source>
+        <translation>Տեղադրել</translation>
+    </message>
+    <message>
+        <source>Paste note(s) from clipboard</source>
+        <translation>Տեղադրել նշում(ներ)ը փոխանակման բուֆերից</translation>
+    </message>
+    <message>
+        <source>Previous note</source>
+        <translation>Նախորդ նշում</translation>
+    </message>
+    <message>
+        <source>Previous note has been viewing</source>
+        <translation>Նախորդ նշումը, որը դիտվել է</translation>
+    </message>
+    <message>
+        <source>Next note</source>
+        <translation>Հաջորդ նշում</translation>
+    </message>
+    <message>
+        <source>Next note has been viewing</source>
+        <translation>Հաջորդ նշումը, որը դիտվել է</translation>
+    </message>
+    <message>
+        <source>Expand all sub items</source>
+        <translation>Ընդլայնել բոլոր ենթատարրերը</translation>
+    </message>
+    <message>
+        <source>Collapse all sub items</source>
+        <translation>Ծալել բոլոր ենթատարրերը</translation>
+    </message>
+    <message>
+        <source>Move item up</source>
+        <translation>Տեղափոխել տարրը վեր</translation>
+    </message>
+    <message>
+        <source>Move item down</source>
+        <translation>Տեղափոխել տարրը վար</translation>
+    </message>
+    <message>
+        <source>Insert a new sub item</source>
+        <translation>Տեղադրել նոր ենթատարր</translation>
+    </message>
+    <message>
+        <source>Insert a new sub item into selected</source>
+        <translation>Տեղադրել նոր ենթատարր ընտրվածի մեջ</translation>
+    </message>
+    <message>
+        <source>Insert a new sibling item</source>
+        <translation>Տեղադրել նույն մակարդակի նոր տարր</translation>
+    </message>
+    <message>
+        <source>Insert a new sibling item after selected</source>
+        <translation>Տեղադրել նույն մակարդակի նոր տարր ընտրվածից հետո</translation>
+    </message>
+    <message>
+        <source>Edit item name</source>
+        <translation>Խմբագրել տարրի անունը</translation>
+    </message>
+    <message>
+        <source>Edit name of selected item</source>
+        <translation>Խմբագրել ընտրված տարրի անունը</translation>
+    </message>
+    <message>
+        <source>Delete item</source>
+        <translation>Ջնջել տարրը</translation>
+    </message>
+    <message>
+        <source>Delete selected item and all sub items</source>
+        <translation>Ջնջել ընտրված տարրն ու բոլոր ենթատարրերը</translation>
+    </message>
+    <message>
+        <source>Cut item</source>
+        <translation>Կտրել տարրը</translation>
+    </message>
+    <message>
+        <source>Cut item including sub items</source>
+        <translation>Կտրել տարրն իր ենթատարրերով</translation>
+    </message>
+    <message>
+        <source>Copy item</source>
+        <translation>Պատճենել տարրը</translation>
+    </message>
+    <message>
+        <source>Copy item including sub items</source>
+        <translation>Պատճենել տարրն իր ենթատարրերով փոխանակման բուֆեր</translation>
+    </message>
+    <message>
+        <source>Paste item</source>
+        <translation>Տեղադրել տարրը</translation>
+    </message>
+    <message>
+        <source>Paste sibling item after selected</source>
+        <translation>Տեղադրել նույն մակարդակի տարր փոխանակման բուֆերից ընտրվածից հետո</translation>
+    </message>
+    <message>
+        <source>Paste as sub item</source>
+        <translation>Տեղադրել որպես ենթատարր</translation>
+    </message>
+    <message>
+        <source>Paste item as sub item for selected</source>
+        <translation>Տեղադրել տարրը փոխանակման բուֆերից որպես ենթատարր ընտրված տարրի համար</translation>
+    </message>
+    <message>
+        <source>Encrypt item</source>
+        <translation>Գաղտնագրել տարրը</translation>
+    </message>
+    <message>
+        <source>Encrypt item and all subitem</source>
+        <translation>Գաղտնագրել տարրն ու բոլոր ենթատարրերը</translation>
+    </message>
+    <message>
+        <source>Decrypt item</source>
+        <translation>Վերծանել տարրը</translation>
+    </message>
+    <message>
+        <source>Decrypt item and all subitem</source>
+        <translation>Վերծանել տարրն ու բոլոր ենթատարրերը</translation>
+    </message>
+    <message>
+        <source>Set icon</source>
+        <translation>Սահմանել պատկերակ</translation>
+    </message>
+    <message>
+        <source>Set item icon</source>
+        <translation>Սահմանել պատկերակ տարրի համար</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>Պատճենել</translation>
+    </message>
+    <message>
+        <source>Paste</source>
+        <translation>Տեղադրել</translation>
+    </message>
+    <message>
+        <source>Paste plain text</source>
+        <translation>Տեղադրել միայն տեքստը</translation>
+    </message>
+    <message>
+        <source>Cut</source>
+        <translation>Կտրել</translation>
+    </message>
+    <message>
+        <source>Undo</source>
+        <translation>Հետարկել</translation>
+    </message>
+    <message>
+        <source>Redo</source>
+        <translation>Կրկնել</translation>
+    </message>
+    <message>
+        <source>Numeric list</source>
+        <translation>Համարակալված ցանկ</translation>
+    </message>
+    <message>
+        <source>Marked list</source>
+        <translation>Նշված ցանկ</translation>
+    </message>
+    <message>
+        <source>Increase indent</source>
+        <translation>Մեծացնել ներքևը</translation>
+    </message>
+    <message>
+        <source>Decrease indent</source>
+        <translation>Փոքրացնել ներքևը</translation>
+    </message>
+    <message>
+        <source>Text color</source>
+        <translation>Տեքստի գույն</translation>
+    </message>
+    <message>
+        <source>Editor settings</source>
+        <translation>Խմբագրիչի կարգավորումներ</translation>
+    </message>
+    <message>
+        <source>Edit HTML code</source>
+        <translation>Խմբագրել HTML կոդը</translation>
+    </message>
+    <message>
+        <source>Show special chars</source>
+        <translation>Ցույց տալ ձևաչափման նիշերը</translation>
+    </message>
+    <message>
+        <source>Expand edit area</source>
+        <translation>Ընդլայնել խմբագրման տիրույթը</translation>
+    </message>
+    <message>
+        <source>Expand tools</source>
+        <translation>Ընդլայնել գործիքները</translation>
+    </message>
+    <message>
+        <source>Go to URL or reference</source>
+        <translation>Անցնել URL կամ հղում</translation>
+    </message>
+    <message>
+        <source>Copy selected rows</source>
+        <translation>Պատճենել ընտրված տողերը</translation>
+    </message>
+    <message>
+        <source>Attach file</source>
+        <translation>Կցել ֆայլ</translation>
+    </message>
+    <message>
+        <source>Attach file from URL</source>
+        <translation>Կցել ֆայլ URL-ից</translation>
+    </message>
+    <message>
+        <source>Add link</source>
+        <translation>Ավելացնել հղում</translation>
+    </message>
+    <message>
+        <source>Add link without file copying</source>
+        <translation>Ավելացնել հղում առանց ֆայլի պատճենման</translation>
+    </message>
+    <message>
+        <source>Edit file name</source>
+        <translation>Խմբագրել ֆայլի անունը</translation>
+    </message>
+    <message>
+        <source>Delete file</source>
+        <translation>Ջնջել ֆայլը</translation>
+    </message>
+    <message>
+        <source>Preview file</source>
+        <translation>Նախադիտել ֆայլը</translation>
+    </message>
+    <message>
+        <source>Save as...</source>
+        <translation>Պահպանել որպես...</translation>
+    </message>
+    <message>
+        <source>Attach info</source>
+        <translation>Տեղեկություն կցորդի մասին</translation>
+    </message>
+    <message>
+        <source>Return to editor</source>
+        <translation>Վերադառնալ խմբագրիչ</translation>
+    </message>
+    <message>
+        <source>Find in base</source>
+        <translation>Որոնել բազայում</translation>
+    </message>
+    <message>
+        <source>Synchronization</source>
+        <translation>Համաժամեցում</translation>
+    </message>
+    <message>
+        <source>Run synchronization</source>
+        <translation>Գործարկել համաժամեցումը</translation>
+    </message>
+    <message>
+        <source>Ok</source>
+        <translation>OK</translation>
+    </message>
+    <message>
+        <source>Print</source>
+        <translation>Տպել</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/appConfigWindow/AppConfigDialog.cpp" line="66"/>
+        <location filename="../../../src/views/appConfigWindow/AppConfigDialog.cpp" line="132"/>
+        <source>Branch tree</source>
+        <translation>Ճյուղերի ծառ</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/appConfigWindow/AppConfigDialog.cpp" line="70"/>
+        <location filename="../../../src/views/appConfigWindow/AppConfigDialog.cpp" line="136"/>
+        <source>Telegram</source>
+        <translation>Telegram</translation>
+    </message>
+    <message>
+        <source>Note area</source>
+        <translation>Նշումների ցանկ</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/appConfigWindow/AppConfigDialog.cpp" line="86"/>
+        <location filename="../../../src/views/appConfigWindow/AppConfigDialog.cpp" line="168"/>
+        <source>Spelling</source>
+        <translation>Ուղղագրություն</translation>
+    </message>
+    <message>
+        <source>In trash monitoring can not delete file:
+
+%1
+
+It is developer error.
+Please report about this problem to the developers.</source>
+        <translation>Աղբարկղի վերահսկիչը չկարողացավ ջնջել ֆայլը․
+
+%1
+
+Սա ծրագրավորողի սխալ է։
+Խնդրում ենք հայտնել այս խնդրի մասին ծրագրավորողներին։</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/appConfigWindow/AppConfigDialog.cpp" line="90"/>
+        <source>Editor settings...</source>
+        <translation>Խմբագրիչի կարգավորումներ...</translation>
+    </message>
+    <message>
+        <source>Export settings...</source>
+        <translation>Կարգավորումների արտահանում...</translation>
+    </message>
+    <message>
+        <source>Import settings...</source>
+        <translation>Կարգավորումների ներմուծում...</translation>
+    </message>
+    <message>
+        <source>Export settings</source>
+        <translation>Կարգավորումների արտահանում</translation>
+    </message>
+    <message>
+        <source>Import settings</source>
+        <translation>Կարգավորումների ներմուծում</translation>
+    </message>
+    <message>
+        <source>MyTetra settings (*.ini)</source>
+        <translation>MyTetra կարգավորումներ (*.ini)</translation>
+    </message>
+    <message>
+        <source>Editor settings are unavailable</source>
+        <translation>Խմբագրիչի կարգավորումներն անհասանելի են</translation>
+    </message>
+    <message>
+        <source>Settings were exported to %1</source>
+        <translation>Կարգավորումներն արտահանվեցին %1</translation>
+    </message>
+    <message>
+        <source>Settings from the file will replace the current ones. A backup copy will be created. Unsaved changes on the tabs will be discarded. Continue?</source>
+        <translation>Ֆայլի կարգավորումները կփոխարինեն ընթացիկները։ Կստեղծվի պահուստային պատճեն։ Ներդիրներում չպահպանված փոփոխությունները կմերժվեն։ Շարունակե՞լ։</translation>
+    </message>
+    <message>
+        <source>Settings were imported. Please restart the program.</source>
+        <translation>Կարգավորումները ներմուծվեցին։ Խնդրում ենք վերագործարկել ծրագիրը։</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/mcp/McpServer.cpp" line="274"/>
+        <source>Top-level branches with notes_count (own) and notes_total (with subbranches). Encrypted ones carry encrypted:true. Pass recursive:true for the full tree, branch_id for children of one branch.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/mcp/McpServer.cpp" line="308"/>
+        <source>Notes in a branch WITHOUT texts (id, name, tags, ...). To read a note text call get_note with its note_id. Encrypted ones carry encrypted:true.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/mcp/McpServer.cpp" line="336"/>
+        <source>One note as plain text. Unsaved GUI edits invisible, locked notes read empty. Encrypted notes carry encrypted:true.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/mcp/McpServer.cpp" line="365"/>
+        <source>Substring search over note names, tags, texts. Matching branches go in a separate branches list, no need to list all branches. Hits carry snippets only, call get_note with note_id to read the full text.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/mcp/McpServer.cpp" line="377"/>
+        <source>Create a branch. For 2+ operations in a row use apply_batch instead of separate calls.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/mcp/McpServer.cpp" line="413"/>
+        <source>Create a note. For 2+ operations in a row use apply_batch instead of separate calls.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/mcp/McpServer.cpp" line="446"/>
+        <source>Update note fields. Only provided fields change; open GUI editor keeps its buffer. For 2+ operations in a row use apply_batch instead of separate calls.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/mcp/McpServer.cpp" line="461"/>
+        <source>Delete a note to trash. No confirmation beyond this call. For 2+ operations in a row use apply_batch instead of separate calls.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/mcp/McpServer.cpp" line="476"/>
+        <source>Delete a branch subtree to trash. No confirmation beyond this call. For 2+ operations in a row use apply_batch instead of separate calls.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/mcp/McpServer.cpp" line="509"/>
+        <source>PREFERRED for any 2+ writes: one call, one GUI roundtrip, one save. Do not call single-write tools in a loop. Example: {&quot;operations&quot;: [{&quot;tool&quot;: &quot;create_note&quot;, &quot;arguments&quot;: {&quot;branch_id&quot;: &quot;abc123&quot;, &quot;name&quot;: &quot;Shopping&quot;, &quot;text&quot;: &quot;milk, bread&quot;}}, {&quot;tool&quot;: &quot;rename_tag&quot;, &quot;arguments&quot;: {&quot;old&quot;: &quot;todo&quot;, &quot;new&quot;: &quot;done&quot;}}]}. Batchable: create/update/delete/move/favorite note, create/rename/move/delete branch, rename/delete tag (no export/import). Creates get server ids, later ops can not reference them. Deletes need delete mode. Not atomic: stops at first error, applied prefix persists. Per-operation results in order.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/mcp/McpServer.cpp" line="518"/>
+        <source>Rename a branch. For 2+ operations in a row use apply_batch instead of separate calls.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/mcp/McpServer.cpp" line="543"/>
+        <source>Move a branch. For 2+ operations in a row use apply_batch instead of separate calls.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/mcp/McpServer.cpp" line="563"/>
+        <source>Move a note, id and links kept. For 2+ operations in a row use apply_batch instead of separate calls.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/mcp/McpServer.cpp" line="578"/>
+        <source>Star a note. For 2+ operations in a row use apply_batch instead of separate calls.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/mcp/McpServer.cpp" line="593"/>
+        <source>Unstar a note. For 2+ operations in a row use apply_batch instead of separate calls.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/mcp/McpServer.cpp" line="613"/>
+        <source>Export a branch subtree to a directory in MyTetra exchange format. For 2+ operations in a row use apply_batch instead of separate calls.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/mcp/McpServer.cpp" line="632"/>
+        <source>Import a branch subtree from a MyTetra exchange directory. For 2+ operations in a row use apply_batch instead of separate calls.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/mcp/McpServer.cpp" line="648"/>
+        <source>Same-name or same-text note groups.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/mcp/McpServer.cpp" line="662"/>
+        <source>Totals: branches, notes, tags, files, images, links.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/mcp/McpServer.cpp" line="671"/>
+        <source>Server debug: app version and database path.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/mcp/McpServer.cpp" line="680"/>
+        <source>Tags with counts.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/mcp/McpServer.cpp" line="702"/>
+        <source>Notes with exactly this tag.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/mcp/McpServer.cpp" line="718"/>
+        <source>Notes without tags.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/mcp/McpServer.cpp" line="727"/>
+        <source>Starred notes with branch context.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/mcp/McpServer.cpp" line="742"/>
+        <source>Attachments of a note: file names with sizes.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/mcp/McpServer.cpp" line="762"/>
+        <source>Rename a tag everywhere. For 2+ operations in a row use apply_batch instead of separate calls.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/mcp/McpServer.cpp" line="777"/>
+        <source>Remove a tag everywhere. Irreversible. For 2+ operations in a row use apply_batch instead of separate calls.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>RecordInfoFieldsEditor</name>
@@ -4450,6 +6937,10 @@ Please report about this problem to the developers.</source>
         <location filename="../../../src/views/record/RecordInfoFieldsEditor.cpp" line="104"/>
         <source>The note&apos;s fields cannot be modified</source>
         <translation>Նշման դաշտերը չեն կարող փոփոխվել</translation>
+    </message>
+    <message>
+        <source>Ctrl+Enter</source>
+        <translation>Ctrl+Enter</translation>
     </message>
 </context>
 <context>
@@ -4476,21 +6967,31 @@ Please report about this problem to the developers.</source>
     </message>
     <message>
         <source>Change history</source>
-        <translation type="unfinished"></translation>
+        <translation>Փոփոխությունների պատմություն</translation>
     </message>
     <message>
         <source>Change history is unavailable for encrypted notes.</source>
-        <translation type="unfinished"></translation>
+        <translation>Փոփոխությունների պատմությունն անհասանելի է գաղտնագրված նշումների համար։</translation>
     </message>
     <message>
         <source>Cannot show history: git is not installed.
 Linux: install the git package. Windows: https://git-scm.com.</source>
-        <translation type="unfinished"></translation>
+        <translation>Չեմ կարող ցույց տալ պատմությունը․ git-ը տեղադրված չէ։
+Linux․ տեղադրեք git փաթեթը։ Windows․ https://git-scm.com.</translation>
     </message>
     <message>
         <source>Note history is disabled.
 Enable it in Settings on the History page.</source>
-        <translation type="unfinished"></translation>
+        <translation>Նշումների պատմությունն անջատված է։
+Միացրեք այն կարգավորումների Պատմություն էջում։</translation>
+    </message>
+    <message>
+        <source>Rename directory</source>
+        <translation>Թղթապանակի վերանվանում</translation>
+    </message>
+    <message>
+        <source>Note renamed, but record directory was kept: %1</source>
+        <translation>Նշումը վերանվանվեց, բայց գրառման թղթապանակը մնաց հինը․ %1</translation>
     </message>
 </context>
 <context>
@@ -4630,11 +7131,224 @@ Enable it in Settings on the History page.</source>
     </message>
     <message>
         <source>Change history</source>
-        <translation type="unfinished"></translation>
+        <translation>Փոփոխությունների պատմություն</translation>
     </message>
     <message>
         <source>Show change history with diff and rollback</source>
-        <translation type="unfinished"></translation>
+        <translation>Ցույց տալ փոփոխությունների պատմությունը diff-ով և հետգլորումով</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/recordTable/RecordTableScreen.cpp" line="795"/>
+        <source>Customize toolbar...</source>
+        <translation>Կարգավորել վահանակը...</translation>
+    </message>
+    <message>
+        <source>Synchronization</source>
+        <translation>Համաժամեցում</translation>
+    </message>
+    <message>
+        <source>Synchronization</source>
+        <translation>Համաժամեցում</translation>
+    </message>
+    <message>
+        <source>Run synchronization</source>
+        <translation>Գործարկել համաժամեցումը</translation>
+    </message>
+    <message>
+        <source>Run synchronization</source>
+        <translation>Համաժամեցման գործարկում</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Ջնջել</translation>
+    </message>
+    <message>
+        <source>&amp;Move Up</source>
+        <translation>&amp;Տեղափոխել վեր</translation>
+    </message>
+    <message>
+        <source>&amp;Move Down</source>
+        <translation>&amp;Տեղափոխել վար</translation>
+    </message>
+    <message>
+        <source>Add note</source>
+        <translation>Ավելացնել նշում</translation>
+    </message>
+    <message>
+        <source>Add a new note</source>
+        <translation>Ավելացնել նոր նշում</translation>
+    </message>
+    <message>
+        <source>Add note before</source>
+        <translation>Ավելացնել առաջ</translation>
+    </message>
+    <message>
+        <source>Add a note before selected</source>
+        <translation>Ավելացնել նոր նշում ընտրված նշումից առաջ</translation>
+    </message>
+    <message>
+        <source>Add note after</source>
+        <translation>Ավելացնել հետո</translation>
+    </message>
+    <message>
+        <source>Add a note after selected</source>
+        <translation>Ավելացնել նոր նշում ընտրված նշումից հետո</translation>
+    </message>
+    <message>
+        <source>Edit properties (name, author, tags...)</source>
+        <translation>Խմբագրել հատկությունները</translation>
+    </message>
+    <message>
+        <source>Edit note properties (name, author, tags...)</source>
+        <translation>Խմբագրել նշման հատկությունները (անուն, հեղինակ, պիտակներ...)</translation>
+    </message>
+    <message>
+        <source>Block/Unblock note</source>
+        <translation>Արգելափակել/Ապաարգելափակել նշումը</translation>
+    </message>
+    <message>
+        <source>Block or unblock change note</source>
+        <translation>Արգելափակել/Ապաարգելափակել նշման փոփոխման հնարավորությունը</translation>
+    </message>
+    <message>
+        <source>Delete note(s)</source>
+        <translation>Ջնջել</translation>
+    </message>
+    <message>
+        <source>&amp;Cut note(s)</source>
+        <translation>&amp;Կտրել</translation>
+    </message>
+    <message>
+        <source>Cut notes(s) to clipboard</source>
+        <translation>Կտրել նշում(ներ)ը</translation>
+    </message>
+    <message>
+        <source>&amp;Copy note(s)</source>
+        <translation>&amp;Պատճենել</translation>
+    </message>
+    <message>
+        <source>Copy note(s) to clipboard</source>
+        <translation>Պատճենել նշում(ներ)ը փոխանակման բուֆեր</translation>
+    </message>
+    <message>
+        <source>&amp;Paste note(s)</source>
+        <translation>&amp;Տեղադրել</translation>
+    </message>
+    <message>
+        <source>Paste note(s) from clipboard</source>
+        <translation>Տեղադրել նշում(ներ)ը փոխանակման բուֆերից</translation>
+    </message>
+    <message>
+        <source>&amp;View settings</source>
+        <translation>&amp;Դիտման կարգավորումներ</translation>
+    </message>
+    <message>
+        <source>Move note up</source>
+        <translation>Տեղափոխել նշումը վեր</translation>
+    </message>
+    <message>
+        <source>Move note down</source>
+        <translation>Տեղափոխել նշումը վար</translation>
+    </message>
+    <message>
+        <source>Find in base</source>
+        <translation>Որոնել բազայում</translation>
+    </message>
+    <message>
+        <source>Previous note has been viewing</source>
+        <translation>Նախորդ նշումը, որը դիտվել է</translation>
+    </message>
+    <message>
+        <source>Next note has been viewing</source>
+        <translation>Հաջորդ նշումը, որը դիտվել է</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/recordTable/RecordTableScreen.cpp" line="146"/>
+        <location filename="../../../src/views/recordTable/RecordTableScreen.cpp" line="657"/>
+        <source>Print preview</source>
+        <translation>Տպելու նախադիտում</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/recordTable/RecordTableScreen.cpp" line="147"/>
+        <location filename="../../../src/views/recordTable/RecordTableScreen.cpp" line="658"/>
+        <source>Preview current note before printing</source>
+        <translation>Ընթացիկ նշման նախադիտում տպելուց առաջ</translation>
+    </message>
+    <message>
+        <source>Copy link with title</source>
+        <translation>Պատճենել հղումը վերնագրով</translation>
+    </message>
+    <message>
+        <source>Copy titled link to clipboard for pasting into another note</source>
+        <translation>Պատճենել վերնագրով հղումը փոխանակման բուֆեր՝ մեկ այլ նշման մեջ տեղադրելու համար</translation>
+    </message>
+    <message>
+        <source>Add a note before</source>
+        <translation>Ավելացնել նշում ընտրվածից առաջ</translation>
+    </message>
+    <message>
+        <source> - Add a note before current selected note</source>
+        <translation> - Ավելացնել նոր նշում ընթացիկ ընտրված նշումից առաջ</translation>
+    </message>
+    <message>
+        <source>Add a note after</source>
+        <translation>Ավելացնել նշում ընտրվածից հետո</translation>
+    </message>
+    <message>
+        <source> - Add a note after current selected note</source>
+        <translation> - Ավելացնել նոր նշում ընթացիկ ընտրված նշումից հետո</translation>
+    </message>
+    <message>
+        <source>Edit properties</source>
+        <translation>Խմբագրել հատկությունները</translation>
+    </message>
+    <message>
+        <source> - Edit note properties (name, author, tags...)</source>
+        <translation> - Խմբագրել նշման հատկությունները (անուն, հեղինակ, պիտակներ...)</translation>
+    </message>
+    <message>
+        <source> - Block or unblock current selected note</source>
+        <translation> - Արգելափակել/Ապաարգելափակել ընթացիկ ընտրված նշումը</translation>
+    </message>
+    <message>
+        <source>Cut notes(s)</source>
+        <translation>Կտրել</translation>
+    </message>
+    <message>
+        <source>- Cut notes(s) to clipboard</source>
+        <translation>- Կտրել նշում(ներ)ը՝ դրանք փոխանակման բուֆեր պատճենելով</translation>
+    </message>
+    <message>
+        <source>Copy note(s)</source>
+        <translation>Պատճենել</translation>
+    </message>
+    <message>
+        <source> - Copy note(s) to clipboard</source>
+        <translation> - Պատճենել նշում(ներ)ը փոխանակման բուֆեր</translation>
+    </message>
+    <message>
+        <source>Paste note(s)</source>
+        <translation>Տեղադրել</translation>
+    </message>
+    <message>
+        <source> - Paste note(s) from clipboard</source>
+        <translation> - Տեղադրել նշում(ներ)ը փոխանակման բուֆերից</translation>
+    </message>
+    <message>
+        <source>Previous note</source>
+        <translation>Նախորդ նշում</translation>
+    </message>
+    <message>
+        <source>Next note</source>
+        <translation>Հաջորդ նշում</translation>
+    </message>
+    <message>
+        <source>Are you sure to delete this record(s)?</source>
+        <translation>Վստա՞հ եք, որ ուզում եք ջնջել այս գրառում(ներ)ը։</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Չեղարկել</translation>
     </message>
 </context>
 <context>
@@ -4723,6 +7437,108 @@ Enable it in Settings on the History page.</source>
         <source>Browse...</source>
         <translation>Դիտել...</translation>
     </message>
+    <message>
+        <source>A link to the note itself makes no sense.</source>
+        <translation>Նշման հղումն ինքն իր վրա անիմաստ է։</translation>
+    </message>
+    <message>
+        <source>Empty attach badge</source>
+        <translation>Կցորդի դատարկ նշիչ</translation>
+    </message>
+    <message>
+        <source>Target note text file unknown</source>
+        <translation>Թիրախային նշման տեքստային ֆայլն անհայտ է</translation>
+    </message>
+    <message>
+        <source>Can not write target note: %1</source>
+        <translation>Չեմ կարող գրել թիրախային նշումը․ %1</translation>
+    </message>
+    <message>
+        <source>Can not read target note: %1</source>
+        <translation>Չեմ կարող կարդալ թիրախային նշումը․ %1</translation>
+    </message>
+    <message>
+        <source>Move attachment</source>
+        <translation>Կցորդի տեղափոխում</translation>
+    </message>
+    <message>
+        <source>Attachments are unavailable</source>
+        <translation>Կցորդներն անհասանելի են</translation>
+    </message>
+    <message>
+        <source>Attachment not found</source>
+        <translation>Կցորդը չգտնվեց</translation>
+    </message>
+    <message>
+        <source>Attachment file not found</source>
+        <translation>Կցորդի ֆայլը չգտնվեց</translation>
+    </message>
+    <message>
+        <source>Notes tree unavailable</source>
+        <translation>Նշումների ծառն անհասանելի է</translation>
+    </message>
+    <message>
+        <source>Target note not found</source>
+        <translation>Թիրախային նշումը չգտնվեց</translation>
+    </message>
+    <message>
+        <source>Can not move into encrypted note</source>
+        <translation>Չի կարելի տեղափոխել գաղտնագրված նշման մեջ</translation>
+    </message>
+    <message>
+        <source>Unlock the database first</source>
+        <translation>Նախ ապարգելափակեք բազան</translation>
+    </message>
+    <message>
+        <source>Move attachment %1 to note &quot;%2&quot;? Badge will be removed from current note.</source>
+        <translation>Տեղափոխե՞լ %1 կցորդը «%2» նշման մեջ։ Նշիչը կհեռացվի ընթացիկ նշումից։</translation>
+    </message>
+    <message>
+        <source>Can not decrypt attachment file</source>
+        <translation>Չեմ կարող վերծանել կցորդի ֆայլը</translation>
+    </message>
+    <message>
+        <source>Moved to &quot;%1&quot;</source>
+        <translation>Տեղափոխվեց «%1»</translation>
+    </message>
+    <message>
+        <source>Unable to preview the encrypted attached file.
+Please, use «Save As...» button, or
+enable «Decrypt to a temporary file» option in Settings.</source>
+        <translation>Չեմ կարող նախադիտել գաղտնագրված կցված ֆայլը։
+Խնդրում ենք օգտագործել «Պահպանել որպես...» կոճակը, կամ
+միացնել «Վերծանել ժամանակավոր ֆայլի մեջ» տարբերակը կարգավորումներում։</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/formatters/ReferenceFormatter.cpp"/>
+        <source>Open folder link</source>
+        <translation>Բացել թղթապանակի հղումը</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/formatters/ReferenceFormatter.cpp"/>
+        <source>Folder not found: %1</source>
+        <translation>Թղթապանակը չգտնվեց․ %1</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/formatters/ReferenceFormatter.cpp"/>
+        <source>Remove folder link</source>
+        <translation>Հեռացնել թղթապանակի հղումը</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/formatters/ReferenceFormatter.cpp"/>
+        <source>Remove the link &quot;%1&quot; from note text?</source>
+        <translation>Հեռացնե՞լ «%1» հղումը նշման տեքստից։</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/formatters/ReferenceFormatter.cpp"/>
+        <source>Delete completely</source>
+        <translation>Ջնջել ընդմիշտ</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/formatters/ReferenceFormatter.cpp"/>
+        <source>Keep in attachments</source>
+        <translation>Թողնել կցվածներում</translation>
+    </message>
 </context>
 <context>
     <name>SecretFormatter</name>
@@ -4730,6 +7546,10 @@ Enable it in Settings on the History page.</source>
         <location filename="../../../src/libraries/wyedit/formatters/SecretFormatter.cpp" line="62"/>
         <source>Select text to hide as secret</source>
         <translation>Ընտրեք տեքստը որպես գաղտնիք թաքցնելու համար</translation>
+    </message>
+    <message>
+        <source>Secret revealed</source>
+        <translation>Գաղտնիքը բացվեց</translation>
     </message>
 </context>
 <context>
@@ -5261,35 +8081,35 @@ Enable it in Settings on the History page.</source>
     </message>
     <message>
         <source>Record voice note</source>
-        <translation type="unfinished"></translation>
+        <translation>Գրանցել ձայնային նշում</translation>
     </message>
     <message>
         <source>Record voice note from microphone</source>
-        <translation type="unfinished"></translation>
+        <translation>Գրանցել ձայնային նշում խոսափողից</translation>
     </message>
     <message>
         <source>Play voice note</source>
-        <translation type="unfinished"></translation>
+        <translation>Լսել ձայնային նշումը</translation>
     </message>
     <message>
         <source>Play voice note under cursor</source>
-        <translation type="unfinished"></translation>
+        <translation>Լսել կուրսորի տակ ձայնային նշումը</translation>
     </message>
     <message>
         <source>Show voice file in folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Ցույց տալ ձայնային ֆայլը թղթապանակում</translation>
     </message>
     <message>
         <source>Open record directory in file manager</source>
-        <translation type="unfinished"></translation>
+        <translation>Բացել գրառման թղթապանակը ֆայլերի կառավարիչում</translation>
     </message>
     <message>
         <source>Delete voice note</source>
-        <translation type="unfinished"></translation>
+        <translation>Ջնջել ձայնային նշումը</translation>
     </message>
     <message>
         <source>Remove voice link and move file to trash</source>
-        <translation type="unfinished"></translation>
+        <translation>Հեռացնել հղումը և տեղափոխել ֆայլը աղբարկղ</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="160"/>
@@ -5496,6 +8316,200 @@ Enable it in Settings on the History page.</source>
         <source>Direct and backlinks panel</source>
         <translation>Ուղիղ և հետադարձ հղումների վահանակը</translation>
     </message>
+    <message>
+        <source>Move attachment to another note</source>
+        <translation>Տեղափոխել կցորդը մեկ այլ նշման մեջ</translation>
+    </message>
+    <message>
+        <source>Move attach file and badge into another note</source>
+        <translation>Տեղափոխել կցորդի ֆայլն ու նշիչը մեկ այլ նշման մեջ</translation>
+    </message>
+    <message>
+        <source>Odd a new note</source>
+        <translation>Ավելացնել նոր նշում</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/ShortcutManager.cpp" line="126"/>
+        <source>Format text as code with a choice of highlighting language</source>
+        <translation>Ձևաչափել տեքստը որպես կոդ՝ ընդգծման լեզվի ընտրությամբ</translation>
+    </message>
+    <message>
+        <source>Heading 1</source>
+        <translation>Վերնագիր 1</translation>
+    </message>
+    <message>
+        <source>Format paragraphs as first-level heading</source>
+        <translation>Ձևաչափել պարբերությունները որպես առաջին մակարդակի վերնագիր</translation>
+    </message>
+    <message>
+        <source>Heading 2</source>
+        <translation>Վերնագիր 2</translation>
+    </message>
+    <message>
+        <source>Format paragraphs as second-level heading</source>
+        <translation>Ձևաչափել պարբերությունները որպես երկրորդ մակարդակի վերնագիր</translation>
+    </message>
+    <message>
+        <source>Heading 3</source>
+        <translation>Վերնագիր 3</translation>
+    </message>
+    <message>
+        <source>Format paragraphs as third-level heading</source>
+        <translation>Ձևաչափել պարբերությունները որպես երրորդ մակարդակի վերնագիր</translation>
+    </message>
+    <message>
+        <source>Heading 4</source>
+        <translation>Վերնագիր 4</translation>
+    </message>
+    <message>
+        <source>Format paragraphs as fourth-level heading</source>
+        <translation>Ձևաչափել պարբերությունները որպես չորրորդ մակարդակի վերնագիր</translation>
+    </message>
+    <message>
+        <source>Heading 5</source>
+        <translation>Վերնագիր 5</translation>
+    </message>
+    <message>
+        <source>Format paragraphs as fifth-level heading</source>
+        <translation>Ձևաչափել պարբերությունները որպես հինգերորդ մակարդակի վերնագիր</translation>
+    </message>
+    <message>
+        <source>Heading 6</source>
+        <translation>Վերնագիր 6</translation>
+    </message>
+    <message>
+        <source>Format paragraphs as sixth-level heading</source>
+        <translation>Ձևաչափել պարբերությունները որպես վեցերորդ մակարդակի վերնագիր</translation>
+    </message>
+    <message>
+        <source>Show/hide document structure</source>
+        <translation>Ցույց տալ/թաքցնել փաստաթղթի կառուցվածքը</translation>
+    </message>
+    <message>
+        <source>Show headings outline with jump to section</source>
+        <translation>Ցույց տալ բովանդակությունը՝ բաժին անցնելով</translation>
+    </message>
+    <message>
+        <source>Insert table of contents</source>
+        <translation>Տեղադրել բովանդակություն</translation>
+    </message>
+    <message>
+        <source>Insert or refresh the table of contents snapshot</source>
+        <translation>Տեղադրել բովանդակության պատճենը կամ թարմացնել այն</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/ShortcutManager.cpp" line="145"/>
+        <source>Find next</source>
+        <translation>Որոնել հաջորդը</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/ShortcutManager.cpp" line="145"/>
+        <source>Go to next match in current note</source>
+        <translation>Անցնել ընթացիկ նշման հաջորդ համընկնմանը</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/ShortcutManager.cpp" line="146"/>
+        <source>Find previous</source>
+        <translation>Որոնել նախորդը</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/ShortcutManager.cpp" line="146"/>
+        <source>Go to previous match in current note</source>
+        <translation>Անցնել ընթացիկ նշման նախորդ համընկնմանը</translation>
+    </message>
+    <message>
+        <source>Scroll up</source>
+        <translation>Պտտել վեր</translation>
+    </message>
+    <message>
+        <source>Scroll text up without moving cursor</source>
+        <translation>Պտտել տեքստը վեր՝ առանց կուրսորը տեղափոխելու</translation>
+    </message>
+    <message>
+        <source>Scroll down</source>
+        <translation>Պտտել վար</translation>
+    </message>
+    <message>
+        <source>Scroll text down without moving cursor</source>
+        <translation>Պտտել տեքստը վար՝ առանց կուրսորը տեղափոխելու</translation>
+    </message>
+    <message>
+        <source>Toggle tools</source>
+        <translation>Ցույց տալ/թաքցնել վահանակը</translation>
+    </message>
+    <message>
+        <source>Show or hide the editor toolbar</source>
+        <translation>Ցույց տալ կամ թաքցնել խմբագրիչի գործիքաշարքը</translation>
+    </message>
+    <message>
+        <source>Replace tab characters with spaces</source>
+        <translation>Ներդիրի նիշերի փոխարինում բացատներով</translation>
+    </message>
+    <message>
+        <source>Replace tab characters with spaces in selection or whole note</source>
+        <translation>Փոխարինել ներդիրի նիշերը բացատներով ընտրության կամ ամբողջ նշման մեջ</translation>
+    </message>
+    <message>
+        <source>Insert image from file or edit image properties of selected image</source>
+        <translation>Նկարի տեղադրում ֆայլից / ընտրված նկարի հատկությունների խմբագրում</translation>
+    </message>
+    <message>
+        <source>Insert page break</source>
+        <translation>Էջի ընդմիջման տեղադրում</translation>
+    </message>
+    <message>
+        <source>Insert a page break marker into the empty paragraph from cursor</source>
+        <translation>Էջի ընդմիջման նշիչի տեղադրում կուրսորով դատարկ պարբերության մեջ</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/ShortcutManager.cpp" line="160"/>
+        <source>Insert special character</source>
+        <translation>Տեղադրել հատուկ նիշ</translation>
+    </message>
+    <message>
+        <source>Insert a special character from the symbol table</source>
+        <translation>Տեղադրել հատուկ նիշ նիշերի աղյուսակից</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/ShortcutManager.cpp" line="204"/>
+        <source>Print preview</source>
+        <translation>Տպելու նախադիտում</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/ShortcutManager.cpp" line="205"/>
+        <source>Direct print</source>
+        <translation>Ուղիղ տպում</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/ShortcutManager.cpp" line="147"/>
+        <source>Reveal/hide as secret</source>
+        <translation>Բացել/թաքցնել որպես գաղտնիք</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/ShortcutManager.cpp" line="147"/>
+        <source>Paint selected text as secret, click on a secret reveals it</source>
+        <translation>Ներկել ընտրված տեքստը որպես գաղտնիք, գաղտնիքի վրա սեղմելը բացում է այն</translation>
+    </message>
+    <message>
+        <source>Show note in folder</source>
+        <translation>Ցույց տալ նշումը թղթապանակում</translation>
+    </message>
+    <message>
+        <source>Rename voice note</source>
+        <translation>Վերանվանել ձայնային նշումը</translation>
+    </message>
+    <message>
+        <source>Rename voice file under cursor</source>
+        <translation>Վերանվանել կուրսորի տակ ձայնային նշման ֆայլը</translation>
+    </message>
+    <message>
+        <source>Move voice note to another note</source>
+        <translation>Տեղափոխել ձայնային նշումը մեկ այլ նշման մեջ</translation>
+    </message>
+    <message>
+        <source>Move voice file and link into another note</source>
+        <translation>Տեղափոխել ձայնային նշման ֆայլն ու հղումը մեկ այլ նշման մեջ</translation>
+    </message>
 </context>
 <context>
     <name>ShortcutSettingsModel</name>
@@ -5591,6 +8605,11 @@ Enable it in Settings on the History page.</source>
         <location filename="../../../src/views/shortcutSettings/ShortcutSettingsScreen.cpp" line="227"/>
         <source>Do not use these shortcuts in MyTetra.</source>
         <translation>Մի՛ օգտվեք այդ համակցություններից MyTetra-ում։</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/shortcutSettings/ShortcutSettingsScreen.cpp" line="64"/>
+        <source>Search command</source>
+        <translation>Հրամանի որոնում</translation>
     </message>
 </context>
 <context>
@@ -5952,6 +8971,127 @@ Please select single item for enabling edit operation.</source>
         <source>Rename me</source>
         <translation>Վերանվանիր ինձ</translation>
     </message>
+    <message>
+        <source>Filter branches...</source>
+        <translation>Զտել ճյուղերը...</translation>
+    </message>
+    <message>
+        <source>Filter branches...</source>
+        <translation>Զտել ճյուղերը...</translation>
+    </message>
+    <message>
+        <source>Reading database tree...</source>
+        <translation>Բազայի ծառի ընթերցում...</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/tree/TreeScreen.cpp" line="440"/>
+        <source>Customize toolbar...</source>
+        <translation>Կարգավորել վահանակը...</translation>
+    </message>
+    <message>
+        <source>Expand all sub items</source>
+        <translation>Ընդլայնել բոլոր ենթատարրերը</translation>
+    </message>
+    <message>
+        <source>Collapse all sub items</source>
+        <translation>Ծալել բոլոր ենթատարրերը</translation>
+    </message>
+    <message>
+        <source>Move item up</source>
+        <translation>Տեղափոխել տարրը վեր</translation>
+    </message>
+    <message>
+        <source>Move item down</source>
+        <translation>Տեղափոխել տարրը վար</translation>
+    </message>
+    <message>
+        <source>Insert a new sub item</source>
+        <translation>Տեղադրել նոր ենթատարր</translation>
+    </message>
+    <message>
+        <source>Insert a new sub item into selected</source>
+        <translation>Տեղադրել նոր ենթատարր ընտրվածի մեջ</translation>
+    </message>
+    <message>
+        <source>Insert a new sibling item</source>
+        <translation>Տեղադրել նույն մակարդակի նոր տարր</translation>
+    </message>
+    <message>
+        <source>Insert a new sibling item after selected</source>
+        <translation>Տեղադրել նույն մակարդակի նոր տարր ընտրվածից հետո</translation>
+    </message>
+    <message>
+        <source>Edit name of selected item</source>
+        <translation>Խմբագրել ընտրված տարրի անունը</translation>
+    </message>
+    <message>
+        <source>Delete item</source>
+        <translation>Ջնջել տարրը</translation>
+    </message>
+    <message>
+        <source>Delete selected item and all sub items</source>
+        <translation>Ջնջել ընտրված տարրն ու բոլոր ենթատարրերը</translation>
+    </message>
+    <message>
+        <source>Cut item including sub items</source>
+        <translation>Կտրել տարրն իր ենթատարրերով</translation>
+    </message>
+    <message>
+        <source>Copy item</source>
+        <translation>Պատճենել տարրը</translation>
+    </message>
+    <message>
+        <source>Copy item including sub items</source>
+        <translation>Պատճենել տարրն իր ենթատարրերով փոխանակման բուֆեր</translation>
+    </message>
+    <message>
+        <source>Paste item</source>
+        <translation>Տեղադրել տարրը</translation>
+    </message>
+    <message>
+        <source>Paste sibling item after selected</source>
+        <translation>Տեղադրել նույն մակարդակի տարր փոխանակման բուֆերից ընտրվածից հետո</translation>
+    </message>
+    <message>
+        <source>Paste as sub item</source>
+        <translation>Տեղադրել որպես ենթատարր</translation>
+    </message>
+    <message>
+        <source>Paste item as sub item for selected</source>
+        <translation>Տեղադրել տարրը փոխանակման բուֆերից որպես ենթատարր ընտրված տարրի համար</translation>
+    </message>
+    <message>
+        <source>Encrypt item</source>
+        <translation>Գաղտնագրել տարրը</translation>
+    </message>
+    <message>
+        <source>Encrypt item and all subitem</source>
+        <translation>Գաղտնագրել տարրն ու բոլոր ենթատարրերը</translation>
+    </message>
+    <message>
+        <source>Decrypt item</source>
+        <translation>Վերծանել տարրը</translation>
+    </message>
+    <message>
+        <source>Decrypt item and all subitem</source>
+        <translation>Վերծանել տարրն ու բոլոր ենթատարրերը</translation>
+    </message>
+    <message>
+        <source>Set icon</source>
+        <translation>Սահմանել պատկերակ</translation>
+    </message>
+    <message>
+        <source>Set item icon</source>
+        <translation>Սահմանել պատկերակ տարրի համար</translation>
+    </message>
+    <message>
+        <source>You’ve selected </source>
+        <translation>Դուք ընտրել եք </translation>
+    </message>
+    <message>
+        <source>Info groups</source>
+        <translation>Տեղեկության խմբեր</translation>
+    </message>
 </context>
 <context>
     <name>TypefaceFormatter</name>
@@ -5969,6 +9109,15 @@ Please select single item for enabling edit operation.</source>
         <location filename="../../../src/libraries/wyedit/formatters/TypefaceFormatter.cpp" line="1852"/>
         <source>Select background color</source>
         <translation>Ընտրել ֆոնի գույնը</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/formatters/TypefaceFormatter.cpp" line="1013"/>
+        <source>Code copied to clipboard</source>
+        <translation>Կոդը պատճենվեց փոխանակման բուֆեր</translation>
+    </message>
+    <message>
+        <source>Page break</source>
+        <translation>Էջի ընդմիջում</translation>
     </message>
 </context>
 <context>
@@ -6002,218 +9151,1214 @@ Please select single item for enabling edit operation.</source>
     <name>AudioFormatter</name>
     <message>
         <source>Voice note</source>
-        <translation type="unfinished"></translation>
+        <translation>Ձայնային նշում</translation>
     </message>
     <message>
         <source>Microphone not found</source>
-        <translation type="unfinished"></translation>
+        <translation>Խոսափողը չգտնվեց</translation>
     </message>
     <message>
         <source>Voice file not found</source>
-        <translation type="unfinished"></translation>
+        <translation>Ձայնային նշման ֆայլը չգտնվեց</translation>
     </message>
     <message>
         <source>Save the note first</source>
-        <translation type="unfinished"></translation>
+        <translation>Նախ պահպանեք նշումը</translation>
     </message>
     <message>
         <source>Show voice file in folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Ցույց տալ ձայնային ֆայլը թղթապանակում</translation>
     </message>
     <message>
         <source>Note directory is unknown, there is nothing to open.</source>
-        <translation type="unfinished"></translation>
+        <translation>Նշման թղթապանակն անհայտ է, բացելու բան չկա։</translation>
     </message>
     <message>
         <source>Directory does not exist: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Թղթապանակը գոյություն չունի․ %1</translation>
     </message>
     <message>
         <source>Can not open directory: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Չեմ կարող բացել թղթապանակը․ %1</translation>
     </message>
     <message>
         <source>Delete voice note</source>
-        <translation type="unfinished"></translation>
+        <translation>Ջնջել ձայնային նշումը</translation>
     </message>
     <message>
         <source>Delete voice note %1? Link text will be removed, file moved to trash.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ջնջե՞լ %1 ձայնային նշումը։ Հղման տեքստը կհեռացվի, ֆայլը կտեղափոխվի աղբարկղ։</translation>
+    </message>
+    <message>
+        <source>Rename voice note</source>
+        <translation>Վերանվանել ձայնային նշումը</translation>
+    </message>
+    <message>
+        <source>New file name:</source>
+        <translation>Ֆայլի նոր անուն․</translation>
+    </message>
+    <message>
+        <source>Not a voice link</source>
+        <translation>Ոչ ձայնային հղում</translation>
+    </message>
+    <message>
+        <source>Empty file name</source>
+        <translation>Ֆայլի դատարկ անուն</translation>
+    </message>
+    <message>
+        <source>File already exists: %1</source>
+        <translation>Ֆայլն արդեն գոյություն ունի․ %1</translation>
+    </message>
+    <message>
+        <source>Can not rename voice file: %1</source>
+        <translation>Չհաջողվեց վերանվանել ձայնային ֆայլը․ %1</translation>
+    </message>
+    <message>
+        <source>Renamed to %1</source>
+        <translation>Վերանվանվեց %1-ի</translation>
+    </message>
+    <message>
+        <source>Move voice note</source>
+        <translation>Տեղափոխել ձայնային նշումը</translation>
+    </message>
+    <message>
+        <source>Move voice note %1 to note &quot;%2&quot;? Link will be removed from current note.</source>
+        <translation>Տեղափոխե՞լ %1 ձայնային նշումը «%2» նշման մեջ։ Հղումը կհեռացվի ընթացիկ նշումից։</translation>
+    </message>
+    <message>
+        <source>Target note directory not found</source>
+        <translation>Թիրախային նշման թղթապանակը չգտնվեց</translation>
+    </message>
+    <message>
+        <source>No free file name in target note</source>
+        <translation>Թիրախային նշման մեջ ազատ ֆայլի անուն չկա</translation>
+    </message>
+    <message>
+        <source>Can not move voice file: %1</source>
+        <translation>Չհաջողվեց տեղափոխել ձայնային ֆայլը․ %1</translation>
+    </message>
+    <message>
+        <source>Target note text file unknown</source>
+        <translation>Թիրախային նշման տեքստային ֆայլն անհայտ է</translation>
+    </message>
+    <message>
+        <source>Can not read target note: %1</source>
+        <translation>Չհաջողվեց կարդալ թիրախային նշումը․ %1</translation>
+    </message>
+    <message>
+        <source>Can not write target note: %1</source>
+        <translation>Չհաջողվեց գրել թիրախային նշումը․ %1</translation>
+    </message>
+    <message>
+        <source>Notes tree unavailable</source>
+        <translation>Նշումների ծառն անհասանելի է</translation>
+    </message>
+    <message>
+        <source>Target note not found</source>
+        <translation>Թիրախային նշումը չգտնվեց</translation>
+    </message>
+    <message>
+        <source>Can not move into encrypted note</source>
+        <translation>Չի կարելի տեղափոխել գաղտնագրված նշման մեջ</translation>
+    </message>
+    <message>
+        <source>Moved to &quot;%1&quot;</source>
+        <translation>Տեղափոխվեց «%1»</translation>
     </message>
 </context>
 <context>
     <name>VoicePlayerDialog</name>
     <message>
         <source>Voice note</source>
-        <translation type="unfinished"></translation>
+        <translation>Ձայնային նշում</translation>
     </message>
     <message>
         <source>Play</source>
-        <translation type="unfinished"></translation>
+        <translation>Լսել</translation>
     </message>
     <message>
         <source>Pause</source>
-        <translation type="unfinished"></translation>
+        <translation>Դադար</translation>
     </message>
     <message>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>Փակել</translation>
     </message>
     <message>
         <source>File not found</source>
-        <translation type="unfinished"></translation>
+        <translation>Ֆայլը չգտնվեց</translation>
     </message>
     <message>
         <source>Can not open file</source>
-        <translation type="unfinished"></translation>
+        <translation>Չեմ կարող բացել ֆայլը</translation>
     </message>
 </context>
 <context>
     <name>VoiceRecorderDialog</name>
     <message>
         <source>Voice note</source>
-        <translation type="unfinished"></translation>
+        <translation>Ձայնային նշում</translation>
     </message>
     <message>
         <source>Ready</source>
-        <translation type="unfinished"></translation>
+        <translation>Պատրաստ է</translation>
     </message>
     <message>
         <source>Record</source>
-        <translation type="unfinished"></translation>
+        <translation>Գրանցում</translation>
     </message>
     <message>
         <source>Insert</source>
-        <translation type="unfinished"></translation>
+        <translation>Տեղադրել</translation>
     </message>
     <message>
         <source>Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>Չեղարկել</translation>
     </message>
     <message>
         <source>Format:</source>
-        <translation type="unfinished"></translation>
+        <translation>Ձևաչափ․</translation>
     </message>
     <message>
         <source>File name:</source>
-        <translation type="unfinished"></translation>
+        <translation>Ֆայլի անուն․</translation>
     </message>
     <message>
         <source>Opus (.opus)</source>
-        <translation type="unfinished"></translation>
+        <translation>Opus (.opus)</translation>
     </message>
     <message>
         <source>MP3 (.mp3)</source>
-        <translation type="unfinished"></translation>
+        <translation>MP3 (.mp3)</translation>
     </message>
     <message>
         <source>Microphone:</source>
-        <translation type="unfinished"></translation>
+        <translation>Խոսափող․</translation>
     </message>
     <message>
         <source>Microphone not found</source>
-        <translation type="unfinished"></translation>
+        <translation>Խոսափողը չգտնվեց</translation>
     </message>
     <message>
         <source>Audio backend unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Աուդիո ենթահամակարգն անհասանելի է</translation>
     </message>
     <message>
         <source>No supported audio format</source>
-        <translation type="unfinished"></translation>
+        <translation>Աջակցվող աուդիո ձևաչափ չկա</translation>
     </message>
     <message>
         <source>Stop</source>
-        <translation type="unfinished"></translation>
+        <translation>Կանգ</translation>
     </message>
     <message>
         <source>Recording...</source>
-        <translation type="unfinished"></translation>
+        <translation>Գրանցումն ընթացքի մեջ է...</translation>
     </message>
     <message>
         <source>Done</source>
-        <translation type="unfinished"></translation>
+        <translation>Պատրաստ է</translation>
     </message>
     <message>
         <source>File is too small, backend wrote no audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Ֆայլը չափազանց փոքր է, ենթահամակարգը ձայն չի գրանցել</translation>
     </message>
     <message>
         <source>Nothing recorded</source>
-        <translation type="unfinished"></translation>
+        <translation>Ոչինչ չգրանցվեց</translation>
     </message>
     <message>
         <source>Can not record here</source>
-        <translation type="unfinished"></translation>
+        <translation>Այստեղ գրանցել չի կարելի</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/voiceNote/VoiceRecorderDialog.cpp" line="435"/>
+        <source>Opus, %1 Hz, %2 kbit/s</source>
+        <translation>Opus, %1 Հց, %2 կբիթ/վ</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/voiceNote/VoiceRecorderDialog.cpp" line="402"/>
+        <source>MP3, %1 Hz</source>
+        <translation>MP3, %1 Հց</translation>
+    </message>
+    <message>
+        <source>Re-record</source>
+        <translation>Վերագրանցել</translation>
+    </message>
+    <message>
+        <source>Old recording will be overwritten</source>
+        <translation>Հին գրանցումը կվերագրվի</translation>
+    </message>
+    <message>
+        <source>Noise suppression works in Opus format</source>
+        <translation>Աղմուկի ճնշումն աշխատում է Opus ձևաչափում</translation>
+    </message>
+    <message>
+        <source>Suppress noise</source>
+        <translation>Ճնշել աղմուկը</translation>
+    </message>
+    <message>
+        <source>Quality:</source>
+        <translation>Որակ․</translation>
+    </message>
+    <message>
+        <source>Super low (12 kbit/s), 1 minute ~ 90 KB</source>
+        <translation>Գերցածր (12 կբիթ/վ), 1 րոպե ~ 90 ԿԲ</translation>
+    </message>
+    <message>
+        <source>Extra low (16 kbit/s), 1 minute ~ 120 KB</source>
+        <translation>Նվազագույն (16 կբիթ/վ), 1 րոպե ~ 120 ԿԲ</translation>
+    </message>
+    <message>
+        <source>Low (24 kbit/s), 1 minute ~ 180 KB</source>
+        <translation>Ցածր (24 կբիթ/վ), 1 րոպե ~ 180 ԿԲ</translation>
+    </message>
+    <message>
+        <source>Middle (32 kbit/s), 1 minute ~ 240 KB</source>
+        <translation>Միջին (32 կբիթ/վ), 1 րոպե ~ 240 ԿԲ</translation>
+    </message>
+    <message>
+        <source>High (48 kbit/s), 1 minute ~ 360 KB</source>
+        <translation>Բարձր (48 կբիթ/վ), 1 րոպե ~ 360 ԿԲ</translation>
+    </message>
+    <message>
+        <source>Extra high (64 kbit/s), 1 minute ~ 480 KB</source>
+        <translation>Առավելագույն (64 կբիթ/վ), 1 րոպե ~ 480 ԿԲ</translation>
+    </message>
+    <message>
+        <source>Quality applies to Opus format</source>
+        <translation>Որակը գործում է Opus ձևաչափի համար</translation>
+    </message>
+    <message>
+        <source>Stop recording to change quality</source>
+        <translation>Կանգնեցրեք գրանցումը՝ որակը փոխելու համար</translation>
     </message>
 </context>
 <context>
     <name>AppConfigPage_Voice</name>
     <message>
         <source>Default format</source>
-        <translation type="unfinished"></translation>
+        <translation>Հիմնական ձևաչափ</translation>
     </message>
     <message>
         <source>Opus (.opus)</source>
-        <translation type="unfinished"></translation>
+        <translation>Opus (.opus)</translation>
     </message>
     <message>
         <source>MP3 (.mp3)</source>
-        <translation type="unfinished"></translation>
+        <translation>MP3 (.mp3)</translation>
+    </message>
+    <message>
+        <source>Default Opus quality</source>
+        <translation>Հիմնական Opus որակ</translation>
+    </message>
+    <message>
+        <source>Super low (12 kbit/s), 1 minute ~ 90 KB</source>
+        <translation>Գերցածր (12 կբիթ/վ), 1 րոպե ~ 90 ԿԲ</translation>
+    </message>
+    <message>
+        <source>Extra low (16 kbit/s), 1 minute ~ 120 KB</source>
+        <translation>Նվազագույն (16 կբիթ/վ), 1 րոպե ~ 120 ԿԲ</translation>
+    </message>
+    <message>
+        <source>Low (24 kbit/s), 1 minute ~ 180 KB</source>
+        <translation>Ցածր (24 կբիթ/վ), 1 րոպե ~ 180 ԿԲ</translation>
+    </message>
+    <message>
+        <source>Middle (32 kbit/s), 1 minute ~ 240 KB</source>
+        <translation>Միջին (32 կբիթ/վ), 1 րոպե ~ 240 ԿԲ</translation>
+    </message>
+    <message>
+        <source>High (48 kbit/s), 1 minute ~ 360 KB</source>
+        <translation>Բարձր (48 կբիթ/վ), 1 րոպե ~ 360 ԿԲ</translation>
+    </message>
+    <message>
+        <source>Extra high (64 kbit/s), 1 minute ~ 480 KB</source>
+        <translation>Առավելագույն (64 կբիթ/վ), 1 րոպե ~ 480 ԿԲ</translation>
     </message>
 </context>
 <context>
     <name>ChangeHistoryDialog</name>
     <message>
         <source>Change history: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Փոփոխությունների պատմություն․ %1</translation>
     </message>
     <message>
         <source>Rollback to selected</source>
-        <translation type="unfinished"></translation>
+        <translation>Հետգլորել ընտրվածին</translation>
     </message>
     <message>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>Փակել</translation>
     </message>
     <message>
         <source>No saved versions yet</source>
-        <translation type="unfinished"></translation>
+        <translation>Պահպանված տարբերակներ դեռ չկան</translation>
     </message>
     <message>
         <source>%1 versions</source>
-        <translation type="unfinished"></translation>
+        <translation>Տարբերակներ․ %1</translation>
     </message>
     <message>
         <source>Can not read version</source>
-        <translation type="unfinished"></translation>
+        <translation>Չեմ կարող կարդալ տարբերակը</translation>
     </message>
     <message>
         <source>No differences from current text</source>
-        <translation type="unfinished"></translation>
+        <translation>Ընթացիկ տեքստից տարբերություններ չկան</translation>
     </message>
     <message>
         <source>Destroy newer versions?</source>
-        <translation type="unfinished"></translation>
+        <translation>Ոչնչացնե՞լ ավելի նոր տարբերակները։</translation>
     </message>
     <message>
-        <source>Rollback to "%1" (%2) will permanently destroy %3 newer version(s).
+        <source>Rollback to &quot;%1&quot; (%2) will permanently destroy %3 newer version(s).
 The note text will be replaced by this version, no new commit will be created.
 This cannot be undone.</source>
-        <translation type="unfinished"></translation>
+        <translation>«%1»-ին (%2) հետգլորումը ընդմիշտ կոչնչացնի %3 ավելի նոր տարբերակ(ներ)։
+Նշման տեքստը կփոխարինվի այս տարբերակով, նոր commit չի ստեղծվի։
+Սա հնարավոր չէ հետարկել։</translation>
     </message>
     <message>
         <source>Destroy and rollback</source>
-        <translation type="unfinished"></translation>
+        <translation>Ոչնչացնել և հետգլորել</translation>
     </message>
     <message>
         <source>Rollback failed</source>
-        <translation type="unfinished"></translation>
+        <translation>Հետգլորումը ձախողվեց</translation>
     </message>
     <message>
         <source>Can not destroy newer versions:
 %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Չեմ կարող ոչնչացնել ավելի նոր տարբերակները․
+%1</translation>
+    </message>
+</context>
+<context>
+    <name>AppConfigDialog</name>
+    <message>
+        <source>MyTetra settings</source>
+        <translation>MyTetra կարգավորումներ</translation>
+    </message>
+    <message>
+        <source>Main</source>
+        <translation>Հիմնական</translation>
+    </message>
+    <message>
+        <source>Crypt</source>
+        <translation>Գաղտնագրում</translation>
+    </message>
+    <message>
+        <source>Synchro</source>
+        <translation>Համաժամեցում</translation>
+    </message>
+    <message>
+        <source>Note area</source>
+        <translation>Նշումների ցանկ</translation>
+    </message>
+    <message>
+        <source>Attaches</source>
+        <translation>Կցվող ֆայլեր</translation>
+    </message>
+    <message>
+        <source>Keyboard</source>
+        <translation>Ստեղնաշար</translation>
+    </message>
+    <message>
+        <source>Misc</source>
+        <translation>Այլ</translation>
+    </message>
+    <message>
+        <source>Search</source>
+        <translation>Որոնում</translation>
+    </message>
+</context>
+<context>
+    <name>ClipBranchDialog</name>
+    <message>
+        <source>Where to save the clip?</source>
+        <translation>Որտե՞ղ պահպանել կտորը։</translation>
+    </message>
+    <message>
+        <source>Where do you want to paste?</source>
+        <translation>Որտե՞ղ եք ուզում տեղադրել։</translation>
+    </message>
+    <message>
+        <source>Filter branches...</source>
+        <translation>Զտել ճյուղերը...</translation>
+    </message>
+    <message>
+        <source>Recent branches:</source>
+        <translation>Վերջին ճյուղեր․</translation>
+    </message>
+    <message>
+        <source>Frequent branches:</source>
+        <translation>Հաճախակի ճյուղեր․</translation>
+    </message>
+</context>
+<context>
+    <name>AppConfigPage_Tree</name>
+    <message>
+        <location filename="../../../src/views/appConfigWindow/AppConfigPage_Tree.cpp" line="37"/>
+        <location filename="../../../src/views/appConfigWindow/AppConfigPage_Tree.cpp" line="81"/>
+        <source>Only its own notes [n] (default)</source>
+        <translation>Միայն իր նշումները [n] (հիմնական)</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/appConfigWindow/AppConfigPage_Tree.cpp" line="40"/>
+        <location filename="../../../src/views/appConfigWindow/AppConfigPage_Tree.cpp" line="82"/>
+        <source>Its own and sub-branch notes [n][m]</source>
+        <translation>Իր նշումները և ենթաճյուղերի նշումները [n][m]</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/appConfigWindow/AppConfigPage_Tree.cpp" line="54"/>
+        <location filename="../../../src/views/appConfigWindow/AppConfigPage_Tree.cpp" line="84"/>
+        <source>Show note count in branch</source>
+        <translation>Ցույց տալ նշումների քանակը ճյուղում</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/appConfigWindow/AppConfigPage_Tree.cpp" line="60"/>
+        <location filename="../../../src/views/appConfigWindow/AppConfigPage_Tree.cpp" line="100"/>
+        <source>Edit toolbar buttons</source>
+        <translation>Կարգավորել վահանակների կոճակները</translation>
+    </message>
+</context>
+<context>
+    <name>AttachTableScreen</name>
+    <message>
+        <source>Attach file</source>
+        <translation>Կցել ֆայլ</translation>
+    </message>
+    <message>
+        <source>Attach file from URL</source>
+        <translation>Կցել ֆայլ URL-ից</translation>
+    </message>
+    <message>
+        <source>Add link</source>
+        <translation>Ավելացնել հղում</translation>
+    </message>
+    <message>
+        <source>Add link without file copying</source>
+        <translation>Ավելացնել հղում առանց ֆայլի պատճենման</translation>
+    </message>
+    <message>
+        <source>Edit file name</source>
+        <translation>Խմբագրել ֆայլի անունը</translation>
+    </message>
+    <message>
+        <source>Delete file</source>
+        <translation>Ջնջել ֆայլը</translation>
+    </message>
+    <message>
+        <source>Preview file</source>
+        <translation>Նախադիտել ֆայլը</translation>
+    </message>
+    <message>
+        <source>Save as...</source>
+        <translation>Պահպանել որպես...</translation>
+    </message>
+    <message>
+        <source>Attach info</source>
+        <translation>Տեղեկություն կցորդի մասին</translation>
+    </message>
+    <message>
+        <source>Return to editor</source>
+        <translation>Վերադառնալ խմբագրիչ</translation>
+    </message>
+    <message>
+        <source>List</source>
+        <translation>Ցանկ</translation>
+    </message>
+    <message>
+        <source>Tiles</source>
+        <translation>Սալիկ</translation>
+    </message>
+</context>
+<context>
+    <name>EditRecord</name>
+    <message>
+        <source>Please enter the note&apos;s &lt;b&gt;title&lt;/b&gt;.</source>
+        <translation>Խնդրում ենք մուտքագրել նշման &lt;b&gt;վերնագիրը&lt;/b&gt;։</translation>
+    </message>
+    <message>
+        <source>The note&apos;s fields cannot be modified</source>
+        <translation>Նշման դաշտերը չեն կարող փոփոխվել</translation>
+    </message>
+</context>
+<context>
+    <name>EditorFloatToc</name>
+    <message>
+        <source>Contents</source>
+        <translation>Բովանդակություն</translation>
+    </message>
+    <message>
+        <source>(empty heading)</source>
+        <translation>(դատարկ վերնագիր)</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/EditorFloatToc.cpp"/>
+        <source>Configure...</source>
+        <translation>Կարգավորել...</translation>
+    </message>
+</context>
+<context>
+    <name>EditorSpecialCharDialog</name>
+    <message>
+        <source>Special character</source>
+        <translation>Հատուկ նիշ</translation>
+    </message>
+    <message>
+        <source>Recent:</source>
+        <translation>Վերջին․</translation>
+    </message>
+    <message>
+        <source>All symbols:</source>
+        <translation>Բոլոր նիշերը․</translation>
+    </message>
+    <message>
+        <source>Insert %1</source>
+        <translation>Տեղադրել %1</translation>
+    </message>
+</context>
+<context>
+    <name>EditorMultiLineInputDialog</name>
+    <message>
+        <source>OK</source>
+        <translation>OK</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Չեղարկել</translation>
+    </message>
+    <message>
+        <source>Ctrl+Enter</source>
+        <translation>Ctrl+Enter</translation>
+    </message>
+    <message>
+        <source>Find:</source>
+        <translation>Որոնել․</translation>
+    </message>
+    <message>
+        <source>Replace:</source>
+        <translation>Փոխարինել․</translation>
+    </message>
+    <message>
+        <source>Prev</source>
+        <translation>Հետ</translation>
+    </message>
+    <message>
+        <source>Next</source>
+        <translation>Առաջ</translation>
+    </message>
+    <message>
+        <source>Replace</source>
+        <translation>Փոխարինել</translation>
+    </message>
+    <message>
+        <source>All</source>
+        <translation>Բոլորը</translation>
+    </message>
+    <message>
+        <source>Aa</source>
+        <translation>Aa</translation>
+    </message>
+    <message>
+        <source>x</source>
+        <translation>x</translation>
+    </message>
+    <message>
+        <source>Case sensitive</source>
+        <translation>Հաշվի առնել գրանցվածքը</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n match(es)</source>
+        <translation>
+            <numerusform>%n համընկնում</numerusform>
+            <numerusform>%n համընկնում</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Not found</source>
+        <translation>Չգտնվեց</translation>
+    </message>
+    <message numerus="yes">
+        <source>Replaced %n time(s)</source>
+        <translation>
+            <numerusform>%n փոխարինում</numerusform>
+            <numerusform>%n փոխարինում</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Go to line</source>
+        <translation>Անցնել տողին</translation>
+    </message>
+    <message>
+        <source>Line:</source>
+        <translation>Տող․</translation>
+    </message>
+    <message>
+        <source>Ln %1, Col %2</source>
+        <translation>Տող %1, Սյուն %2</translation>
+    </message>
+</context>
+<context>
+    <name>EditorShowText</name>
+    <message>
+        <source>Always on top</source>
+        <translation>Բոլոր պատուհաններից վեր</translation>
+    </message>
+</context>
+<context>
+    <name>EditorToolbarAvailableCommandsModel</name>
+    <message>
+        <source>Command</source>
+        <translation>Հրաման</translation>
+    </message>
+    <message>
+        <source>&lt;SEPARATOR&gt;</source>
+        <translation>&lt;Բաժանարար&gt;</translation>
+    </message>
+</context>
+<context>
+    <name>EditorToolbarUsedCommandsModel</name>
+    <message>
+        <source>Command</source>
+        <translation>Հրաման</translation>
+    </message>
+</context>
+<context>
+    <name>FtsTextIndex</name>
+    <message>
+        <source>Cannot open index file</source>
+        <translation>Ինդեքսի ֆայլը չի բացվում</translation>
+    </message>
+    <message>
+        <source>Index schema mismatch</source>
+        <translation>Ինդեքսի սխեմայի անհամապատասխանություն</translation>
+    </message>
+    <message>
+        <source>Another knowledge base</source>
+        <translation>Այլ գիտելիքների բազա</translation>
+    </message>
+    <message>
+        <source>Knowledge base changed</source>
+        <translation>Գիտելիքների բազան փոխվել է</translation>
+    </message>
+    <message>
+        <source>Record count changed</source>
+        <translation>Գրառումների քանակը փոխվել է</translation>
+    </message>
+    <message>
+        <source>Encrypted records changed</source>
+        <translation>Գաղտնագրված գրառումները փոխվել են</translation>
+    </message>
+    <message>
+        <source>Index rebuild is in progress</source>
+        <translation>Ինդեքսի վերակառուցումն արդեն ընթացքի մեջ է</translation>
+    </message>
+</context>
+<context>
+    <name>TrayManager</name>
+    <message>
+        <location filename="../../../src/views/mainWindow/TrayManager.cpp" line="40"/>
+        <source>&amp;Restore window</source>
+        <translation>&amp;Վերականգնել պատուհանը</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/TrayManager.cpp" line="44"/>
+        <source>Ma&amp;ximize window</source>
+        <translation>Մեծացնել պատուհանը</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/TrayManager.cpp" line="48"/>
+        <source>Mi&amp;nimize window</source>
+        <translation>Փոքրացնել պատուհանը</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/TrayManager.cpp" line="52"/>
+        <source>&amp;Quit</source>
+        <translation>&amp;Ելք</translation>
+    </message>
+</context>
+<context>
+    <name>MenuBuilder</name>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>&amp;File</source>
+        <translation>&amp;Ֆայլ</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>Databases management</source>
+        <translation>Տվյալների բազաների կառավարում</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>Export tree item</source>
+        <translation>Արտահանել ճյուղը</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>Import tree item</source>
+        <translation>Ներմուծել ճյուղը</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>Import Telegram chat...</source>
+        <translation>Ներմուծել Telegram չաթը...</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>&amp;Print...</source>
+        <translation>&amp;Տպել...</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>Print Preview...</source>
+        <translation>Տպելու նախադիտում...</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>&amp;Export PDF...</source>
+        <translation>&amp;Արտահանել PDF...</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>&amp;Quit</source>
+        <translation>&amp;Ելք</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>&amp;Tools</source>
+        <translation>&amp;Գործիքներ</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>Images &amp;gallery</source>
+        <translation>Նկարների &amp;պատկերասրահ</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>Attached &amp;files</source>
+        <translation>Կցված &amp;ֆայլեր</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>Action &amp;log</source>
+        <translation>Գործողությունների &amp;մատյան</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>&amp;Preferences</source>
+        <translation>&amp;Նախընտրանքներ</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>Main</source>
+        <translation>Հիմնական</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>Appearance</source>
+        <translation>Արտաքին տեսք</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>Crypt</source>
+        <translation>Գաղտնագրում</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>Syncro</source>
+        <translation>Համաժամեցում</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>Notes Area</source>
+        <translation>Նշումների տիրույթ</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>Attaches</source>
+        <translation>Կցորդներ</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>Keyboard</source>
+        <translation>Ստեղնաշար</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>History</source>
+        <translation>Պատմություն</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>Misc</source>
+        <translation>Այլ</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>&amp;Help</source>
+        <translation>&amp;Օգնություն</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>About MyTetra</source>
+        <translation>MyTetra-ի մասին</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>About Qt</source>
+        <translation>Qt-ի մասին</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>Technical info</source>
+        <translation>Տեղեկություն</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>&amp;Themes</source>
+        <translation>&amp;Թեմաներ</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>Default</source>
+        <translation>Հիմնական</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>Dark</source>
+        <translation>Մուգ</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>Modern</source>
+        <translation>Ժամանակակից</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>Midnight</source>
+        <translation>Կեսգիշերային</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>Custom</source>
+        <translation>Կարգավորվող</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>Configure theme...</source>
+        <translation>Կարգավորել թեման...</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>&amp;View</source>
+        <translation>&amp;Տեսք</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>Show note header</source>
+        <translation>Ցույց տալ նշման գլխամասը</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>Show favorites panel</source>
+        <translation>Ցույց տալ ընտրյալների վահանակը</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>Show branch filter</source>
+        <translation>Ցույց տալ ճյուղերի զտիչը</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>Show editor toolbar</source>
+        <translation>Ցույց տալ խմբագրիչի գործիքաշարքը</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>Change secret color...</source>
+        <translation>Փոխել գաղտնիքի գույնը...</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>Change note background color...</source>
+        <translation>Փոխել նշման ֆոնի գույնը...</translation>
+    </message>
+    <message>
+        <source>Show HTML source</source>
+        <translation>Ցույց տալ HTML սկզբնակոդը</translation>
+    </message>
+</context>
+<context>
+    <name>McpGuiBridge</name>
+    <message>
+        <source>MCP session is active%1, MyTetra works in read-only mode</source>
+        <translation>MCP սեսիան ակտիվ է%1, MyTetra-ն աշխատում է միայն ընթերցման ռեժիմում</translation>
+    </message>
+    <message>
+        <source>; peers: %1</source>
+        <translation>; պիրեր․ %1</translation>
+    </message>
+</context>
+<context>
+    <name>PageThumbnailBar</name>
+    <message>
+        <source>Page %1</source>
+        <translation>Էջ %1</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsTransfer</name>
+    <message>
+        <source>Can not create backup copy of %1</source>
+        <translation>Չեմ կարող ստեղծել %1-ի պահուստային պատճենը</translation>
+    </message>
+    <message>
+        <source>Settings storage is unavailable</source>
+        <translation>Կարգավորումների պահոցն անհասանելի է</translation>
+    </message>
+    <message>
+        <source>Can not write file %1</source>
+        <translation>Չեմ կարող գրել %1 ֆայլը</translation>
+    </message>
+    <message>
+        <source>File not found: %1</source>
+        <translation>Ֆայլը չգտնվեց․ %1</translation>
+    </message>
+    <message>
+        <source>Unsupported settings file format</source>
+        <translation>Կարգավորումների ֆայլի չաջակցվող ձևաչափ</translation>
+    </message>
+    <message>
+        <source>Can not write settings files</source>
+        <translation>Չեմ կարող գրել կարգավորումների ֆայլերը</translation>
+    </message>
+</context>
+<context>
+    <name>TelegramImportDialog</name>
+    <message>
+        <location filename="../../../src/views/telegram/TelegramImportDialog.cpp" line="78"/>
+        <source>Import Telegram chat</source>
+        <translation>Ներմուծել Telegram չաթը</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/telegram/TelegramImportDialog.cpp" line="79"/>
+        <source>Import</source>
+        <translation>Ներմուծել</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/telegram/TelegramImportDialog.cpp" line="80"/>
+        <source>Close</source>
+        <translation>Փակել</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/telegram/TelegramImportDialog.cpp" line="81"/>
+        <source>Select Telegram Desktop export file (result.json or messages.html).</source>
+        <translation>Ընտրեք Telegram Desktop-ի արտահանման ֆայլը (result.json կամ messages.html)։</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/telegram/TelegramImportDialog.cpp" line="94"/>
+        <source>Telegram export (result.json, messages.html)</source>
+        <translation>Telegram արտահանում (result.json, messages.html)</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/telegram/TelegramImportDialog.cpp" line="95"/>
+        <source>Select Telegram export file</source>
+        <translation>Ընտրեք Telegram արտահանման ֆայլը</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/telegram/TelegramImportDialog.cpp" line="112"/>
+        <source>Parse error: </source>
+        <translation>Վերլուծության սխալ․ </translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/telegram/TelegramImportDialog.cpp" line="136"/>
+        <source>Chat: %1. Messages: %2, months: %3, media files: %4.</source>
+        <translation>Չաթ․ %1։ Հաղորդագրություն․ %2, ամիս․ %3, մեդիաֆայլ․ %4։</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/telegram/TelegramImportDialog.cpp" line="151"/>
+        <source>Warning</source>
+        <translation>Ուշադրություն</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/telegram/TelegramImportDialog.cpp" line="152"/>
+        <source>Database tree is unavailable.</source>
+        <translation>Բազայի ծառն անհասանելի է։</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/telegram/TelegramImportDialog.cpp" line="174"/>
+        <source>Import failed: </source>
+        <translation>Ներմուծումը ձախողվեց․ </translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/telegram/TelegramImportDialog.cpp" line="183"/>
+        <source>Done. Branches: %1, notes: %2, attached files: %3, missing: %4.</source>
+        <translation>Պատրաստ է։ Ճյուղ․ %1, նշում․ %2, կցված ֆայլ․ %3, բաց թողնված․ %4։</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/telegram/TelegramImportDialog.cpp" line="123"/>
+        <source>One note per year: chat</source>
+        <translation>Մեկ նշում տարվա համար․ չաթ</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/telegram/TelegramImportDialog.cpp" line="122"/>
+        <source>One note per month: chat - year (default)</source>
+        <translation>Մեկ նշում ամսվա համար․ չաթ - տարի (հիմնական)</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/telegram/TelegramImportDialog.cpp" line="124"/>
+        <source>One note per day: chat - year - month</source>
+        <translation>Մեկ նշում օրվա համար․ չաթ - տարի - ամիս</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/telegram/TelegramImportDialog.cpp" line="125"/>
+        <source>One note per message: chat - year - month - day</source>
+        <translation>Նշում յուրաքանչյուր հաղորդագրության համար․ չաթ - տարի - ամիս - օր</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/telegram/TelegramImportDialog.cpp" line="127"/>
+        <source>Notes layout</source>
+        <translation>Նշումների դասավորություն</translation>
+    </message>
+</context>
+<context>
+    <name>MainToolbarSettingsScreen</name>
+    <message>
+        <location filename="../../../src/views/toolbarSettings/MainToolbarSettingsScreen.cpp" line="29"/>
+        <source>Toolbar settings</source>
+        <translation>Գործիքաշարքերի կարգավորում</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/toolbarSettings/MainToolbarSettingsScreen.cpp" line="62"/>
+        <source>Branches</source>
+        <translation>Ճյուղեր</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/toolbarSettings/MainToolbarSettingsScreen.cpp" line="63"/>
+        <source>Notes</source>
+        <translation>Նշումներ</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/toolbarSettings/MainToolbarSettingsScreen.cpp" line="64"/>
+        <source>Notes second line</source>
+        <translation>Նշումների երկրորդ գիծ</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/toolbarSettings/MainToolbarSettingsScreen.cpp" line="56"/>
+        <source>Available buttons</source>
+        <translation>Հասանելի կոճակներ</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/toolbarSettings/MainToolbarSettingsScreen.cpp" line="83"/>
+        <source>Current buttons</source>
+        <translation>Օգտագործվող կոճակներ</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/toolbarSettings/MainToolbarSettingsScreen.cpp" line="234"/>
+        <source>&lt;Separator&gt;</source>
+        <translation>&lt;Բաժանարար&gt;</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/toolbarSettings/MainToolbarSettingsScreen.cpp" line="248"/>
+        <source>&lt;Spring&gt;</source>
+        <translation>&lt;Զսպանակ&gt;</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/toolbarSettings/MainToolbarSettingsScreen.cpp" line="330"/>
+        <source>&lt;b&gt;%1&lt;/b&gt; is already on this toolbar.</source>
+        <translation>&lt;b&gt;%1&lt;/b&gt;-ն արդեն կա այս վահանակում։</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/toolbarSettings/MainToolbarSettingsScreen.cpp" line="533"/>
+        <source>&lt;b&gt;Information&lt;/b&gt; for toolbar buttons setup:</source>
+        <translation>&lt;b&gt;Տեղեկություն&lt;/b&gt; վահանակների կոճակների կարգավորման մասին․</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/toolbarSettings/MainToolbarSettingsScreen.cpp" line="536"/>
+        <source>The command is inserted &lt;b&gt;above the cursor&lt;/b&gt; in the used commands list.</source>
+        <translation>Հրամանը տեղադրվում է օգտագործվող հրամանների ցանկում &lt;b&gt;կուրսորից վերև&lt;/b&gt;։</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/toolbarSettings/MainToolbarSettingsScreen.cpp" line="538"/>
+        <source>Panel toggle buttons (tags, history, backlinks) always stay at the end of the second notes line and are not listed here. Hidden shortcut-only buttons stay active too.</source>
+        <translation>Վահանակների անջատիչ կոճակները (պիտակներ, պատմություն, հետադարձ հղումներ) միշտ մնում են նշումների երկրորդ գծի վերջում և այստեղ չեն ցուցադրվում։ Թաքնված միայն թեժ ստեղների կոճակները նույնպես շարունակում են աշխատել։</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/toolbarSettings/MainToolbarSettingsScreen.cpp" line="541"/>
+        <source>&lt;b&gt;Shortcuts:&lt;/b&gt;</source>
+        <translation>&lt;b&gt;Թեժ ստեղներ․&lt;/b&gt;</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/toolbarSettings/MainToolbarSettingsScreen.cpp" line="548"/>
+        <source>Information</source>
+        <translation>Տեղեկություն</translation>
+    </message>
+</context>
+<context>
+    <name>EditorStructurePanel</name>
+    <message>
+        <source>No H1-H3 headings</source>
+        <translation>H1-H3 վերնագիրներ չկան</translation>
+    </message>
+    <message>
+        <source>(empty heading)</source>
+        <translation>(դատարկ վերնագիր)</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/EditorStructurePanel.cpp" line="23"/>
+        <source>Outline</source>
+        <translation>Ընդհանուր բովանդակություն</translation>
+    </message>
+</context>
+<context>
+    <name>AppConfigPage_Spellcheck</name>
+    <message>
+        <source>Spelling</source>
+        <translation>Ուղղագրություն</translation>
+    </message>
+    <message>
+        <source>Russian</source>
+        <translation>Ռուսերեն</translation>
+    </message>
+    <message>
+        <source>English</source>
+        <translation>Անգլերեն</translation>
+    </message>
+    <message>
+        <source>French</source>
+        <translation>Ֆրանսերեն</translation>
+    </message>
+    <message>
+        <source>German</source>
+        <translation>Գերմաներեն</translation>
+    </message>
+    <message>
+        <source>Armenian</source>
+        <translation>Հայերեն</translation>
+    </message>
+    <message>
+        <source>Spanish</source>
+        <translation>Իսպաներեն</translation>
+    </message>
+    <message>
+        <source>Italian</source>
+        <translation>Իտալերեն</translation>
+    </message>
+    <message>
+        <source>Portuguese</source>
+        <translation>Պորտուգալերեն</translation>
+    </message>
+    <message>
+        <source>Dutch</source>
+        <translation>Հոլանդերեն</translation>
+    </message>
+    <message>
+        <source>Dictionaries ship with the program next to its binary. Checking updates without restart.</source>
+        <translation>Բառարանները տրամադրվում են ծրագրի հետ՝ բինար ֆայլի կողքին։ Ստուգումը թարմացվում է առանց վերագործարկման։</translation>
     </message>
 </context>
 </TS>

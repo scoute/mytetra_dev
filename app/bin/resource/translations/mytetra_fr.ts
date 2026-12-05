@@ -36,6 +36,12 @@ Please enable action logging in Tools -&gt; Preferences -&gt; Misc</source>
         <translation>Le journal d&apos;actions est vide.
 Veuillez activer le journal dans Outils -&gt; Préférences -&gt; Divers</translation>
     </message>
+    <message>
+        <source>Action log is empty
+Please set enable for action logging in Tools -&gt; Preferences -&gt; Misc</source>
+        <translation type="obsolete">Лог действий пуст.
+Пожалуйста, включите логирование действий в меню Инструменты -&gt; Настройки -&gt; Разное</translation>
+    </message>
 </context>
 <context>
     <name>ActionLogger</name>
@@ -149,6 +155,66 @@ Veuillez activer le journal dans Outils -&gt; Préférences -&gt; Divers</transl
         <source>Unavailable action %1</source>
         <translation>Action inconnue %1</translation>
     </message>
+    <message>
+        <source>Config key "%1" is missing, fallback to default value "%2"</source>
+        <translation>Clé de configuration « %1 » manquante, valeur par défaut « %2 » utilisée</translation>
+    </message>
+    <message>
+        <source>Copy record &quot;%1&quot; with ID %2 to clipboard</source>
+        <translation type="vanished">Копирование записи &quot;%1&quot; с ID %2 в буфер обмена</translation>
+    </message>
+    <message>
+        <source>Create crypt record &quot;%1&quot; with ID %2 in branch &quot;%3&quot; with ID %4</source>
+        <translation type="vanished">Создана зашифрованная запись &quot;%1&quot; с ID %2 в ветке &quot;%3&quot; с ID %4</translation>
+    </message>
+    <message>
+        <source>Create crypt record &quot;%1&quot; with ID %2 in tree item &quot;%3&quot; with ID %4</source>
+        <translation type="obsolete">Создана зашифрованная запись &quot;%1&quot; с ID %2 в ветке &quot;%3&quot; с ID %4</translation>
+    </message>
+    <message>
+        <source>Create record &quot;%1&quot; with ID %2 in branch &quot;%3&quot; with ID %4</source>
+        <translation type="vanished">Создана запись &quot;%1&quot; с ID %2 в ветке &quot;%3&quot; с ID %4</translation>
+    </message>
+    <message>
+        <source>Create record &quot;%1&quot; with ID %2 in tree item &quot;%3&quot; with ID %4</source>
+        <translation type="obsolete">Создана запись &quot;%1&quot; с ID %2 в ветке &quot;%3&quot; с ID %4</translation>
+    </message>
+    <message>
+        <source>Cut record &quot;%1&quot; with ID %2 to clipboard</source>
+        <translation type="vanished">Запись &quot;%1&quot; с ID %2 вырезана</translation>
+    </message>
+    <message>
+        <source>Delete record &quot;%1&quot; with ID %2</source>
+        <translation type="vanished">Удаление записи &quot;%1&quot; с ID %2</translation>
+    </message>
+    <message>
+        <source>Drop record &quot;%1&quot; with ID %2 to branch &quot;%3&quot; with ID %4</source>
+        <translation type="vanished">Завершение перетаскивания записи &quot;%1&quot; с ID %2 в ветку &quot;%3&quot; с ID %4</translation>
+    </message>
+    <message>
+        <source>Edit fields of crypt record &quot;%1&quot; with ID %2</source>
+        <translation type="vanished">Отредактированы поля зашифрованной записи &quot;%1&quot; с ID %2</translation>
+    </message>
+    <message>
+        <source>Edit fields of record &quot;%1&quot; with ID %2</source>
+        <translation type="vanished">Отредактированы поля записи &quot;%1&quot; с ID %2</translation>
+    </message>
+    <message>
+        <source>Move down record &quot;%1&quot; with ID %2</source>
+        <translation type="vanished">Перемещение записи вниз. Запись: &quot;%1&quot; с ID %2</translation>
+    </message>
+    <message>
+        <source>Move up record &quot;%1&quot; with ID %2</source>
+        <translation type="vanished">Перемещение записи вверх. Запись: &quot;%1&quot; с ID %2</translation>
+    </message>
+    <message>
+        <source>Paste record &quot;%1&quot; with ID %2 from clipboard</source>
+        <translation type="vanished">Вставка записи &quot;%1&quot; с ID %2 из буфера обмена</translation>
+    </message>
+    <message>
+        <source>Start drag record &quot;%1&quot; with ID %2 from branch &quot;%3&quot; with ID %4</source>
+        <translation type="vanished">Начало перетаскивания записи &quot;%1&quot; с ID %2 из ветки &quot;%3&quot; с ID %4</translation>
+    </message>
 </context>
 <context>
     <name>AddNewRecord</name>
@@ -171,6 +237,10 @@ Veuillez activer le journal dans Outils -&gt; Préférences -&gt; Divers</transl
         <location filename="../../../src/views/record/AddNewRecord.cpp" line="182"/>
         <source>A new note cannot be added</source>
         <translation>Impossible d&apos;ajouter une nouvelle note</translation>
+    </message>
+    <message>
+        <source>Ctrl+Enter</source>
+        <translation type="vanished">Ctrl+Enter</translation>
     </message>
 </context>
 <context>
@@ -258,6 +328,10 @@ Cela peut arriver s&apos;il ne reste plus d&apos;espace libre sur le disque ou s
         <source>Windows behavior</source>
         <translation>Comportement des fenêtres</translation>
     </message>
+    <message>
+        <source>Light</source>
+        <translation type="vanished">Светлая</translation>
+    </message>
 </context>
 <context>
     <name>AppConfigPage_Attach</name>
@@ -277,43 +351,43 @@ Cela peut arriver s&apos;il ne reste plus d&apos;espace libre sur le disque ou s
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="64"/>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="175"/>
         <source>File naming for uploaded attachments: system names (id.extension), system + original names (hybrid, id_name.extension), or original names (as uploaded). The choice applies to new attachments.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nommage des pièces jointes téléversées : noms système (id.extension), noms système + d’origine (hybride, id_nom.extension) ou noms d’origine (tels que téléversés). Le choix s’applique aux nouvelles pièces jointes.</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="68"/>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="176"/>
         <source>Name new attachments: </source>
-        <translation type="unfinished"></translation>
+        <translation>Nommer les nouvelles pièces jointes : </translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="71"/>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="177"/>
         <source>System names (id.extension)</source>
-        <translation type="unfinished"></translation>
+        <translation>Noms système (id.extension)</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="72"/>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="178"/>
         <source>System + original names (id_name.extension)</source>
-        <translation type="unfinished"></translation>
+        <translation>Noms système + d’origine (id_nom.extension)</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="73"/>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="179"/>
         <source>Original names (as uploaded)</source>
-        <translation type="unfinished"></translation>
+        <translation>Noms d’origine (tels que téléversés)</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="78"/>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="180"/>
         <source>Convert attachments to the selected form</source>
-        <translation type="unfinished"></translation>
+        <translation>Convertir les pièces jointes au format sélectionné</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="83"/>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="181"/>
         <source>Danger, beta version: back up your database directory before converting. If the database is encrypted, unlock it first. With original names, files with identical names in one note conflict and are skipped.</source>
-        <translation type="unfinished"></translation>
+        <translation>Attention, version bêta : sauvegardez le répertoire de la base avant de convertir. Si la base est chiffrée, déverrouillez-la d’abord. Avec les noms d’origine, les fichiers de même nom dans une note entrent en conflit et sont ignorés.</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="110"/>
@@ -325,54 +399,157 @@ Cela peut arriver s&apos;il ne reste plus d&apos;espace libre sur le disque ou s
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="126"/>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="174"/>
         <source>File names on disk</source>
-        <translation type="unfinished"></translation>
+        <translation>Noms des fichiers sur le disque</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="229"/>
         <source>Database tree is unavailable.</source>
-        <translation type="unfinished"></translation>
+        <translation>Arbre de la base indisponible.</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="298"/>
         <source>Name %1 in note &quot;%2&quot; is already taken, file %3 skipped.</source>
-        <translation type="unfinished"></translation>
+        <translation>Le nom %1 dans la note « %2 » est déjà pris, fichier %3 ignoré.</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="304"/>
         <source>Unable to rename file %1 to %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>Impossible de renommer le fichier %1 en %2.</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="324"/>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="354"/>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="356"/>
         <source>Convert attachments</source>
-        <translation type="unfinished"></translation>
+        <translation>Conversion des pièces jointes</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="325"/>
         <source>All attachments will be brought to the form &quot;%1&quot;. Back up your database directory first. Continue?</source>
-        <translation type="unfinished"></translation>
+        <translation>Tous les pièces jointes seront converties au format « %1 ». Sauvegardez d’abord le répertoire de la base. Continuer ?</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="345"/>
         <source>Converted files: %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Fichiers convertis : %1.</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="347"/>
         <source>Not found on disk: %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Introuvable sur le disque : %1.</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="349"/>
         <source>Skipped (encrypted record, unlock the database first): %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ignoré (note chiffrée, déverrouillez d’abord la base) : %1.</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp" line="351"/>
         <source>Errors: %1. First error: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Erreurs : %1. Première erreur : %2</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp"/>
+        <source>Absolute path</source>
+        <translation>Chemin absolu</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp"/>
+        <source>All folder and file links will be brought to the form "%1". Back up your database directory first. Convert only after decryption (database unlocked): otherwise the database ends up out of sync and some links may get damaged. Continue?</source>
+        <translation>Tous les liens vers les dossiers et fichiers seront convertis au format « %1 ». Sauvegardez d’abord le répertoire de la base. Convertissez uniquement après le déchiffrement (base déverrouillée) : sinon la base sera désynchronisée et certains liens pourront être endommagés. Continuer ?</translation>
+    </message>
+    <message>
+        <source>All record directories will be brought to the form "%1". Back up your database directory first. Continue?</source>
+        <translation>Tous les répertoires des notes seront convertis au format « %1 ». Sauvegardez d’abord le répertoire de la base. Continuer ?</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp"/>
+        <source>Always ask</source>
+        <translation>Toujours demander</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp"/>
+        <source>Attach links as: </source>
+        <translation>Joindre les liens comme : </translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp"/>
+        <source>Convert folder and file links</source>
+        <translation>Conversion des liens vers dossiers et fichiers</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp"/>
+        <source>Convert folder and file links to the selected form</source>
+        <translation>Convertir les liens vers dossiers et fichiers au format sélectionné</translation>
+    </message>
+    <message>
+        <source>Convert record directories</source>
+        <translation>Conversion des répertoires des notes</translation>
+    </message>
+    <message>
+        <source>Convert record directories to the selected form</source>
+        <translation>Convertir les répertoires des notes au format sélectionné</translation>
+    </message>
+    <message>
+        <source>Converted directories: %1.</source>
+        <translation>Répertoires convertis : %1.</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp"/>
+        <source>Converted links: %1.</source>
+        <translation>Liens convertis : %1.</translation>
+    </message>
+    <message>
+        <source>Danger, beta version: back up your database directory before converting. If the database is encrypted, unlock it first. The tree will be saved with new directory names.</source>
+        <translation>Attention, version bêta : sauvegardez le répertoire de la base avant de convertir. Si la base est chiffrée, déverrouillez-la d’abord. L’arbre sera enregistré avec les nouveaux noms de répertoires.</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp"/>
+        <source>Folder and file links</source>
+        <translation>Liens vers dossiers et fichiers</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp"/>
+        <source>Folders and files attach as links without copying; folders also get a clickable link in note text. Absolute paths break when the database moves; relative paths are stored from the note directory and survive relocation. "Always ask" shows a choice dialog for every link. The choice applies to new links. Convert links only after decryption (database unlocked), otherwise the database ends up out of sync.</source>
+        <translation>Les dossiers et fichiers sont joints comme liens sans copie ; les dossiers reçoivent aussi un lien cliquable dans le texte de la note. Les chemins absolus se rompent lors du déplacement de la base ; les chemins relatifs sont stockés depuis le répertoire de la note et survivent au déplacement. « Toujours demander » affiche un dialogue de choix pour chaque lien. Le choix s’applique aux nouveaux liens. Convertissez les liens uniquement après le déchiffrement (base déverrouillée), sinon la base sera désynchronisée.</translation>
+    </message>
+    <message>
+        <source>Name new record directories: </source>
+        <translation>Nommer les nouveaux répertoires des notes : </translation>
+    </message>
+    <message>
+        <source>Not found on disk (field fixed): %1.</source>
+        <translation>Introuvable sur le disque (champ corrigé) : %1.</translation>
+    </message>
+    <message>
+        <source>Notes with attachments decor</source>
+        <translation type="vanished">Отображение записей с прикрепленными файлами</translation>
+    </message>
+    <message>
+        <source>Record directories on disk</source>
+        <translation>Répertoires des notes sur le disque</translation>
+    </message>
+    <message>
+        <source>Record directory naming in base/: system names (id, as in stock MyTetra) or system + note names (hybrid, id_name). The choice applies to new notes and note renames.</source>
+        <translation>Nommage des répertoires des notes dans base/ : noms système (id, comme dans MyTetra standard) ou noms système + noms des notes (hybride, id_nom). Le choix s’applique aux nouvelles notes et aux renommages.</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp"/>
+        <source>Relative to note directory</source>
+        <translation>Relatif au répertoire de la note</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/appConfigWindow/AppConfigPage_Attach.cpp"/>
+        <source>Select relative or absolute path form to convert folder and file links.</source>
+        <translation>Sélectionnez la forme de chemin relative ou absolue pour convertir les liens vers dossiers et fichiers.</translation>
+    </message>
+    <message>
+        <source>System + note names (id_name)</source>
+        <translation>Noms système + noms des notes (id_nom)</translation>
+    </message>
+    <message>
+        <source>System names (id)</source>
+        <translation>Noms système (id)</translation>
     </message>
 </context>
 <context>
@@ -490,6 +667,62 @@ MyTetra doit être en cours d&apos;exécution.</translation>
         <source>Clipper status is unavailable.</source>
         <translation>État du clipper indisponible.</translation>
     </message>
+    <message>
+        <source>Ask every time (popup window)</source>
+        <translation>Demander à chaque fois (fenêtre contextuelle)</translation>
+    </message>
+    <message>
+        <source>Last 16</source>
+        <translation>16 dernières</translation>
+    </message>
+    <message>
+        <source>Most frequent 16</source>
+        <translation>16 les plus fréquentes</translation>
+    </message>
+    <message>
+        <source>Open original note on duplicate clip</source>
+        <translation>Ouvrir la note d’origine en cas de doublon</translation>
+    </message>
+    <message>
+        <source>Paste clipboard to unsorted_notes by global hotkey (X11, Windows)</source>
+        <translation>Coller le presse-papiers dans unsorted_notes par raccourci global (X11, Windows)</translation>
+    </message>
+    <message>
+        <source>Root branches with two nesting levels</source>
+        <translation>Branches racines à deux niveaux d’imbrication</translation>
+    </message>
+    <message>
+        <source>Target branch:</source>
+        <translation>Branche cible :</translation>
+    </message>
+    <message>
+        <source>Tiles:</source>
+        <translation>Tuiles :</translation>
+    </message>
+    <message>
+        <source>To default branch (unsorted_notes)</source>
+        <translation>Vers la branche par défaut (unsorted_notes)</translation>
+    </message>
+    <message>
+        <source>To selected branch:</source>
+        <translation>Vers la branche sélectionnée :</translation>
+    </message>
+    <message>
+        <source>Web Clipper (global hotkey)</source>
+        <translation>Capture Web (raccourci global)</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/appConfigWindow/AppConfigPage_Clipper.cpp" line="91"/>
+        <location filename="../../../src/views/appConfigWindow/AppConfigPage_Clipper.cpp" line="195"/>
+        <source>Web Clipper: in the browser, select all or part of the page text, then press the global hotkey. The clip is saved to the target branch note.
+Run: mytetra --control --clipboard [--url]
+Bind it to a global OS hotkey, for example: /path/to/start.sh --control --clipboard
+MyTetra must be running.</source>
+        <translation>Capture Web : dans le navigateur, sélectionnez tout ou partie du texte de la page, puis appuyez sur le raccourci global. L’extrait est enregistré dans la note de la branche cible.
+Lancement : mytetra --control --clipboard [--url]
+Associez-le à un raccourci global du système, par exemple : /path/to/start.sh --control --clipboard
+MyTetra doit être en cours d’exécution.</translation>
+    </message>
 </context>
 <context>
     <name>AppConfigPage_Crypt</name>
@@ -599,6 +832,64 @@ MyTetra doit être en cours d&apos;exécution.</translation>
         <source>If you change your password all encrypted item will be re-encrypted with a new password.</source>
         <translation>Si vous changez de mot de passe, toutes les branches chiffrées seront rechiffrées avec le nouveau mot de passe.</translation>
     </message>
+    <message>
+        <source>&lt;b&gt;Status:&lt;/b&gt; No password is set</source>
+        <translation type="obsolete">&lt;b&gt;Статус:&lt;/b&gt; пароль не задан</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Status:&lt;/b&gt; Password is set</source>
+        <translation type="obsolete">&lt;b&gt;Статус:&lt;/b&gt; пароль установлен</translation>
+    </message>
+    <message>
+        <source>All encrypted data will be re-encrypted with the selected method "%1". Back up your database directory first. Continue?</source>
+        <translation>Toutes les données chiffrées seront rechiffrées avec la méthode sélectionnée « %1 ». Sauvegardez d’abord le répertoire de la base. Continuer ?</translation>
+    </message>
+    <message>
+        <source>Crypt is locked. Enter the password first.</source>
+        <translation>Le chiffrement est verrouillé. Saisissez d’abord le mot de passe.</translation>
+    </message>
+    <message>
+        <source>Database tree is unavailable.</source>
+        <translation>Arbre de la base indisponible.</translation>
+    </message>
+    <message>
+        <source>Done. Re-encrypted branches: %1.</source>
+        <translation>Terminé. Branches rechiffrées : %1.</translation>
+    </message>
+    <message>
+        <source>Encryption method</source>
+        <translation>Méthode de chiffrement</translation>
+    </message>
+    <message>
+        <source>RC5 (compatible)</source>
+        <translation>RC5 (compatible)</translation>
+    </message>
+    <message>
+        <source>Re-encrypt data</source>
+        <translation>Rechiffrer les données</translation>
+    </message>
+    <message>
+        <source>Re-encrypt data with selected method</source>
+        <translation>Rechiffrer les données avec la méthode sélectionnée</translation>
+    </message>
+    <message>
+        <source>Re-encrypting...</source>
+        <translation>Rechiffrement en cours...</translation>
+    </message>
+    <message>
+        <source>Re-encryption canceled, converted branches: %1.</source>
+        <translation>Rechiffrement annulé, branches converties : %1.</translation>
+    </message>
+    <message>
+        <source>Store password locally.
+Password will be saved at first next entered.
+Stored password will be cleared if uncheck this checkbox.</source>
+        <translation type="obsolete">Хранить пароль локально.&lt;br&gt;Пароль будет сохранен при следующем вводе.&lt;br&gt;Сохраненный пароль будет стёрт при снятии данную галку.</translation>
+    </message>
+    <message>
+        <source>XChaCha20-Poly1305 (modern)</source>
+        <translation>XChaCha20-Poly1305 (moderne)</translation>
+    </message>
 </context>
 <context>
     <name>AppConfigPage_Favorites</name>
@@ -661,37 +952,39 @@ MyTetra doit être en cours d&apos;exécution.</translation>
     </message>
     <message>
         <source>Note change history</source>
-        <translation type="unfinished"></translation>
+        <translation>Historique des modifications de la note</translation>
     </message>
     <message>
         <source>Keep versions:</source>
-        <translation type="unfinished"></translation>
+        <translation>Conserver les versions :</translation>
     </message>
     <message>
         <source>Enable note history (git must be installed)</source>
-        <translation type="unfinished"></translation>
+        <translation>Activer l’historique des notes (git doit être installé)</translation>
     </message>
     <message>
         <source>What to do on limit excess:</source>
-        <translation type="unfinished"></translation>
+        <translation>Conduite à tenir en cas de dépassement de la limite :</translation>
     </message>
     <message>
         <source>Delete oldest entries</source>
-        <translation type="unfinished"></translation>
+        <translation>Supprimer les entrées les plus anciennes</translation>
     </message>
     <message>
         <source>Merge similar neighbors</source>
-        <translation type="unfinished"></translation>
+        <translation>Fusionner les voisines similaires</translation>
     </message>
     <message>
         <source>Compress every 10 entries into one except the latest 10</source>
-        <translation type="unfinished"></translation>
+        <translation>Compresser chaque tranche de 10 entrées en une seule, sauf les 10 dernières</translation>
     </message>
     <message>
         <source>Cannot enable note history:
 git is not installed.
 Linux: install the git package. Windows: https://git-scm.com.</source>
-        <translation type="unfinished"></translation>
+        <translation>Impossible d’activer l’historique des notes :
+git n’est pas installé.
+Linux : installez le paquet git. Windows : https://git-scm.com.</translation>
     </message>
 </context>
 <context>
@@ -712,6 +1005,10 @@ Linux: install the git package. Windows: https://git-scm.com.</source>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Keyboard.cpp" line="71"/>
         <source>Keyboard config</source>
         <translation>Configuration du clavier</translation>
+    </message>
+    <message>
+        <source>Keyboard shortcut config</source>
+        <translation type="vanished">Настройка клавиатуры</translation>
     </message>
 </context>
 <context>
@@ -810,6 +1107,22 @@ Linux: install the git package. Windows: https://git-scm.com.</source>
         <source>The trash directory does not exists or unavailable for reading.</source>
         <translation>Le répertoire de la corbeille n&apos;existe pas ou est inaccessible en lecture.</translation>
     </message>
+    <message>
+        <source>Custom date and time show format</source>
+        <translation type="obsolete">Использовать вручную заданный формат даты и времени</translation>
+    </message>
+    <message>
+        <source>Date and time format</source>
+        <translation type="vanished">Формат времени и даты</translation>
+    </message>
+    <message>
+        <source>Date and time show settings</source>
+        <translation type="vanished">Отображение даты и времени</translation>
+    </message>
+    <message>
+        <source>Show date and time by OS locale settings</source>
+        <translation type="vanished">Отображать дату и время согласно настройкам операционной системы</translation>
+    </message>
 </context>
 <context>
     <name>AppConfigPage_Mcp</name>
@@ -817,25 +1130,25 @@ Linux: install the git package. Windows: https://git-scm.com.</source>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Mcp.cpp" line="46"/>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Mcp.cpp" line="215"/>
         <source>Allow MCP access</source>
-        <translation type="unfinished"></translation>
+        <translation>Autoriser l’accès MCP</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Mcp.cpp" line="53"/>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Mcp.cpp" line="216"/>
         <source>What is MCP and how to connect it?</source>
-        <translation type="unfinished"></translation>
+        <translation>Qu’est-ce que MCP et comment le connecter ?</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Mcp.cpp" line="57"/>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Mcp.cpp" line="218"/>
         <source>Client setup (copy to client config)</source>
-        <translation type="unfinished"></translation>
+        <translation>Configuration du client (à copier dans la config du client)</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Mcp.cpp" line="60"/>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Mcp.cpp" line="219"/>
         <source>OpenCode (opencode.json):</source>
-        <translation type="unfinished"></translation>
+        <translation>OpenCode (opencode.json) :</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Mcp.cpp" line="66"/>
@@ -843,13 +1156,13 @@ Linux: install the git package. Windows: https://git-scm.com.</source>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Mcp.cpp" line="220"/>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Mcp.cpp" line="222"/>
         <source>Copy</source>
-        <translation type="unfinished">Copier</translation>
+        <translation>Copier</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Mcp.cpp" line="69"/>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Mcp.cpp" line="221"/>
         <source>Claude Code (.mcp.json):</source>
-        <translation type="unfinished"></translation>
+        <translation>Claude Code (.mcp.json) :</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Mcp.cpp" line="177"/>
@@ -866,12 +1179,44 @@ While the AI writes, MyTetra shows a banner. Keep read-only unless writes are ne
 
 Claude Code terminal way:
 claude mcp add --transport stdio mytetra -- BINARY --mcp-ro</source>
-        <translation type="unfinished"></translation>
+        <translation>MCP permet à un client IA (opencode, Claude Code) de lire et rechercher les notes MyTetra.
+
+Cochez la case puis cliquez sur Appliquer. Le client démarre lui-même le serveur via stdio, aucun port n’est utilisé. Les chemins des exemples ci-dessous pointent déjà vers ce MyTetra.
+
+Modes du serveur :
+--mcp-ro : lecture seule (recommandé)
+--mcp-rw : création et modification des notes, sans suppression
+--mcp-rw-with-delete : écriture complète, les suppressions vont à la corbeille
+
+Pendant que l’IA écrit, MyTetra affiche un bandeau. Gardez la lecture seule sauf si l’écriture est nécessaire.
+
+Méthode terminal pour Claude Code :
+claude mcp add --transport stdio mytetra -- BINARY --mcp-ro</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Mcp.cpp" line="195"/>
         <source>MCP help</source>
-        <translation type="unfinished"></translation>
+        <translation>Aide MCP</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/appConfigWindow/AppConfigPage_Mcp.cpp" line="188"/>
+        <source>Available tools</source>
+        <translation>Outils disponibles</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/appConfigWindow/AppConfigPage_Mcp.cpp" line="192"/>
+        <source>Delete — %1 tools</source>
+        <translation>Suppression — %1 outils</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/appConfigWindow/AppConfigPage_Mcp.cpp" line="190"/>
+        <source>Read-only (ro) — %1 tools</source>
+        <translation>Lecture seule (ro) — %1 outils</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/appConfigWindow/AppConfigPage_Mcp.cpp" line="191"/>
+        <source>Read-write (rw) — %1 tools</source>
+        <translation>Lecture et écriture (rw) — %1 outils</translation>
     </message>
 </context>
 <context>
@@ -920,11 +1265,87 @@ claude mcp add --transport stdio mytetra -- BINARY --mcp-ro</source>
     </message>
     <message>
         <source>Autosave</source>
-        <translation type="unfinished"></translation>
+        <translation>Enregistrement automatique</translation>
     </message>
     <message>
         <source>Enable autosave, min</source>
-        <translation type="unfinished"></translation>
+        <translation>Activer l’enregistrement automatique, min</translation>
+    </message>
+    <message>
+        <source>Allow loading with invalid or self-signed TLS certificates</source>
+        <translation>Autoriser le chargement avec des certificats TLS invalides ou auto-signés</translation>
+    </message>
+    <message>
+        <source>Always compute full statistics</source>
+        <translation>Toujours calculer les statistiques complètes</translation>
+    </message>
+    <message>
+        <source>Ask about full statistics each time</source>
+        <translation>Demander les statistiques complètes à chaque fois</translation>
+    </message>
+    <message>
+        <source>Auto-compute full statistics below this note count</source>
+        <translation>Calculer automatiquement les statistiques complètes sous ce nombre de notes</translation>
+    </message>
+    <message>
+        <source>Compute now</source>
+        <translation>Calculer maintenant</translation>
+    </message>
+    <message>
+        <source>Confirm branch cut</source>
+        <translation type="obsolete">Запрашивать подтверждение перед вырезанием ветки</translation>
+    </message>
+    <message>
+        <source>Confirm item cut</source>
+        <translation type="vanished">Подтверждение перед вырезанием ветки</translation>
+    </message>
+    <message>
+        <source>Danger action (Attention!)</source>
+        <translation type="vanished">Опасные действия (Будьте внимательны!)</translation>
+    </message>
+    <message>
+        <source>Disables certificate verification for images and files downloaded from the network. This reduces protection against traffic substitution. Enable only if you understand the risk.</source>
+        <translation>Désactive la vérification des certificats pour les images et fichiers téléchargés depuis le réseau. Cela réduit la protection contre la substitution du trafic. N’activez que si vous comprenez le risque.</translation>
+    </message>
+    <message>
+        <source>History of visited notes</source>
+        <translation type="vanished">История просмотренных записей</translation>
+    </message>
+    <message>
+        <source>Network and certificates</source>
+        <translation>Réseau et certificats</translation>
+    </message>
+    <message>
+        <source>Never compute full statistics (fast only)</source>
+        <translation>Ne jamais calculer les statistiques complètes (rapides uniquement)</translation>
+    </message>
+    <message>
+        <source>Normally a site with an expired, self-signed or otherwise invalid TLS certificate is refused. This option allows downloading images and files from such sites anyway, but an attacker on the network could substitute the content. Default: off.</source>
+        <translation>Normalement, un site avec un certificat TLS expiré, auto-signé ou invalide est refusé. Cette option permet quand même d’y télécharger images et fichiers, mais un attaquant sur le réseau pourrait substituer le contenu. Par défaut : désactivé.</translation>
+    </message>
+    <message>
+        <source>Note font color: </source>
+        <translation type="vanished">Цвет шрифта заметки: </translation>
+    </message>
+    <message>
+        <source>Remember cursor position at history navigation</source>
+        <translation type="vanished">Вспоминать позицию курсора при навигации по истории</translation>
+    </message>
+    <message>
+        <source>Run MyTetra in a minimized window</source>
+        <translation type="vanished">Запускать MyTetra в свернутом окне</translation>
+    </message>
+    <message>
+        <source>Save empty note enable</source>
+        <translation type="vanished">Разрешить создавать пустые записи</translation>
+    </message>
+    <message>
+        <source>Statistics</source>
+        <translation>Statistiques</translation>
+    </message>
+    <message>
+        <source>Try remember cursor position at ordinary selection</source>
+        <translation type="vanished">Пытаться вспомнить позицию курсора при обычном выборе записи</translation>
     </message>
 </context>
 <context>
@@ -963,6 +1384,27 @@ claude mcp add --transport stdio mytetra -- BINARY --mcp-ro</source>
         <source>Show note header (name and author)</source>
         <translation>Afficher l&apos;en-tête de la note (nom et auteur)</translation>
     </message>
+    <message>
+        <location filename="../../../src/views/appConfigWindow/AppConfigPage_RecordTable.cpp" line="128"/>
+        <location filename="../../../src/views/appConfigWindow/AppConfigPage_RecordTable.cpp" line="248"/>
+        <source>Edit toolbar buttons</source>
+        <translation>Modifier les boutons des barres d’outils</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/appConfigWindow/AppConfigPage_RecordTable.cpp" line="97"/>
+        <source>Notes list position</source>
+        <translation>Position de la liste des notes</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/appConfigWindow/AppConfigPage_RecordTable.cpp" line="86"/>
+        <source>To the right of the tree (default)</source>
+        <translation>À droite de l’arbre (par défaut)</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/appConfigWindow/AppConfigPage_RecordTable.cpp" line="89"/>
+        <source>Under the tree</source>
+        <translation>Sous l’arbre</translation>
+    </message>
 </context>
 <context>
     <name>AppConfigPage_Search</name>
@@ -983,6 +1425,88 @@ claude mcp add --transport stdio mytetra -- BINARY --mcp-ro</source>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Search.cpp" line="80"/>
         <source>Find in note</source>
         <translation>Rechercher dans la note</translation>
+    </message>
+    <message>
+        <source>Autocomplete search query</source>
+        <translation>Complétion automatique de la requête</translation>
+    </message>
+    <message>
+        <source>Cannot compact index: %1</source>
+        <translation>Impossible de compacter l’index : %1</translation>
+    </message>
+    <message>
+        <source>Compact index file</source>
+        <translation>Compacter le fichier d’index</translation>
+    </message>
+    <message>
+        <source>Compact the text index file now? It may take minutes on a large base.</source>
+        <translation>Compacter maintenant le fichier d’index de texte ? Cela peut prendre des minutes sur une grande base.</translation>
+    </message>
+    <message>
+        <source>Find computer by сщьзгеук and ветка by vetka:
+the query is also searched in the other keyboard layout and transliteration.
+On by default.</source>
+        <translation>Rechercher сщьзгеук comme сщьзгеук et la branche vetka comme vetka :
+la requête est aussi cherchée dans l’autre disposition clavier et en translittération.
+Activé par défaut.</translation>
+    </message>
+    <message>
+        <source>Find in base</source>
+        <translation>Rechercher dans la base</translation>
+    </message>
+    <message>
+        <source>Index compacted: %1 MB → %2 MB</source>
+        <translation>Index compacté : %1 Mo → %2 Mo</translation>
+    </message>
+    <message>
+        <source>Index file: %1 MB</source>
+        <translation>Fichier d’index : %1 Mo</translation>
+    </message>
+    <message>
+        <source>Index note texts (FTS5)</source>
+        <translation>Indexer les textes des notes (FTS5)</translation>
+    </message>
+    <message>
+        <source>Keep a full-text index of notes for fast searching:
+speed at the cost of disk space (about 40 MB per 1000 notes next to conf.ini).
+The index rebuilds automatically when the base changes.
+Off gives exact linear search, slower on a big base.
+On by default.</source>
+        <translation>Conserver un index plein texte des notes pour une recherche rapide :
+la vitesse au prix de l’espace disque (environ 40 Mo pour 1000 notes à côté de conf.ini).
+L’index se reconstruit automatiquement quand la base change.
+Désactivé donne une recherche linéaire exacte, plus lente sur une grande base.
+Activé par défaut.</translation>
+    </message>
+    <message>
+        <source>No index file yet. It is created on the first text search.</source>
+        <translation>Pas encore de fichier d’index. Il est créé lors de la première recherche de texte.</translation>
+    </message>
+    <message>
+        <source>Reclaim free space in the text index file (about 40 MB per 1000 notes). May take minutes on a large base.</source>
+        <translation>Récupérer l’espace libre du fichier d’index de texte (environ 40 Mo pour 1000 notes). Peut prendre des minutes sur une grande base.</translation>
+    </message>
+    <message>
+        <source>Search with transliteration and wrong keyboard layout</source>
+        <translation>Recherche avec translittération et mauvaise disposition clavier</translation>
+    </message>
+    <message>
+        <source>Suggest note titles, tags and names while typing in the find field.
+On by default.</source>
+        <translation>Suggérer les titres de notes, étiquettes et noms pendant la frappe dans le champ de recherche.
+Activé par défaut.</translation>
+    </message>
+    <message>
+        <source>Text index</source>
+        <translation>Index de texte</translation>
+    </message>
+    <message>
+        <source>Text index (FTS5)</source>
+        <translation>Index de texte (FTS5)</translation>
+    </message>
+    <message>
+        <source>The text index is built on the first text search and lives next to conf.ini (mytetra-fts5.db, about 40 MB per 1000 notes). It grows on saves and shrinks logically on deletions, but the file itself only grows. Compacting (VACUUM) rewrites the file and returns free space to the disk.</source>
+        <translation>L’index de texte est construit lors de la première recherche et réside à côté de conf.ini (mytetra-fts5.db, environ 40 Mo pour 1000 notes). Il grandit à chaque enregistrement et diminue logiquement aux suppressions, mais le fichier ne fait que grandir. Le compactage (VACUUM) réécrit le fichier et rend l’espace libre au disque.</translation>
     </message>
 </context>
 <context>
@@ -1071,6 +1595,10 @@ claude mcp add --transport stdio mytetra -- BINARY --mcp-ro</source>
         <source>The first background &lt;b&gt;checking base&lt;/b&gt; starting.&lt;br/&gt;Maybe a slight delay or freezing window...</source>
         <translation>Premier lancement de la &lt;b&gt;vérification de la base&lt;/b&gt; en arrière-plan.&lt;br/&gt;Un léger retard ou un gel de la fenêtre est possible...</translation>
     </message>
+    <message>
+        <source>Enable periodic synchronize</source>
+        <translation type="vanished">Включить периодическую синхронизацию</translation>
+    </message>
 </context>
 <context>
     <name>AppConfigPage_Theme</name>
@@ -1085,17 +1613,17 @@ claude mcp add --transport stdio mytetra -- BINARY --mcp-ro</source>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="827"/>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="829"/>
         <source>Theme</source>
-        <translation type="unfinished"></translation>
+        <translation>Thème</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="247"/>
         <source>Size %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Taille %1</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="252"/>
         <source>%1, %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1, %2</translation>
     </message>
     <message>
         <source>Interface theme</source>
@@ -1105,57 +1633,57 @@ claude mcp add --transport stdio mytetra -- BINARY --mcp-ro</source>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="226"/>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="789"/>
         <source>Default</source>
-        <translation type="unfinished">Défaut</translation>
+        <translation>Défaut</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="227"/>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="790"/>
         <source>Dark</source>
-        <translation type="unfinished">Sombre</translation>
+        <translation>Sombre</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="228"/>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="791"/>
         <source>Modern</source>
-        <translation type="unfinished">Moderne</translation>
+        <translation>Moderne</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="229"/>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="792"/>
         <source>Midnight</source>
-        <translation type="unfinished">Minuit</translation>
+        <translation>Minuit</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="264"/>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="794"/>
         <source>Icon size</source>
-        <translation type="unfinished">Taille des icônes</translation>
+        <translation>Taille des icônes</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="267"/>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="795"/>
         <source>System</source>
-        <translation type="unfinished">Système</translation>
+        <translation>Système</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="533"/>
         <source>Select paper image</source>
-        <translation type="unfinished"></translation>
+        <translation>Choisir l’image du papier</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="535"/>
         <source>Images (*.png *.jpg *.jpeg *.bmp *.gif *.svg)</source>
-        <translation type="unfinished"></translation>
+        <translation>Images (*.png *.jpg *.jpeg *.bmp *.gif *.svg)</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="785"/>
         <source>Base theme</source>
-        <translation type="unfinished"></translation>
+        <translation>Thème de base</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="797"/>
         <source>Note</source>
-        <translation type="unfinished">Note</translation>
+        <translation>Note</translation>
     </message>
     <message>
         <source>Note paper color: </source>
@@ -1164,32 +1692,32 @@ claude mcp add --transport stdio mytetra -- BINARY --mcp-ro</source>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="501"/>
         <source>Texture: %1 (own file)</source>
-        <translation type="unfinished"></translation>
+        <translation>Texture : %1 (fichier personnel)</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="504"/>
         <source>Texture: %1 (built-in)</source>
-        <translation type="unfinished"></translation>
+        <translation>Texture : %1 (intégrée)</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="786"/>
         <source>Settings below apply to the Custom theme only.</source>
-        <translation type="unfinished"></translation>
+        <translation>Les réglages ci-dessous ne s’appliquent qu’au thème personnalisé.</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="787"/>
         <source>Switch to Custom theme</source>
-        <translation type="unfinished"></translation>
+        <translation>Passer au thème personnalisé</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="788"/>
         <source>Custom base: </source>
-        <translation type="unfinished"></translation>
+        <translation>Base personnalisée : </translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="798"/>
         <source>Paper color: </source>
-        <translation type="unfinished"></translation>
+        <translation>Couleur du papier : </translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="799"/>
@@ -1202,102 +1730,122 @@ claude mcp add --transport stdio mytetra -- BINARY --mcp-ro</source>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="825"/>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="833"/>
         <source>Reset</source>
-        <translation type="unfinished">Réinitialiser</translation>
+        <translation>Réinitialiser</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="800"/>
         <source>Note font color: </source>
-        <translation type="unfinished"></translation>
+        <translation>Couleur de police de la note : </translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="802"/>
         <source>Secret color: </source>
-        <translation type="unfinished">Couleur du secret : </translation>
+        <translation>Couleur des secrets : </translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="805"/>
         <source>Paper texture: </source>
-        <translation type="unfinished"></translation>
+        <translation>Texture du papier : </translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="806"/>
         <source>Load...</source>
-        <translation type="unfinished"></translation>
+        <translation>Charger...</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="807"/>
         <source>Clear</source>
-        <translation type="unfinished">Effacer</translation>
+        <translation>Effacer</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="809"/>
         <source>Branches tree</source>
-        <translation type="unfinished"></translation>
+        <translation>Arbre des branches</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="810"/>
         <source>Tree background: </source>
-        <translation type="unfinished"></translation>
+        <translation>Arrière-plan de l’arbre : </translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="812"/>
         <source>Tree text color: </source>
-        <translation type="unfinished"></translation>
+        <translation>Couleur du texte de l’arbre : </translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="814"/>
         <source>Tree font size: </source>
-        <translation type="unfinished"></translation>
+        <translation>Taille de police de l’arbre : </translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="816"/>
         <source>Tree indentation: </source>
-        <translation type="unfinished"></translation>
+        <translation>Retrait de l’arbre : </translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="819"/>
         <source>Notes list</source>
-        <translation type="unfinished"></translation>
+        <translation>Liste des notes</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="820"/>
         <source>List background: </source>
-        <translation type="unfinished"></translation>
+        <translation>Arrière-plan de la liste : </translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="822"/>
         <source>List text color: </source>
-        <translation type="unfinished"></translation>
+        <translation>Couleur du texte de la liste : </translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="824"/>
         <source>Alternate row color: </source>
-        <translation type="unfinished"></translation>
+        <translation>Couleur des lignes alternées : </translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="826"/>
         <source>List font size: </source>
-        <translation type="unfinished"></translation>
+        <translation>Taille de police de la liste : </translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="828"/>
         <source>Row height: </source>
-        <translation type="unfinished"></translation>
+        <translation>Hauteur des lignes : </translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="831"/>
         <source>Interface font</source>
-        <translation type="unfinished"></translation>
+        <translation>Police de l’interface</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="832"/>
         <source>Font: </source>
-        <translation type="unfinished"></translation>
+        <translation>Police : </translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Theme.cpp" line="836"/>
         <source>Reset all to theme</source>
-        <translation type="unfinished"></translation>
+        <translation>Tout réinitialiser au thème</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation type="vanished">Настраиваемая тема</translation>
+    </message>
+    <message>
+        <source>Custom theme builds on Default plus settings below.</source>
+        <translation type="vanished">Своя тема собирается на основе Default плюс настройки ниже.</translation>
+    </message>
+    <message>
+        <source>Paper image: %1</source>
+        <translation type="vanished">Фоновая картинка: %1</translation>
+    </message>
+    <message>
+        <source>Paper image: none</source>
+        <translation type="vanished">Фоновая картинка: нет</translation>
+    </message>
+    <message>
+        <source>Paper image: tx_fabric.jpg (default)</source>
+        <translation type="vanished">Фоновая картинка: tx_fabric.jpg (встроенная)</translation>
     </message>
 </context>
 <context>
@@ -1412,6 +1960,123 @@ activez l&apos;option « Déchiffrer dans un fichier temporaire » dans les para
         <source>Please, select a single file to see information about one.</source>
         <translation>La consultation des informations n&apos;est possible que si un seul fichier est sélectionné.</translation>
     </message>
+    <message>
+        <location filename="../../../src/controllers/attachTable/AttachTableController.cpp"/>
+        <source>Absolute link</source>
+        <translation>Lien absolu</translation>
+    </message>
+    <message>
+        <location filename="../../../src/controllers/attachTable/AttachTableController.cpp"/>
+        <source>Always absolute links</source>
+        <translation>Toujours des liens absolus</translation>
+    </message>
+    <message>
+        <location filename="../../../src/controllers/attachTable/AttachTableController.cpp"/>
+        <source>Always relative links</source>
+        <translation>Toujours des liens relatifs</translation>
+    </message>
+    <message>
+        <location filename="../../../src/controllers/attachTable/AttachTableController.cpp"/>
+        <source>Attach dropped files</source>
+        <translation>Joindre les fichiers déposés</translation>
+    </message>
+    <message>
+        <location filename="../../../src/controllers/attachTable/AttachTableController.cpp"/>
+        <source>Attach file as link</source>
+        <translation>Joindre le fichier comme lien</translation>
+    </message>
+    <message>
+        <location filename="../../../src/controllers/attachTable/AttachTableController.cpp"/>
+        <source>Attach folder</source>
+        <translation>Joindre le dossier</translation>
+    </message>
+    <message>
+        <source>Can&apos;t add directory. Please, select files.</source>
+        <translation type="obsolete">Невозможно добавить директорию. Пожалуйста, выберите файлы.</translation>
+    </message>
+    <message>
+        <location filename="../../../src/controllers/attachTable/AttachTableController.cpp"/>
+        <source>Copy into database</source>
+        <translation>Copier dans la base</translation>
+    </message>
+    <message>
+        <location filename="../../../src/controllers/attachTable/AttachTableController.cpp"/>
+        <source>Delete folder link</source>
+        <translation>Supprimer le lien vers le dossier</translation>
+    </message>
+    <message>
+        <location filename="../../../src/controllers/attachTable/AttachTableController.cpp"/>
+        <source>Dropped files can be copied into the database or attached as links without copying. Relative links survive database relocation. Folders are always attached as links.</source>
+        <translation>Les fichiers déposés peuvent être copiés dans la base ou joints comme liens sans copie. Les liens relatifs survivent au déplacement de la base. Les dossiers sont toujours joints comme liens.</translation>
+    </message>
+    <message>
+        <location filename="../../../src/controllers/attachTable/AttachTableController.cpp"/>
+        <source>File "%1" is already attached as %2.</source>
+        <translation>Le fichier « %1 » est déjà joint comme %2.</translation>
+    </message>
+    <message>
+        <location filename="../../../src/controllers/attachTable/AttachTableController.cpp"/>
+        <source>File already attached</source>
+        <translation>Fichier déjà joint</translation>
+    </message>
+    <message>
+        <location filename="../../../src/controllers/attachTable/AttachTableController.cpp"/>
+        <source>File already attached: %1</source>
+        <translation>Fichier déjà joint : %1</translation>
+    </message>
+    <message>
+        <location filename="../../../src/controllers/attachTable/AttachTableController.cpp"/>
+        <source>Folder "%1" is already attached as %2.</source>
+        <translation>Le dossier « %1 » est déjà joint comme %2.</translation>
+    </message>
+    <message>
+        <location filename="../../../src/controllers/attachTable/AttachTableController.cpp"/>
+        <source>Folder already attached</source>
+        <translation>Dossier déjà joint</translation>
+    </message>
+    <message>
+        <location filename="../../../src/controllers/attachTable/AttachTableController.cpp"/>
+        <source>Folder already attached: %1</source>
+        <translation>Dossier déjà joint : %1</translation>
+    </message>
+    <message>
+        <source>Folders cannot be inserted into note text. Drop the folder onto the attachments panel to add it as a link.</source>
+        <translation>Les dossiers ne peuvent pas être insérés dans le texte de la note. Déposez le dossier sur le panneau des pièces jointes pour l’ajouter comme lien.</translation>
+    </message>
+    <message>
+        <location filename="../../../src/controllers/attachTable/AttachTableController.cpp"/>
+        <source>Keep as %1</source>
+        <translation>Garder comme %1</translation>
+    </message>
+    <message>
+        <location filename="../../../src/controllers/attachTable/AttachTableController.cpp"/>
+        <source>Relative link</source>
+        <translation>Lien relatif</translation>
+    </message>
+    <message>
+        <location filename="../../../src/controllers/attachTable/AttachTableController.cpp"/>
+        <source>Remove the folder link from note text as well?</source>
+        <translation>Supprimer aussi le lien vers le dossier du texte de la note ?</translation>
+    </message>
+    <message>
+        <source>Save the note first</source>
+        <translation>Enregistrez d’abord la note</translation>
+    </message>
+    <message>
+        <location filename="../../../src/controllers/attachTable/AttachTableController.cpp"/>
+        <source>Switch to %1</source>
+        <translation>Basculer vers %1</translation>
+    </message>
+    <message>
+        <location filename="../../../src/controllers/attachTable/AttachTableController.cpp"/>
+        <source>The file is added to attachments without copying. Relative links survive database relocation.</source>
+        <translation>Le fichier est ajouté aux pièces jointes sans copie. Les liens relatifs survivent au déplacement de la base.</translation>
+    </message>
+    <message>
+        <location filename="../../../src/controllers/attachTable/AttachTableController.cpp"/>
+        <source>The folder is added to attachments and as a clickable link in note text. Relative links survive database relocation.</source>
+        <translation>Le dossier est ajouté aux pièces jointes et comme lien cliquable dans le texte de la note. Les liens relatifs survivent au déplacement de la base.</translation>
+    </message>
 </context>
 <context>
     <name>AttachTableModel</name>
@@ -1424,6 +2089,14 @@ activez l&apos;option « Déchiffrer dans un fichier temporaire » dans les para
         <location filename="../../../src/models/attachTable/AttachTableModel.cpp" line="199"/>
         <source>File size</source>
         <translation>Taille du fichier</translation>
+    </message>
+    <message>
+        <source>Description</source>
+        <translation>Description</translation>
+    </message>
+    <message>
+        <source>Link</source>
+        <translation>Lien</translation>
     </message>
 </context>
 <context>
@@ -1504,12 +2177,12 @@ activez l&apos;option « Déchiffrer dans un fichier temporaire » dans les para
     <message>
         <location filename="../../../src/libraries/Clipper.cpp" line="385"/>
         <source>Windows hotkey active: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Raccourci Windows actif : %1</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/Clipper.cpp" line="421"/>
         <source>Clipped note </source>
-        <translation type="unfinished"></translation>
+        <translation>Note capturée </translation>
     </message>
     <message>
         <location filename="../../../src/libraries/Clipper.cpp" line="475"/>
@@ -1587,6 +2260,30 @@ activez l&apos;option « Déchiffrer dans un fichier temporaire » dans les para
         <location filename="../../../src/libraries/Clipper.cpp" line="474"/>
         <source>Read-only mode is enabled.</source>
         <translation>Le mode lecture seule est activé.</translation>
+    </message>
+    <message>
+        <source>Already clipped, opened existing note.</source>
+        <translation>Déjà capturé, note existante ouverte.</translation>
+    </message>
+    <message>
+        <source>Cancelled, nothing saved.</source>
+        <translation>Annulé, rien n’a été enregistré.</translation>
+    </message>
+    <message>
+        <source>No selection to clip.</source>
+        <translation>Aucune sélection à capturer.</translation>
+    </message>
+    <message>
+        <source>SSL unavailable</source>
+        <translation>SSL indisponible</translation>
+    </message>
+    <message>
+        <source>Saved to %1: %2</source>
+        <translation>Enregistré dans %1 : %2</translation>
+    </message>
+    <message>
+        <source>Selected branch is gone.</source>
+        <translation>La branche sélectionnée a disparu.</translation>
     </message>
 </context>
 <context>
@@ -1930,6 +2627,20 @@ MyTetra y déposera les copies des fichiers des notes modifiées et de l&apos;ar
         <source>You did not write &quot;yes&quot;, the database deletion is canceled.</source>
         <translation>Vous n&apos;avez pas écrit &quot;yes&quot;, la suppression est annulée.</translation>
     </message>
+    <message>
+        <source>&lt;b&gt;Select delete mode</source>
+        <translation type="vanished">&lt;b&gt;Выберите режим удаления&lt;/b&gt;</translation>
+    </message>
+    <message>
+        <source>This database directory already using in databases list.
+First, please delete corresponding database from databases list</source>
+        <translation type="vanished">Эта директория базы данных уже используется в списке баз данных.
+В первую очередь удалите соответствующую базу данных из списка и повторите попытку</translation>
+    </message>
+    <message>
+        <source>You are trying to delete a database with all its contents</source>
+        <translation type="vanished">Вы пытаетесь удалить базу данных вместе со всем ее содержимым</translation>
+    </message>
 </context>
 <context>
     <name>DatabasesManagementModel</name>
@@ -1974,6 +2685,10 @@ MyTetra y déposera les copies des fichiers des notes modifiées et de l&apos;ar
         <location filename="../../../src/models/databasesManagement/DatabasesManagementModel.cpp" line="526"/>
         <source>Description</source>
         <translation>Description</translation>
+    </message>
+    <message>
+        <source>Knowledge base in executable binary file directory %1</source>
+        <translation type="vanished">База знаний в директории бинарного файла программы %1</translation>
     </message>
 </context>
 <context>
@@ -2108,6 +2823,198 @@ Veuillez activer le journal dans Outils -&gt; Préférences -&gt; Divers</transl
         <source>Replaced %1</source>
         <translation>%1 remplacé(s)</translation>
     </message>
+    <message>
+        <source> pixels</source>
+        <translation type="vanished"> точек</translation>
+    </message>
+    <message>
+        <source>&lt;/b&gt;&quot; not found</source>
+        <translation type="obsolete">&lt;/b&gt;&quot; не найдена</translation>
+    </message>
+    <message>
+        <source>Add column(s)</source>
+        <translation type="vanished">Добавить столбец</translation>
+    </message>
+    <message>
+        <source>Add row(s)</source>
+        <translation type="vanished">Добавить строки</translation>
+    </message>
+    <message>
+        <source>Align center (Ctrl+E)</source>
+        <translation type="vanished">По центру (Ctrl+E)</translation>
+    </message>
+    <message>
+        <source>Align left (Ctrl+L)</source>
+        <translation type="vanished">По левому краю (Ctrl+L)</translation>
+    </message>
+    <message>
+        <source>Align right (Ctrl+R)</source>
+        <translation type="vanished">По правому краю (Ctrl+R)</translation>
+    </message>
+    <message>
+        <source>Align width (Ctrl+J)</source>
+        <translation type="vanished">По ширине (Ctrl+J)</translation>
+    </message>
+    <message>
+        <source>Append columns to table</source>
+        <translation type="vanished">Добавление столбцов в таблицу</translation>
+    </message>
+    <message>
+        <source>Append columns:</source>
+        <translation type="vanished">Количество столбцов:</translation>
+    </message>
+    <message>
+        <source>Append rows to table</source>
+        <translation type="vanished">Добавление строк в таблицу</translation>
+    </message>
+    <message>
+        <source>Append rows:</source>
+        <translation type="vanished">Количество строк:</translation>
+    </message>
+    <message>
+        <source>Bold (Ctrl+B)</source>
+        <translation type="vanished">Полужирный (Ctrl+B)</translation>
+    </message>
+    <message>
+        <source>Can not open directory: %1</source>
+        <translation>Impossible d’ouvrir le répertoire : %1</translation>
+    </message>
+    <message>
+        <source>Code (Ctrl+M). Select a whole paragraphs to format text as code.</source>
+        <translation type="vanished">Код (Ctrl+M). Для форматирования в код необходимо целиком выделить абзац(ы).</translation>
+    </message>
+    <message>
+        <source>Create a new table</source>
+        <translation type="vanished">Создать новую таблицу</translation>
+    </message>
+    <message>
+        <source>Ctrl+K</source>
+        <translation type="vanished">Ctrl+K</translation>
+    </message>
+    <message>
+        <source>Ctrl+M</source>
+        <translation type="vanished">Ctrl+M</translation>
+    </message>
+    <message>
+        <source>Ctrl+T</source>
+        <translation type="vanished">Ctrl+T</translation>
+    </message>
+    <message>
+        <source>Decrease indent</source>
+        <translation type="vanished">Уменьшить отступ</translation>
+    </message>
+    <message>
+        <source>Edit HTML code</source>
+        <translation type="vanished">Редактирование HTML кода</translation>
+    </message>
+    <message>
+        <source>Editor settings</source>
+        <translation type="vanished">Настройки редактора</translation>
+    </message>
+    <message>
+        <source>Expand edit area</source>
+        <translation type="vanished">Распахнуть область редактирования</translation>
+    </message>
+    <message>
+        <source>Expand tools</source>
+        <translation type="vanished">Развернуть панель инструментов</translation>
+    </message>
+    <message>
+        <source>Find text (Ctrl+F)</source>
+        <translation type="vanished">Поиск текста (Ctrl+F)</translation>
+    </message>
+    <message>
+        <source>Increase indent</source>
+        <translation type="vanished">Увеличить отступ</translation>
+    </message>
+    <message>
+        <source>Insert image</source>
+        <translation type="vanished">Вставка изображения</translation>
+    </message>
+    <message>
+        <source>Insert image from file / edit image properties of selected image</source>
+        <translation type="vanished">Вставка картинки из файла / Редактирование свойств картинки</translation>
+    </message>
+    <message>
+        <source>Italic (Ctrl+I)</source>
+        <translation type="vanished">Курсив (Ctrl+I)</translation>
+    </message>
+    <message>
+        <source>Marked list</source>
+        <translation type="vanished">Маркированный список</translation>
+    </message>
+    <message>
+        <source>Merge cells</source>
+        <translation type="vanished">Объединить ячейки</translation>
+    </message>
+    <message>
+        <source>Monospace (Ctrl+T)</source>
+        <translation type="vanished">Моноширинный (Ctrl+T)</translation>
+    </message>
+    <message>
+        <source>Note directory is unknown or does not exist, there is nothing to open.</source>
+        <translation>Répertoire de la note inconnu ou inexistant, rien à ouvrir.</translation>
+    </message>
+    <message>
+        <source>Numeric list</source>
+        <translation type="vanished">Нумерованный список</translation>
+    </message>
+    <message>
+        <source>Real image size </source>
+        <translation type="vanished">Истинный размер изображения </translation>
+    </message>
+    <message>
+        <source>Remove column(s)</source>
+        <translation type="vanished">Удалить столбец</translation>
+    </message>
+    <message>
+        <source>Remove row(s)</source>
+        <translation type="vanished">Удалить строку</translation>
+    </message>
+    <message>
+        <source>Reset format (Ctrl+K). When selected whole paragraph both text and paragraph format is reset to default or just text format in other case.</source>
+        <translation type="vanished">Сброс форматирования к стандартному (Ctrl+K). Если выбрана часть строки, очищается начертание. Если выбран абзац, очищается всё форматирование.</translation>
+    </message>
+    <message>
+        <source>Save (Ctrl+S)</source>
+        <translation type="vanished">Сохранить (Ctrl+S)</translation>
+    </message>
+    <message>
+        <source>Select a single cell.</source>
+        <translation type="vanished">Необходимо выбрать только одну ячейку.</translation>
+    </message>
+    <message>
+        <source>Show HTML code</source>
+        <translation type="obsolete">Просмотр HTML кода</translation>
+    </message>
+    <message>
+        <source>Show note in folder</source>
+        <translation>Afficher la note dans le dossier</translation>
+    </message>
+    <message>
+        <source>Show special chars</source>
+        <translation type="vanished">Показать символы форматирования</translation>
+    </message>
+    <message>
+        <source>Split cell</source>
+        <translation type="vanished">Разделить ячейку</translation>
+    </message>
+    <message>
+        <source>String &quot;&lt;b&gt;</source>
+        <translation type="obsolete">Строка &quot;&lt;b&gt;</translation>
+    </message>
+    <message>
+        <source>Switch to this note in the main window to attach files</source>
+        <translation>Basculez sur cette note dans la fenêtre principale pour joindre des fichiers</translation>
+    </message>
+    <message>
+        <source>Text color</source>
+        <translation type="vanished">Цвет текста</translation>
+    </message>
+    <message>
+        <source>Underline (Ctrl+U)</source>
+        <translation type="vanished">Подчёркнутый (Ctrl+U)</translation>
+    </message>
 </context>
 <context>
     <name>EditorAddTableForm</name>
@@ -2174,6 +3081,11 @@ Veuillez activer le journal dans Outils -&gt; Préférences -&gt; Divers</transl
         <source>Misc</source>
         <translation>Divers</translation>
     </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/EditorConfigDialog.cpp" line="29"/>
+        <source>MyTetra settings...</source>
+        <translation>Paramètres de MyTetra...</translation>
+    </message>
 </context>
 <context>
     <name>EditorConfigFont</name>
@@ -2217,6 +3129,31 @@ Veuillez activer le journal dans Outils -&gt; Préférences -&gt; Divers</transl
         <location filename="../../../src/libraries/wyedit/EditorConfigFont.cpp" line="179"/>
         <source>Code font options</source>
         <translation>Options de la police du code</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/EditorConfigFont.cpp" line="107"/>
+        <source>Apply last text/background color</source>
+        <translation>Appliquer la dernière couleur de texte/fond</translation>
+    </message>
+    <message>
+        <source>Clicking the text or background color button or its hotkey paints in the last used color without opening the picker</source>
+        <translation>Cliquer sur le bouton de couleur de texte ou de fond, ou son raccourci, peint avec la dernière couleur utilisée sans ouvrir le sélecteur</translation>
+    </message>
+    <message>
+        <source>External link color</source>
+        <translation>Couleur des liens externes</translation>
+    </message>
+    <message>
+        <source>Internal link color</source>
+        <translation>Couleur des liens internes</translation>
+    </message>
+    <message>
+        <source>Link colors</source>
+        <translation>Couleurs des liens</translation>
+    </message>
+    <message>
+        <source>Section link color</source>
+        <translation>Couleur des liens de section</translation>
     </message>
 </context>
 <context>
@@ -2263,6 +3200,87 @@ Veuillez activer le journal dans Outils -&gt; Préférences -&gt; Divers</transl
         <location filename="../../../src/libraries/wyedit/EditorConfigMisc.cpp" line="86"/>
         <source>Danger actions (Attention!)</source>
         <translation>Actions dangereuses (Attention !)</translation>
+    </message>
+    <message>
+        <source>Allow changing true image file size</source>
+        <translation>Autoriser la modification de la taille réelle des images</translation>
+    </message>
+    <message>
+        <source>Applies to newly inserted images</source>
+        <translation>S’applique aux images nouvellement insérées</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/EditorConfigMisc.cpp"/>
+        <source>Background color of the floating contents overlay</source>
+        <translation>Couleur de fond du sommaire flottant</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/EditorConfigMisc.cpp"/>
+        <source>Background opacity of the floating contents overlay</source>
+        <translation>Opacité du fond du sommaire flottant</translation>
+    </message>
+    <message>
+        <source>Close special character window after insert</source>
+        <translation>Fermer la fenêtre des caractères spéciaux après insertion</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/EditorConfigMisc.cpp"/>
+        <source>Contents background color</source>
+        <translation>Couleur de fond du sommaire</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/EditorConfigMisc.cpp"/>
+        <source>Contents background opacity</source>
+        <translation>Opacité du fond du sommaire</translation>
+    </message>
+    <message>
+        <source>Danger action (Attention!)</source>
+        <translation type="vanished">Опасные действия (Будьте внимательны!)</translation>
+    </message>
+    <message>
+        <source>Formula update timer</source>
+        <translation type="vanished">Период обновления формулы</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/EditorConfigMisc.cpp"/>
+        <source>Image format</source>
+        <translation>Format des images</translation>
+    </message>
+    <message>
+        <source>Inserting a symbol closes the window. Off keeps it open for typing several symbols in a row. On by default.</source>
+        <translation>Insérer un symbole ferme la fenêtre. Désactivé la garde ouverte pour saisir plusieurs symboles d’affilée. Activé par défaut.</translation>
+    </message>
+    <message>
+        <source>JPG (compact)</source>
+        <translation>JPG (compact)</translation>
+    </message>
+    <message>
+        <source>Max image size</source>
+        <translation>Taille maximale des images</translation>
+    </message>
+    <message>
+        <source>Misspelled words are underlined in red. Works in Russian and English at once, code blocks are skipped. Dictionaries ship next to the program, without them checking silently does nothing. On by default.</source>
+        <translation>Les mots mal orthographiés sont soulignés en rouge. Fonctionne en russe et en anglais à la fois, les blocs de code sont ignorés. Les dictionnaires sont livrés à côté du programme, sans eux la vérification ne fait rien silencieusement. Activé par défaut.</translation>
+    </message>
+    <message>
+        <source>No limit</source>
+        <translation>Sans limite</translation>
+    </message>
+    <message>
+        <source>PNG (lossless)</source>
+        <translation>PNG (sans perte)</translation>
+    </message>
+    <message>
+        <source>Shows a button in Image properties that rewrites the image file. The original is moved to trash. Off by default.</source>
+        <translation>Affiche un bouton dans les propriétés de l’image qui réécrit le fichier image. L’original est déplacé à la corbeille. Désactivé par défaut.</translation>
+    </message>
+    <message>
+        <source>Spellcheck (Russian and English)</source>
+        <translation>Orthographe (russe et anglais)</translation>
+    </message>
+    <message>
+        <source>sec.</source>
+        <translation type="vanished">сек.</translation>
     </message>
 </context>
 <context>
@@ -2314,6 +3332,52 @@ Veuillez activer le journal dans Outils -&gt; Préférences -&gt; Divers</transl
         <location filename="../../../src/libraries/wyedit/EditorContextMenu.cpp" line="106"/>
         <source>Change secret color...</source>
         <translation>Changer la couleur des secrets...</translation>
+    </message>
+    <message>
+        <source>Add to dictionary</source>
+        <translation>Ajouter au dictionnaire</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation type="vanished">Копировать</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/EditorContextMenu.cpp" line="118"/>
+        <source>Copy code</source>
+        <translation>Copier le code</translation>
+    </message>
+    <message>
+        <source>Cut</source>
+        <translation type="vanished">Вырезать</translation>
+    </message>
+    <message>
+        <source>Go to URL or reference</source>
+        <translation type="vanished">Перейти по URL или по ссылке</translation>
+    </message>
+    <message>
+        <source>Paste</source>
+        <translation type="vanished">Вставить</translation>
+    </message>
+    <message>
+        <source>Paste plain text</source>
+        <translation type="vanished">Вставить только текст</translation>
+    </message>
+    <message>
+        <source>Redo</source>
+        <translation type="vanished">Повтор</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/EditorContextMenu.cpp"/>
+        <source>Remove folder link...</source>
+        <translation>Supprimer le lien vers le dossier...</translation>
+    </message>
+    <message>
+        <source>Select All</source>
+        <translation type="vanished">Выбрать всё</translation>
+    </message>
+    <message>
+        <source>Undo</source>
+        <translation type="vanished">Отмена</translation>
     </message>
 </context>
 <context>
@@ -2451,6 +3515,10 @@ Veuillez activer le journal dans Outils -&gt; Préférences -&gt; Divers</transl
         <source>Show as embedded bar</source>
         <translation>Afficher comme barre intégrée</translation>
     </message>
+    <message>
+        <source>Find in the text</source>
+        <translation type="vanished">Поиск в тексте</translation>
+    </message>
 </context>
 <context>
     <name>EditorImageOpenDialog</name>
@@ -2532,6 +3600,58 @@ Veuillez activer le journal dans Outils -&gt; Préférences -&gt; Divers</transl
         <source>Image info</source>
         <translation>Informations sur l&apos;image</translation>
     </message>
+    <message>
+        <source>Apply</source>
+        <translation>Appliquer</translation>
+    </message>
+    <message>
+        <source>Apply size to file</source>
+        <translation>Appliquer la taille au fichier</translation>
+    </message>
+    <message>
+        <source>Can not move original to trash, nothing changed.</source>
+        <translation>Impossible de déplacer l’original à la corbeille, rien n’a changé.</translation>
+    </message>
+    <message>
+        <source>Can not scale image.</source>
+        <translation>Impossible de redimensionner l’image.</translation>
+    </message>
+    <message>
+        <source>Can not write resized file. The original stays in trash.</source>
+        <translation>Impossible d’écrire le fichier redimensionné. L’original reste dans la corbeille.</translation>
+    </message>
+    <message>
+        <source>Change true image size</source>
+        <translation>Modifier la taille réelle de l’image</translation>
+    </message>
+    <message>
+        <source>Current: %1</source>
+        <translation>Actuelle : %1</translation>
+    </message>
+    <message>
+        <source>Quality loss is irreversible!</source>
+        <translation>La perte de qualité est irréversible !</translation>
+    </message>
+    <message>
+        <source>Rewrite the image file to the size above. The original is moved to trash.</source>
+        <translation>Réécrire le fichier image à la taille ci-dessus. L’original est déplacé à la corbeille.</translation>
+    </message>
+    <message>
+        <source>Rewrite the image to %1?</source>
+        <translation>Réécrire l’image en %1 ?</translation>
+    </message>
+    <message>
+        <source>The file is not saved yet, only the image in the note will change.</source>
+        <translation>Le fichier n’est pas encore enregistré, seule l’image dans la note sera modifiée.</translation>
+    </message>
+    <message>
+        <source>The original file will be moved to trash.</source>
+        <translation>Le fichier d’origine sera déplacé à la corbeille.</translation>
+    </message>
+    <message>
+        <source>bytes</source>
+        <translation>octets</translation>
+    </message>
 </context>
 <context>
     <name>EditorMathExpressionDialog</name>
@@ -2569,6 +3689,18 @@ Veuillez activer le journal dans Outils -&gt; Préférences -&gt; Divers</transl
         <location filename="../../../src/libraries/wyedit/EditorMathExpressionDialog.cpp" line="194"/>
         <source>Zoom out</source>
         <translation>Zoom arrière</translation>
+    </message>
+    <message>
+        <source>Fit to scroll area for big formula</source>
+        <translation type="vanished">Уместить в область прокрутки (для больших формул)</translation>
+    </message>
+    <message>
+        <source>Picture formula</source>
+        <translation type="vanished">Изображение формулы</translation>
+    </message>
+    <message>
+        <source>Timer update (%1) sec.</source>
+        <translation type="vanished">Обновлять каждые %1 сек.</translation>
     </message>
 </context>
 <context>
@@ -2730,6 +3862,378 @@ Veuillez activer le journal dans Outils -&gt; Préférences -&gt; Divers</transl
         <source>Find in base</source>
         <translation>Rechercher dans la base</translation>
     </message>
+    <message>
+        <source>Add column(s)</source>
+        <translation type="vanished">Добавить столбец</translation>
+    </message>
+    <message>
+        <source>Add row(s)</source>
+        <translation type="vanished">Добавить строки</translation>
+    </message>
+    <message>
+        <source>Align center (Ctrl+E)</source>
+        <translation type="vanished">По центру (Ctrl+E)</translation>
+    </message>
+    <message>
+        <source>Align left (Ctrl+L)</source>
+        <translation type="vanished">По левому краю (Ctrl+L)</translation>
+    </message>
+    <message>
+        <source>Align right (Ctrl+R)</source>
+        <translation type="vanished">По правому краю (Ctrl+R)</translation>
+    </message>
+    <message>
+        <source>Align width (Ctrl+J)</source>
+        <translation type="vanished">По ширине (Ctrl+J)</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="171"/>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="560"/>
+        <source>Angular</source>
+        <translation>Angular</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="172"/>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="561"/>
+        <source>Bash</source>
+        <translation>Bash</translation>
+    </message>
+    <message>
+        <source>Bold (Ctrl+B)</source>
+        <translation type="vanished">Полужирный (Ctrl+B)</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="173"/>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="562"/>
+        <source>C</source>
+        <translation>C</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="177"/>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="566"/>
+        <source>C#</source>
+        <translation>C#</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="176"/>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="565"/>
+        <source>C++</source>
+        <translation>C++</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="174"/>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="563"/>
+        <source>CMake</source>
+        <translation>CMake</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="175"/>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="564"/>
+        <source>CSS</source>
+        <translation>CSS</translation>
+    </message>
+    <message>
+        <source>Code (Ctrl+M). Select a whole paragraphs to format text as code.</source>
+        <translation type="vanished">Код (Ctrl+M). Для форматирования в код необходимо целиком выделить абзац(ы).</translation>
+    </message>
+    <message>
+        <source>Create a new table</source>
+        <translation type="vanished">Создать таблицу</translation>
+    </message>
+    <message>
+        <source>Ctrl+E</source>
+        <translation type="vanished">Ctrl+E</translation>
+    </message>
+    <message>
+        <source>Ctrl+F</source>
+        <translation type="vanished">Ctrl+F</translation>
+    </message>
+    <message>
+        <source>Ctrl+J</source>
+        <translation type="vanished">Ctrl+J</translation>
+    </message>
+    <message>
+        <source>Ctrl+K</source>
+        <translation type="vanished">Ctrl+K</translation>
+    </message>
+    <message>
+        <source>Ctrl+L</source>
+        <translation type="vanished">Ctrl+L</translation>
+    </message>
+    <message>
+        <source>Ctrl+M</source>
+        <translation type="vanished">Ctrl+M</translation>
+    </message>
+    <message>
+        <source>Ctrl+R</source>
+        <translation type="vanished">Ctrl+R</translation>
+    </message>
+    <message>
+        <source>Ctrl+S</source>
+        <translation type="vanished">Ctrl+S</translation>
+    </message>
+    <message>
+        <source>Ctrl+T</source>
+        <translation type="vanished">Ctrl+T</translation>
+    </message>
+    <message>
+        <source>Decrease indent</source>
+        <translation type="vanished">Уменьшить отступ</translation>
+    </message>
+    <message>
+        <source>Edit HTML code</source>
+        <translation type="vanished">Редактирование HTML кода</translation>
+    </message>
+    <message>
+        <source>Edit reference (URL)</source>
+        <translation type="vanished">Редактировать ссылку (или URL)</translation>
+    </message>
+    <message>
+        <source>Editor settings</source>
+        <translation type="vanished">Настройки редактора</translation>
+    </message>
+    <message>
+        <source>Editor settings...</source>
+        <translation>Paramètres de l’éditeur...</translation>
+    </message>
+    <message>
+        <source>Expand edit area</source>
+        <translation type="vanished">Распахнуть область редактирования</translation>
+    </message>
+    <message>
+        <source>Expand tools</source>
+        <translation type="vanished">Развернуть панель инструментов</translation>
+    </message>
+    <message>
+        <source>Find text (Ctrl+F)</source>
+        <translation type="vanished">Поиск текста (Ctrl+F)</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="178"/>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="567"/>
+        <source>GLSL</source>
+        <translation>GLSL</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="179"/>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="568"/>
+        <source>Go</source>
+        <translation>Go</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="180"/>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="569"/>
+        <source>HTML</source>
+        <translation>HTML</translation>
+    </message>
+    <message>
+        <source>Heading</source>
+        <translation>Titre</translation>
+    </message>
+    <message>
+        <source>Heading 1</source>
+        <translation>Titre 1</translation>
+    </message>
+    <message>
+        <source>Heading 2</source>
+        <translation>Titre 2</translation>
+    </message>
+    <message>
+        <source>Heading 3</source>
+        <translation>Titre 3</translation>
+    </message>
+    <message>
+        <source>Heading 4</source>
+        <translation>Titre 4</translation>
+    </message>
+    <message>
+        <source>Heading 5</source>
+        <translation>Titre 5</translation>
+    </message>
+    <message>
+        <source>Heading 6</source>
+        <translation>Titre 6</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="181"/>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="570"/>
+        <source>INI</source>
+        <translation>INI</translation>
+    </message>
+    <message>
+        <source>Increase indent</source>
+        <translation type="vanished">Увеличить отступ</translation>
+    </message>
+    <message>
+        <source>Insert image from file / edit image properties of selected image</source>
+        <translation type="vanished">Вставка картинки из файла / Редактирование свойств картинки</translation>
+    </message>
+    <message>
+        <source>Insert math expression / edit math expression</source>
+        <translation type="vanished">Вставить формулу / редактировать формулу</translation>
+    </message>
+    <message>
+        <source>Italic (Ctrl+I)</source>
+        <translation type="vanished">Курсив (Ctrl+I)</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="184"/>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="573"/>
+        <source>JSON</source>
+        <translation>JSON</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="182"/>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="571"/>
+        <source>Java</source>
+        <translation>Java</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="183"/>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="572"/>
+        <source>JavaScript</source>
+        <translation>JavaScript</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="185"/>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="574"/>
+        <source>Lua</source>
+        <translation>Lua</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="186"/>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="575"/>
+        <source>Make</source>
+        <translation>Make</translation>
+    </message>
+    <message>
+        <source>Marked list</source>
+        <translation type="vanished">Маркированный список</translation>
+    </message>
+    <message>
+        <source>Merge cells</source>
+        <translation type="vanished">Объединить ячейки</translation>
+    </message>
+    <message>
+        <source>Monospace (Ctrl+T)</source>
+        <translation type="vanished">Моноширинный (Ctrl+T)</translation>
+    </message>
+    <message>
+        <source>Normal text</source>
+        <translation>Texte normal</translation>
+    </message>
+    <message>
+        <source>Numeric list</source>
+        <translation type="vanished">Нумерованный список</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="187"/>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="576"/>
+        <source>PHP</source>
+        <translation>PHP</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="170"/>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="559"/>
+        <source>Plain code</source>
+        <translation>Code brut</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="188"/>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="577"/>
+        <source>Python</source>
+        <translation>Python</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="189"/>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="578"/>
+        <source>QML</source>
+        <translation>QML</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="190"/>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="579"/>
+        <source>React</source>
+        <translation>React</translation>
+    </message>
+    <message>
+        <source>Remove column(s)</source>
+        <translation type="vanished">Удалить столбец</translation>
+    </message>
+    <message>
+        <source>Remove row(s)</source>
+        <translation type="vanished">Удалить строку</translation>
+    </message>
+    <message>
+        <source>Replace soft carriage return to standard carriage return.</source>
+        <translation type="vanished">Заменить &quot;мягкий&quot; перевод строки на стандартный перевод строки.</translation>
+    </message>
+    <message>
+        <source>Reset format (Ctrl+K). When selected whole paragraph both text and paragraph format is reset to default or just text format in other case.</source>
+        <translation type="vanished">Сброс форматирования к стандартному (Ctrl+K). Если выбрана часть строки, очищается начертание. Если выбран абзац, очищается всё форматирование.</translation>
+    </message>
+    <message>
+        <source>Reset selected text to text only</source>
+        <translation type="vanished">Оставить в выделенном тексте только текст</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="191"/>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="580"/>
+        <source>Rust</source>
+        <translation>Rust</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="192"/>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="581"/>
+        <source>SQL</source>
+        <translation>SQL</translation>
+    </message>
+    <message>
+        <source>Show attach files</source>
+        <translation type="vanished">Показать прикрепленные файлы</translation>
+    </message>
+    <message>
+        <source>Show special chars</source>
+        <translation type="vanished">Показать символы форматирования</translation>
+    </message>
+    <message>
+        <source>Show text in detached window</source>
+        <translation type="vanished">Показать текст в открепляемом окне</translation>
+    </message>
+    <message>
+        <source>Split cell</source>
+        <translation type="vanished">Разделить ячейку</translation>
+    </message>
+    <message>
+        <source>Table properties</source>
+        <translation type="vanished">Свойства таблицы</translation>
+    </message>
+    <message>
+        <source>Text color</source>
+        <translation type="vanished">Цвет текста</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="193"/>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="582"/>
+        <source>TypeScript</source>
+        <translation>TypeScript</translation>
+    </message>
+    <message>
+        <source>Underline (Ctrl+U)</source>
+        <translation type="vanished">Подчёркнутый (Ctrl+U)</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="194"/>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="583"/>
+        <source>XML</source>
+        <translation>XML</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="195"/>
+        <location filename="../../../src/libraries/wyedit/EditorToolBar.cpp" line="584"/>
+        <source>YAML</source>
+        <translation>YAML</translation>
+    </message>
 </context>
 <context>
     <name>EditorToolbarSettingsAbstractModel</name>
@@ -2745,6 +4249,10 @@ Veuillez activer le journal dans Outils -&gt; Préférences -&gt; Divers</transl
         <location filename="../../../src/libraries/wyedit/mvc/models/editorToolbarSettings/EditorToolbarSettingsAvailableToolsModel.cpp" line="58"/>
         <source>&lt;Separator&gt;</source>
         <translation>&lt;Séparateur&gt;</translation>
+    </message>
+    <message>
+        <source>&lt;SEPARATOR&gt;</source>
+        <translation type="vanished">&lt;Разделитель&gt;</translation>
     </message>
 </context>
 <context>
@@ -2818,6 +4326,54 @@ Veuillez activer le journal dans Outils -&gt; Préférences -&gt; Divers</transl
         <location filename="../../../src/libraries/wyedit/mvc/views/editorToolbarSettings/EditorToolbarSettingsScreen.cpp" line="409"/>
         <source>The Settings command &lt;b&gt;%1&lt;/b&gt; must be on the toolbar line 1!</source>
         <translation>L&apos;élément de paramètres &lt;b&gt;%1&lt;/b&gt; doit se trouver uniquement sur la première ligne !</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Information&lt;/b&gt; for inserting the selected command (list of all available commands) in the list of working toolbars:</source>
+        <translation type="vanished">&lt;b&gt;Информация&lt;/b&gt; о вставке выбранной команды (из списка всех доступных команд) в список используемых на панели инструментов:</translation>
+    </message>
+    <message>
+        <source>Available Toolbars Commands</source>
+        <translation type="vanished">Доступные кнопки</translation>
+    </message>
+    <message>
+        <source>Available toolbars buttons</source>
+        <translation type="vanished">Доступные элементы панели</translation>
+    </message>
+    <message>
+        <source>Buttons for</source>
+        <translation type="vanished">Элементы для</translation>
+    </message>
+    <message>
+        <source>Commands for</source>
+        <translation type="vanished">Кнопки для</translation>
+    </message>
+    <message>
+        <source>Current Toolbar Commands</source>
+        <translation type="vanished">Кнопки</translation>
+    </message>
+    <message>
+        <source>The Settings command &lt;b&gt;%1&lt;/b&gt; must be on the ToolBar 1 or ToolBar 2!</source>
+        <translation type="vanished">Кнопка настроек обязательно должна присутствовать на первой линии панели инструментов!</translation>
+    </message>
+    <message>
+        <source>The command is inserted &lt;b&gt;above the cursor&lt;/b&gt; in the command list of the text editor toolbar.</source>
+        <translation type="vanished">Команда вставляется &lt;b&gt;под выделенной курсором&lt;/b&gt; командой в списке команд панели инструментов.</translation>
+    </message>
+    <message>
+        <source>Toolbar 1</source>
+        <translation type="vanished">Линия кнопок 1</translation>
+    </message>
+    <message>
+        <source>Toolbar 2</source>
+        <translation type="vanished">Линия кнопок 2</translation>
+    </message>
+    <message>
+        <source>Toolbar line 1</source>
+        <translation type="vanished">Панель инструментов, линия 1</translation>
+    </message>
+    <message>
+        <source>Toolbar line 2</source>
+        <translation type="vanished">Панель инструментов, линия 2</translation>
     </message>
 </context>
 <context>
@@ -2928,6 +4484,18 @@ Enter your old password and new password.
         <source>Old and new passwords is equivalent.</source>
         <translation>L&apos;ancien et le nouveau mot de passe sont identiques !</translation>
     </message>
+    <message>
+        <source>Enter password</source>
+        <translation type="obsolete">Ввод пароля</translation>
+    </message>
+    <message>
+        <source>Password</source>
+        <translation type="obsolete">Пароль</translation>
+    </message>
+    <message>
+        <source>Passwords not equal!</source>
+        <translation type="obsolete">Пароли не совпадают!</translation>
+    </message>
 </context>
 <context>
     <name>FavoritesPanel</name>
@@ -2951,6 +4519,22 @@ Enter your old password and new password.
         <location filename="../../../src/views/favoritesPanel/FavoritesPanel.cpp" line="582"/>
         <source>Note is missing from the base</source>
         <translation>Note absente de la base</translation>
+    </message>
+    <message>
+        <source>Move down</source>
+        <translation>Déplacer vers le bas</translation>
+    </message>
+    <message>
+        <source>Move to bottom</source>
+        <translation>Déplacer tout en bas</translation>
+    </message>
+    <message>
+        <source>Move to top</source>
+        <translation>Déplacer tout en haut</translation>
+    </message>
+    <message>
+        <source>Move up</source>
+        <translation>Déplacer vers le haut</translation>
     </message>
 </context>
 <context>
@@ -3110,6 +4694,38 @@ Essayez une recherche dans toute la base.</translation>
         <source>[Tree item]</source>
         <translation>[Branche]</translation>
     </message>
+    <message>
+        <source>Building text index...</source>
+        <translation>Construction de l’index de texte...</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Annuler</translation>
+    </message>
+    <message>
+        <source>Find in base</source>
+        <translation>Rechercher dans la base</translation>
+    </message>
+    <message>
+        <source>In current branch</source>
+        <translation type="vanished">Текущая ветка</translation>
+    </message>
+    <message>
+        <source>Jump by first word only</source>
+        <translation>Sauter par premier mot uniquement</translation>
+    </message>
+    <message>
+        <source>Jump to note text</source>
+        <translation>Aller au texte de la note</translation>
+    </message>
+    <message>
+        <source>Tree item</source>
+        <translation type="obsolete">Ветка</translation>
+    </message>
+    <message>
+        <source>Updating suggestions...</source>
+        <translation>Mise à jour des suggestions...</translation>
+    </message>
 </context>
 <context>
     <name>FindTableWidget</name>
@@ -3187,6 +4803,14 @@ Essayez une recherche dans toute la base.</translation>
         <location filename="../../../src/libraries/FixedParameters.cpp" line="113"/>
         <source>Block</source>
         <translation>Bloquée</translation>
+    </message>
+    <message>
+        <source>Attachs count</source>
+        <translation type="vanished">Кол-во прикреп. файлов</translation>
+    </message>
+    <message>
+        <source>Has attachs</source>
+        <translation type="vanished">Прикреп. файлы</translation>
     </message>
 </context>
 <context>
@@ -3565,6 +5189,14 @@ Impossible d&apos;écrire les données dans le répertoire du binaire MyTetra &q
         <source>Please select one of install mode.</source>
         <translation>Veuillez choisir un des modes d&apos;installation.</translation>
     </message>
+    <message>
+        <source>Please, select application mode:</source>
+        <translation type="vanished">Пожалуйста, выберите режим установки программы:</translation>
+    </message>
+    <message>
+        <source>Please, select install application mode:</source>
+        <translation type="vanished">Пожалуйста, выберите режим установки программы:</translation>
+    </message>
 </context>
 <context>
     <name>KnowTreeModel</name>
@@ -3610,6 +5242,86 @@ Veuillez mettre à jour MyTetra.</translation>
         <source>Find record id=&quot;%1&quot; without dir attribute</source>
         <translation>Note trouvée avec id=&quot;%1&quot; sans attribut de répertoire</translation>
     </message>
+    <message>
+        <source>
+Usable backups (date, branches, records, size):
+</source>
+        <translation>
+Sauvegardes utilisables (date, branches, notes, taille) :
+</translation>
+    </message>
+    <message>
+        <source>%1 — %2 branches, %3 records, %4 MB</source>
+        <translation>%1 — %2 branches, %3 notes, %4 Mo</translation>
+    </message>
+    <message>
+        <source>Continue without restore</source>
+        <translation>Continuer sans restauration</translation>
+    </message>
+    <message>
+        <source>Export error: incorrect record directory name "%1".</source>
+        <translation>Erreur d’export : nom de répertoire de note incorrect « %1 ».</translation>
+    </message>
+    <message>
+        <source>Export error: incorrect record file name "%1".</source>
+        <translation>Erreur d’export : nom de fichier de note incorrect « %1 ».</translation>
+    </message>
+    <message>
+        <source>Export error: unable to create directory %1.</source>
+        <translation>Erreur d’export : impossible de créer le répertoire %1.</translation>
+    </message>
+    <message>
+        <source>Export error: unable to decrypt field %1.</source>
+        <translation>Erreur d’export : impossible de déchiffrer le champ %1.</translation>
+    </message>
+    <message>
+        <source>Import error: destination directory escapes the database.</source>
+        <translation>Erreur d’import : le répertoire de destination sort de la base.</translation>
+    </message>
+    <message>
+        <source>Import error: imported branch was not found after reload.</source>
+        <translation>Erreur d’import : la branche importée est introuvable après rechargement.</translation>
+    </message>
+    <message>
+        <source>Import error: record directory "%1" escapes the exchange directory.</source>
+        <translation>Erreur d’import : le répertoire de note « %1 » sort du répertoire d’échange.</translation>
+    </message>
+    <message>
+        <source>Import error: unable to create directory %1.</source>
+        <translation>Erreur d’import : impossible de créer le répertoire %1.</translation>
+    </message>
+    <message>
+        <source>Knowledge base file is corrupted and cannot be loaded:
+%1</source>
+        <translation>Le fichier de la base de connaissances est corrompu et ne peut pas être chargé :
+%1</translation>
+    </message>
+    <message>
+        <source>Knowledge base file is missing:
+%1</source>
+        <translation>Le fichier de la base de connaissances est manquant :
+%1</translation>
+    </message>
+    <message>
+        <source>Name %1 is already taken, note "%2" skipped.</source>
+        <translation>Le nom %1 est déjà pris, note « %2 » ignorée.</translation>
+    </message>
+    <message>
+        <source>Record tree is unavailable.</source>
+        <translation>Arbre des notes indisponible.</translation>
+    </message>
+    <message>
+        <source>Restore backup from %1</source>
+        <translation>Restaurer la sauvegarde du %1</translation>
+    </message>
+    <message>
+        <source>Restore knowledge base?</source>
+        <translation>Restaurer la base de connaissances ?</translation>
+    </message>
+    <message>
+        <source>Unable to rename directory %1 to %2.</source>
+        <translation>Impossible de renommer le répertoire %1 en %2.</translation>
+    </message>
 </context>
 <context>
     <name>KnowTreeView</name>
@@ -3647,7 +5359,7 @@ Veuillez mettre à jour MyTetra.</translation>
     <message>
         <location filename="../../../src/views/mainWindow/MainWindow.cpp" line="1710"/>
         <source>MCP session is active%1, MyTetra works in read-only mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Session MCP active%1, MyTetra fonctionne en mode lecture seule</translation>
     </message>
     <message>
         <location filename="../../../src/views/mainWindow/MainWindow.cpp" line="1814"/>
@@ -3830,7 +5542,7 @@ Veuillez mettre à jour MyTetra.</translation>
         <location filename="../../../src/views/mainWindow/MainWindow.cpp" line="1405"/>
         <location filename="../../../src/views/mainWindow/MainWindow.cpp" line="1996"/>
         <source>Custom</source>
-        <translation type="unfinished"></translation>
+        <translation>Personnalisé</translation>
     </message>
     <message>
         <location filename="../../../src/views/mainWindow/MainWindow.cpp" line="2105"/>
@@ -3973,6 +5685,135 @@ Veuillez mettre à jour MyTetra.</translation>
         <source>Show favorites panel</source>
         <translation>Afficher le panneau des favoris</translation>
     </message>
+    <message>
+        <source>; peers: %1</source>
+        <translation>; pairs : %1</translation>
+    </message>
+    <message>
+        <source>Always compute full</source>
+        <translation>Toujours calculer le complet</translation>
+    </message>
+    <message>
+        <source>Ask each time</source>
+        <translation>Demander à chaque fois</translation>
+    </message>
+    <message>
+        <source>Backlink index</source>
+        <translation>Index des liens retour</translation>
+    </message>
+    <message>
+        <source>Build</source>
+        <translation>Construire</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Annuler</translation>
+    </message>
+    <message>
+        <source>Compute full</source>
+        <translation>Calculer le complet</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MainWindow.cpp" line="1440"/>
+        <location filename="../../../src/views/mainWindow/MainWindow.cpp" line="2083"/>
+        <source>Configure theme...</source>
+        <translation>Configurer le thème...</translation>
+    </message>
+    <message>
+        <source>Counting records...</source>
+        <translation>Comptage des notes...</translation>
+    </message>
+    <message>
+        <source>Do not set synchronization command.
+Check the setting in &quot;Sync&quot; section in &quot;Tools&quot; menu</source>
+        <translation type="obsolete">Не задана команда синхронизации.\nПроверьте меню \&quot;Инструменты\&quot;, \&quot;Настройки\&quot;, раздел \&quot;Синхронизация\&quot;.</translation>
+    </message>
+    <message>
+        <source>Export branch</source>
+        <translation type="vanished">Экспорт ветки</translation>
+    </message>
+    <message>
+        <source>Find in ba&amp;se</source>
+        <translation type="vanished">Поиск в базе</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MainWindow.cpp" line="1323"/>
+        <location filename="../../../src/views/mainWindow/MainWindow.cpp" line="2177"/>
+        <source>Import Telegram chat...</source>
+        <translation>Importer un chat Telegram...</translation>
+    </message>
+    <message>
+        <source>Import branch</source>
+        <translation type="vanished">Импорт ветки</translation>
+    </message>
+    <message>
+        <source>Indexing notes...</source>
+        <translation>Indexation des notes...</translation>
+    </message>
+    <message>
+        <source>Keep fast</source>
+        <translation>Garder le rapide</translation>
+    </message>
+    <message>
+        <source>Later</source>
+        <translation>Plus tard</translation>
+    </message>
+    <message>
+        <source>Loading...</source>
+        <translation>Chargement...</translation>
+    </message>
+    <message>
+        <source>MCP session is active, the program is in read-only mode</source>
+        <translation type="vanished">MCP-сессия активна, программа работает в режиме только чтения</translation>
+    </message>
+    <message>
+        <source>Never compute (fast only)</source>
+        <translation>Ne jamais calculer (rapide uniquement)</translation>
+    </message>
+    <message>
+        <source>Note Area</source>
+        <translation type="vanished">Список записей</translation>
+    </message>
+    <message>
+        <source>Print</source>
+        <translation type="obsolete">Печать</translation>
+    </message>
+    <message>
+        <source>RecordTable</source>
+        <translation type="vanished">Таблица записей</translation>
+    </message>
+    <message>
+        <source>Show HTML source</source>
+        <translation>Afficher la source HTML</translation>
+    </message>
+    <message>
+        <source>Show branch filter</source>
+        <translation>Afficher le filtre des branches</translation>
+    </message>
+    <message>
+        <source>Show editor toolbar</source>
+        <translation>Afficher la barre d’outils de l’éditeur</translation>
+    </message>
+    <message>
+        <source>Statistics (fast)</source>
+        <translation>Statistiques (rapides)</translation>
+    </message>
+    <message>
+        <source>Synchro</source>
+        <translation type="vanished">Синхронизация</translation>
+    </message>
+    <message>
+        <source>The backlink index is missing for %1 records. Building it scans all note texts and takes a while. Build now?</source>
+        <translation>L’index des liens retour manque pour %1 notes. Sa construction analyse tous les textes des notes et prend du temps. Construire maintenant ?</translation>
+    </message>
+    <message>
+        <source>The base holds %1 records. Full statistics (images on disk, links between notes) takes a while. Compute it now?
+
+The auto-count threshold can be changed in settings.</source>
+        <translation>La base contient %1 notes. Les statistiques complètes (images sur disque, liens entre notes) prennent du temps. Les calculer maintenant ?
+
+Le seuil de comptage automatique peut être modifié dans les paramètres.</translation>
+    </message>
 </context>
 <context>
     <name>MathExpressionFormatter</name>
@@ -3998,41 +5839,41 @@ Veuillez mettre à jour MyTetra.</translation>
         <location filename="../../../src/views/mcpHistory/McpHistoryDialog.cpp" line="14"/>
         <location filename="../../../src/views/mcpHistory/McpHistoryDialog.cpp" line="111"/>
         <source>MCP action history</source>
-        <translation type="unfinished"></translation>
+        <translation>Historique des actions MCP</translation>
     </message>
     <message>
         <location filename="../../../src/views/mcpHistory/McpHistoryDialog.cpp" line="22"/>
         <location filename="../../../src/views/mcpHistory/McpHistoryDialog.cpp" line="116"/>
         <source>Show:</source>
-        <translation type="unfinished"></translation>
+        <translation>Afficher :</translation>
     </message>
     <message>
         <location filename="../../../src/views/mcpHistory/McpHistoryDialog.cpp" line="25"/>
         <location filename="../../../src/views/mcpHistory/McpHistoryDialog.cpp" line="121"/>
         <source>All</source>
-        <translation type="unfinished"></translation>
+        <translation>Tout</translation>
     </message>
     <message>
         <location filename="../../../src/views/mcpHistory/McpHistoryDialog.cpp" line="26"/>
         <location filename="../../../src/views/mcpHistory/McpHistoryDialog.cpp" line="122"/>
         <source>Reads</source>
-        <translation type="unfinished"></translation>
+        <translation>Lectures</translation>
     </message>
     <message>
         <location filename="../../../src/views/mcpHistory/McpHistoryDialog.cpp" line="27"/>
         <location filename="../../../src/views/mcpHistory/McpHistoryDialog.cpp" line="123"/>
         <source>Writes</source>
-        <translation type="unfinished"></translation>
+        <translation>Écritures</translation>
     </message>
     <message>
         <location filename="../../../src/views/mcpHistory/McpHistoryDialog.cpp" line="95"/>
         <source>read</source>
-        <translation type="unfinished"></translation>
+        <translation>lecture</translation>
     </message>
     <message>
         <location filename="../../../src/views/mcpHistory/McpHistoryDialog.cpp" line="97"/>
         <source>write</source>
-        <translation type="unfinished"></translation>
+        <translation>écriture</translation>
     </message>
 </context>
 <context>
@@ -4057,7 +5898,36 @@ Veuillez mettre à jour MyTetra.</translation>
     <message>
         <location filename="../../../src/views/record/MetaEditor.cpp" line="685"/>
         <source>Cursor: line %1, position %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Curseur : ligne %1, position %2</translation>
+    </message>
+    <message>
+        <source>Bottom</source>
+        <translation>Bas</translation>
+    </message>
+    <message>
+        <source>HTML source</source>
+        <translation>Source HTML</translation>
+    </message>
+    <message>
+        <source>Hide</source>
+        <translation>Masquer</translation>
+    </message>
+    <message>
+        <source>Left</source>
+        <translation>Gauche</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/record/MetaEditor.cpp" line="193"/>
+        <source>Outline</source>
+        <translation>Plan</translation>
+    </message>
+    <message>
+        <source>Right</source>
+        <translation>Droite</translation>
+    </message>
+    <message>
+        <source>Window</source>
+        <translation>Fenêtre</translation>
     </message>
 </context>
 <context>
@@ -4198,6 +6068,12 @@ MyTetra reload the database tree to keep data consistency.</source>
         <translation>La base a été modifiée par une application ou un service externe.
 MyTetra recharge l&apos;arbre pour continuer avec les nouvelles données.</translation>
     </message>
+    <message>
+        <source>The database was changed by external application.
+MyTetra needs to reload the database tree to keep data consistency.</source>
+        <translation type="vanished">База данных была изменена сторонней программой.
+MyTetra перечитает дерево для продолжения работы с новыми данными.</translation>
+    </message>
 </context>
 <context>
     <name>PreviewFileDialog</name>
@@ -4238,6 +6114,86 @@ MyTetra recharge l&apos;arbre pour continuer avec les nouvelles données.</trans
         <location filename="../../../src/views/printPreview/PrintPreview.cpp" line="104"/>
         <source>Close</source>
         <translation>Fermer</translation>
+    </message>
+    <message>
+        <source>&amp;Close</source>
+        <translation type="vanished">Закрыть [x]</translation>
+    </message>
+    <message>
+        <source>&amp;Print...</source>
+        <translation type="vanished">Печать...</translation>
+    </message>
+    <message>
+        <source>100%</source>
+        <translation>100 %</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/printPreview/PrintPreview.cpp"/>
+        <source>Center</source>
+        <translation>Centrer</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/printPreview/PrintPreview.cpp"/>
+        <source>Export PDF...</source>
+        <translation>Exporter en PDF...</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/printPreview/PrintPreview.cpp"/>
+        <source>Export to PDF</source>
+        <translation>Exporter en PDF</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/printPreview/PrintPreview.cpp"/>
+        <source>Export to PDF file with current page settings</source>
+        <translation>Exporter en fichier PDF avec les paramètres de page actuels</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/printPreview/PrintPreview.cpp"/>
+        <source>Fit</source>
+        <translation>Ajuster</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/printPreview/PrintPreview.cpp"/>
+        <source>Fit page to window size</source>
+        <translation>Ajuster la page à la taille de la fenêtre</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/printPreview/PrintPreview.cpp"/>
+        <source>Left</source>
+        <translation>Gauche</translation>
+    </message>
+    <message>
+        <source>Normal size</source>
+        <translation>Taille normale</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/printPreview/PrintPreview.cpp"/>
+        <source>PDF files (*.pdf)</source>
+        <translation>Fichiers PDF (*.pdf)</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/printPreview/PrintPreview.cpp"/>
+        <source>Page number position</source>
+        <translation>Position du numéro de page</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/printPreview/PrintPreview.cpp"/>
+        <source>Page numbers</source>
+        <translation>Numéros de page</translation>
+    </message>
+    <message>
+        <source>Print</source>
+        <translation type="obsolete">Печать</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/printPreview/PrintPreview.cpp"/>
+        <source>Right</source>
+        <translation>Droite</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/printPreview/PrintPreview.cpp"/>
+        <source>Show page numbers in footer, in preview and in print</source>
+        <translation>Afficher les numéros de page en pied de page, dans l’aperçu et à l’impression</translation>
     </message>
 </context>
 <context>
@@ -4351,7 +6307,7 @@ MyTetra va créer une note vide pour corriger cela.</translation>
         <location filename="../../../src/views/appConfigWindow/AppConfigDialog.cpp" line="57"/>
         <location filename="../../../src/views/appConfigWindow/AppConfigDialog.cpp" line="122"/>
         <source>Themes</source>
-        <translation type="unfinished"></translation>
+        <translation>Thèmes</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigDialog.cpp" line="59"/>
@@ -4399,11 +6355,11 @@ MyTetra va créer une note vide pour corriger cela.</translation>
         <location filename="../../../src/views/appConfigWindow/AppConfigDialog.cpp" line="77"/>
         <location filename="../../../src/views/appConfigWindow/AppConfigDialog.cpp" line="132"/>
         <source>MCP</source>
-        <translation type="unfinished"></translation>
+        <translation>MCP</translation>
     </message>
     <message>
         <source>Voice notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Notes vocales</translation>
     </message>
     <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigDialog.cpp" line="79"/>
@@ -4441,6 +6397,531 @@ Please report about this problem to the developers.</source>
 
 Veuillez signaler ce problème aux développeurs.</translation>
     </message>
+    <message>
+        <source>Add a new note</source>
+        <translation type="obsolete">Добавить новую запись</translation>
+    </message>
+    <message>
+        <source>Add a note after</source>
+        <translation type="obsolete">Добавить запись после выбранной</translation>
+    </message>
+    <message>
+        <source>Add a note before</source>
+        <translation type="obsolete">Добавить запись перед выбранной</translation>
+    </message>
+    <message>
+        <source>Add link</source>
+        <translation type="obsolete">Добавить линк</translation>
+    </message>
+    <message>
+        <source>Add link without file copying</source>
+        <translation type="obsolete">Добавить линк на файл без копирования самого файла</translation>
+    </message>
+    <message>
+        <source>Attach file</source>
+        <translation type="obsolete">Прикрепить файл</translation>
+    </message>
+    <message>
+        <source>Attach file from URL</source>
+        <translation type="obsolete">Прикрепить файл по URL</translation>
+    </message>
+    <message>
+        <source>Attach info</source>
+        <translation type="obsolete">Информация о прикрепленном файле</translation>
+    </message>
+    <message>
+        <source>Block/Unblock note</source>
+        <translation type="obsolete">Блокировать/Разблокировать запись</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/appConfigWindow/AppConfigDialog.cpp" line="66"/>
+        <location filename="../../../src/views/appConfigWindow/AppConfigDialog.cpp" line="132"/>
+        <source>Branch tree</source>
+        <translation>Arbre des branches</translation>
+    </message>
+    <message>
+        <source>Can&apos;t copy file %1. May be directory %2 not writable, or target file %3 already exists.</source>
+        <translation type="vanished">Не могу скопировать файл %1.
+Возможно, директория %2 недоступна для записи,
+или целевой файл %3 уже существует.</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation type="vanished">Закрыть</translation>
+    </message>
+    <message>
+        <source>Collapse all sub items</source>
+        <translation type="obsolete">Свернуть все подветки</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation type="obsolete">Копировать</translation>
+    </message>
+    <message>
+        <source>Copy item</source>
+        <translation type="obsolete">Копировать ветку</translation>
+    </message>
+    <message>
+        <source>Copy item including sub items</source>
+        <translation type="obsolete">Скопировать ветку и все её подветки в буфер обмена</translation>
+    </message>
+    <message>
+        <source>Copy note(s)</source>
+        <translation type="obsolete">Копировать</translation>
+    </message>
+    <message>
+        <source>Copy note(s) to clipboard</source>
+        <translation type="obsolete">Копировать запись (записи) в буфер обмена</translation>
+    </message>
+    <message>
+        <source>Copy selected rows</source>
+        <translation type="obsolete">Копировать выделенные строки</translation>
+    </message>
+    <message>
+        <source>Cut</source>
+        <translation type="obsolete">Вырезать</translation>
+    </message>
+    <message>
+        <source>Cut item</source>
+        <translation type="obsolete">Вырезать ветку</translation>
+    </message>
+    <message>
+        <source>Cut item including sub items</source>
+        <translation type="obsolete">Вырезать выделенную ветку и все её подветки</translation>
+    </message>
+    <message>
+        <source>Cut notes(s)</source>
+        <translation type="obsolete">Вырезать</translation>
+    </message>
+    <message>
+        <source>Cut notes(s) to clipboard</source>
+        <translation type="obsolete">Вырезать запись/записи</translation>
+    </message>
+    <message>
+        <source>Decrease indent</source>
+        <translation type="obsolete">Уменьшить отступ</translation>
+    </message>
+    <message>
+        <source>Decrypt item</source>
+        <translation type="obsolete">Расшифровать ветку</translation>
+    </message>
+    <message>
+        <source>Decrypt item and all subitem</source>
+        <translation type="obsolete">Расшифровать ветку и все подветки</translation>
+    </message>
+    <message>
+        <source>Delete file</source>
+        <translation type="obsolete">Удалить файл</translation>
+    </message>
+    <message>
+        <source>Delete item</source>
+        <translation type="obsolete">Удалить ветку</translation>
+    </message>
+    <message>
+        <source>Delete note(s)</source>
+        <translation type="obsolete">Удалить</translation>
+    </message>
+    <message>
+        <source>Delete selected item and all sub items</source>
+        <translation type="obsolete">Удалить выделенную ветку и все её подветки</translation>
+    </message>
+    <message>
+        <source>Edit HTML code</source>
+        <translation type="obsolete">Редактирование HTML кода</translation>
+    </message>
+    <message>
+        <source>Edit config file (dangerous!)</source>
+        <translation type="vanished">Редактирование конфиг-файла (Аккуратно!)</translation>
+    </message>
+    <message>
+        <source>Edit file name</source>
+        <translation type="obsolete">Изменить имя файла</translation>
+    </message>
+    <message>
+        <source>Edit item name</source>
+        <translation type="obsolete">Редактировать название ветки</translation>
+    </message>
+    <message>
+        <source>Edit name of selected item</source>
+        <translation type="obsolete">Редактировать название выделенной ветки</translation>
+    </message>
+    <message>
+        <source>Edit note properties (name, author, tags...)</source>
+        <translation type="obsolete">Редактировать свойства записи (название, автор, текстовые метки...)</translation>
+    </message>
+    <message>
+        <source>Edit properties</source>
+        <translation type="obsolete">Редактировать свойства</translation>
+    </message>
+    <message>
+        <source>Editor settings</source>
+        <translation type="obsolete">Настройки редактора</translation>
+    </message>
+    <message>
+        <source>Editor settings are unavailable</source>
+        <translation>Paramètres de l’éditeur indisponibles</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/appConfigWindow/AppConfigDialog.cpp" line="90"/>
+        <source>Editor settings...</source>
+        <translation>Paramètres de l’éditeur...</translation>
+    </message>
+    <message>
+        <source>Encrypt item</source>
+        <translation type="obsolete">Зашифровать ветку</translation>
+    </message>
+    <message>
+        <source>Encrypt item and all subitem</source>
+        <translation type="obsolete">Зашифровать ветку и все подветки</translation>
+    </message>
+    <message>
+        <source>Expand all sub items</source>
+        <translation type="obsolete">Развернуть все подветки</translation>
+    </message>
+    <message>
+        <source>Expand edit area</source>
+        <translation type="obsolete">Распахнуть область редактирования</translation>
+    </message>
+    <message>
+        <source>Expand tools</source>
+        <translation type="obsolete">Развернуть панель инструментов</translation>
+    </message>
+    <message>
+        <source>Export settings</source>
+        <translation>Exporter les paramètres</translation>
+    </message>
+    <message>
+        <source>Export settings...</source>
+        <translation>Exporter les paramètres...</translation>
+    </message>
+    <message>
+        <source>Find in base</source>
+        <translation type="obsolete">Найти в базе</translation>
+    </message>
+    <message>
+        <source>Go to URL or reference</source>
+        <translation type="obsolete">Перейти по URL или по ссылке</translation>
+    </message>
+    <message>
+        <source>Import settings</source>
+        <translation>Importer les paramètres</translation>
+    </message>
+    <message>
+        <source>Import settings...</source>
+        <translation>Importer les paramètres...</translation>
+    </message>
+    <message>
+        <source>In trash monitoring can not delete file:
+
+%1
+
+It is developer error.
+Please report about this problem to the developers.</source>
+        <translation type="vanished">Контроллер корзины не смог удалить файл:\n\n%1\n\nПожалуйста, сообщите о проблеме разработчикам.</translation>
+    </message>
+    <message>
+        <source>Increase indent</source>
+        <translation type="obsolete">Увеличить отступ</translation>
+    </message>
+    <message>
+        <source>Insert a new sibling item</source>
+        <translation type="obsolete">Добавить ветку такого же уровня</translation>
+    </message>
+    <message>
+        <source>Insert a new sibling item after selected</source>
+        <translation type="obsolete">Добавить ветку такого же уровня вложения после выделенной ветки</translation>
+    </message>
+    <message>
+        <source>Insert a new sub item</source>
+        <translation type="obsolete">Добавить подветку</translation>
+    </message>
+    <message>
+        <source>Insert a new sub item into selected</source>
+        <translation type="obsolete">Добавить подветку к выделенной ветке</translation>
+    </message>
+    <message>
+        <source>Marked list</source>
+        <translation type="obsolete">Маркированный список</translation>
+    </message>
+    <message>
+        <source>Move item down</source>
+        <translation type="obsolete">Переместить ветку вниз</translation>
+    </message>
+    <message>
+        <source>Move item up</source>
+        <translation type="obsolete">Переместить ветку вверх</translation>
+    </message>
+    <message>
+        <source>MyTetra settings (*.ini)</source>
+        <translation>Paramètres MyTetra (*.ini)</translation>
+    </message>
+    <message>
+        <source>Next note</source>
+        <translation type="obsolete">Следующая запись</translation>
+    </message>
+    <message>
+        <source>Next note has been viewing</source>
+        <translation type="obsolete">Следующая запись, которая была просмотрена</translation>
+    </message>
+    <message>
+        <source>Note area</source>
+        <translation type="vanished">Список записей</translation>
+    </message>
+    <message>
+        <source>Numeric list</source>
+        <translation type="obsolete">Нумерованный список</translation>
+    </message>
+    <message>
+        <source>Ok</source>
+        <translation type="obsolete">ОК</translation>
+    </message>
+    <message>
+        <source>Paste</source>
+        <translation type="obsolete">Вставить</translation>
+    </message>
+    <message>
+        <source>Paste as sub item</source>
+        <translation type="obsolete">Вставить ветку как подветку</translation>
+    </message>
+    <message>
+        <source>Paste item</source>
+        <translation type="obsolete">Вставить ветку</translation>
+    </message>
+    <message>
+        <source>Paste item as sub item for selected</source>
+        <translation type="obsolete">Вставить ветку из буфера обмена как подветку для выбранной ветки</translation>
+    </message>
+    <message>
+        <source>Paste note(s)</source>
+        <translation type="obsolete">Вставить</translation>
+    </message>
+    <message>
+        <source>Paste note(s) from clipboard</source>
+        <translation type="obsolete">Вставить запись (записи) из буфера обмена</translation>
+    </message>
+    <message>
+        <source>Paste plain text</source>
+        <translation type="obsolete">Вставить только текст</translation>
+    </message>
+    <message>
+        <source>Paste sibling item after selected</source>
+        <translation type="obsolete">Вставить одноуровневую ветку из буфера обмена после выделенной</translation>
+    </message>
+    <message>
+        <source>Preview file</source>
+        <translation type="obsolete">Предпросмотр файла</translation>
+    </message>
+    <message>
+        <source>Previous note</source>
+        <translation type="obsolete">Предыдущая запись</translation>
+    </message>
+    <message>
+        <source>Previous note has been viewing</source>
+        <translation type="obsolete">Предыдущая запись, которая была просмотрена</translation>
+    </message>
+    <message>
+        <source>Print</source>
+        <translation type="obsolete">Печать</translation>
+    </message>
+    <message>
+        <source>Redo</source>
+        <translation type="obsolete">Повтор</translation>
+    </message>
+    <message>
+        <source>Return to editor</source>
+        <translation type="obsolete">Вернуться в редактор</translation>
+    </message>
+    <message>
+        <source>Run synchronization</source>
+        <translation type="obsolete">Запуск синхронизации</translation>
+    </message>
+    <message>
+        <source>Save as...</source>
+        <translation type="obsolete">Сохранить как...</translation>
+    </message>
+    <message>
+        <source>Set icon</source>
+        <translation type="obsolete">Задать иконку</translation>
+    </message>
+    <message>
+        <source>Set item icon</source>
+        <translation type="obsolete">Задать иконку для ветки</translation>
+    </message>
+    <message>
+        <source>Settings from the file will replace the current ones. A backup copy will be created. Unsaved changes on the tabs will be discarded. Continue?</source>
+        <translation>Les paramètres du fichier remplaceront les paramètres actuels. Une copie de sauvegarde sera créée. Les modifications non enregistrées des onglets seront perdues. Continuer ?</translation>
+    </message>
+    <message>
+        <source>Settings were exported to %1</source>
+        <translation>Paramètres exportés vers %1</translation>
+    </message>
+    <message>
+        <source>Settings were imported. Please restart the program.</source>
+        <translation>Paramètres importés. Veuillez redémarrer le programme.</translation>
+    </message>
+    <message>
+        <source>Show special chars</source>
+        <translation type="obsolete">Показать символы форматирования</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/appConfigWindow/AppConfigDialog.cpp" line="86"/>
+        <location filename="../../../src/views/appConfigWindow/AppConfigDialog.cpp" line="168"/>
+        <source>Spelling</source>
+        <translation>Orthographe</translation>
+    </message>
+    <message>
+        <source>Synchronization</source>
+        <translation type="obsolete">Синхронизация</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/appConfigWindow/AppConfigDialog.cpp" line="70"/>
+        <location filename="../../../src/views/appConfigWindow/AppConfigDialog.cpp" line="136"/>
+        <source>Telegram</source>
+        <translation type="vanished">Telegram</translation>
+    </message>
+    <message>
+        <source>Text color</source>
+        <translation type="obsolete">Цвет текста</translation>
+    </message>
+    <message>
+        <source>Undo</source>
+        <translation type="obsolete">Отмена</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/mcp/McpServer.cpp" line="274"/>
+        <source>Top-level branches with notes_count (own) and notes_total (with subbranches). Encrypted ones carry encrypted:true. Pass recursive:true for the full tree, branch_id for children of one branch.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/mcp/McpServer.cpp" line="308"/>
+        <source>Notes in a branch WITHOUT texts (id, name, tags, ...). To read a note text call get_note with its note_id. Encrypted ones carry encrypted:true.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/mcp/McpServer.cpp" line="336"/>
+        <source>One note as plain text. Unsaved GUI edits invisible, locked notes read empty. Encrypted notes carry encrypted:true.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/mcp/McpServer.cpp" line="365"/>
+        <source>Substring search over note names, tags, texts. Matching branches go in a separate branches list, no need to list all branches. Hits carry snippets only, call get_note with note_id to read the full text.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/mcp/McpServer.cpp" line="377"/>
+        <source>Create a branch. For 2+ operations in a row use apply_batch instead of separate calls.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/mcp/McpServer.cpp" line="413"/>
+        <source>Create a note. For 2+ operations in a row use apply_batch instead of separate calls.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/mcp/McpServer.cpp" line="446"/>
+        <source>Update note fields. Only provided fields change; open GUI editor keeps its buffer. For 2+ operations in a row use apply_batch instead of separate calls.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/mcp/McpServer.cpp" line="461"/>
+        <source>Delete a note to trash. No confirmation beyond this call. For 2+ operations in a row use apply_batch instead of separate calls.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/mcp/McpServer.cpp" line="476"/>
+        <source>Delete a branch subtree to trash. No confirmation beyond this call. For 2+ operations in a row use apply_batch instead of separate calls.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/mcp/McpServer.cpp" line="509"/>
+        <source>PREFERRED for any 2+ writes: one call, one GUI roundtrip, one save. Do not call single-write tools in a loop. Example: {"operations": [{"tool": "create_note", "arguments": {"branch_id": "abc123", "name": "Shopping", "text": "milk, bread"}}, {"tool": "rename_tag", "arguments": {"old": "todo", "new": "done"}}]}. Batchable: create/update/delete/move/favorite note, create/rename/move/delete branch, rename/delete tag (no export/import). Creates get server ids, later ops can not reference them. Deletes need delete mode. Not atomic: stops at first error, applied prefix persists. Per-operation results in order.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/mcp/McpServer.cpp" line="518"/>
+        <source>Rename a branch. For 2+ operations in a row use apply_batch instead of separate calls.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/mcp/McpServer.cpp" line="543"/>
+        <source>Move a branch. For 2+ operations in a row use apply_batch instead of separate calls.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/mcp/McpServer.cpp" line="563"/>
+        <source>Move a note, id and links kept. For 2+ operations in a row use apply_batch instead of separate calls.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/mcp/McpServer.cpp" line="578"/>
+        <source>Star a note. For 2+ operations in a row use apply_batch instead of separate calls.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/mcp/McpServer.cpp" line="593"/>
+        <source>Unstar a note. For 2+ operations in a row use apply_batch instead of separate calls.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/mcp/McpServer.cpp" line="613"/>
+        <source>Export a branch subtree to a directory in MyTetra exchange format. For 2+ operations in a row use apply_batch instead of separate calls.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/mcp/McpServer.cpp" line="632"/>
+        <source>Import a branch subtree from a MyTetra exchange directory. For 2+ operations in a row use apply_batch instead of separate calls.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/mcp/McpServer.cpp" line="648"/>
+        <source>Same-name or same-text note groups.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/mcp/McpServer.cpp" line="662"/>
+        <source>Totals: branches, notes, tags, files, images, links.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/mcp/McpServer.cpp" line="671"/>
+        <source>Server debug: app version and database path.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/mcp/McpServer.cpp" line="680"/>
+        <source>Tags with counts.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/mcp/McpServer.cpp" line="702"/>
+        <source>Notes with exactly this tag.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/mcp/McpServer.cpp" line="718"/>
+        <source>Notes without tags.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/mcp/McpServer.cpp" line="727"/>
+        <source>Starred notes with branch context.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/mcp/McpServer.cpp" line="742"/>
+        <source>Attachments of a note: file names with sizes.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/mcp/McpServer.cpp" line="762"/>
+        <source>Rename a tag everywhere. For 2+ operations in a row use apply_batch instead of separate calls.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/mcp/McpServer.cpp" line="777"/>
+        <source>Remove a tag everywhere. Irreversible. For 2+ operations in a row use apply_batch instead of separate calls.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>RecordInfoFieldsEditor</name>
@@ -4453,6 +6934,10 @@ Veuillez signaler ce problème aux développeurs.</translation>
         <location filename="../../../src/views/record/RecordInfoFieldsEditor.cpp" line="104"/>
         <source>The note&apos;s fields cannot be modified</source>
         <translation>Les champs de la note ne peuvent pas être modifiés</translation>
+    </message>
+    <message>
+        <source>Ctrl+Enter</source>
+        <translation type="vanished">Ctrl+Enter</translation>
     </message>
 </context>
 <context>
@@ -4479,21 +6964,31 @@ Veuillez signaler ce problème aux développeurs.</translation>
     </message>
     <message>
         <source>Change history</source>
-        <translation type="unfinished"></translation>
+        <translation>Historique des modifications</translation>
     </message>
     <message>
         <source>Change history is unavailable for encrypted notes.</source>
-        <translation type="unfinished"></translation>
+        <translation>Historique indisponible pour les notes chiffrées.</translation>
     </message>
     <message>
         <source>Cannot show history: git is not installed.
 Linux: install the git package. Windows: https://git-scm.com.</source>
-        <translation type="unfinished"></translation>
+        <translation>Impossible d’afficher l’historique : git n’est pas installé.
+Linux : installez le paquet git. Windows : https://git-scm.com.</translation>
     </message>
     <message>
         <source>Note history is disabled.
 Enable it in Settings on the History page.</source>
-        <translation type="unfinished"></translation>
+        <translation>L’historique des notes est désactivé.
+Activez-le dans les Paramètres, page Historique.</translation>
+    </message>
+    <message>
+        <source>Note renamed, but record directory was kept: %1</source>
+        <translation>Note renommée, mais le répertoire de la note a été conservé : %1</translation>
+    </message>
+    <message>
+        <source>Rename directory</source>
+        <translation>Renommer le répertoire</translation>
     </message>
 </context>
 <context>
@@ -4633,11 +7128,216 @@ Enable it in Settings on the History page.</source>
     </message>
     <message>
         <source>Change history</source>
-        <translation type="unfinished"></translation>
+        <translation>Historique des modifications</translation>
     </message>
     <message>
         <source>Show change history with diff and rollback</source>
-        <translation type="unfinished"></translation>
+        <translation>Afficher l’historique des modifications avec diff et retour en arrière</translation>
+    </message>
+    <message>
+        <source> - Add a note after current selected note</source>
+        <translation type="vanished">- Добавить новую запись после выбранной записи</translation>
+    </message>
+    <message>
+        <source> - Add a note before current selected note</source>
+        <translation type="vanished">- Добавить новую запись перед выбранной записью</translation>
+    </message>
+    <message>
+        <source> - Block or unblock current selected note</source>
+        <translation type="vanished">- Блокировать/Разблокировать возможность изменения записи</translation>
+    </message>
+    <message>
+        <source> - Copy note(s) to clipboard</source>
+        <translation type="vanished">- Копировать запись/записи в буфер обмена</translation>
+    </message>
+    <message>
+        <source> - Edit note properties (name, author, tags...)</source>
+        <translation type="vanished">Редактировать свойства записи (название, автор, текстовые метки...)</translation>
+    </message>
+    <message>
+        <source> - Paste note(s) from clipboard</source>
+        <translation type="vanished">- Вставить запись (записи) из буфера обмена</translation>
+    </message>
+    <message>
+        <source>&amp;Copy note(s)</source>
+        <translation type="vanished">Копировать</translation>
+    </message>
+    <message>
+        <source>&amp;Cut note(s)</source>
+        <translation type="vanished">Вырезать</translation>
+    </message>
+    <message>
+        <source>&amp;Move Down</source>
+        <translation type="vanished">Переместить вниз</translation>
+    </message>
+    <message>
+        <source>&amp;Move Up</source>
+        <translation type="vanished">Переместить вверх</translation>
+    </message>
+    <message>
+        <source>&amp;Paste note(s)</source>
+        <translation type="vanished">Вставить</translation>
+    </message>
+    <message>
+        <source>&amp;View settings</source>
+        <translation type="vanished">Настройка внешнего вида</translation>
+    </message>
+    <message>
+        <source>- Cut notes(s) to clipboard</source>
+        <translation type="vanished">- Вырезать запись/записи с копированием их в буфер обмена</translation>
+    </message>
+    <message>
+        <source>Add a new note</source>
+        <translation type="vanished">Добавить новую запись</translation>
+    </message>
+    <message>
+        <source>Add a note after</source>
+        <translation type="vanished">Добавить запись после выбранной</translation>
+    </message>
+    <message>
+        <source>Add a note after selected</source>
+        <translation type="vanished">Добавить новую запись после выбранной записи</translation>
+    </message>
+    <message>
+        <source>Add a note before</source>
+        <translation type="vanished">Добавить запись перед выбранной</translation>
+    </message>
+    <message>
+        <source>Add a note before selected</source>
+        <translation type="vanished">Добавить новую запись перед выбранной записью</translation>
+    </message>
+    <message>
+        <source>Add note</source>
+        <translation type="vanished">Добавить запись</translation>
+    </message>
+    <message>
+        <source>Add note after</source>
+        <translation type="vanished">Добавить после</translation>
+    </message>
+    <message>
+        <source>Add note before</source>
+        <translation type="vanished">Добавить перед</translation>
+    </message>
+    <message>
+        <source>Are you sure to delete this record(s)?</source>
+        <translation type="vanished">Вы уверены, что хотите удалить эти записи?</translation>
+    </message>
+    <message>
+        <source>Block or unblock change note</source>
+        <translation type="vanished">Блокировать/Разблокировать возможность изменения записи</translation>
+    </message>
+    <message>
+        <source>Block/Unblock note</source>
+        <translation type="vanished">Блокировать/Разблокировать запись</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation type="vanished">Отмена</translation>
+    </message>
+    <message>
+        <source>Copy link with title</source>
+        <translation>Copier le lien avec le titre</translation>
+    </message>
+    <message>
+        <source>Copy note(s)</source>
+        <translation type="vanished">Копировать</translation>
+    </message>
+    <message>
+        <source>Copy note(s) to clipboard</source>
+        <translation type="vanished">Копировать запись (записи) в буфер обмена</translation>
+    </message>
+    <message>
+        <source>Copy titled link to clipboard for pasting into another note</source>
+        <translation>Copier le lien titré dans le presse-papiers pour le coller dans une autre note</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/recordTable/RecordTableScreen.cpp" line="795"/>
+        <source>Customize toolbar...</source>
+        <translation>Personnaliser la barre d’outils...</translation>
+    </message>
+    <message>
+        <source>Cut notes(s)</source>
+        <translation type="vanished">Вырезать</translation>
+    </message>
+    <message>
+        <source>Cut notes(s) to clipboard</source>
+        <translation type="obsolete">Вырезать запись/записи</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation type="vanished">Удалить</translation>
+    </message>
+    <message>
+        <source>Delete note(s)</source>
+        <translation type="vanished">Удалить</translation>
+    </message>
+    <message>
+        <source>Edit note properties (name, author, tags...)</source>
+        <translation type="vanished">Редактировать свойства записи (название, автор, текстовые метки...)</translation>
+    </message>
+    <message>
+        <source>Edit properties</source>
+        <translation type="vanished">Редактировать свойства</translation>
+    </message>
+    <message>
+        <source>Edit properties (name, author, tags...)</source>
+        <translation type="vanished">Редактировать свойства</translation>
+    </message>
+    <message>
+        <source>Find in base</source>
+        <translation type="vanished">Найти в базе</translation>
+    </message>
+    <message>
+        <source>Move note down</source>
+        <translation type="vanished">Передвинуть вниз</translation>
+    </message>
+    <message>
+        <source>Move note up</source>
+        <translation type="vanished">Передвинуть вверх</translation>
+    </message>
+    <message>
+        <source>Next note</source>
+        <translation type="vanished">Следующая запись</translation>
+    </message>
+    <message>
+        <source>Next note has been viewing</source>
+        <translation type="vanished">Следующая запись, которая была просмотрена</translation>
+    </message>
+    <message>
+        <source>Paste note(s)</source>
+        <translation type="vanished">Вставить</translation>
+    </message>
+    <message>
+        <source>Paste note(s) from clipboard</source>
+        <translation type="vanished">Вставить запись (записи) из буфера обмена</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/recordTable/RecordTableScreen.cpp" line="147"/>
+        <location filename="../../../src/views/recordTable/RecordTableScreen.cpp" line="658"/>
+        <source>Preview current note before printing</source>
+        <translation>Aperçu de la note actuelle avant impression</translation>
+    </message>
+    <message>
+        <source>Previous note</source>
+        <translation type="vanished">Предыдущая запись</translation>
+    </message>
+    <message>
+        <source>Previous note has been viewing</source>
+        <translation type="vanished">Предыдущая запись, которая была просмотрена</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/recordTable/RecordTableScreen.cpp" line="146"/>
+        <location filename="../../../src/views/recordTable/RecordTableScreen.cpp" line="657"/>
+        <source>Print preview</source>
+        <translation>Aperçu avant impression</translation>
+    </message>
+    <message>
+        <source>Run synchronization</source>
+        <translation>Lancer la synchronisation</translation>
+    </message>
+    <message>
+        <source>Synchronization</source>
+        <translation>Synchronisation</translation>
     </message>
 </context>
 <context>
@@ -4726,6 +7426,104 @@ Enable it in Settings on the History page.</source>
         <source>Browse...</source>
         <translation>Parcourir...</translation>
     </message>
+    <message>
+        <source>Attachment file not found</source>
+        <translation>Fichier de pièce jointe introuvable</translation>
+    </message>
+    <message>
+        <source>Attachment not found</source>
+        <translation>Pièce jointe introuvable</translation>
+    </message>
+    <message>
+        <source>Attachments are unavailable</source>
+        <translation>Pièces jointes indisponibles</translation>
+    </message>
+    <message>
+        <source>Can not decrypt attachment file</source>
+        <translation>Impossible de déchiffrer le fichier joint</translation>
+    </message>
+    <message>
+        <source>Can not move into encrypted note</source>
+        <translation>Déplacement vers une note chiffrée impossible</translation>
+    </message>
+    <message>
+        <source>Can not read target note: %1</source>
+        <translation>Impossible de lire la note cible : %1</translation>
+    </message>
+    <message>
+        <source>Can not write target note: %1</source>
+        <translation>Impossible d’écrire dans la note cible : %1</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/formatters/ReferenceFormatter.cpp"/>
+        <source>Delete completely</source>
+        <translation>Supprimer définitivement</translation>
+    </message>
+    <message>
+        <source>Empty attach badge</source>
+        <translation>Badge de pièce jointe vide</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/formatters/ReferenceFormatter.cpp"/>
+        <source>Folder not found: %1</source>
+        <translation>Dossier introuvable : %1</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/formatters/ReferenceFormatter.cpp"/>
+        <source>Keep in attachments</source>
+        <translation>Garder dans les pièces jointes</translation>
+    </message>
+    <message>
+        <source>Move attachment</source>
+        <translation>Déplacer la pièce jointe</translation>
+    </message>
+    <message>
+        <source>Move attachment %1 to note "%2"? Badge will be removed from current note.</source>
+        <translation>Déplacer la pièce jointe %1 vers la note « %2 » ? Le badge sera supprimé de la note actuelle.</translation>
+    </message>
+    <message>
+        <source>Moved to "%1"</source>
+        <translation>Déplacé vers « %1 »</translation>
+    </message>
+    <message>
+        <source>Notes tree unavailable</source>
+        <translation>Arbre des notes indisponible</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/formatters/ReferenceFormatter.cpp"/>
+        <source>Open folder link</source>
+        <translation>Ouvrir le lien vers le dossier</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/formatters/ReferenceFormatter.cpp"/>
+        <source>Remove folder link</source>
+        <translation>Supprimer le lien vers le dossier</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/formatters/ReferenceFormatter.cpp"/>
+        <source>Remove the link "%1" from note text?</source>
+        <translation>Supprimer le lien « %1 » du texte de la note ?</translation>
+    </message>
+    <message>
+        <source>Target note not found</source>
+        <translation>Note cible introuvable</translation>
+    </message>
+    <message>
+        <source>Target note text file unknown</source>
+        <translation>Fichier texte de la note cible inconnu</translation>
+    </message>
+    <message>
+        <source>Unable to preview the encrypted attached file.
+Please, use «Save As...» button, or
+enable «Decrypt to a temporary file» option in Settings.</source>
+        <translation>Impossible d’apercevoir le fichier chiffré.
+Veuillez utiliser le bouton « Enregistrer sous... », ou
+activez « Déchiffrer vers un fichier temporaire » dans les paramètres.</translation>
+    </message>
+    <message>
+        <source>Unlock the database first</source>
+        <translation>Déverrouillez d’abord la base</translation>
+    </message>
 </context>
 <context>
     <name>SecretFormatter</name>
@@ -4733,6 +7531,10 @@ Enable it in Settings on the History page.</source>
         <location filename="../../../src/libraries/wyedit/formatters/SecretFormatter.cpp" line="62"/>
         <source>Select text to hide as secret</source>
         <translation>Sélectionnez le texte à masquer comme secret</translation>
+    </message>
+    <message>
+        <source>Secret revealed</source>
+        <translation>Secret révélé</translation>
     </message>
 </context>
 <context>
@@ -5264,35 +8066,35 @@ Enable it in Settings on the History page.</source>
     </message>
     <message>
         <source>Record voice note</source>
-        <translation type="unfinished"></translation>
+        <translation>Enregistrer une note vocale</translation>
     </message>
     <message>
         <source>Record voice note from microphone</source>
-        <translation type="unfinished"></translation>
+        <translation>Enregistrer une note vocale depuis le microphone</translation>
     </message>
     <message>
         <source>Play voice note</source>
-        <translation type="unfinished"></translation>
+        <translation>Écouter la note vocale</translation>
     </message>
     <message>
         <source>Play voice note under cursor</source>
-        <translation type="unfinished"></translation>
+        <translation>Écouter la note vocale sous le curseur</translation>
     </message>
     <message>
         <source>Show voice file in folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Afficher le fichier vocal dans le dossier</translation>
     </message>
     <message>
         <source>Open record directory in file manager</source>
-        <translation type="unfinished"></translation>
+        <translation>Ouvrir le répertoire de la note dans le gestionnaire de fichiers</translation>
     </message>
     <message>
         <source>Delete voice note</source>
-        <translation type="unfinished"></translation>
+        <translation>Supprimer la note vocale</translation>
     </message>
     <message>
         <source>Remove voice link and move file to trash</source>
-        <translation type="unfinished"></translation>
+        <translation>Supprimer le lien vocal et déplacer le fichier à la corbeille</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="160"/>
@@ -5499,6 +8301,201 @@ Enable it in Settings on the History page.</source>
         <source>Direct and backlinks panel</source>
         <translation>Panneau des liens directs et entrants</translation>
     </message>
+    <message>
+        <location filename="../../../src/libraries/ShortcutManager.cpp" line="205"/>
+        <source>Direct print</source>
+        <translation>Impression directe</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/ShortcutManager.cpp" line="145"/>
+        <source>Find next</source>
+        <translation>Rechercher le suivant</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/ShortcutManager.cpp" line="146"/>
+        <source>Find previous</source>
+        <translation>Rechercher le précédent</translation>
+    </message>
+    <message>
+        <source>Format paragraphs as fifth-level heading</source>
+        <translation>Mettre les paragraphes en titre de cinquième niveau</translation>
+    </message>
+    <message>
+        <source>Format paragraphs as first-level heading</source>
+        <translation>Mettre les paragraphes en titre de premier niveau</translation>
+    </message>
+    <message>
+        <source>Format paragraphs as fourth-level heading</source>
+        <translation>Mettre les paragraphes en titre de quatrième niveau</translation>
+    </message>
+    <message>
+        <source>Format paragraphs as second-level heading</source>
+        <translation>Mettre les paragraphes en titre de deuxième niveau</translation>
+    </message>
+    <message>
+        <source>Format paragraphs as sixth-level heading</source>
+        <translation>Mettre les paragraphes en titre de sixième niveau</translation>
+        <translation>Mettre les paragraphes en titre de sixième niveau</translation>
+    </message>
+    <message>
+        <source>Format paragraphs as third-level heading</source>
+        <translation>Mettre les paragraphes en titre de troisième niveau</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/ShortcutManager.cpp" line="126"/>
+        <source>Format text as code with a choice of highlighting language</source>
+        <translation>Formater le texte comme code avec choix du langage de coloration</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/ShortcutManager.cpp" line="145"/>
+        <source>Go to next match in current note</source>
+        <translation>Aller à l’occurrence suivante dans la note actuelle</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/ShortcutManager.cpp" line="146"/>
+        <source>Go to previous match in current note</source>
+        <translation>Aller à l’occurrence précédente dans la note actuelle</translation>
+    </message>
+    <message>
+        <source>Heading 1</source>
+        <translation>Titre 1</translation>
+    </message>
+    <message>
+        <source>Heading 2</source>
+        <translation>Titre 2</translation>
+    </message>
+    <message>
+        <source>Heading 3</source>
+        <translation>Titre 3</translation>
+    </message>
+    <message>
+        <source>Heading 4</source>
+        <translation>Titre 4</translation>
+    </message>
+    <message>
+        <source>Heading 5</source>
+        <translation>Titre 5</translation>
+    </message>
+    <message>
+        <source>Heading 6</source>
+        <translation>Titre 6</translation>
+    </message>
+    <message>
+        <source>Insert a page break marker into the empty paragraph from cursor</source>
+        <translation>Insérer un marqueur de saut de page dans le paragraphe vide du curseur</translation>
+    </message>
+    <message>
+        <source>Insert a special character from the symbol table</source>
+        <translation>Insérer un caractère spécial depuis la table des symboles</translation>
+    </message>
+    <message>
+        <source>Insert image from file or edit image properties of selected image</source>
+        <translation type="vanished">Вставка картинки из файла / Редактирование свойств картинки</translation>
+    </message>
+    <message>
+        <source>Insert or refresh the table of contents snapshot</source>
+        <translation>Insérer ou actualiser l’instantané de la table des matières</translation>
+    </message>
+    <message>
+        <source>Insert page break</source>
+        <translation>Insérer un saut de page</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/ShortcutManager.cpp" line="160"/>
+        <source>Insert special character</source>
+        <translation>Insérer un caractère spécial</translation>
+    </message>
+    <message>
+        <source>Insert table of contents</source>
+        <translation>Insérer la table des matières</translation>
+    </message>
+    <message>
+        <source>Move attach file and badge into another note</source>
+        <translation>Déplacer le fichier joint et le badge vers une autre note</translation>
+    </message>
+    <message>
+        <source>Move attachment to another note</source>
+        <translation>Déplacer la pièce jointe vers une autre note</translation>
+    </message>
+    <message>
+        <source>Move voice file and link into another note</source>
+        <translation>Déplacer le fichier vocal et le lien vers une autre note</translation>
+    </message>
+    <message>
+        <source>Move voice note to another note</source>
+        <translation>Déplacer la note vocale vers une autre note</translation>
+    </message>
+    <message>
+        <source>Odd a new note</source>
+        <translation type="obsolete">Нобавить новую запись</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/ShortcutManager.cpp" line="147"/>
+        <source>Paint selected text as secret, click on a secret reveals it</source>
+        <translation>Peindre le texte sélectionné comme secret, cliquer sur un secret le révèle</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/ShortcutManager.cpp" line="204"/>
+        <source>Print preview</source>
+        <translation>Aperçu avant impression</translation>
+    </message>
+    <message>
+        <source>Rename voice file under cursor</source>
+        <translation>Renommer le fichier vocal sous le curseur</translation>
+    </message>
+    <message>
+        <source>Rename voice note</source>
+        <translation>Renommer la note vocale</translation>
+    </message>
+    <message>
+        <source>Replace tab characters with spaces</source>
+        <translation>Remplacer les tabulations par des espaces</translation>
+    </message>
+    <message>
+        <source>Replace tab characters with spaces in selection or whole note</source>
+        <translation>Remplacer les tabulations par des espaces dans la sélection ou toute la note</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/ShortcutManager.cpp" line="147"/>
+        <source>Reveal/hide as secret</source>
+        <translation>Révéler/masquer comme secret</translation>
+    </message>
+    <message>
+        <source>Scroll down</source>
+        <translation>Faire défiler vers le bas</translation>
+    </message>
+    <message>
+        <source>Scroll text down without moving cursor</source>
+        <translation>Faire défiler le texte vers le bas sans déplacer le curseur</translation>
+    </message>
+    <message>
+        <source>Scroll text up without moving cursor</source>
+        <translation>Faire défiler le texte vers le haut sans déplacer le curseur</translation>
+    </message>
+    <message>
+        <source>Scroll up</source>
+        <translation>Faire défiler vers le haut</translation>
+    </message>
+    <message>
+        <source>Show headings outline with jump to section</source>
+        <translation>Afficher le plan des titres avec saut vers la section</translation>
+    </message>
+    <message>
+        <source>Show note in folder</source>
+        <translation>Afficher la note dans le dossier</translation>
+    </message>
+    <message>
+        <source>Show or hide the editor toolbar</source>
+        <translation>Afficher ou masquer la barre d’outils de l’éditeur</translation>
+    </message>
+    <message>
+        <source>Show/hide document structure</source>
+        <translation>Afficher/masquer la structure du document</translation>
+    </message>
+    <message>
+        <source>Toggle tools</source>
+        <translation>Basculer les outils</translation>
+    </message>
 </context>
 <context>
     <name>ShortcutSettingsModel</name>
@@ -5594,6 +8591,11 @@ Enable it in Settings on the History page.</source>
         <location filename="../../../src/views/shortcutSettings/ShortcutSettingsScreen.cpp" line="227"/>
         <source>Do not use these shortcuts in MyTetra.</source>
         <translation>Ne les utilisez pas dans MyTetra.</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/shortcutSettings/ShortcutSettingsScreen.cpp" line="64"/>
+        <source>Search command</source>
+        <translation>Rechercher une commande</translation>
     </message>
 </context>
 <context>
@@ -5957,6 +8959,123 @@ Toutes les données importées seront chiffrées.</translation>
         <source>Rename me</source>
         <translation>Renommez-moi</translation>
     </message>
+    <message>
+        <source>Collapse all sub items</source>
+        <translation type="vanished">Свернуть все подветки</translation>
+    </message>
+    <message>
+        <source>Copy item</source>
+        <translation type="vanished">Копировать ветку</translation>
+    </message>
+    <message>
+        <source>Copy item including sub items</source>
+        <translation type="vanished">Скопировать ветку и все её подветки в буфер обмена</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/tree/TreeScreen.cpp" line="440"/>
+        <source>Customize toolbar...</source>
+        <translation>Personnaliser la barre d’outils...</translation>
+    </message>
+    <message>
+        <source>Cut item including sub items</source>
+        <translation type="vanished">Вырезать выделенную ветку и все её подветки</translation>
+    </message>
+    <message>
+        <source>Decrypt item</source>
+        <translation type="vanished">Расшифровать ветку</translation>
+    </message>
+    <message>
+        <source>Decrypt item and all subitem</source>
+        <translation type="vanished">Расшифровать ветку и все подветки</translation>
+    </message>
+    <message>
+        <source>Delete item</source>
+        <translation type="vanished">Удалить ветку</translation>
+    </message>
+    <message>
+        <source>Delete selected item and all sub items</source>
+        <translation type="vanished">Удалить выделенную ветку и все её подветки</translation>
+    </message>
+    <message>
+        <source>Edit name of selected item</source>
+        <translation type="vanished">Редактировать название выделенной ветки</translation>
+    </message>
+    <message>
+        <source>Encrypt item</source>
+        <translation type="vanished">Зашифровать ветку</translation>
+    </message>
+    <message>
+        <source>Encrypt item and all subitem</source>
+        <translation type="vanished">Зашифровать ветку и все подветки</translation>
+    </message>
+    <message>
+        <source>Expand all sub items</source>
+        <translation type="vanished">Развернуть все подветки</translation>
+    </message>
+    <message>
+        <source>Filter branches...</source>
+        <translation>Filtrer les branches...</translation>
+    </message>
+    <message>
+        <source>Info groups</source>
+        <translation type="vanished">Группы информации</translation>
+    </message>
+    <message>
+        <source>Insert a new sibling item</source>
+        <translation type="vanished">Добавить ветку такого же уровня</translation>
+    </message>
+    <message>
+        <source>Insert a new sibling item after selected</source>
+        <translation type="vanished">Добавить ветку такого же уровня вложения после выделенной ветки</translation>
+    </message>
+    <message>
+        <source>Insert a new sub item</source>
+        <translation type="vanished">Добавить подветку</translation>
+    </message>
+    <message>
+        <source>Insert a new sub item into selected</source>
+        <translation type="vanished">Добавить подветку к выделенной ветке</translation>
+    </message>
+    <message>
+        <source>Move item down</source>
+        <translation type="vanished">Переместить ветку вниз</translation>
+    </message>
+    <message>
+        <source>Move item up</source>
+        <translation type="vanished">Переместить ветку вверх</translation>
+    </message>
+    <message>
+        <source>Paste as sub item</source>
+        <translation type="vanished">Вставить ветку как подветку</translation>
+    </message>
+    <message>
+        <source>Paste item</source>
+        <translation type="vanished">Вставить ветку</translation>
+    </message>
+    <message>
+        <source>Paste item as sub item for selected</source>
+        <translation type="vanished">Вставить ветку из буфера обмена как подветку для выбранной ветки</translation>
+    </message>
+    <message>
+        <source>Paste sibling item after selected</source>
+        <translation type="vanished">Вставить одноуровневую ветку из буфера обмена после выделенной</translation>
+    </message>
+    <message>
+        <source>Reading database tree...</source>
+        <translation>Lecture de l’arbre de la base...</translation>
+    </message>
+    <message>
+        <source>Set icon</source>
+        <translation type="vanished">Задать иконку</translation>
+    </message>
+    <message>
+        <source>Set item icon</source>
+        <translation type="vanished">Задать иконку для ветки</translation>
+    </message>
+    <message>
+        <source>You’ve selected </source>
+        <translation type="obsolete">У вас выделены</translation>
+    </message>
 </context>
 <context>
     <name>TypefaceFormatter</name>
@@ -5976,6 +9095,15 @@ La mise en forme peut être altérée.</translation>
         <location filename="../../../src/libraries/wyedit/formatters/TypefaceFormatter.cpp" line="1852"/>
         <source>Select background color</source>
         <translation>Choix de la couleur de fond</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/formatters/TypefaceFormatter.cpp" line="1013"/>
+        <source>Code copied to clipboard</source>
+        <translation>Code copié dans le presse-papiers</translation>
+    </message>
+    <message>
+        <source>Page break</source>
+        <translation>Saut de page</translation>
     </message>
 </context>
 <context>
@@ -6009,218 +9137,1214 @@ La mise en forme peut être altérée.</translation>
     <name>AudioFormatter</name>
     <message>
         <source>Voice note</source>
-        <translation type="unfinished"></translation>
+        <translation>Note vocale</translation>
     </message>
     <message>
         <source>Microphone not found</source>
-        <translation type="unfinished"></translation>
+        <translation>Microphone introuvable</translation>
     </message>
     <message>
         <source>Voice file not found</source>
-        <translation type="unfinished"></translation>
+        <translation>Fichier vocal introuvable</translation>
     </message>
     <message>
         <source>Save the note first</source>
-        <translation type="unfinished"></translation>
+        <translation>Enregistrez d’abord la note</translation>
     </message>
     <message>
         <source>Show voice file in folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Afficher le fichier vocal dans le dossier</translation>
     </message>
     <message>
         <source>Note directory is unknown, there is nothing to open.</source>
-        <translation type="unfinished"></translation>
+        <translation>Répertoire de la note inconnu, rien à ouvrir.</translation>
     </message>
     <message>
         <source>Directory does not exist: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Répertoire inexistant : %1</translation>
     </message>
     <message>
         <source>Can not open directory: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Impossible d’ouvrir le répertoire : %1</translation>
     </message>
     <message>
         <source>Delete voice note</source>
-        <translation type="unfinished"></translation>
+        <translation>Supprimer la note vocale</translation>
     </message>
     <message>
         <source>Delete voice note %1? Link text will be removed, file moved to trash.</source>
-        <translation type="unfinished"></translation>
+        <translation>Supprimer la note vocale %1 ? Le texte du lien sera supprimé, le fichier déplacé à la corbeille.</translation>
+    </message>
+    <message>
+        <source>Can not move into encrypted note</source>
+        <translation>Déplacement vers une note chiffrée impossible</translation>
+    </message>
+    <message>
+        <source>Can not move voice file: %1</source>
+        <translation>Impossible de déplacer le fichier vocal : %1</translation>
+    </message>
+    <message>
+        <source>Can not read target note: %1</source>
+        <translation>Impossible de lire la note cible : %1</translation>
+    </message>
+    <message>
+        <source>Can not rename voice file: %1</source>
+        <translation>Impossible de renommer le fichier vocal : %1</translation>
+    </message>
+    <message>
+        <source>Can not write target note: %1</source>
+        <translation>Impossible d’écrire dans la note cible : %1</translation>
+    </message>
+    <message>
+        <source>Empty file name</source>
+        <translation>Nom de fichier vide</translation>
+    </message>
+    <message>
+        <source>File already exists: %1</source>
+        <translation>Le fichier existe déjà : %1</translation>
+    </message>
+    <message>
+        <source>Move voice note</source>
+        <translation>Déplacer la note vocale</translation>
+    </message>
+    <message>
+        <source>Move voice note %1 to note "%2"? Link will be removed from current note.</source>
+        <translation>Déplacer la note vocale %1 vers la note « %2 » ? Le lien sera supprimé de la note actuelle.</translation>
+    </message>
+    <message>
+        <source>Moved to "%1"</source>
+        <translation>Déplacé vers « %1 »</translation>
+    </message>
+    <message>
+        <source>New file name:</source>
+        <translation>Nouveau nom de fichier :</translation>
+    </message>
+    <message>
+        <source>No free file name in target note</source>
+        <translation>Aucun nom de fichier libre dans la note cible</translation>
+    </message>
+    <message>
+        <source>Not a voice link</source>
+        <translation>Pas un lien vocal</translation>
+    </message>
+    <message>
+        <source>Notes tree unavailable</source>
+        <translation>Arbre des notes indisponible</translation>
+    </message>
+    <message>
+        <source>Rename voice note</source>
+        <translation>Renommer la note vocale</translation>
+    </message>
+    <message>
+        <source>Renamed to %1</source>
+        <translation>Renommé en %1</translation>
+    </message>
+    <message>
+        <source>Target note directory not found</source>
+        <translation>Répertoire de la note cible introuvable</translation>
+    </message>
+    <message>
+        <source>Target note not found</source>
+        <translation>Note cible introuvable</translation>
+    </message>
+    <message>
+        <source>Target note text file unknown</source>
+        <translation>Fichier texte de la note cible inconnu</translation>
     </message>
 </context>
 <context>
     <name>VoicePlayerDialog</name>
     <message>
         <source>Voice note</source>
-        <translation type="unfinished"></translation>
+        <translation>Note vocale</translation>
     </message>
     <message>
         <source>Play</source>
-        <translation type="unfinished"></translation>
+        <translation>Lecture</translation>
     </message>
     <message>
         <source>Pause</source>
-        <translation type="unfinished"></translation>
+        <translation>Pause</translation>
     </message>
     <message>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>Fermer</translation>
     </message>
     <message>
         <source>File not found</source>
-        <translation type="unfinished"></translation>
+        <translation>Fichier introuvable</translation>
     </message>
     <message>
         <source>Can not open file</source>
-        <translation type="unfinished"></translation>
+        <translation>Impossible d’ouvrir le fichier</translation>
     </message>
 </context>
 <context>
     <name>VoiceRecorderDialog</name>
     <message>
         <source>Voice note</source>
-        <translation type="unfinished"></translation>
+        <translation>Note vocale</translation>
     </message>
     <message>
         <source>Ready</source>
-        <translation type="unfinished"></translation>
+        <translation>Prêt</translation>
     </message>
     <message>
         <source>Record</source>
-        <translation type="unfinished"></translation>
+        <translation>Enregistrement</translation>
     </message>
     <message>
         <source>Insert</source>
-        <translation type="unfinished"></translation>
+        <translation>Insérer</translation>
     </message>
     <message>
         <source>Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>Annuler</translation>
     </message>
     <message>
         <source>Format:</source>
-        <translation type="unfinished"></translation>
+        <translation>Format :</translation>
     </message>
     <message>
         <source>File name:</source>
-        <translation type="unfinished"></translation>
+        <translation>Nom du fichier :</translation>
     </message>
     <message>
         <source>Opus (.opus)</source>
-        <translation type="unfinished"></translation>
+        <translation>Opus (.opus)</translation>
     </message>
     <message>
         <source>MP3 (.mp3)</source>
-        <translation type="unfinished"></translation>
+        <translation>MP3 (.mp3)</translation>
     </message>
     <message>
         <source>Microphone:</source>
-        <translation type="unfinished"></translation>
+        <translation>Microphone :</translation>
     </message>
     <message>
         <source>Microphone not found</source>
-        <translation type="unfinished"></translation>
+        <translation>Microphone introuvable</translation>
     </message>
     <message>
         <source>Audio backend unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Moteur audio indisponible</translation>
     </message>
     <message>
         <source>No supported audio format</source>
-        <translation type="unfinished"></translation>
+        <translation>Aucun format audio pris en charge</translation>
     </message>
     <message>
         <source>Stop</source>
-        <translation type="unfinished"></translation>
+        <translation>Arrêter</translation>
     </message>
     <message>
         <source>Recording...</source>
-        <translation type="unfinished"></translation>
+        <translation>Enregistrement en cours...</translation>
     </message>
     <message>
         <source>Done</source>
-        <translation type="unfinished"></translation>
+        <translation>Terminé</translation>
     </message>
     <message>
         <source>File is too small, backend wrote no audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Fichier trop petit, le moteur n’a enregistré aucun son</translation>
     </message>
     <message>
         <source>Nothing recorded</source>
-        <translation type="unfinished"></translation>
+        <translation>Rien d’enregistré</translation>
     </message>
     <message>
         <source>Can not record here</source>
-        <translation type="unfinished"></translation>
+        <translation>Enregistrement impossible ici</translation>
+    </message>
+    <message>
+        <source>Extra high (64 kbit/s), 1 minute ~ 480 KB</source>
+        <translation>Maximale (64 kbit/s), 1 minute ~ 480 Ko</translation>
+    </message>
+    <message>
+        <source>Extra low (16 kbit/s), 1 minute ~ 120 KB</source>
+        <translation>Minimale (16 kbit/s), 1 minute ~ 120 Ko</translation>
+    </message>
+    <message>
+        <source>High (48 kbit/s), 1 minute ~ 360 KB</source>
+        <translation>Haute (48 kbit/s), 1 minute ~ 360 Ko</translation>
+    </message>
+    <message>
+        <source>Low (24 kbit/s), 1 minute ~ 180 KB</source>
+        <translation>Basse (24 kbit/s), 1 minute ~ 180 Ko</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/voiceNote/VoiceRecorderDialog.cpp" line="402"/>
+        <source>MP3, %1 Hz</source>
+        <translation>MP3, %1 Hz</translation>
+    </message>
+    <message>
+        <source>Middle (32 kbit/s), 1 minute ~ 240 KB</source>
+        <translation>Moyenne (32 kbit/s), 1 minute ~ 240 Ko</translation>
+    </message>
+    <message>
+        <source>Noise suppression works in Opus format</source>
+        <translation>La suppression du bruit fonctionne au format Opus</translation>
+    </message>
+    <message>
+        <source>Old recording will be overwritten</source>
+        <translation>L’ancien enregistrement sera écrasé</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/voiceNote/VoiceRecorderDialog.cpp" line="435"/>
+        <source>Opus, %1 Hz, %2 kbit/s</source>
+        <translation>Opus, %1 Hz, %2 kbit/s</translation>
+    </message>
+    <message>
+        <source>Quality applies to Opus format</source>
+        <translation>La qualité s’applique au format Opus</translation>
+    </message>
+    <message>
+        <source>Quality:</source>
+        <translation>Qualité :</translation>
+    </message>
+    <message>
+        <source>Re-record</source>
+        <translation>Réenregistrer</translation>
+    </message>
+    <message>
+        <source>Stop recording to change quality</source>
+        <translation>Arrêtez l’enregistrement pour changer la qualité</translation>
+    </message>
+    <message>
+        <source>Super low (12 kbit/s), 1 minute ~ 90 KB</source>
+        <translation>Super basse (12 kbit/s), 1 minute ~ 90 Ko</translation>
+    </message>
+    <message>
+        <source>Suppress noise</source>
+        <translation>Supprimer le bruit</translation>
     </message>
 </context>
 <context>
     <name>AppConfigPage_Voice</name>
     <message>
         <source>Default format</source>
-        <translation type="unfinished"></translation>
+        <translation>Format par défaut</translation>
     </message>
     <message>
         <source>Opus (.opus)</source>
-        <translation type="unfinished"></translation>
+        <translation>Opus (.opus)</translation>
     </message>
     <message>
         <source>MP3 (.mp3)</source>
-        <translation type="unfinished"></translation>
+        <translation>MP3 (.mp3)</translation>
+    </message>
+    <message>
+        <source>Default Opus quality</source>
+        <translation>Qualité Opus par défaut</translation>
+    </message>
+    <message>
+        <source>Extra high (64 kbit/s), 1 minute ~ 480 KB</source>
+        <translation>Maximale (64 kbit/s), 1 minute ~ 480 Ko</translation>
+    </message>
+    <message>
+        <source>Extra low (16 kbit/s), 1 minute ~ 120 KB</source>
+        <translation>Minimale (16 kbit/s), 1 minute ~ 120 Ko</translation>
+    </message>
+    <message>
+        <source>High (48 kbit/s), 1 minute ~ 360 KB</source>
+        <translation>Haute (48 kbit/s), 1 minute ~ 360 Ko</translation>
+    </message>
+    <message>
+        <source>Low (24 kbit/s), 1 minute ~ 180 KB</source>
+        <translation>Basse (24 kbit/s), 1 minute ~ 180 Ko</translation>
+    </message>
+    <message>
+        <source>Middle (32 kbit/s), 1 minute ~ 240 KB</source>
+        <translation>Moyenne (32 kbit/s), 1 minute ~ 240 Ko</translation>
+    </message>
+    <message>
+        <source>Super low (12 kbit/s), 1 minute ~ 90 KB</source>
+        <translation>Super basse (12 kbit/s), 1 minute ~ 90 Ko</translation>
     </message>
 </context>
 <context>
     <name>ChangeHistoryDialog</name>
     <message>
         <source>Change history: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Historique des modifications : %1</translation>
     </message>
     <message>
         <source>Rollback to selected</source>
-        <translation type="unfinished"></translation>
+        <translation>Revenir à la sélection</translation>
     </message>
     <message>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>Fermer</translation>
     </message>
     <message>
         <source>No saved versions yet</source>
-        <translation type="unfinished"></translation>
+        <translation>Aucune version enregistrée pour l’instant</translation>
     </message>
     <message>
         <source>%1 versions</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 versions</translation>
     </message>
     <message>
         <source>Can not read version</source>
-        <translation type="unfinished"></translation>
+        <translation>Impossible de lire la version</translation>
     </message>
     <message>
         <source>No differences from current text</source>
-        <translation type="unfinished"></translation>
+        <translation>Aucune différence avec le texte actuel</translation>
     </message>
     <message>
         <source>Destroy newer versions?</source>
-        <translation type="unfinished"></translation>
+        <translation>Détruire les versions plus récentes ?</translation>
     </message>
     <message>
         <source>Rollback to "%1" (%2) will permanently destroy %3 newer version(s).
 The note text will be replaced by this version, no new commit will be created.
 This cannot be undone.</source>
-        <translation type="unfinished"></translation>
+        <translation>Revenir à « %1 » (%2) détruira définitivement %3 version(s) plus récente(s).
+Le texte de la note sera remplacé par cette version, aucun nouveau commit ne sera créé.
+Cette action est irréversible.</translation>
     </message>
     <message>
         <source>Destroy and rollback</source>
-        <translation type="unfinished"></translation>
+        <translation>Détruire et revenir en arrière</translation>
     </message>
     <message>
         <source>Rollback failed</source>
-        <translation type="unfinished"></translation>
+        <translation>Retour en arrière échoué</translation>
     </message>
     <message>
         <source>Can not destroy newer versions:
 %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Impossible de détruire les versions plus récentes :
+%1</translation>
+    </message>
+</context>
+<context>
+    <name>AppConfigDialog</name>
+    <message>
+        <source>MyTetra settings</source>
+        <translation type="vanished">Настройки MyTetra</translation>
+    </message>
+    <message>
+        <source>Main</source>
+        <translation type="vanished">Основные</translation>
+    </message>
+    <message>
+        <source>Crypt</source>
+        <translation type="vanished">Шифрование</translation>
+    </message>
+    <message>
+        <source>Synchro</source>
+        <translation type="vanished">Синхронизация</translation>
+    </message>
+    <message>
+        <source>Note area</source>
+        <translation type="vanished">Список записей</translation>
+    </message>
+    <message>
+        <source>Attaches</source>
+        <translation type="vanished">Прикрепляемые файлы</translation>
+    </message>
+    <message>
+        <source>Keyboard</source>
+        <translation type="vanished">Клавиатура</translation>
+    </message>
+    <message>
+        <source>Misc</source>
+        <translation type="vanished">Разное</translation>
+    </message>
+    <message>
+        <source>Search</source>
+        <translation type="vanished">Поиск</translation>
+    </message>
+</context>
+<context>
+    <name>ClipBranchDialog</name>
+    <message>
+        <source>Where to save the clip?</source>
+        <translation>Où enregistrer l’extrait ?</translation>
+    </message>
+    <message>
+        <source>Where do you want to paste?</source>
+        <translation>Où voulez-vous coller ?</translation>
+    </message>
+    <message>
+        <source>Filter branches...</source>
+        <translation>Filtrer les branches...</translation>
+    </message>
+    <message>
+        <source>Recent branches:</source>
+        <translation>Branches récentes :</translation>
+    </message>
+    <message>
+        <source>Frequent branches:</source>
+        <translation>Branches fréquentes :</translation>
+    </message>
+</context>
+<context>
+    <name>AppConfigPage_Tree</name>
+    <message>
+        <location filename="../../../src/views/appConfigWindow/AppConfigPage_Tree.cpp" line="37"/>
+        <location filename="../../../src/views/appConfigWindow/AppConfigPage_Tree.cpp" line="81"/>
+        <source>Only its own notes [n] (default)</source>
+        <translation>Uniquement ses propres notes [n] (par défaut)</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/appConfigWindow/AppConfigPage_Tree.cpp" line="40"/>
+        <location filename="../../../src/views/appConfigWindow/AppConfigPage_Tree.cpp" line="82"/>
+        <source>Its own and sub-branch notes [n][m]</source>
+        <translation>Ses propres notes et celles des sous-branches [n][m]</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/appConfigWindow/AppConfigPage_Tree.cpp" line="54"/>
+        <location filename="../../../src/views/appConfigWindow/AppConfigPage_Tree.cpp" line="84"/>
+        <source>Show note count in branch</source>
+        <translation>Afficher le nombre de notes dans la branche</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/appConfigWindow/AppConfigPage_Tree.cpp" line="60"/>
+        <location filename="../../../src/views/appConfigWindow/AppConfigPage_Tree.cpp" line="100"/>
+        <source>Edit toolbar buttons</source>
+        <translation>Modifier les boutons des barres d’outils</translation>
+    </message>
+</context>
+<context>
+    <name>AttachTableScreen</name>
+    <message>
+        <source>Attach file</source>
+        <translation type="vanished">Прикрепить файл</translation>
+    </message>
+    <message>
+        <source>Attach file from URL</source>
+        <translation type="vanished">Прикрепить файл по URL</translation>
+    </message>
+    <message>
+        <source>Add link</source>
+        <translation type="vanished">Добавить линк</translation>
+    </message>
+    <message>
+        <source>Add link without file copying</source>
+        <translation type="vanished">Добавить линк на файл без копирования самого файла</translation>
+    </message>
+    <message>
+        <source>Edit file name</source>
+        <translation type="vanished">Изменить имя файла</translation>
+    </message>
+    <message>
+        <source>Delete file</source>
+        <translation type="vanished">Удалить файл</translation>
+    </message>
+    <message>
+        <source>Preview file</source>
+        <translation type="vanished">Предпросмотр файла</translation>
+    </message>
+    <message>
+        <source>Save as...</source>
+        <translation type="vanished">Сохранить как...</translation>
+    </message>
+    <message>
+        <source>Attach info</source>
+        <translation type="vanished">Информация о прикрепленном файле</translation>
+    </message>
+    <message>
+        <source>Return to editor</source>
+        <translation type="vanished">Вернуться в редактор</translation>
+    </message>
+    <message>
+        <source>List</source>
+        <translation>Liste</translation>
+    </message>
+    <message>
+        <source>Tiles</source>
+        <translation>Tuiles</translation>
+    </message>
+</context>
+<context>
+    <name>EditRecord</name>
+    <message>
+        <source>Please enter the note&apos;s &lt;b&gt;title&lt;/b&gt;.</source>
+        <translation type="vanished">Пожалуйста, введите &lt;b&gt;название&lt;/b&gt; записи.</translation>
+    </message>
+    <message>
+        <source>The note&apos;s fields cannot be modified</source>
+        <translation type="vanished">Поля записи не могут быть отредактированы</translation>
+    </message>
+</context>
+<context>
+    <name>EditorFloatToc</name>
+    <message>
+        <source>Contents</source>
+        <translation>Sommaire</translation>
+    </message>
+    <message>
+        <source>(empty heading)</source>
+        <translation>(titre vide)</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/EditorFloatToc.cpp"/>
+        <source>Configure...</source>
+        <translation>Configurer...</translation>
+    </message>
+</context>
+<context>
+    <name>EditorSpecialCharDialog</name>
+    <message>
+        <source>Special character</source>
+        <translation>Caractère spécial</translation>
+    </message>
+    <message>
+        <source>Recent:</source>
+        <translation>Récents :</translation>
+    </message>
+    <message>
+        <source>All symbols:</source>
+        <translation>Tous les symboles :</translation>
+    </message>
+    <message>
+        <source>Insert %1</source>
+        <translation>Insérer %1</translation>
+    </message>
+</context>
+<context>
+    <name>EditorMultiLineInputDialog</name>
+    <message>
+        <source>OK</source>
+        <translation type="vanished">ОК</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation type="vanished">Отмена</translation>
+    </message>
+    <message>
+        <source>Ctrl+Enter</source>
+        <translation type="vanished">Ctrl+Enter</translation>
+    </message>
+    <message>
+        <source>Find:</source>
+        <translation>Rechercher :</translation>
+    </message>
+    <message>
+        <source>Replace:</source>
+        <translation>Remplacer par :</translation>
+    </message>
+    <message>
+        <source>Prev</source>
+        <translation>Précédent</translation>
+    </message>
+    <message>
+        <source>Next</source>
+        <translation>Suivant</translation>
+    </message>
+    <message>
+        <source>Replace</source>
+        <translation>Remplacer</translation>
+    </message>
+    <message>
+        <source>All</source>
+        <translation>Tout</translation>
+    </message>
+    <message>
+        <source>Aa</source>
+        <translation>Aa</translation>
+    </message>
+    <message>
+        <source>x</source>
+        <translation>x</translation>
+    </message>
+    <message>
+        <source>Case sensitive</source>
+        <translation>Sensible à la casse</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n match(es)</source>
+        <translation>
+            <numerusform>%n correspondance</numerusform>
+            <numerusform>%n correspondances</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Not found</source>
+        <translation>Introuvable</translation>
+    </message>
+    <message numerus="yes">
+        <source>Replaced %n time(s)</source>
+        <translation>
+            <numerusform>%n remplacement</numerusform>
+            <numerusform>%n remplacements</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Go to line</source>
+        <translation>Aller à la ligne</translation>
+    </message>
+    <message>
+        <source>Line:</source>
+        <translation>Ligne :</translation>
+    </message>
+    <message>
+        <source>Ln %1, Col %2</source>
+        <translation>Ligne %1, col. %2</translation>
+    </message>
+</context>
+<context>
+    <name>EditorShowText</name>
+    <message>
+            <source>Always on top</source>
+            <translation>Toujours au premier plan</translation>
+        </message>
+</context>
+<context>
+    <name>EditorToolbarAvailableCommandsModel</name>
+    <message>
+        <source>Command</source>
+        <translation type="vanished">Команда</translation>
+    </message>
+    <message>
+        <source>&lt;SEPARATOR&gt;</source>
+        <translation type="vanished">&lt;Разделитель&gt;</translation>
+    </message>
+</context>
+<context>
+    <name>EditorToolbarUsedCommandsModel</name>
+    <message>
+        <source>Command</source>
+        <translation type="vanished">Команда</translation>
+    </message>
+</context>
+<context>
+    <name>FtsTextIndex</name>
+    <message>
+        <source>Cannot open index file</source>
+        <translation>Impossible d’ouvrir le fichier d’index</translation>
+    </message>
+    <message>
+        <source>Index schema mismatch</source>
+        <translation>Schéma d’index incompatible</translation>
+    </message>
+    <message>
+        <source>Another knowledge base</source>
+        <translation>Une autre base de connaissances</translation>
+    </message>
+    <message>
+        <source>Knowledge base changed</source>
+        <translation>Base de connaissances modifiée</translation>
+    </message>
+    <message>
+        <source>Record count changed</source>
+        <translation>Nombre de notes modifié</translation>
+    </message>
+    <message>
+        <source>Encrypted records changed</source>
+        <translation>Notes chiffrées modifiées</translation>
+    </message>
+    <message>
+        <source>Index rebuild is in progress</source>
+        <translation>Reconstruction de l’index en cours</translation>
+    </message>
+</context>
+<context>
+    <name>TrayManager</name>
+    <message>
+        <location filename="../../../src/views/mainWindow/TrayManager.cpp" line="40"/>
+        <source>&amp;Restore window</source>
+        <translation>&amp;Restaurer la fenêtre</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/TrayManager.cpp" line="44"/>
+        <source>Ma&amp;ximize window</source>
+        <translation>A&amp;grandir la fenêtre</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/TrayManager.cpp" line="48"/>
+        <source>Mi&amp;nimize window</source>
+        <translation>Ré&amp;duire la fenêtre</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/TrayManager.cpp" line="52"/>
+        <source>&amp;Quit</source>
+        <translation>&amp;Quitter</translation>
+    </message>
+</context>
+<context>
+    <name>MenuBuilder</name>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>&amp;File</source>
+        <translation>&amp;Fichier</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>Databases management</source>
+        <translation>Gestion des bases</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>Export tree item</source>
+        <translation>Exporter la branche</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>Import tree item</source>
+        <translation>Importer une branche</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>Import Telegram chat...</source>
+        <translation>Importer un chat Telegram...</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>&amp;Print...</source>
+        <translation>&amp;Imprimer...</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>Print Preview...</source>
+        <translation>Aperçu avant impression...</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>&amp;Export PDF...</source>
+        <translation>&amp;Exporter en PDF...</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>&amp;Quit</source>
+        <translation>&amp;Quitter</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>&amp;Tools</source>
+        <translation>&amp;Outils</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>Images &amp;gallery</source>
+        <translation>&amp;Galerie d’images</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>Attached &amp;files</source>
+        <translation>&amp;Fichiers joints</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>Action &amp;log</source>
+        <translation>Journal d’&amp;actions</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>&amp;Preferences</source>
+        <translation>&amp;Préférences</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>Main</source>
+        <translation>Général</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>Appearance</source>
+        <translation>Apparence</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>Crypt</source>
+        <translation>Chiffrement</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>Syncro</source>
+        <translation>Synchro</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>Notes Area</source>
+        <translation>Zone des notes</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>Attaches</source>
+        <translation>Pièces jointes</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>Keyboard</source>
+        <translation>Clavier</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>History</source>
+        <translation>Historique</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>Misc</source>
+        <translation>Divers</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>&amp;Help</source>
+        <translation>&amp;Aide</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>About MyTetra</source>
+        <translation>À propos de MyTetra</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>About Qt</source>
+        <translation>À propos de Qt</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>Technical info</source>
+        <translation>Informations techniques</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>&amp;Themes</source>
+        <translation>&amp;Thèmes</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>Default</source>
+        <translation>Défaut</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>Dark</source>
+        <translation>Sombre</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>Modern</source>
+        <translation>Moderne</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>Midnight</source>
+        <translation>Minuit</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>Custom</source>
+        <translation>Personnalisé</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>Configure theme...</source>
+        <translation>Configurer le thème...</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>&amp;View</source>
+        <translation>&amp;Affichage</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>Show note header</source>
+        <translation>Afficher l’en-tête de la note</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>Show favorites panel</source>
+        <translation>Afficher le panneau des favoris</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>Show branch filter</source>
+        <translation>Afficher le filtre des branches</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>Show editor toolbar</source>
+        <translation>Afficher la barre d’outils de l’éditeur</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>Change secret color...</source>
+        <translation>Changer la couleur des secrets...</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
+        <source>Change note background color...</source>
+        <translation>Changer la couleur de fond de la note...</translation>
+    </message>
+    <message>
+        <source>Show HTML source</source>
+        <translation>Afficher la source HTML</translation>
+    </message>
+</context>
+<context>
+    <name>McpGuiBridge</name>
+    <message>
+        <source>MCP session is active%1, MyTetra works in read-only mode</source>
+        <translation>Session MCP active%1, MyTetra fonctionne en mode lecture seule</translation>
+    </message>
+    <message>
+        <source>; peers: %1</source>
+        <translation>; pairs : %1</translation>
+    </message>
+</context>
+<context>
+    <name>PageThumbnailBar</name>
+    <message>
+            <source>Page %1</source>
+            <translation>Page %1</translation>
+        </message>
+</context>
+<context>
+    <name>SettingsTransfer</name>
+    <message>
+        <source>Can not create backup copy of %1</source>
+        <translation>Impossible de créer une copie de sauvegarde de %1</translation>
+    </message>
+    <message>
+        <source>Settings storage is unavailable</source>
+        <translation>Stockage des paramètres indisponible</translation>
+    </message>
+    <message>
+        <source>Can not write file %1</source>
+        <translation>Impossible d’écrire le fichier %1</translation>
+    </message>
+    <message>
+        <source>File not found: %1</source>
+        <translation>Fichier introuvable : %1</translation>
+    </message>
+    <message>
+        <source>Unsupported settings file format</source>
+        <translation>Format de fichier de paramètres non pris en charge</translation>
+    </message>
+    <message>
+        <source>Can not write settings files</source>
+        <translation>Impossible d’écrire les fichiers de paramètres</translation>
+    </message>
+</context>
+<context>
+    <name>TelegramImportDialog</name>
+    <message>
+        <location filename="../../../src/views/telegram/TelegramImportDialog.cpp" line="78"/>
+        <source>Import Telegram chat</source>
+        <translation>Importer un chat Telegram</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/telegram/TelegramImportDialog.cpp" line="79"/>
+        <source>Import</source>
+        <translation>Importer</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/telegram/TelegramImportDialog.cpp" line="80"/>
+        <source>Close</source>
+        <translation>Fermer</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/telegram/TelegramImportDialog.cpp" line="81"/>
+        <source>Select Telegram Desktop export file (result.json or messages.html).</source>
+        <translation>Sélectionnez le fichier d’export Telegram Desktop (result.json ou messages.html).</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/telegram/TelegramImportDialog.cpp" line="94"/>
+        <source>Telegram export (result.json, messages.html)</source>
+        <translation>Export Telegram (result.json, messages.html)</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/telegram/TelegramImportDialog.cpp" line="95"/>
+        <source>Select Telegram export file</source>
+        <translation>Sélectionnez le fichier d’export Telegram</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/telegram/TelegramImportDialog.cpp" line="112"/>
+        <source>Parse error: </source>
+        <translation>Erreur d’analyse : </translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/telegram/TelegramImportDialog.cpp" line="136"/>
+        <source>Chat: %1. Messages: %2, months: %3, media files: %4.</source>
+        <translation>Chat : %1. Messages : %2, mois : %3, fichiers médias : %4.</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/telegram/TelegramImportDialog.cpp" line="151"/>
+        <source>Warning</source>
+        <translation>Avertissement</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/telegram/TelegramImportDialog.cpp" line="152"/>
+        <source>Database tree is unavailable.</source>
+        <translation>Arbre de la base indisponible.</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/telegram/TelegramImportDialog.cpp" line="174"/>
+        <source>Import failed: </source>
+        <translation>Échec de l’import : </translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/telegram/TelegramImportDialog.cpp" line="183"/>
+        <source>Done. Branches: %1, notes: %2, attached files: %3, missing: %4.</source>
+        <translation>Terminé. Branches : %1, notes : %2, fichiers joints : %3, manquants : %4.</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/telegram/TelegramImportDialog.cpp" line="123"/>
+        <source>One note per year: chat</source>
+        <translation>Une note par an : chat</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/telegram/TelegramImportDialog.cpp" line="122"/>
+        <source>One note per month: chat - year (default)</source>
+        <translation>Une note par mois : chat - année (par défaut)</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/telegram/TelegramImportDialog.cpp" line="124"/>
+        <source>One note per day: chat - year - month</source>
+        <translation>Une note par jour : chat - année - mois</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/telegram/TelegramImportDialog.cpp" line="125"/>
+        <source>One note per message: chat - year - month - day</source>
+        <translation>Une note par message : chat - année - mois - jour</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/telegram/TelegramImportDialog.cpp" line="127"/>
+        <source>Notes layout</source>
+        <translation>Disposition des notes</translation>
+    </message>
+</context>
+<context>
+    <name>MainToolbarSettingsScreen</name>
+    <message>
+        <location filename="../../../src/views/toolbarSettings/MainToolbarSettingsScreen.cpp" line="29"/>
+        <source>Toolbar settings</source>
+        <translation>Paramètres des barres d’outils</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/toolbarSettings/MainToolbarSettingsScreen.cpp" line="62"/>
+        <source>Branches</source>
+        <translation>Branches</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/toolbarSettings/MainToolbarSettingsScreen.cpp" line="63"/>
+        <source>Notes</source>
+        <translation>Notes</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/toolbarSettings/MainToolbarSettingsScreen.cpp" line="64"/>
+        <source>Notes second line</source>
+        <translation>Notes deuxième ligne</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/toolbarSettings/MainToolbarSettingsScreen.cpp" line="56"/>
+        <source>Available buttons</source>
+        <translation>Boutons disponibles</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/toolbarSettings/MainToolbarSettingsScreen.cpp" line="83"/>
+        <source>Current buttons</source>
+        <translation>Boutons actuels</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/toolbarSettings/MainToolbarSettingsScreen.cpp" line="234"/>
+        <source>&lt;Separator&gt;</source>
+        <translation>&lt;Séparateur&gt;</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/toolbarSettings/MainToolbarSettingsScreen.cpp" line="248"/>
+        <source>&lt;Spring&gt;</source>
+        <translation>&lt;Ressort&gt;</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/toolbarSettings/MainToolbarSettingsScreen.cpp" line="330"/>
+        <source>&lt;b&gt;%1&lt;/b&gt; is already on this toolbar.</source>
+        <translation>&lt;b&gt;%1&lt;/b&gt; est déjà sur cette barre d’outils.</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/toolbarSettings/MainToolbarSettingsScreen.cpp" line="533"/>
+        <source>&lt;b&gt;Information&lt;/b&gt; for toolbar buttons setup:</source>
+        <translation>&lt;b&gt;Information&lt;/b&gt; pour la configuration des boutons des barres d’outils :</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/toolbarSettings/MainToolbarSettingsScreen.cpp" line="536"/>
+        <source>The command is inserted &lt;b&gt;above the cursor&lt;/b&gt; in the used commands list.</source>
+        <translation>La commande est insérée &lt;b&gt;au-dessus du curseur&lt;/b&gt; dans la liste des commandes utilisées.</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/toolbarSettings/MainToolbarSettingsScreen.cpp" line="538"/>
+        <source>Panel toggle buttons (tags, history, backlinks) always stay at the end of the second notes line and are not listed here. Hidden shortcut-only buttons stay active too.</source>
+        <translation>Les boutons de bascule des panneaux (étiquettes, historique, liens retour) restent toujours à la fin de la deuxième ligne des notes et ne sont pas listés ici. Les boutons cachés accessibles uniquement par raccourci restent actifs aussi.</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/toolbarSettings/MainToolbarSettingsScreen.cpp" line="541"/>
+        <source>&lt;b&gt;Shortcuts:&lt;/b&gt;</source>
+        <translation>&lt;b&gt;Raccourcis :&lt;/b&gt;</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/toolbarSettings/MainToolbarSettingsScreen.cpp" line="548"/>
+        <source>Information</source>
+        <translation>Information</translation>
+    </message>
+</context>
+<context>
+    <name>EditorStructurePanel</name>
+    <message>
+        <source>No H1-H3 headings</source>
+        <translation>Aucun titre H1-H3</translation>
+    </message>
+    <message>
+        <source>(empty heading)</source>
+        <translation>(titre vide)</translation>
+    </message>
+    <message>
+        <location filename="../../../src/libraries/wyedit/EditorStructurePanel.cpp" line="23"/>
+        <source>Outline</source>
+        <translation>Plan</translation>
+    </message>
+</context>
+<context>
+    <name>AppConfigPage_Spellcheck</name>
+    <message>
+        <source>Spelling</source>
+        <translation>Orthographe</translation>
+    </message>
+    <message>
+        <source>Russian</source>
+        <translation>Russe</translation>
+    </message>
+    <message>
+        <source>English</source>
+        <translation>Anglais</translation>
+    </message>
+    <message>
+        <source>French</source>
+        <translation>Français</translation>
+    </message>
+    <message>
+        <source>German</source>
+        <translation>Allemand</translation>
+    </message>
+    <message>
+        <source>Armenian</source>
+        <translation>Arménien</translation>
+    </message>
+    <message>
+        <source>Spanish</source>
+        <translation>Espagnol</translation>
+    </message>
+    <message>
+        <source>Italian</source>
+        <translation>Italien</translation>
+    </message>
+    <message>
+        <source>Portuguese</source>
+        <translation>Portugais</translation>
+    </message>
+    <message>
+        <source>Dutch</source>
+        <translation>Néerlandais</translation>
+    </message>
+    <message>
+        <source>Dictionaries ship with the program next to its binary. Checking updates without restart.</source>
+        <translation>Les dictionnaires sont livrés avec le programme à côté de son binaire. La vérification se met à jour sans redémarrage.</translation>
     </message>
 </context>
 </TS>

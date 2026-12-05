@@ -215,6 +215,7 @@ void AppConfig::update_version_process(void)
     parameterFunctions << &AppConfig::get_parameter_table_61;
     parameterFunctions << &AppConfig::get_parameter_table_62;
     parameterFunctions << &AppConfig::get_parameter_table_63;
+    parameterFunctions << &AppConfig::get_parameter_table_64;
 
     for (int i=1; i<parameterFunctions.count()-1; ++i)
     {
@@ -1459,9 +1460,33 @@ QStringList AppConfig::get_parameter_table_63(bool withEndSignature)
 }
 
 
+QStringList AppConfig::get_parameter_table_64(bool withEndSignature)
+{
+    // Таблица параметров
+    // Имя, Тип, Значение на случай когда в конфиге параметра прочему-то нет
+    QStringList table;
+
+    // Старые параметры, аналогичные версии 63
+    table << get_parameter_table_63(false);
+
+    // Галки поиска по базе (см. 266): автодополнение запроса,
+    // union-поиск через раскладку+транслит и FTS-индекс текстов.
+    // Все по умолчанию включены. Чистое добавление ключей:
+    // миграция не трогается
+    table << "findscreen_autocomplete"    << "bool" << "true";
+    table << "findscreen_layout_translit" << "bool" << "true";
+    table << "findscreen_fts_text"         << "bool" << "true";
+
+    if(withEndSignature)
+        table << "0" << "0" << "0";
+
+    return table;
+}
+
+
 QStringList AppConfig::get_actual_parameter_table(bool withEndSignature)
 {
     // Актуальная таблица = последняя по номеру версии.
     // При добавлении get_parameter_table_N поменять здесь один вызов
-    return get_parameter_table_63(withEndSignature);
+    return get_parameter_table_64(withEndSignature);
 }

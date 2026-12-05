@@ -569,6 +569,34 @@ QStringList FindScreen::getSearchWordList(void) const
     return SearchVariants::flatten(searchWordGroups);
 }
 
+
+// Применение галки автокомплита из глобальных настроек:
+// выключили — подсказки прячутся и словарь выгружается,
+// включили — пересоберется лениво при следующей паузе.
+// Дергается страницей настроек, сам поиск галку только читает
+void FindScreen::applyAutocompleteSetting(void)
+{
+    const bool enabled=AppContext::instance().appConfig()->findSection()->get_findscreen_autocomplete();
+
+    if(!enabled)
+    {
+        if(completerPauseTimer!=nullptr)
+            completerPauseTimer->stop();
+
+        if(fieldCompleter!=nullptr)
+            fieldCompleter->popup()->hide();
+
+        if(fieldCompleterModel!=nullptr)
+            fieldCompleterModel->clear();
+
+        fieldCompleterEnabled=false;
+        completerBuilt=false;
+        completerDirty=true;
+    }
+    else
+        completerDirty=true;
+}
+
 // Включен ли прыжок в текст заметки для моста в редактор
 bool FindScreen::isJumpToNoteEnabled(void) const
 {
@@ -616,8 +644,12 @@ void FindScreen::findClicked(void)
     searchWordList=textDelimiterDecompose(findText->text());
 
     // Пословные группы вариантов для union-поиска: чужая раскладка
-    // и транслит каждого слова ищутся в том же проходе
-    searchWordGroups=SearchVariants::expandWords(searchWordList);
+    // и транслит каждого слова ищутся в том же проходе.
+    // Галка выключена — вырожденный union: слова как есть
+    if(AppContext::instance().appConfig()->findSection()->get_findscreen_layout_translit())
+        searchWordGroups=SearchVariants::expandWords(searchWordList);
+    else
+        searchWordGroups=SearchVariants::singleGroups(searchWordList);
 
     if(searchWordList.size()==0 && !exactTagMode)
     {
@@ -994,7 +1026,8 @@ void FindScreen::findStart(void)
     ftsActive=false;
     ftsCandidates.clear();
 
-    if(searchArea.value("text", false) && !exactTagMode)
+    if(searchArea.value("text", false) && !exactTagMode &&
+       AppContext::instance().appConfig()->findSection()->get_findscreen_fts_text())
         ftsActive=setupFtsSearch(searchModel, startItem);
 
     // Динамически создается виджет линейки наполяемости
@@ -1831,6 +1864,11 @@ static bool canPumpEvents(QWidget *widget)
 
 void FindScreen::ensureCompleter(void)
 {
+    // Галка автокомплита выключена: словарь не собираем вообще.
+    // Грязь не чистим: включили обратно — соберется лениво
+    if(!AppContext::instance().appConfig()->findSection()->get_findscreen_autocomplete())
+        return;
+
     if(completerBuilt && !completerDirty)
         return;
 
@@ -2236,6 +2274,14 @@ QIcon FindScreen::completionTypeIcon(const QString &field)
 // при отсутствии совпадений прячется а не висит пустой
 void FindScreen::onFindTextEdited(const QString &text)
 {
+    // Галка автокомплита выключена: выпадашка не показывается вообще
+    if(!AppContext::instance().appConfig()->findSection()->get_findscreen_autocomplete())
+    {
+        fieldCompleter->popup()->hide();
+        completerPauseTimer->stop();
+        return;
+    }
+
     if(!fieldCompleterEnabled)
     {
         // Словарь еще ни разу не собирался (первый показ):
@@ -2286,12 +2332,22 @@ void FindScreen::doComplete(const QString &text)
     if(!fieldCompleterEnabled)
         return;
 
+    if(!AppContext::instance().appConfig()->findSection()->get_findscreen_autocomplete())
+    {
+        fieldCompleter->popup()->hide();
+        return;
+    }
+
     QString prefix=text.trimmed();
 
     // Варианты набранного (раскладка, транслит, схлоп) отбирает прокси.
     // Префикс completer'а пустой: иначе его собственный contains-фильтр
-    // выкинул бы все вариантные строки (clipper не содержит клип)
-    variantPrefixProxy->setPrefixes(SearchVariants::completionPrefixes(prefix));
+    // выкинул бы все вариантные строки (clipper не содержит клип).
+    // Галка раскладки выключена — буквально набранное, без вариантов
+    if(AppContext::instance().appConfig()->findSection()->get_findscreen_layout_translit())
+        variantPrefixProxy->setPrefixes(SearchVariants::completionPrefixes(prefix));
+    else
+        variantPrefixProxy->setPrefixes(QStringList(prefix));
 
     fieldCompleter->setCompletionPrefix(QString());
 

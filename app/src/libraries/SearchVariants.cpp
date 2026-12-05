@@ -75,6 +75,18 @@ QList<QStringList> SearchVariants::expandWords(const QStringList &words)
 }
 
 
+// Те же слова поодиночке без вариантов: вырожденный union
+QList<QStringList> SearchVariants::singleGroups(const QStringList &words)
+{
+    QList<QStringList> groups;
+
+    foreach(const QString &word, words)
+        groups << QStringList(word);
+
+    return groups;
+}
+
+
 // Плоская развертка групп для прыжка в редакторе
 QStringList SearchVariants::flatten(const QList<QStringList> &groups)
 {

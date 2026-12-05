@@ -7176,6 +7176,10 @@ MyTetra creerà una voce vuota per ripararlo.</translation>
         <translation>Cerca</translation>
     </message>
     <message>
+        <source>Spelling</source>
+        <translation>Ortografia</translation>
+    </message>
+    <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigDialog.cpp" line="77" />
         <location filename="../../../src/views/appConfigWindow/AppConfigDialog.cpp" line="132" />
         <source>MCP</source>

@@ -7176,6 +7176,10 @@ MyTetra creará una entrada vacía para arreglarlo.</translation>
         <translation>Buscar</translation>
     </message>
     <message>
+        <source>Spelling</source>
+        <translation>Ortografía</translation>
+    </message>
+    <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigDialog.cpp" line="77" />
         <location filename="../../../src/views/appConfigWindow/AppConfigDialog.cpp" line="132" />
         <source>MCP</source>

@@ -7227,6 +7227,12 @@ MyTetra will try to create a blank entry to fix it.</source>
         <translation>Поиск</translation>
     </message>
     <message>
+        <location filename="../../../src/views/appConfigWindow/AppConfigDialog.cpp" line="86"/>
+        <location filename="../../../src/views/appConfigWindow/AppConfigDialog.cpp" line="168"/>
+        <source>Spelling</source>
+        <translation>Правописание</translation>
+    </message>
+    <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigDialog.cpp" line="77"/>
         <location filename="../../../src/views/appConfigWindow/AppConfigDialog.cpp" line="132"/>
         <source>MCP</source>

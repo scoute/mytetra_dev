@@ -95,6 +95,12 @@ public:
     QString get_floatTocBgColor(void);
     void set_floatTocBgColor(QString color);
 
+    // Живая проверка орфографии в редакторе (см. 265).
+    // Дефолт включена: словари лежат рядом с бинарем, без них
+    // проверка молча не работает и галка ни на что не влияет
+    bool get_spellcheck_enabled(void);
+    void set_spellcheck_enabled(bool i);
+
     // Счетчик для таймера обновления картинки формулы в редакторе формулы
     int getMathExpressionUpdateTime(void);
     void setMathExpressionUpdateTime(int i);
@@ -243,6 +249,7 @@ private:
     static QStringList get_parameter_table_49(bool withEndSignature=true);
     static QStringList get_parameter_table_50(bool withEndSignature=true);
     static QStringList get_parameter_table_51(bool withEndSignature=true);
+    static QStringList get_parameter_table_52(bool withEndSignature=true);
 
     static QStringList remove_option(QStringList table, QString optionName);
 

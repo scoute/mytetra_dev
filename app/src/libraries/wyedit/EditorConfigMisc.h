@@ -70,6 +70,10 @@ private:
   // Выключено — окно остается открытым, символы набираются подряд
   QCheckBox *specialCharCloseOnInsertCheckBox;
 
+  // Живая проверка орфографии ru+en с подчеркиванием ошибок.
+  // Словари рядом с бинарем, без них проверка молча не работает
+  QCheckBox *spellcheckEnabledCheckBox;
+
   QPushButton *editWyEditConfigFile;
   
   EditorConfig *conf;

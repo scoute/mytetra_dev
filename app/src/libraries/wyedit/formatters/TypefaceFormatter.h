@@ -49,6 +49,11 @@ public:
     // Публичный: кнопка кода предвыделяет текущий язык в списке
     int codeLanguageAtCursor(void);
 
+    // Проверка, что абзац выглядит как строка блока кода: либо
+    // залит плашкой карточки, либо набран шрифтом кода.
+    // Публичный: нужен SpellHighlighter для пропуска блоков кода
+    bool isCodeBlock(const QTextBlock &block) const;
+
 signals:
 
     void updateOutlineButtonHiglight();
@@ -288,10 +293,6 @@ private:
     // Собрать текст кода под строкой маркера, начиная с блока,
     // содержащего позицию. Пусто - маркера нет или кода под ним нет
     QString collectCodeBelowMarker(int docPosition) const;
-
-    // Проверка, что абзац выглядит как строка блока кода: либо
-    // залит плашкой карточки, либо набран шрифтом кода
-    bool isCodeBlock(const QTextBlock &block) const;
 
     // Оформить суффикс-кнопку [copy] в строке маркера как ссылку.
     // lineStart - начало строки, markerLen - длина текста маркера

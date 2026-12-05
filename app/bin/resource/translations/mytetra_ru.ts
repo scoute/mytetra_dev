@@ -3339,6 +3339,14 @@ Please enable action logging in Tools -&gt; Preferences -&gt; Misc</source>
         <translation>Вставка символа закрывает окно. Выключено — окно остается открытым для набора нескольких символов подряд. По умолчанию включено.</translation>
     </message>
     <message>
+        <source>Spellcheck (Russian and English)</source>
+        <translation>Проверка орфографии (русский и английский)</translation>
+    </message>
+    <message>
+        <source>Misspelled words are underlined in red. Works in Russian and English at once, code blocks are skipped. Dictionaries ship next to the program, without them checking silently does nothing. On by default.</source>
+        <translation>Слова с ошибками подчеркиваются красным. Работает сразу на русском и английском, блоки кода пропускаются. Словари лежат рядом с программой, без них проверка молча не работает. По умолчанию включено.</translation>
+    </message>
+    <message>
         <location filename="../../../src/libraries/wyedit/EditorConfigMisc.cpp"/>
         <source>Contents background opacity</source>
         <translation>Непрозрачность фона содержания</translation>
@@ -3397,6 +3405,10 @@ Please enable action logging in Tools -&gt; Preferences -&gt; Misc</source>
 </context>
 <context>
     <name>EditorContextMenu</name>
+    <message>
+        <source>Add to dictionary</source>
+        <translation>Добавить в словарь</translation>
+    </message>
     <message>
         <source>Undo</source>
         <translation type="vanished">Отмена</translation>

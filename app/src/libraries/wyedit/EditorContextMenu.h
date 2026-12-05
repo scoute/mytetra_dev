@@ -13,6 +13,11 @@ public:
 
  void update(void);
 
+ // Подсказки орфографии сверху меню: слово под курсором с ошибкой,
+ // за ним варианты исправления и добавление в словарь (см. 265).
+ // Пункты динамические: пересоздаются при каждом показе
+ void updateSpellActions(void);
+
  QList<QAction *> getActionsList(void);
 
  void setImageProperties(bool flag); // Активирование добавочного пункта меню "Свойства картинки")
@@ -100,6 +105,9 @@ private:
   QAction *actionCopySecret;
  QAction *actionCopyCode;
   QAction *actionChangeSecretColor;
+
+  // Динамические пункты орфографии: чистятся при каждом update()
+  QList<QAction *> spellActions;
 
   void setupActions(void);
   void setupSignals(void);

@@ -363,17 +363,9 @@ int main(int argc, char ** argv)
     }
 
 
-    // Подключение перевода интерфейса
+    // Подключение перевода интерфейса (и Qt-переводчика
+    // стандартных кнопок под тот же язык) - см. LanguageHelper
     LanguageHelper::switchLanguage(AppContext::instance().appConfig()->generalSection()->get_interfacelanguage());
-
-    //Загрузка переводов стандартных диалогов и кнопок
-    QTranslator qtTranslator;
-    if (qtTranslator.load("qt_" + QLocale().name().split('_').first(),
-                          QLibraryInfo::location(QLibraryInfo::TranslationsPath)))
-    {
-        if (!app.installTranslator(&qtTranslator))
-            qDebug() << "Can't install QT translations";
-    }
 
     // Инициализация менеджера горячих клавиш должна происходить после инициализации переводов,
     // чтобы были переведены все действия по горячим клавишам

@@ -134,6 +134,16 @@ void TestSpellCheck::activeLanguagesGate(void)
     QVERIFY(!checker.isCorrect(QStringLiteral("hello")));
     QVERIFY(!checker.isCorrect(QStringLiteral("привет")));
     QVERIFY(!checker.isCorrect(QStringLiteral("ciao")));
+    QVERIFY(!checker.isCorrect(QString::fromUtf8("բարև")));
+
+    // Армянский словарь отдельный: видит свое, не видит чужое.
+    // Чекер новый: языки только догружаются, назад не выгружаются
+    SpellChecker hyChecker(nullptr, m_dictDir, m_customPath);
+    hyChecker.setActiveLanguages(QStringList() << QStringLiteral("hy"));
+
+    QVERIFY(hyChecker.isCorrect(QString::fromUtf8("բարև")));
+    QVERIFY(!hyChecker.isCorrect(QStringLiteral("bonjour")));
+    QVERIFY(!hyChecker.isCorrect(QStringLiteral("hello")));
 }
 
 void TestSpellCheck::noLanguagesFailOpen(void)

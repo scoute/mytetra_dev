@@ -204,7 +204,8 @@ void InfoFieldEnter::refreshTagsCompleter(void)
         const TreeItem *rootItem=treeModel->getRootItem();
 
         if(rootItem!=nullptr)
-            FindScreen::collectBranchValues(rootItem, dictionaries, seen, pumpCounter, this);
+            FindScreen::collectBranchValues(rootItem, dictionaries, seen, pumpCounter, this,
+                                            nullptr, QSet<QString>() << QStringLiteral("tags"));
     }
 
     QStringList tags=dictionaries.value("tags");

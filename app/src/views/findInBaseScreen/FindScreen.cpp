@@ -1936,15 +1936,39 @@ void FindScreen::refreshFieldCompleter(void)
     }
 
     // Словарь собирается по всему дереву: значения из других веток
-    // в подсказке безвредны, зато словарь всегда полный и свежий
+    // в подсказке безвредны, зато словарь всегда полный и свежий.
+    // Набор полей снимется с галок один раз до прохода: сборка качает
+    // события, галку могут переключить посреди, и слияние ниже обязано
+    // видеть тот же набор что сборка, иначе подсказка недособерется
+    // до следующей грязи. Тот же снимок ограничивает сам проход:
+    // таблицы аттачей и разбор меток каждой записи дороги
     QMap<QString, QStringList> dictionaries;
     QSet<QString> seen;
+    QSet<QString> wantedFields;
+
+    if(findInName->isChecked())
+        wantedFields << QStringLiteral("name");
+
+    if(findInAuthor->isChecked())
+        wantedFields << QStringLiteral("author");
+
+    if(findInUrl->isChecked())
+        wantedFields << QStringLiteral("url");
+
+    if(findInTags->isChecked())
+        wantedFields << QStringLiteral("tags");
+
+    if(findInNameItem->isChecked())
+        wantedFields << QStringLiteral("nameItem");
+
+    if(findInAttach->isChecked())
+        wantedFields << QStringLiteral("attach");
 
     // Счетчик прокачки событий сквозь рекурсию collectBranchValues
     int pumpCounter=0;
 
     if(searchModel!=nullptr && searchModel->getRootItem()!=nullptr)
-        collectBranchValues(searchModel->getRootItem(), dictionaries, seen, pumpCounter, this, this);
+        collectBranchValues(searchModel->getRootItem(), dictionaries, seen, pumpCounter, this, this, wantedFields);
 
     // Панель закрыли посреди сборки: недособранное выбрасывается,
     // словарь помечается грязным, достроится при следующем показе
@@ -1960,25 +1984,27 @@ void FindScreen::refreshFieldCompleter(void)
 
     // Подсказка показывает объединение словарей отмеченных полей.
     // Тип значения виден по иконке слева, текст значения чистый
-    // без префиксов: дополняется и ищется как есть
+    // без префиксов: дополняется и ищется как есть.
+    // Набор берется из снимка до прохода, а не из живых галок:
+    // иначе переключение посреди сборки даст неполный словарь
     QMap<QString, QStringList> enabledFields;
 
-    if(findInName->isChecked())
+    if(wantedFields.contains(QStringLiteral("name")))
         enabledFields["name"]=dictionaries.value("name");
 
-    if(findInAuthor->isChecked())
+    if(wantedFields.contains(QStringLiteral("author")))
         enabledFields["author"]=dictionaries.value("author");
 
-    if(findInUrl->isChecked())
+    if(wantedFields.contains(QStringLiteral("url")))
         enabledFields["url"]=dictionaries.value("url");
 
-    if(findInTags->isChecked())
+    if(wantedFields.contains(QStringLiteral("tags")))
         enabledFields["tags"]=dictionaries.value("tags");
 
-    if(findInNameItem->isChecked())
+    if(wantedFields.contains(QStringLiteral("nameItem")))
         enabledFields["nameItem"]=dictionaries.value("nameItem");
 
-    if(findInAttach->isChecked())
+    if(wantedFields.contains(QStringLiteral("attach")))
         enabledFields["attach"]=dictionaries.value("attach");
 
     fieldCompleterModel->clear();
@@ -2073,7 +2099,8 @@ void FindScreen::collectBranchValues(const TreeItem *curritem,
                                      QSet<QString> &seen,
                                      int &pumpCounter,
                                      QWidget *pumpWidget,
-                                     FindScreen *owner)
+                                     FindScreen *owner,
+                                     const QSet<QString> &fields)
 {
     if(curritem==nullptr)
         return;
@@ -2082,6 +2109,10 @@ void FindScreen::collectBranchValues(const TreeItem *curritem,
     // и сворачивания, только прокачка как раньше. Ниже все обращения
     // к owner под проверкой
     const bool withProgress=(owner!=nullptr);
+
+    // Пустой набор значит все поля: совместимость и случаи
+    // когда фильтр не нужен
+    const bool wantAll=fields.isEmpty();
 
     // Панель закрыли посреди сборки (диалог немодальный — возможно):
     // флаг наверх, недособранное выбросит вызыватель
@@ -2098,7 +2129,18 @@ void FindScreen::collectBranchValues(const TreeItem *curritem,
         return;
 
     // Имя самой ветки
-    addDictionaryWord(dictionaries, seen, "nameItem", curritem->getField("name"));
+    if(wantAll || fields.contains(QStringLiteral("nameItem")))
+        addDictionaryWord(dictionaries, seen, "nameItem", curritem->getField("name"));
+
+    // Значения полей всех записей ветки.
+    // Ненужные поля пропускаются до чтения: разбор меток и особенно
+    // таблицы аттачей (getRecord + чтение каталога) дороги, а раньше
+    // собирались всегда и отфильтровывались уже после прохода
+    const bool wantName=wantAll || fields.contains(QStringLiteral("name"));
+    const bool wantAuthor=wantAll || fields.contains(QStringLiteral("author"));
+    const bool wantUrl=wantAll || fields.contains(QStringLiteral("url"));
+    const bool wantTags=wantAll || fields.contains(QStringLiteral("tags"));
+    const bool wantAttach=wantAll || fields.contains(QStringLiteral("attach"));
 
     // Значения полей всех записей ветки
     if(curritem->recordtableGetRowCount() > 0)
@@ -2116,23 +2158,34 @@ void FindScreen::collectBranchValues(const TreeItem *curritem,
                 return;
             }
 
-            addDictionaryWord(dictionaries, seen, "name", recordTable->getField("name", i));
-            addDictionaryWord(dictionaries, seen, "author", recordTable->getField("author", i));
-            addDictionaryWord(dictionaries, seen, "url", recordTable->getField("url", i));
+            if(wantName)
+                addDictionaryWord(dictionaries, seen, "name", recordTable->getField("name", i));
 
-            QStringList recordTags=splitRecordTags(recordTable->getField("tags", i));
+            if(wantAuthor)
+                addDictionaryWord(dictionaries, seen, "author", recordTable->getField("author", i));
 
-            for(int t=0; t<recordTags.size(); t++)
-                addDictionaryWord(dictionaries, seen, "tags", recordTags.at(t));
+            if(wantUrl)
+                addDictionaryWord(dictionaries, seen, "url", recordTable->getField("url", i));
 
-            Record *record=const_cast<RecordTableData *>(recordTable)->getRecord(i);
-
-            if(record!=nullptr)
+            if(wantTags)
             {
-                AttachTableData *attachTable=record->getAttachTablePointer();
+                QStringList recordTags=splitRecordTags(recordTable->getField("tags", i));
 
-                for(int a=0; a<attachTable->size(); ++a)
-                    addDictionaryWord(dictionaries, seen, "attach", attachTable->getFileName(a));
+                for(int t=0; t<recordTags.size(); t++)
+                    addDictionaryWord(dictionaries, seen, "tags", recordTags.at(t));
+            }
+
+            if(wantAttach)
+            {
+                Record *record=const_cast<RecordTableData *>(recordTable)->getRecord(i);
+
+                if(record!=nullptr)
+                {
+                    AttachTableData *attachTable=record->getAttachTablePointer();
+
+                    for(int a=0; a<attachTable->size(); ++a)
+                        addDictionaryWord(dictionaries, seen, "attach", attachTable->getFileName(a));
+                }
             }
 
             // Прогресс по записям: обновление не на каждую (лишние
@@ -2156,7 +2209,7 @@ void FindScreen::collectBranchValues(const TreeItem *curritem,
     // Рекурсивный обход подчиненных веток
     for(int i=0; i<curritem->childCount(); i++)
     {
-        collectBranchValues(curritem->child(i), dictionaries, seen, pumpCounter, pumpWidget, owner);
+        collectBranchValues(curritem->child(i), dictionaries, seen, pumpCounter, pumpWidget, owner, fields);
 
         if(withProgress && owner->completerCancelRequested)
             return;

@@ -287,6 +287,18 @@ rm -f "${PORTABLE_DIR}/mytetra.exe" "${PORTABLE_DIR}/mimetex.exe"
 cp "${BUILT_DIR}/mytetra.exe" "${PORTABLE_DIR}/mytetra.exe"
 cp "${BUILT_DIR}/mimetex.exe" "${PORTABLE_DIR}/mimetex.exe"
 
+# Словари Hunspell: app.pro кладет их в app/bin/dicts сборочного
+# каталога (см. fix/271), SpellChecker ищет их в dicts рядом с exe.
+# Без них проверка орфографии молча выключена (см. fix/639):
+# портабл без словарей собирается, но не проверяет
+DICTS_SRC="${BUILD_DIR}/app/bin/dicts"
+if [[ -d "${DICTS_SRC}" ]]; then
+    mkdir -p "${PORTABLE_DIR}/dicts"
+    cp "${DICTS_SRC}/"*.aff "${DICTS_SRC}/"*.dic "${PORTABLE_DIR}/dicts/"
+else
+    echo "ПРЕДУПРЕЖДЕНИЕ: нет каталога словарей ${DICTS_SRC}: орфография в портабле работать не будет" >&2
+fi
+
 STRIP_BIN="${MINGW_DIR}/bin/strip.exe"
 if [[ "${DO_STRIP}" -eq 1 && -f "${STRIP_BIN}" ]]; then
     wine "${STRIP_BIN}" "$(to_winpath "${PORTABLE_DIR}/mytetra.exe")" \

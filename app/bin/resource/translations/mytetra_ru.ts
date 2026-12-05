@@ -1507,6 +1507,48 @@ claude mcp add --transport stdio mytetra -- BINARY --mcp-ro</translation>
 <context>
     <name>AppConfigPage_Search</name>
     <message>
+        <source>Find in base</source>
+        <translation>Поиск по базе</translation>
+    </message>
+    <message>
+        <source>Autocomplete search query</source>
+        <translation>Автодополнение запроса</translation>
+    </message>
+    <message>
+        <source>Suggest note titles, tags and names while typing in the find field.
+On by default.</source>
+        <translation>Подсказывать названия, метки и имена во время набора в строке поиска.
+По умолчанию включено.</translation>
+    </message>
+    <message>
+        <source>Search with transliteration and wrong keyboard layout</source>
+        <translation>Поиск через транслитерацию и в неправильной раскладке</translation>
+    </message>
+    <message>
+        <source>Find computer by сщьзгеук and ветка by vetka:
+the query is also searched in the other keyboard layout and transliteration.
+On by default.</source>
+        <translation>Находить computer по сщьзгеук и ветку по vetka:
+запрос ищется и в чужой раскладке, и транслитом.
+По умолчанию включено.</translation>
+    </message>
+    <message>
+        <source>Index note texts (FTS5)</source>
+        <translation>Индексирование текста заметок (FTS5)</translation>
+    </message>
+    <message>
+        <source>Keep a full-text index of notes for fast searching:
+speed at the cost of disk space (about 40 MB per 1000 notes next to conf.ini).
+The index rebuilds automatically when the base changes.
+Off gives exact linear search, slower on a big base.
+On by default.</source>
+        <translation>Держать полнотекстовый индекс заметок для быстрого поиска:
+скорость ценой места на диске (около 40 МБ на 1000 заметок рядом с conf.ini).
+Индекс пересобирается сам при изменении базы.
+Выключено — точный линейный поиск, медленно на большой базе.
+По умолчанию включено.</translation>
+    </message>
+    <message>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Search.cpp" line="36"/>
         <location filename="../../../src/views/appConfigWindow/AppConfigPage_Search.cpp" line="78"/>
         <source>Embedded bar in note</source>

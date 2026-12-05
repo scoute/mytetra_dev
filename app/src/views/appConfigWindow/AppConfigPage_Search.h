@@ -6,6 +6,7 @@
 class QWidget;
 class QGroupBox;
 class QRadioButton;
+class QCheckBox;
 class QLabel;
 class QPushButton;
 
@@ -35,6 +36,13 @@ public:
 
     QRadioButton *findBarRadio; // Поиск полоской внутри заметки
     QRadioButton *findWindowRadio; // Поиск отдельным окном
+
+    // Объединяющая рамка поиска по базе: галки поведения
+    QGroupBox *findInBaseBox;
+
+    QCheckBox *autocompleteCheck; // Подсказки в строке поиска
+    QCheckBox *layoutTranslitCheck; // Раскладка и транслит в поиске
+    QCheckBox *ftsTextCheck; // FTS-индекс текстов заметок
 
     // Ручное обслуживание FTS-индекса текстов
     QGroupBox *ftsIndexBox;

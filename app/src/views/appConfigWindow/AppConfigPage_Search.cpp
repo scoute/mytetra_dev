@@ -4,6 +4,7 @@
 #include <QWidget>
 #include <QGroupBox>
 #include <QRadioButton>
+#include <QCheckBox>
 #include <QLabel>
 #include <QPushButton>
 #include <QMessageBox>
@@ -17,6 +18,9 @@
 #include "libraries/AppContext.h"
 #include "libraries/FtsTextIndex.h"
 #include "models/appConfig/AppConfigUi.h"
+#include "models/appConfig/AppConfigFind.h"
+#include "libraries/helpers/ObjectHelper.h"
+#include "views/findInBaseScreen/FindScreen.h"
 
 AppConfigPage_Search::AppConfigPage_Search(QWidget *parent) : ConfigPage(parent)
 {
@@ -46,6 +50,23 @@ void AppConfigPage_Search::setupUi()
       findBarRadio->setChecked(true);
     else
       findWindowRadio->setChecked(true);
+
+    // Галки поиска по базе. Тексты задаются сразу здесь
+    // как у FTS выше: иначе до первой смены языка пусто (см. 504)
+    autocompleteCheck=new QCheckBox(this);
+    autocompleteCheck->setText(tr("Autocomplete search query"));
+    autocompleteCheck->setToolTip(tr("Suggest note titles, tags and names while typing in the find field.\nOn by default."));
+    autocompleteCheck->setChecked(AppContext::instance().appConfig()->findSection()->get_findscreen_autocomplete());
+
+    layoutTranslitCheck=new QCheckBox(this);
+    layoutTranslitCheck->setText(tr("Search with transliteration and wrong keyboard layout"));
+    layoutTranslitCheck->setToolTip(tr("Find computer by сщьзгеук and ветка by vetka:\nthe query is also searched in the other keyboard layout and transliteration.\nOn by default."));
+    layoutTranslitCheck->setChecked(AppContext::instance().appConfig()->findSection()->get_findscreen_layout_translit());
+
+    ftsTextCheck=new QCheckBox(this);
+    ftsTextCheck->setText(tr("Index note texts (FTS5)"));
+    ftsTextCheck->setToolTip(tr("Keep a full-text index of notes for fast searching:\nspeed at the cost of disk space (about 40 MB per 1000 notes next to conf.ini).\nThe index rebuilds automatically when the base changes.\nOff gives exact linear search, slower on a big base.\nOn by default."));
+    ftsTextCheck->setChecked(AppContext::instance().appConfig()->findSection()->get_findscreen_fts_text());
 
     // Ручное обслуживание FTS-индекса текстов. Тексты задаются
     // сразу здесь (а не только в retranslateUi): иначе до первой
@@ -80,6 +101,16 @@ void AppConfigPage_Search::assembly()
     findInNoteLayout->addWidget(findWindowRadio);
     findInNoteBox->setLayout(findInNoteLayout);
 
+    // Группировщик виджетов для поиска по базе: галки поведения
+    findInBaseBox=new QGroupBox(this);
+    findInBaseBox->setTitle(tr("Find in base"));
+
+    QVBoxLayout *findInBaseLayout = new QVBoxLayout;
+    findInBaseLayout->addWidget(autocompleteCheck);
+    findInBaseLayout->addWidget(layoutTranslitCheck);
+    findInBaseLayout->addWidget(ftsTextCheck);
+    findInBaseBox->setLayout(findInBaseLayout);
+
     // Группировщик виджетов для FTS-индекса: размер файла и кнопка уплотнения
     QVBoxLayout *ftsIndexLayout = new QVBoxLayout;
     ftsIndexLayout->addWidget(ftsIndexSizeLabel);
@@ -89,6 +120,7 @@ void AppConfigPage_Search::assembly()
     // Собирается основной слой
     QVBoxLayout *centralLayout=new QVBoxLayout();
     centralLayout->addWidget(findInNoteBox);
+    centralLayout->addWidget(findInBaseBox);
     centralLayout->addWidget(ftsIndexBox);
     centralLayout->addStretch();
 
@@ -101,6 +133,14 @@ void AppConfigPage_Search::retranslateUi(void)
   findBarRadio->setText(tr("Embedded bar in note"));
   findWindowRadio->setText(tr("Separate window"));
   findInNoteBox->setTitle(tr("Find in note"));
+
+  findInBaseBox->setTitle(tr("Find in base"));
+  autocompleteCheck->setText(tr("Autocomplete search query"));
+  autocompleteCheck->setToolTip(tr("Suggest note titles, tags and names while typing in the find field.\nOn by default."));
+  layoutTranslitCheck->setText(tr("Search with transliteration and wrong keyboard layout"));
+  layoutTranslitCheck->setToolTip(tr("Find computer by сщьзгеук and ветка by vetka:\nthe query is also searched in the other keyboard layout and transliteration.\nOn by default."));
+  ftsTextCheck->setText(tr("Index note texts (FTS5)"));
+  ftsTextCheck->setToolTip(tr("Keep a full-text index of notes for fast searching:\nspeed at the cost of disk space (about 40 MB per 1000 notes next to conf.ini).\nThe index rebuilds automatically when the base changes.\nOff gives exact linear search, slower on a big base.\nOn by default."));
 
   ftsIndexBox->setTitle(tr("Text index (FTS5)"));
   updateFtsSizeLabel();
@@ -179,6 +219,31 @@ int AppConfigPage_Search::applyChanges()
     bool embedded=findBarRadio->isChecked();
     if(AppContext::instance().appConfig()->uiSection()->get_editorFindEmbedded()!=embedded)
       AppContext::instance().appConfig()->uiSection()->set_editorFindEmbedded(embedded);
+
+    // Галка автодополнения запроса
+    bool autocomplete=autocompleteCheck->isChecked();
+    if(AppContext::instance().appConfig()->findSection()->get_findscreen_autocomplete()!=autocomplete)
+      AppContext::instance().appConfig()->findSection()->set_findscreen_autocomplete(autocomplete);
+
+    // Галка раскладки и транслита: читается при каждом поиске заново,
+    // живой виджет дергать не нужно
+    bool layoutTranslit=layoutTranslitCheck->isChecked();
+    if(AppContext::instance().appConfig()->findSection()->get_findscreen_layout_translit()!=layoutTranslit)
+      AppContext::instance().appConfig()->findSection()->set_findscreen_layout_translit(layoutTranslit);
+
+    // Галка FTS-индекса текстов: тоже читается при каждом поиске.
+    // Выключение не чистит файл индекса: включили обратно —
+    // несвежий пересоберется сам при следующем поиске с текстом
+    bool ftsText=ftsTextCheck->isChecked();
+    if(AppContext::instance().appConfig()->findSection()->get_findscreen_fts_text()!=ftsText)
+      AppContext::instance().appConfig()->findSection()->set_findscreen_fts_text(ftsText);
+
+    // Живой поиск подхватывает новую галку автокомплита сразу:
+    // выключили — подсказки прячутся, включили — пересоберутся лениво
+    FindScreen *findScreen=find_object<FindScreen>("findScreenDisp");
+
+    if(findScreen!=nullptr)
+      findScreen->applyAutocompleteSetting();
 
     return result;
 }

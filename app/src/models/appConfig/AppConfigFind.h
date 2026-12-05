@@ -35,6 +35,22 @@ public:
     bool get_findscreen_show(void);
     void set_findscreen_show(bool isShow);
 
+    // Автодополнение запроса в строке поиска (см. 266).
+    // По умолчанию включено
+    bool get_findscreen_autocomplete(void);
+    void set_findscreen_autocomplete(bool isEnabled);
+
+    // Union-поиск через чужую раскладку и транслит (см. 264, 266).
+    // По умолчанию включен
+    bool get_findscreen_layout_translit(void);
+    void set_findscreen_layout_translit(bool isEnabled);
+
+    // FTS-индекс текстов заметок (см. 266). Выключен — линейный
+    // поиск по текстам как раньше, медленно на большой базе.
+    // По умолчанию включен
+    bool get_findscreen_fts_text(void);
+    void set_findscreen_fts_text(bool isEnabled);
+
 private:
 
     QSettings *m_conf=nullptr;

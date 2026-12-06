@@ -38,6 +38,7 @@ class FindScreen;
 class HistoryPanel;
 class BacklinksPanel;
 class TagsPanel;
+class PlaylistPanel;
 class WindowSwitcher;
 class CommandRunner;
 class SyncHub;
@@ -436,6 +437,11 @@ private:
     // клавишей, в закрытом виде место не занимает
     TagsPanel *tagsPanel=nullptr;
     QDockWidget *tagsPanelDock=nullptr;
+
+    // Панель плейлистов аудио. Переключается из меню Tools и горячей
+    // клавишей, в закрытом виде место не занимает
+    PlaylistPanel *playlistPanel=nullptr;
+    QDockWidget *playlistPanelDock=nullptr;
 
     TrayManager *trayManager=nullptr;
     MenuBuilder *menuBuilder=nullptr;

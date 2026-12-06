@@ -101,11 +101,20 @@ void VoiceBubbleObject::drawObject(QPainter *painter, const QRectF &rect, QTextD
                                    int posInDocument, const QTextFormat &format)
 {
     Q_UNUSED(doc);
-    Q_UNUSED(posInDocument);
 
     const QString href=format.property(VoiceNoteHelper::BubblePropHref).toString();
     const QString fileName=format.property(VoiceNoteHelper::BubblePropFileName).toString();
     const qint64 storedMs=format.property(VoiceNoteHelper::BubblePropDurationMs).toLongLong();
+
+    // Отрезок #t=start,end помечается прямо на бабле (иначе целый
+    // и отрезок неразличимы): пунктирное кольцо вокруг кружка +
+    // границы отрезка вместо длины. Только примитивы, без глифов:
+    // шрифтовые ножницы где-нибудь дадут tofu-квадраты
+    const VoiceNoteHelper::Range playRange=VoiceNoteHelper::rangeFromHref(href);
+
+    // Флеш найденного бабла ("показать исходник"): яркая подложка
+    // на 700 мс, гасится таймером форматтера
+    const bool flashing=(formatter!=nullptr) && formatter->isBubbleFlashing(posInDocument);
 
     bool playing=false;
     qint64 posMs=0;
@@ -128,7 +137,8 @@ void VoiceBubbleObject::drawObject(QPainter *painter, const QRectF &rect, QTextD
     body.setHeight(bubbleHeight);
 
     painter->setPen(palette.color(QPalette::Mid));
-    painter->setBrush(palette.color(QPalette::AlternateBase));
+    painter->setBrush(flashing ? palette.color(QPalette::Highlight)
+                               : palette.color(QPalette::AlternateBase));
     painter->drawRoundedRect(body, 12, 12);
 
     // Кружок кнопки: цвет выделения темы, глиф контрастный к нему
@@ -139,6 +149,20 @@ void VoiceBubbleObject::drawObject(QPainter *painter, const QRectF &rect, QTextD
     painter->setPen(Qt::NoPen);
     painter->setBrush(palette.color(QPalette::Highlight));
     painter->drawEllipse(circle);
+
+    // Метка отрезка: пунктирное кольцо шире кружка.
+    // Перо обязательно вернуть в NoPen: иначе глиф play/pause
+    // нарисуется с пунктирной обводкой (артефакт)
+    if(playRange.has)
+    {
+        QPen dashPen(palette.color(QPalette::Highlight));
+        dashPen.setStyle(Qt::DashLine);
+        dashPen.setWidth(2);
+        painter->setPen(dashPen);
+        painter->setBrush(Qt::NoBrush);
+        painter->drawEllipse(circle.adjusted(-3, -3, 3, 3));
+        painter->setPen(Qt::NoPen);
+    }
 
     painter->setBrush(palette.color(QPalette::HighlightedText));
 
@@ -172,7 +196,12 @@ void VoiceBubbleObject::drawObject(QPainter *painter, const QRectF &rect, QTextD
     const qreal textX=body.left()+textXrel;
 
     QFont nameFont=painter->font();
-    painter->setPen(palette.color(QPalette::WindowText));
+
+    // На флеше текст — контрастным к яркой подложке, иначе не читается
+    const QColor textColor=flashing ? palette.color(QPalette::HighlightedText)
+                                    : palette.color(QPalette::WindowText);
+
+    painter->setPen(textColor);
     painter->setFont(nameFont);
 
     const QString nameShown=QFontMetrics(nameFont).elidedText(fileName, Qt::ElideMiddle,
@@ -183,11 +212,15 @@ void VoiceBubbleObject::drawObject(QPainter *painter, const QRectF &rect, QTextD
     QFont timeFont(nameFont);
     timeFont.setPointSize(qMax(1, nameFont.pointSize()-2));
     painter->setFont(timeFont);
-    painter->setPen(palette.color(QPalette::WindowText));
+    painter->setPen(textColor);
 
     QString timeText;
 
-    if(playing && totalMs>0)
+    if(playRange.has && !(playing && totalMs>0))
+        timeText=VoiceNoteHelper::formatDuration(playRange.startMs)+
+                 QChar(0x2013)+
+                 VoiceNoteHelper::formatDuration(playRange.endMs);
+    else if(playing && totalMs>0)
         timeText=VoiceNoteHelper::formatDuration(posMs)+
                  QStringLiteral(" / ")+
                  VoiceNoteHelper::formatDuration(totalMs);

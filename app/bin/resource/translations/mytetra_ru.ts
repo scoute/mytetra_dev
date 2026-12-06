@@ -2346,6 +2346,169 @@ enable «Decrypt to a temporary file» option in Settings.</source>
     </message>
 </context>
 <context>
+    <name>AudioTagDialog</name>
+    <message>
+        <source>Voice note / audio link</source>
+        <translation>Голосовая заметка / ссылка на аудио</translation>
+    </message>
+    <message>
+        <source>File:</source>
+        <translation>Файл:</translation>
+    </message>
+    <message>
+        <source>Start:</source>
+        <translation>Начало:</translation>
+    </message>
+    <message>
+        <source>End:</source>
+        <translation>Конец:</translation>
+    </message>
+    <message>
+        <source>Listen</source>
+        <translation>Слушать</translation>
+    </message>
+    <message>
+        <source>Pause</source>
+        <translation>Пауза</translation>
+    </message>
+    <message>
+        <source>loop segment</source>
+        <translation>отрезок</translation>
+    </message>
+    <message>
+        <source>Segment start from current position</source>
+        <translation>Начало отрезка с текущей позиции</translation>
+    </message>
+    <message>
+        <source>Segment end at current position</source>
+        <translation>Конец отрезка на текущей позиции</translation>
+    </message>
+    <message>
+        <source>Move last touched bound 1s back</source>
+        <translation>Сдвинуть последнюю тронутую границу на 1с назад</translation>
+    </message>
+    <message>
+        <source>Move last touched bound 1s forward</source>
+        <translation>Сдвинуть последнюю тронутую границу на 1с вперёд</translation>
+    </message>
+    <message>
+        <source>from cursor</source>
+        <translation>от курсора</translation>
+    </message>
+    <message>
+        <source>Take start from current position</source>
+        <translation>Взять начало с текущей позиции</translation>
+    </message>
+    <message>
+        <source>Take end from current position</source>
+        <translation>Взять конец с текущей позиции</translation>
+    </message>
+    <message>
+        <source>Segment length: %1</source>
+        <translation>Длительность отрезка: %1</translation>
+    </message>
+    <message>
+        <source>Segment length: —</source>
+        <translation>Длительность отрезка: —</translation>
+    </message>
+    <message>
+        <source>Whole file</source>
+        <translation>Весь файл</translation>
+    </message>
+    <message>
+        <source>A/B and ±1s move last touched field, repeat after end returns to A</source>
+        <translation>A/B и ±1с двигают последнее тронутое поле • повтор после конца встанет на A</translation>
+    </message>
+    <message>
+        <source>To playlist...</source>
+        <translation>В плейлист...</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Отмена</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Закрыть</translation>
+    </message>
+    <message>
+        <source>Insert file</source>
+        <translation>Вставить файл</translation>
+    </message>
+    <message>
+        <source>Insert segment</source>
+        <translation>Вставить отрезок</translation>
+    </message>
+    <message>
+        <source>File not found</source>
+        <translation>Файл не найден</translation>
+    </message>
+    <message>
+        <source>Can not open file</source>
+        <translation>Не удаётся открыть файл</translation>
+    </message>
+    <message>
+        <source>Loading...</source>
+        <translation>Загрузка...</translation>
+    </message>
+    <message>
+        <source>Mark segment bounds (A/B) or enter time</source>
+        <translation>Отметьте границы отрезка (A/B) или введите время</translation>
+    </message>
+    <message>
+        <source>No duration yet</source>
+        <translation>Длительность пока неизвестна</translation>
+    </message>
+    <message>
+        <source>Mark segment bounds first (A/B)</source>
+        <translation>Сначала отметьте границы отрезка (A/B)</translation>
+    </message>
+    <message>
+        <source>Nothing to add</source>
+        <translation>Нечего добавлять</translation>
+    </message>
+    <message>
+        <source>Added to %1</source>
+        <translation>Добавлено в %1</translation>
+    </message>
+    <message>
+        <source>New playlist...</source>
+        <translation>Новый плейлист...</translation>
+    </message>
+    <message>
+        <source>New playlist</source>
+        <translation>Новый плейлист</translation>
+    </message>
+    <message>
+        <source>Playlist name:</source>
+        <translation>Название плейлиста:</translation>
+    </message>
+    <message>
+        <source> (external file)</source>
+        <translation> (внешний файл)</translation>
+    </message>
+    <message>
+        <source>stop</source>
+        <translation>остановка</translation>
+    </message>
+    <message>
+        <source>All</source>
+        <translation>Всё</translation>
+    </message>
+    <message>
+        <source>Zoom in</source>
+        <translation>Приблизить</translation>
+    </message>
+    <message>
+        <source>Zoom out</source>
+        <translation>Отдалить</translation>
+    </message>
+    <message>
+        <source>Show whole file</source>
+        <translation>Показать весь файл</translation>
+    </message>
+</context>
+<context>
     <name>BacklinksPanel</name>
     <message>
         <location filename="../../../src/views/backlinksPanel/BacklinksPanel.cpp" line="235"/>
@@ -3611,6 +3774,18 @@ Please enable action logging in Tools -&gt; Preferences -&gt; Misc</source>
         <location filename="../../../src/libraries/wyedit/EditorContextMenu.cpp"/>
         <source>Remove folder link...</source>
         <translation>Убрать ссылку на папку...</translation>
+    </message>
+    <message>
+        <source>Make segment link...</source>
+        <translation>Сделать ссылку на отрезок...</translation>
+    </message>
+    <message>
+        <source>Voice note / audio link</source>
+        <translation>Голосовая заметка / ссылка на аудио</translation>
+    </message>
+    <message>
+        <source>Show source</source>
+        <translation>Показать исходник</translation>
     </message>
 </context>
 <context>
@@ -6845,6 +7020,10 @@ Existing devices keep syncing. Any pairing in progress will be cancelled (codes 
         <source>Sync: hub data received, view updated</source>
         <translation>Синк: получены данные хаба, вид обновлён</translation>
     </message>
+    <message>
+        <source>Playlists</source>
+        <translation>Плейлисты</translation>
+    </message>
 </context>
 <context>
     <name>MathExpressionFormatter</name>
@@ -7088,6 +7267,109 @@ in application settings in Crypt section.</source>
         <location filename="../../../src/libraries/crypt/Password.cpp" line="412"/>
         <source>Wrong password</source>
         <translation>Неверный пароль</translation>
+    </message>
+</context>
+<context>
+    <name>PlaylistPanel</name>
+    <message>
+        <source>New</source>
+        <translation>Новый</translation>
+    </message>
+    <message>
+        <source>Rename</source>
+        <translation>Переименовать</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Удалить</translation>
+    </message>
+    <message>
+        <source>Up</source>
+        <translation>Вверх</translation>
+    </message>
+    <message>
+        <source>Down</source>
+        <translation>Вниз</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Убрать</translation>
+    </message>
+    <message>
+        <source>Play</source>
+        <translation>Слушать</translation>
+    </message>
+    <message>
+        <source>Pause</source>
+        <translation>Пауза</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>Стоп</translation>
+    </message>
+    <message>
+        <source>Playlists</source>
+        <translation>Плейлисты</translation>
+    </message>
+    <message>
+        <source>Library</source>
+        <translation>Библиотека</translation>
+    </message>
+    <message>
+        <source>Add folder...</source>
+        <translation>Добавить папку...</translation>
+    </message>
+    <message>
+        <source>Remap...</source>
+        <translation>Переназначить...</translation>
+    </message>
+    <message>
+        <source>Search files...</source>
+        <translation>Поиск файлов...</translation>
+    </message>
+    <message>
+        <source>To playlist</source>
+        <translation>В плейлист</translation>
+    </message>
+    <message>
+        <source>New playlist</source>
+        <translation>Новый плейлист</translation>
+    </message>
+    <message>
+        <source>Playlist name:</source>
+        <translation>Название плейлиста:</translation>
+    </message>
+    <message>
+        <source>Rename playlist</source>
+        <translation>Переименовать плейлист</translation>
+    </message>
+    <message>
+        <source>New library</source>
+        <translation>Новая библиотека</translation>
+    </message>
+    <message>
+        <source>Library name:</source>
+        <translation>Название библиотеки:</translation>
+    </message>
+    <message>
+        <source>Library folder</source>
+        <translation>Папка библиотеки</translation>
+    </message>
+    <message>
+        <source>File not found: %1</source>
+        <translation>Файл не найден: %1</translation>
+    </message>
+    <message>
+        <source>Create a playlist first</source>
+        <translation>Сначала создайте плейлист</translation>
+    </message>
+    <message>
+        <source>Added to %1</source>
+        <translation>Добавлено в %1</translation>
+    </message>
+    <message>
+        <source> (missing)</source>
+        <translation> (нет папки)</translation>
     </message>
 </context>
 <context>
@@ -9549,6 +9831,10 @@ enable «Decrypt to a temporary file» option in Settings.</source>
         <source>Move voice file and link into another note</source>
         <translation>Переместить файл и ссылку голосовой заметки в другую заметку</translation>
     </message>
+    <message>
+        <source>Playlists</source>
+        <translation>Плейлисты</translation>
+    </message>
 </context>
 <context>
     <name>ShortcutSettingsModel</name>
@@ -10276,6 +10562,22 @@ Please select single item for enabling edit operation.</source>
     <message>
         <source>Moved to "%1"</source>
         <translation>Перемещено в "%1"</translation>
+    </message>
+    <message>
+        <source>Delete segment link</source>
+        <translation>Удалить ссылку на отрезок</translation>
+    </message>
+    <message>
+        <source>Delete segment link %1? File will be kept.</source>
+        <translation>Удалить ссылку на отрезок %1? Файл останется.</translation>
+    </message>
+    <message>
+        <source>File is also used by %1 segment(s): they will stop playing.</source>
+        <translation>Файл также используется отрезками (%1 шт.): они перестанут играть.</translation>
+    </message>
+    <message>
+        <source>Sources: %1</source>
+        <translation>Исходников: %1</translation>
     </message>
 </context>
 <context>

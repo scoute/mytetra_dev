@@ -23,11 +23,12 @@ MenuBuilder::~MenuBuilder(void)
 
 }
 
-void MenuBuilder::buildAll(QAction *tagsToggle, QAction *historyToggle,
+void MenuBuilder::buildAll(QAction *playlistToggle, QAction *tagsToggle,
+                           QAction *historyToggle,
                            QAction *backlinksToggle, bool isDesktop)
 {
     buildFileMenu();
-    buildToolsMenu(tagsToggle, historyToggle, backlinksToggle, isDesktop);
+    buildToolsMenu(playlistToggle, tagsToggle, historyToggle, backlinksToggle, isDesktop);
     buildSyncMenu();
     buildViewMenu();
     buildThemesMenu();
@@ -74,7 +75,8 @@ void MenuBuilder::buildFileMenu(void)
     add(ActionId::FileQuit, tr("&Quit"));
 }
 
-void MenuBuilder::buildToolsMenu(QAction *tagsToggle, QAction *historyToggle,
+void MenuBuilder::buildToolsMenu(QAction *playlistToggle, QAction *tagsToggle,
+                                 QAction *historyToggle,
                                  QAction *backlinksToggle, bool isDesktop)
 {
     QMenu *toolsMenu=new QMenu(tr("&Tools"), m_menuBar);
@@ -104,6 +106,10 @@ void MenuBuilder::buildToolsMenu(QAction *tagsToggle, QAction *historyToggle,
 
     // Переключатели доков приходят готовыми от MainWindow (DI):
     // билдер их не ищет, только оформляет и кладет в меню
+    playlistToggle->setIcon(QIcon(":/resource/pic/playlist.svg"));
+    toolsMenu->addAction(playlistToggle);
+    AppContext::instance().shortcutManager()->initAction("misc-playlistPanel", playlistToggle);
+
     tagsToggle->setIcon(QIcon(":/resource/pic/tag.svg"));
     toolsMenu->addAction(tagsToggle);
     AppContext::instance().shortcutManager()->initAction("misc-tagsPanel", tagsToggle);

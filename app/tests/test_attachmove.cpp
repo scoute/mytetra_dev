@@ -78,7 +78,7 @@ void TestAttachMove::appendCreate(void)
     QString error;
     const QString fresh=m_tmp.filePath(QStringLiteral("fresh.html"));
     QVERIFY2(ReferenceFormatter::appendAttachBadgeToTextFile(
-                 fresh, QStringLiteral("abc_t.txt"), QStringLiteral("t.txt"), &error),
+                 fresh, QStringLiteral("test-note"), QStringLiteral("abc_t.txt"), QStringLiteral("t.txt"), &error),
              "append must create file");
 
     QFile f(fresh);
@@ -103,7 +103,7 @@ void TestAttachMove::appendExisting(void)
 
     QString error;
     QVERIFY2(ReferenceFormatter::appendAttachBadgeToTextFile(
-                 exist, QStringLiteral("abc_n.pdf"), QStringLiteral("n.pdf"), &error),
+                 exist, QStringLiteral("test-note"), QStringLiteral("abc_n.pdf"), QStringLiteral("n.pdf"), &error),
              "append must succeed");
 
     QFile f(exist);
@@ -121,7 +121,7 @@ void TestAttachMove::appendNoDir(void)
     QString error;
     QVERIFY2(!ReferenceFormatter::appendAttachBadgeToTextFile(
                  m_tmp.filePath(QStringLiteral("nodir/f.html")),
-                 QStringLiteral("i"), QStringLiteral("f.txt"), &error),
+                 QStringLiteral("test-note"), QStringLiteral("i"), QStringLiteral("f.txt"), &error),
              "append without dir must fail");
     QVERIFY2(!error.isEmpty(), "error must be set");
 }

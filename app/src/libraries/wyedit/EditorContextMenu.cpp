@@ -46,8 +46,11 @@ void EditorContextMenu::setupActions(void)
  actionEditMathExpression=new QAction(this);
  actionGotoReference=new QAction(this);
  actionPlayVoice=new QAction(this);
- actionRenameVoice=new QAction(this);
-actionMoveVoice=new QAction(this);
+ actionRangeVoice=new QAction(this);
+ actionRangeVoice->setText(tr("Make segment link..."));
+ actionOriginalVoice=new QAction(this);
+ actionOriginalVoice->setText(tr("Show source"));
+ actionRenameVoice=new QAction(this);actionMoveVoice=new QAction(this);
 actionMoveAttach=new QAction(this);
 actionRemoveFolderBadge=new QAction(this);
  actionShowNoteInFolder=new QAction(this);
@@ -161,8 +164,16 @@ void EditorContextMenu::update(void)
         const QString href=static_cast<Editor*>(this->parent())->cursorPositionDetector->referenceHref();
         const bool voiceLink=VoiceNoteHelper::isVoiceHref(href);
 
+        // Обычная file://-ссылка на аудио: в подменю только отрезок
+        // (с него и начинается весь путь: отрезок материализуется
+        // в бабл). Остальное — как было, внешнее поведение не меняем
+        const bool fileAudioLink=!voiceLink && VoiceNoteHelper::isAudioFileHref(href);
+
         setGotoReference( !voiceLink );
         setPlayVoice( voiceLink );
+        setRangeVoice( voiceLink || fileAudioLink );
+        setOriginalVoice( voiceLink &&
+                          VoiceNoteHelper::rangeFromHref(href).has );
         setRenameVoice( voiceLink );
         setMoveVoice( voiceLink );
         setMoveAttach( ReferenceFormatter::isAttachHref(href) );
@@ -172,10 +183,14 @@ void EditorContextMenu::update(void)
     } else {
         // Бабл не ссылка: смотрится формат символа у курсора
         Editor *cursorEditor=static_cast<Editor*>(this->parent());
-        const bool voiceBubble=!cursorEditor->voiceBubbleHrefAtCursor().isEmpty();
+        const QString bubbleHref=cursorEditor->voiceBubbleHrefAtCursor();
+        const bool voiceBubble=!bubbleHref.isEmpty();
 
         setGotoReference( false );
         setPlayVoice( voiceBubble );
+        setRangeVoice( voiceBubble );
+        setOriginalVoice( voiceBubble &&
+                          VoiceNoteHelper::rangeFromHref(bubbleHref).has );
         setRenameVoice( voiceBubble );
         setMoveVoice( voiceBubble );
         setMoveAttach( false );
@@ -201,12 +216,24 @@ void EditorContextMenu::update(void)
     } else {
         setPasteAsPlainText( false );
     }
+
+    // Подменю аудио видно только на голосе, иначе пустое место в меню.
+    // Важно: видимостью рулит menuAction(), а не setVisible самого
+    // QMenu — прямой setVisible показывает подменю отдельным окном
+    // в углу экрана сразу при открытии меню
+    if(voiceMenu!=nullptr)
+        voiceMenu->menuAction()->setVisible(actionPlayVoice->isVisible() ||
+                                           actionRangeVoice->isVisible() ||
+                                           actionOriginalVoice->isVisible() ||
+                                           actionRenameVoice->isVisible() ||
+                                           actionMoveVoice->isVisible() ||
+                                           actionDeleteVoice->isVisible());
 }
 
 // Подсказки орфографии сверху меню: слово под курсором с ошибкой,
 // за ним варианты исправления и добавление в словарь.
 // Пункты динамические: старые убираются при каждом показе,
-// первыми вставляются в обратном порядке чтобы сохранить очередность
+// первые вставляются в обратном порядке чтобы сохранить очередность
 void EditorContextMenu::updateSpellActions(void)
 {
     foreach(QAction *action, spellActions)
@@ -327,6 +354,19 @@ void EditorContextMenu::setPlayVoice(bool flag)
   actionPlayVoice->setEnabled(flag);
 }
 
+// Показывать или нет пункт отрезка (идёт парой со "Слушать")
+void EditorContextMenu::setRangeVoice(bool flag)
+{
+  actionRangeVoice->setVisible(flag);
+  actionRangeVoice->setEnabled(flag);
+}
+
+void EditorContextMenu::setOriginalVoice(bool flag)
+{
+  actionOriginalVoice->setVisible(flag);
+  actionOriginalVoice->setEnabled(flag);
+}
+
 void EditorContextMenu::setRenameVoice(bool flag)
 {
   actionRenameVoice->setVisible(flag);
@@ -431,6 +471,8 @@ void EditorContextMenu::setupSignals(void)
     connect(actionEditMathExpression, &QAction::triggered, this, &EditorContextMenu::onActionContextMenuEditMathExpression);
     connect(actionGotoReference,      &QAction::triggered, this, &EditorContextMenu::onActionContextMenuGotoReference);
     connect(actionPlayVoice,          &QAction::triggered, this, &EditorContextMenu::onActionContextMenuPlayVoice);
+    connect(actionRangeVoice,         &QAction::triggered, this, &EditorContextMenu::onActionContextMenuRangeVoice);
+    connect(actionOriginalVoice,      &QAction::triggered, this, &EditorContextMenu::onActionContextMenuOriginalVoice);
     connect(actionRenameVoice,        &QAction::triggered, this, &EditorContextMenu::onActionContextMenuRenameVoice);
     connect(actionMoveVoice,          &QAction::triggered, this, &EditorContextMenu::onActionContextMenuMoveVoice);
     connect(actionMoveAttach,         &QAction::triggered, this, &EditorContextMenu::onActionContextMenuMoveAttach);
@@ -477,13 +519,21 @@ void EditorContextMenu::setupMenu(void)
     this->addAction(actionEditImageProperties);
     this->addAction(actionEditMathExpression);
     this->addAction(actionGotoReference);
-    this->addAction(actionPlayVoice);
-    this->addAction(actionRenameVoice);
-    this->addAction(actionMoveVoice);
+
+    // Аудио-действия — в подменю, их уже шесть и будет больше
+    voiceMenu=new QMenu(tr("Voice note / audio link"), this);
+    voiceMenu->setIcon(QIcon(":/resource/pic/playlist.svg"));
+    voiceMenu->addAction(actionPlayVoice);
+    voiceMenu->addAction(actionRangeVoice);
+    voiceMenu->addAction(actionOriginalVoice);
+    voiceMenu->addAction(actionRenameVoice);
+    voiceMenu->addAction(actionMoveVoice);
+    voiceMenu->addAction(actionDeleteVoice);
+    this->addMenu(voiceMenu);
+
     this->addAction(actionMoveAttach);
     this->addAction(actionRemoveFolderBadge);
     this->addAction(actionShowNoteInFolder);
-    this->addAction(actionDeleteVoice);
     this->addAction(actionEditReference);
     this->addAction(actionPasteNoteReference);
     this->addAction(actionInsertNoteReference);
@@ -592,6 +642,22 @@ void EditorContextMenu::onActionContextMenuPlayVoice()
     update();
     if(actionPlayVoice->isEnabled()) {
         emit contextMenuPlayVoice();
+    }
+}
+
+void EditorContextMenu::onActionContextMenuRangeVoice()
+{
+    update();
+    if(actionRangeVoice->isEnabled()) {
+        emit contextMenuRangeVoice();
+    }
+}
+
+void EditorContextMenu::onActionContextMenuOriginalVoice()
+{
+    update();
+    if(actionOriginalVoice->isEnabled()) {
+        emit contextMenuOriginalVoice();
     }
 }
 

@@ -54,7 +54,8 @@ public:
     // Построить все пять меню разом. Параметры - продукты MainWindow:
     // toggle-экшены доков (иначе билдеру пришлось бы знать про доки),
     // isDesktop решает Preferences против подменю (как было)
-    void buildAll(QAction *tagsToggle, QAction *historyToggle,
+    void buildAll(QAction *playlistToggle, QAction *tagsToggle,
+                  QAction *historyToggle,
                   QAction *backlinksToggle, bool isDesktop);
 
     QMenu *menu(MenuId id) const;
@@ -99,7 +100,8 @@ signals:
 private:
 
     void buildFileMenu(void);
-    void buildToolsMenu(QAction *tagsToggle, QAction *historyToggle,
+    void buildToolsMenu(QAction *playlistToggle, QAction *tagsToggle,
+                        QAction *historyToggle,
                         QAction *backlinksToggle, bool isDesktop);
     void buildPreferencesSubMenu(QMenu *menu);
     void buildSyncMenu(void);

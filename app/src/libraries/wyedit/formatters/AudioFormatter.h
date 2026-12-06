@@ -63,6 +63,11 @@ public slots:
 
   // Контекстное меню на голосовой ссылке или бабле
   void onPlayVoiceClicked(void);
+  void onMakeRangeLinkClicked(void);
+  void onShowOriginalBubbleClicked(void);
+
+  // Мигает ли бабл в позиции (для рисовальщика)
+  bool isBubbleFlashing(int pos) const;
   void onRenameVoiceClicked(void);
   void onMoveVoiceClicked(void);
   void onDeleteVoiceClicked(void);
@@ -116,6 +121,11 @@ private:
   // Ссылка или бабл под курсором, пусто если курсор не на голосовой
   QString voiceHrefUnderCursor(void) const;
 
+  // Единый диалог аудио-тега (вариант A) + вставка результата:
+  // отрезок правит свой бабл на месте, новый — отдельным баблом
+  // рядом, файл — целым баблом. false — отмена пользователем
+  bool openAudioTagAndInsert(const QString &href);
+
   // Выделить весь текст ссылки под курсором. Ложь если не на ссылке
   bool selectVoiceLinkRange(const QString &href);
 
@@ -141,6 +151,21 @@ private:
   QTimer *voiceTick=nullptr;
   QString activeHref;
   bool wasPlaying=false;
+
+  // Активный отрезок #t=start,end (feat/274): пусто — весь файл.
+  // Ставится при старте воспроизведения ссылки с диапазоном,
+  // чистится вместе с activeHref
+  bool activeRangeHas=false;
+  qint64 activeRangeStartMs=0;
+  qint64 activeRangeEndMs=0;
+
+  // Подсветка-флеш найденного бабла (показать исходник): позиция
+  // в документе, -1 — нет. Гасится таймером, см. onFlashTimeout
+  int flashBubblePos=-1;
+
+private slots:
+
+  void onFlashTimeout(void);
 };
 
 #endif // AUDIOFORMATTER_H

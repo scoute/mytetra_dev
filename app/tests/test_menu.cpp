@@ -90,11 +90,12 @@ void TestMenu::desktopBuild(void)
     QMenuBar bar;
     MenuBuilder builder(&bar);
 
+    QAction playlistToggle(QStringLiteral("Playlists"), nullptr);
     QAction tagsToggle(QStringLiteral("Tags"), nullptr);
     QAction histToggle(QStringLiteral("Hist"), nullptr);
     QAction backToggle(QStringLiteral("Back"), nullptr);
 
-    builder.buildAll(&tagsToggle, &histToggle, &backToggle, true);
+    builder.buildAll(&playlistToggle, &tagsToggle, &histToggle, &backToggle, true);
 
     QVERIFY2(builder.menu(M::File)!=nullptr, "File menu must exist");
     QVERIFY2(builder.menu(M::Tools)!=nullptr, "Tools menu must exist");
@@ -110,11 +111,12 @@ void TestMenu::menuOrder(void)
     QMenuBar bar;
     MenuBuilder builder(&bar);
 
+    QAction playlistToggle(QStringLiteral("Playlists"), nullptr);
     QAction tagsToggle(QStringLiteral("Tags"), nullptr);
     QAction histToggle(QStringLiteral("Hist"), nullptr);
     QAction backToggle(QStringLiteral("Back"), nullptr);
 
-    builder.buildAll(&tagsToggle, &histToggle, &backToggle, true);
+    builder.buildAll(&playlistToggle, &tagsToggle, &histToggle, &backToggle, true);
 
     // Порядок в баре: File, Tools, Sync, View, Themes, Help.
     // Справка последняя по конвенции, Вид между Sync и Themes
@@ -132,11 +134,12 @@ void TestMenu::actionsDesktop(void)
     QMenuBar bar;
     MenuBuilder builder(&bar);
 
+    QAction playlistToggle(QStringLiteral("Playlists"), nullptr);
     QAction tagsToggle(QStringLiteral("Tags"), nullptr);
     QAction histToggle(QStringLiteral("Hist"), nullptr);
     QAction backToggle(QStringLiteral("Back"), nullptr);
 
-    builder.buildAll(&tagsToggle, &histToggle, &backToggle, true);
+    builder.buildAll(&playlistToggle, &tagsToggle, &histToggle, &backToggle, true);
 
     QVERIFY2(builder.action(A::FileQuit)!=nullptr, "quit must exist");
     QVERIFY2(builder.action(A::FilePrint)!=nullptr, "print must exist");
@@ -168,12 +171,13 @@ void TestMenu::mobileBuild(void)
     QMenuBar bar;
     MenuBuilder builder(&bar);
 
+    QAction playlistToggle(QStringLiteral("Playlists"), nullptr);
     QAction tagsToggle(QStringLiteral("Tags"), nullptr);
     QAction histToggle(QStringLiteral("Hist"), nullptr);
     QAction backToggle(QStringLiteral("Back"), nullptr);
 
     // Мобайл: подменю вместо пункта
-    builder.buildAll(&tagsToggle, &histToggle, &backToggle, false);
+    builder.buildAll(&playlistToggle, &tagsToggle, &histToggle, &backToggle, false);
     QVERIFY2(builder.action(A::ToolsPreferences)==nullptr, "no prefs on mobile");
     QVERIFY2(builder.action(A::DirectMain)!=nullptr, "direct action must exist on mobile");
 }
@@ -183,11 +187,12 @@ void TestMenu::menuSignals(void)
     QMenuBar bar;
     MenuBuilder builder(&bar);
 
+    QAction playlistToggle(QStringLiteral("Playlists"), nullptr);
     QAction tagsToggle(QStringLiteral("Tags"), nullptr);
     QAction histToggle(QStringLiteral("Hist"), nullptr);
     QAction backToggle(QStringLiteral("Back"), nullptr);
 
-    builder.buildAll(&tagsToggle, &histToggle, &backToggle, true);
+    builder.buildAll(&playlistToggle, &tagsToggle, &histToggle, &backToggle, true);
 
     // Сигналы вида/темы/синка
     bool hdr=false, theme=false, shown=false, conf=false;
@@ -225,11 +230,12 @@ void TestMenu::retranslate(void)
     QMenuBar bar;
     MenuBuilder builder(&bar);
 
+    QAction playlistToggle(QStringLiteral("Playlists"), nullptr);
     QAction tagsToggle(QStringLiteral("Tags"), nullptr);
     QAction histToggle(QStringLiteral("Hist"), nullptr);
     QAction backToggle(QStringLiteral("Back"), nullptr);
 
-    builder.buildAll(&tagsToggle, &histToggle, &backToggle, true);
+    builder.buildAll(&playlistToggle, &tagsToggle, &histToggle, &backToggle, true);
 
     // retranslate не падает, тексты не пустые
     builder.retranslate();

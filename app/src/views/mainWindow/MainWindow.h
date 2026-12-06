@@ -346,6 +346,11 @@ private:
     TagsPanel *tagsPanel=nullptr;
     QDockWidget *tagsPanelDock=nullptr;
 
+    // Панель плейлистов аудио. Переключается из меню Tools и горячей
+    // клавишей, в закрытом виде место не занимает
+    class PlaylistPanel *playlistPanel=nullptr;
+    QDockWidget *playlistPanelDock=nullptr;
+
     TrayManager *trayManager=nullptr;
     MenuBuilder *menuBuilder=nullptr;
 

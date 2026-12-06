@@ -19,10 +19,11 @@ class VoiceRangeDialog : public QDialog
 
 public:
 
-    // presetFile — имя файла для предвыбора (бабл/ссылка под курсором),
-    // presetStartMs/presetEndMs — предвыбранный диапазон (<0 — нет)
+    // presetHref — базовый href без фрагмента (voicenote://файл
+    // из каталога записи или file:// внешнего файла), presetStartMs/
+    // presetEndMs — предвыбранный диапазон (<0 — нет)
     explicit VoiceRangeDialog(const QString &workDir,
-                              const QString &presetFile=QString(),
+                              const QString &presetHref=QString(),
                               qint64 presetStartMs=-1,
                               qint64 presetEndMs=-1,
                               QWidget *parent=nullptr);

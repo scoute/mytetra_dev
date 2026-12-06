@@ -37,12 +37,26 @@ private slots:
     void onPlayerError(QMediaPlayer::Error error);
     void onSliderMoved(int positionMs);
 
+    // Нарезка отрезка (feat/275): A — начало с текущей позиции,
+    // B — конец (и пауза), −/+ — нудж последней тронутой границы на 1с
+    void onMarkStart(void);
+    void onMarkEnd(void);
+    void onNudgeBack(void);
+    void onNudgeFwd(void);
+
+    // Добавить файл/отрезок в плейлист (выбор плейлиста менюшкой)
+    void onAddToPlaylist(void);
+
     // Финал собственного Opus-проигрывателя
     void onOpusFinished(void);
 
 private:
 
     static QString formatTime(qint64 ms, qint64 totalMs);
+
+    qint64 currentPositionMs(void) const;
+    void refreshRangeTitle(void);
+    void nudgeRange(qint64 deltaMs);
 
     QMediaPlayer *player;
 
@@ -58,12 +72,24 @@ private:
     QLabel *statusLabel;
     QPushButton *closeButton;
 
+    // Нарезка: A/B границы, −/+ нудж, в плейлист
+    QPushButton *markStartButton;
+    QPushButton *markEndButton;
+    QPushButton *nudgeBackButton;
+    QPushButton *nudgeFwdButton;
+    QPushButton *toPlaylistButton;
+
     qint64 totalMs;
 
     // Активный отрезок: has=false — весь файл
     bool rangeHas;
     qint64 rangeStartMs;
     qint64 rangeEndMs;
+
+    // Какая граница тронута последней (для нуджа)
+    bool lastTouchedStart;
+
+    QString filePath;
 };
 
 #endif /* _VOICEPLAYERDIALOG_H_ */

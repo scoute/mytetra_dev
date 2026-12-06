@@ -204,6 +204,7 @@ void ShortcutManager::initDefaultKeyTable()
     // Короткое название: пункт меню зеркалит заголовок дока,
     // а тот со счетчиком; длинное имя не влезло бы
     defaultKeyTable.insert("misc-tagsPanel",   Data{ QKeySequence("F8"), tr("Tags"), tr("") });
+    defaultKeyTable.insert("misc-playlistPanel", Data{ QKeySequence("F5"), tr("Playlists"), tr("") });
     defaultKeyTable.insert("misc-historyPanel", Data{ QKeySequence("F11"), tr("History panel"), tr("") });
     defaultKeyTable.insert("misc-backlinksPanel", Data{ QKeySequence(), tr("Direct and backlinks panel"), tr("") });
     defaultKeyTable.insert("misc-readOnly", Data{ QKeySequence(), tr("Read-only mode"), tr("Forbid any changes to the base") });

@@ -13,7 +13,6 @@
 #include <QAudioDeviceInfo>
 
 #include "libraries/OpusPlayer.h"
-#include "libraries/sync/SyncSidecar.h"
 
 #include "AudioFormatter.h"
 
@@ -21,7 +20,8 @@
 #include "../EditorTextArea.h"
 #include "../EditorCursorPositionDetector.h"
 #include "views/voiceNote/VoiceRecorderDialog.h"
-#include "views/voiceNote/VoicePlayerDialog.h"
+#include "views/voiceNote/AudioTagDialog.h"
+#include "libraries/sync/SyncSidecar.h"
 #include "libraries/VoiceNoteHelper.h"
 #include "libraries/helpers/DiskHelper.h"
 #include "libraries/helpers/ObjectHelper.h"
@@ -51,8 +51,9 @@ void AudioFormatter::bubblePlaybackState(const QString &href, bool &playing,
 
   if(voicePlayer!=nullptr && activeHref==href)
   {
-    // .opus играет свой декодер, остальное бэкенд
-    const bool opus=activeHref.endsWith(QStringLiteral(".opus"), Qt::CaseInsensitive);
+    // .opus играет свой декодер, остальное бэкенд.
+    // Фрагмент #t=... отрезается: иначе расширение не опознается
+    const bool opus=VoiceNoteHelper::stripRange(activeHref).endsWith(QStringLiteral(".opus"), Qt::CaseInsensitive);
 
     if(opus && opusVoicePlayer!=nullptr)
     {
@@ -79,6 +80,14 @@ void AudioFormatter::bubblePlaybackState(const QString &href, bool &playing,
 
       if(duration>0)
         totalMs=duration;
+    }
+
+    // Отрезок #t=start,end: прогресс и полоса едут по отрезку,
+    // а не по файлу (бабл хранит длину отрезка длительностью)
+    if(activeRangeHas && totalMs>0)
+    {
+      posMs=qBound(activeRangeStartMs, posMs, activeRangeEndMs)-activeRangeStartMs;
+      totalMs=activeRangeEndMs-activeRangeStartMs;
     }
   }
 }
@@ -313,30 +322,56 @@ void AudioFormatter::onBubbleClicked(const QString &href, const QPointF &docPoin
       voicePlayer->setMedia(QUrl::fromLocalFile(QFileInfo(filePath).absoluteFilePath()));
 
     activeHref=href;
+
+    // Отрезок #t=start,end: запоминается на время игры, чистится
+    // вместе с activeHref. Без диапазона — весь файл, как раньше
+    const VoiceNoteHelper::Range playRange=VoiceNoteHelper::rangeFromHref(href);
+    activeRangeHas=playRange.has;
+    activeRangeStartMs=playRange.startMs;
+    activeRangeEndMs=playRange.endMs;
+
+    // Старт отрезка — сразу на начало (медиа еще грузится,
+    // setPosition до готовности Qt кладет в очередь)
+    if(activeRangeHas)
+    {
+      if(useOpus)
+        opusVoicePlayer->setPosition(activeRangeStartMs);
+      else
+        voicePlayer->setPosition(activeRangeStartMs);
+    }
   }
   else if(useOpus)
   {
-    // Доиграло до конца: повтор с начала
+    // Доиграло до конца: повтор с начала (отрезка — с его начала)
+    const qint64 restartMs=activeRangeHas ? activeRangeStartMs : 0;
+
     if(opusVoicePlayer->positionMs()>=opusVoicePlayer->durationMs()-200)
-      opusVoicePlayer->setPosition(0);
+      opusVoicePlayer->setPosition(restartMs);
   }
   else if(voicePlayer->state()==QMediaPlayer::StoppedState)
   {
-    // Доиграло до конца: повтор с начала
-    voicePlayer->setPosition(0);
+    // Доиграло до конца: повтор с начала (отрезка — с его начала)
+    voicePlayer->setPosition(activeRangeHas ? activeRangeStartMs : 0);
   }
 
-  // Мотание по клику: позиция от доли, длительность известна
-  // только после загрузки медиа. Без длительности просто играет
+  // Мотание по клику: доля считается по отрезку, если он есть,
+  // иначе по файлу. Длительность известна только после загрузки
+  // медиа. Без длительности просто играет
   const qint64 totalDuration=useOpus ? opusVoicePlayer->durationMs()
                                     : voicePlayer->duration();
 
   if(seekClicked && totalDuration>0)
   {
+    qint64 seekMs=static_cast<qint64>(seekFraction*totalDuration);
+
+    if(activeRangeHas)
+      seekMs=activeRangeStartMs+static_cast<qint64>(seekFraction*
+             (activeRangeEndMs-activeRangeStartMs));
+
     if(useOpus)
-      opusVoicePlayer->setPosition(static_cast<qint64>(seekFraction*totalDuration));
+      opusVoicePlayer->setPosition(seekMs);
     else
-      voicePlayer->setPosition(static_cast<qint64>(seekFraction*totalDuration));
+      voicePlayer->setPosition(seekMs);
   }
 
   // На паузе клик по полосе только двигает позицию
@@ -365,6 +400,9 @@ void AudioFormatter::onOpusVoiceFinished(void)
   const int pos=findBubblePos(activeHref);
 
   activeHref.clear();
+  activeRangeHas=false;
+  activeRangeStartMs=0;
+  activeRangeEndMs=0;
 
   if(pos>=0)
     textArea->document()->markContentsDirty(pos, 1);
@@ -384,6 +422,22 @@ void AudioFormatter::onVoiceTick(void)
     return;
   }
 
+  // Отрезок #t=start,end доигран: стоп как в конце файла
+  // (300 мс тик — точность остановки заведомо лучше секунды,
+  // для минутных отрезков люфт незаметен)
+  if(activeRangeHas)
+  {
+    const bool useOpus=VoiceNoteHelper::stripRange(activeHref).endsWith(QStringLiteral(".opus"), Qt::CaseInsensitive);
+    const qint64 nowMs=useOpus ? (opusVoicePlayer!=nullptr ? opusVoicePlayer->positionMs() : 0)
+                               : (voicePlayer!=nullptr ? voicePlayer->position() : 0);
+
+    if(nowMs>=activeRangeEndMs)
+    {
+      stopVoicePlayback();
+      return;
+    }
+  }
+
   textArea->document()->markContentsDirty(pos, 1);
 }
 
@@ -399,6 +453,9 @@ void AudioFormatter::onVoiceStateChanged(QMediaPlayer::State state)
     const int pos=findBubblePos(activeHref);
 
     activeHref.clear();
+    activeRangeHas=false;
+    activeRangeStartMs=0;
+    activeRangeEndMs=0;
 
     if(pos>=0)
       textArea->document()->markContentsDirty(pos, 1);
@@ -466,6 +523,9 @@ void AudioFormatter::stopVoicePlayback(void)
   const int pos=findBubblePos(activeHref);
 
   activeHref.clear();
+  activeRangeHas=false;
+  activeRangeStartMs=0;
+  activeRangeEndMs=0;
 
   if(pos>=0 && textArea!=nullptr && textArea->document()!=nullptr)
     textArea->document()->markContentsDirty(pos, 1);
@@ -1064,23 +1124,290 @@ void AudioFormatter::onMoveVoiceClicked(void)
             tr("Moved to \"%1\"").arg(targetName), 3000);
 }
 
+void AudioFormatter::onMakeRangeLinkClicked(void)
+{
+  QString href=voiceHrefUnderCursor();
+
+  // Обычная file://-ссылка на аудио: подхватываем напрямую
+  // (voiceHrefUnderCursor их не отдает — там только голосовые).
+  // Именно так отрезок делается из вставленного file:// mp3
+  if(href.isEmpty())
+  {
+    const QString ref=editor->cursorPositionDetector->referenceHref();
+
+    if(VoiceNoteHelper::isAudioFileHref(ref))
+      href=ref;
+  }
+
+  if(href.isEmpty())
+    return;
+
+  openAudioTagAndInsert(href);
+}
+
+
+// Единый диалог аудио-тега (вариант A) + вставка результата.
+// Семантика отрезка — копия, а не правка: из целого файла новый
+// бабл встает рядом (исходник цел), правится на месте только
+// уже существующий отрезок. Файл целиком — новый целый бабл
+// рядом (или вместо сырой ссылки). Ctrl+Z для возврата не нужен
+bool AudioFormatter::openAudioTagAndInsert(const QString &href)
+{
+  if(href.isEmpty())
+    return false;
+
+  const QString workDir=editor->getWorkDirectory();
+
+  if(workDir.isEmpty())
+  {
+    if(AppContext::instance().globalParameters()->getStatusBar()!=nullptr)
+      AppContext::instance().globalParameters()->getStatusBar()->showMessage(tr("Save the note first"), 3000);
+
+    return false;
+  }
+
+  // База для диалога — ссылка без фрагмента: voicenote://файл
+  // из каталога записи или file:// для внешнего файла
+  const QString baseHref=VoiceNoteHelper::stripRange(href);
+  const VoiceNoteHelper::Range preset=VoiceNoteHelper::rangeFromHref(href);
+
+  AudioTagDialog dialog(workDir, baseHref,
+                        preset.has ? preset.startMs : -1,
+                        preset.has ? preset.endMs : -1,
+                        editor);
+  dialog.setAllowInsert(true);
+
+  // Запрет дубликата целого файла: источник уже целый бабл
+  const bool wasRange=preset.has;
+  const int bubblePos=findBubblePos(href);
+  dialog.setAllowFileInsert(wasRange || bubblePos<0);
+
+  const int result=dialog.exec();
+
+  if(result!=QDialog::Accepted &&
+     result!=AudioTagDialog::ResultInsertFile)
+    return false;
+
+  QTextDocument *doc=textArea->document();
+
+  // Вставка файла целиком: новый целый бабл (исходник-отрезок
+  // цел, сырая ссылка заменяется баблом как у отрезка)
+  if(result==AudioTagDialog::ResultInsertFile)
+  {
+    QString outFileName=VoiceNoteHelper::fileNameFromHref(baseHref);
+
+    if(outFileName.isEmpty())
+      outFileName=QFileInfo(VoiceNoteHelper::localPathFromHref(baseHref)).fileName();
+
+    const qint64 totalMs=dialog.fileDurationMs()>0 ? dialog.fileDurationMs() : 0;
+
+    if(wasRange && bubblePos>=0)
+    {
+      // Свой отрезок: целый файл — отдельным баблом сразу за ним
+      QTextCursor cursor(doc);
+      cursor.setPosition(bubblePos+1);
+      textArea->setTextCursor(cursor);
+
+      insertBubble(baseHref, totalMs, outFileName);
+    }
+    else if(wasRange)
+    {
+      // Свой отрезок сырой ссылкой: заменяется целым баблом
+      if(!selectVoiceLinkRange(href))
+        return false;
+
+      textArea->textCursor().removeSelectedText();
+      insertBubble(baseHref, totalMs, outFileName);
+    }
+    else if(bubblePos>=0)
+    {
+      // Сюда не доходим (кнопка погашена), страховка
+      return false;
+    }
+    else
+    {
+      // Целая сырая ссылка: остается как была, бабл — после нее
+      if(!selectVoiceLinkRange(href))
+        return false;
+
+      QTextCursor cursor=textArea->textCursor();
+      cursor.clearSelection();
+      textArea->setTextCursor(cursor);
+
+      insertBubble(baseHref, totalMs, outFileName);
+    }
+
+    return true;
+  }
+
+  const QString newHref=dialog.rangeHref();
+
+  if(newHref.isEmpty())
+    return false;
+
+  const qint64 rangeLen=dialog.endMs()-dialog.startMs();
+
+  QString outFileName=VoiceNoteHelper::fileNameFromHref(newHref);
+
+  if(outFileName.isEmpty())
+    outFileName=QFileInfo(VoiceNoteHelper::localPathFromHref(newHref)).fileName();
+
+  // Семантика отрезка — копия, а не правка: из целого файла новый
+  // бабл встает рядом (исходник цел), правится на месте только
+  // уже существующий отрезок. Ctrl+Z больше не нужен для возврата
+  if(wasRange && bubblePos>=0)
+  {
+    // Свой отрезок: правим свойства бабла на месте
+    QTextCursor cursor(doc);
+    cursor.setPosition(bubblePos);
+    cursor.setPosition(bubblePos+1, QTextCursor::KeepAnchor);
+
+    QTextCharFormat format=cursor.charFormat();
+    format.setProperty(VoiceNoteHelper::BubblePropHref, newHref);
+    format.setProperty(VoiceNoteHelper::BubblePropDurationMs, rangeLen);
+    cursor.setCharFormat(format);
+
+    doc->markContentsDirty(bubblePos, 1);
+  }
+  else if(wasRange)
+  {
+    // Свой отрезок сырой ссылкой: заменяется баблом целиком
+    if(!selectVoiceLinkRange(href))
+      return false;
+
+    textArea->textCursor().removeSelectedText();
+    insertBubble(newHref, rangeLen, outFileName);
+  }
+  else if(bubblePos>=0)
+  {
+    // Целый бабл: новый отрезок — отдельным баблом сразу за ним
+    QTextCursor cursor(doc);
+    cursor.setPosition(bubblePos+1);
+    textArea->setTextCursor(cursor);
+
+    insertBubble(newHref, rangeLen, outFileName);
+  }
+  else
+  {
+    // Целая сырая ссылка: остается как была, отрезок — баблом после
+    if(!selectVoiceLinkRange(href))
+      return false;
+
+    QTextCursor cursor=textArea->textCursor();
+    cursor.clearSelection();
+    textArea->setTextCursor(cursor);
+
+    insertBubble(newHref, rangeLen, outFileName);
+  }
+
+  return true;
+}
+
+void AudioFormatter::onShowOriginalBubbleClicked(void)
+{
+  const QString href=voiceHrefUnderCursor();
+
+  if(href.isEmpty() || !VoiceNoteHelper::rangeFromHref(href).has)
+    return;
+
+  const QString baseHref=VoiceNoteHelper::stripRange(href);
+
+  // Целый бабл того же файла — прыгаем к нему (первый мигает,
+  // про дубли честно пишем в статус). Целого нет — открываем
+  // папку с файлом в проводнике: это и сырая ссылка (бабла
+  // может не быть вовсе), и отрезок без целого бабла.
+  // Все целые баблы того же файла (без #t)
+  int originalCount=0;
+  QTextDocument *doc=textArea->document();
+
+  for(QTextBlock block=doc->firstBlock(); block.isValid(); block=block.next())
+    for(QTextBlock::iterator it=block.begin(); !it.atEnd(); ++it)
+    {
+      const QTextFragment fragment=it.fragment();
+
+      if(!fragment.isValid())
+        continue;
+
+      const QTextCharFormat format=fragment.charFormat();
+
+      if(!VoiceNoteHelper::isBubbleFormat(format))
+        continue;
+
+      const QString bubbleHref=format.property(VoiceNoteHelper::BubblePropHref).toString();
+
+      if(VoiceNoteHelper::stripRange(bubbleHref)==baseHref &&
+         !VoiceNoteHelper::rangeFromHref(bubbleHref).has)
+        ++originalCount;
+    }
+
+  // Целого бабла нет — открываем папку с файлом. Файла нет
+  // вообще — честно пишем в статус
+  if(originalCount<=0)
+  {
+    const QString filePath=VoiceNoteHelper::resolveFilePath(editor->getWorkDirectory(), href);
+    const QString dir=QFileInfo(filePath).absolutePath();
+
+    if(!filePath.isEmpty() && QDir(dir).exists())
+      QDesktopServices::openUrl(QUrl::fromLocalFile(dir));
+    else if(AppContext::instance().globalParameters()->getStatusBar()!=nullptr)
+      AppContext::instance().globalParameters()->getStatusBar()->showMessage(tr("File not found"), 3000);
+
+    return;
+  }
+
+  // Курсор — прямо перед баблом, сам бабл мигает флешем
+  // (постоянное выделение здесь только мешало бы)
+  const int pos=findBubblePos(baseHref);
+
+  if(pos>=0)
+  {
+    QTextCursor cursor(doc);
+    cursor.setPosition(pos);
+    textArea->setTextCursor(cursor);
+    textArea->ensureCursorVisible();
+
+    flashBubblePos=pos;
+    doc->markContentsDirty(pos, 1);
+    QTimer::singleShot(700, this, &AudioFormatter::onFlashTimeout);
+  }
+
+  if(originalCount>1 && AppContext::instance().globalParameters()->getStatusBar()!=nullptr)
+    AppContext::instance().globalParameters()->getStatusBar()->showMessage(
+      tr("Sources: %1").arg(originalCount), 3000);
+}
+
+
+void AudioFormatter::onFlashTimeout(void)
+{
+  if(flashBubblePos<0)
+    return;
+
+  const int pos=flashBubblePos;
+  flashBubblePos=-1;
+
+  if(textArea!=nullptr && textArea->document()!=nullptr)
+    textArea->document()->markContentsDirty(pos, 1);
+}
+
+
+bool AudioFormatter::isBubbleFlashing(int pos) const
+{
+  return pos>=0 && pos==flashBubblePos;
+}
+
 void AudioFormatter::onPlayVoiceClicked(void)
 {  const QString href=voiceHrefUnderCursor();
 
   if(href.isEmpty())
     return;
 
-  // Бабл играет на месте, старая ссылка открывает плеер.
+  // Бабл играет на месте, старая ссылка открывает единый диалог
+  // (там же и нарезка: слушать → A/B → вставить, два окна слиты).
   // Из меню точки клика нет: передается пустая, клик считается по кружку
   if(findBubblePos(href)>=0)
     onBubbleClicked(href, QPointF(-1.0, -1.0));
   else
-  {
-    const QString filePath=VoiceNoteHelper::resolveFilePath(editor->getWorkDirectory(), href);
-
-    VoicePlayerDialog player(filePath, VoiceNoteHelper::fileNameFromHref(href), editor);
-    player.exec();
-  }
+    openAudioTagAndInsert(href);
 }
 
 void AudioFormatter::onDeleteVoiceClicked(void)
@@ -1090,18 +1417,81 @@ void AudioFormatter::onDeleteVoiceClicked(void)
   if(href.isEmpty())
     return;
 
+  const VoiceNoteHelper::Range playRange=VoiceNoteHelper::rangeFromHref(href);
+
+  // Отрезок — это просто ссылка: файл общий с исходником и другими
+  // отрезками, трогать его нельзя. Удаляется только сама ссылка
+  if(playRange.has)
+  {
+    if(QMessageBox::question(editor,
+                             tr("Delete segment link"),
+                             tr("Delete segment link %1? File will be kept.").arg(
+                               VoiceNoteHelper::linkTextRange(playRange.startMs, playRange.endMs)),
+                             QMessageBox::Yes | QMessageBox::No,
+                             QMessageBox::No)!=QMessageBox::Yes)
+      return;
+
+    // Играющий отрезок перед удалением останавливается
+    if(activeHref==href)
+      stopVoicePlayback();
+
+    if(findBubblePos(href)>=0)
+      selectVoiceBubbleRange(href);
+    else
+      selectVoiceLinkRange(href);
+
+    textArea->textCursor().removeSelectedText();
+    return;
+  }
+
   const QString fileName=VoiceNoteHelper::fileNameFromHref(href);
   const QString filePath=VoiceNoteHelper::resolveFilePath(editor->getWorkDirectory(), href);
 
+  // Файл может использоваться отрезками: честно предупреждаем,
+  // что они перестанут играть (N шт. — без склонений, для любых N)
+  int rangeCount=0;
+  QTextDocument *doc=textArea->document();
+  const QString baseHref=VoiceNoteHelper::stripRange(href);
+
+  for(QTextBlock block=doc->firstBlock(); block.isValid(); block=block.next())
+    for(QTextBlock::iterator it=block.begin(); !it.atEnd(); ++it)
+    {
+      const QTextFragment fragment=it.fragment();
+
+      if(!fragment.isValid())
+        continue;
+
+      const QTextCharFormat format=fragment.charFormat();
+      QString bubbleHref;
+
+      if(VoiceNoteHelper::isBubbleFormat(format))
+        bubbleHref=format.property(VoiceNoteHelper::BubblePropHref).toString();
+      else if(format.anchorHref().startsWith(QStringLiteral("voicenote://")))
+        bubbleHref=format.anchorHref();
+      else
+        continue;
+
+      if(VoiceNoteHelper::stripRange(bubbleHref)==baseHref &&
+         VoiceNoteHelper::rangeFromHref(bubbleHref).has)
+        ++rangeCount;
+    }
+
+  QString question=tr("Delete voice note %1? Link text will be removed, file moved to trash.").arg(fileName);
+
+  if(rangeCount>0)
+    question+=QStringLiteral(" ")+tr("File is also used by %1 segment(s): they will stop playing.").arg(rangeCount);
+
   if(QMessageBox::question(editor,
                            tr("Delete voice note"),
-                           tr("Delete voice note %1? Link text will be removed, file moved to trash.").arg(fileName),
+                           question,
                            QMessageBox::Yes | QMessageBox::No,
                            QMessageBox::No)!=QMessageBox::Yes)
     return;
 
-  // Играющий бабл перед удалением останавливается
-  if(activeHref==href)
+  // Играющий бабл того же файла перед удалением останавливается:
+  // отрезок играет общий файл, без него встанет с ошибкой
+  if(!activeHref.isEmpty() &&
+     VoiceNoteHelper::stripRange(activeHref)==baseHref)
     stopVoicePlayback();
 
   // Текст ссылки или бабл вырезается (возвращается через Ctrl+Z),

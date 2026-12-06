@@ -80,6 +80,7 @@
 #include "views/backlinksPanel/BacklinksPanel.h"
 #include "libraries/BacklinkIndex.h"
 #include "views/tagsPanel/TagsPanel.h"
+#include "views/playlistPanel/PlaylistPanel.h"
 #include "views/contentGallery/ContentGallery.h"
 #include "models/tree/TreeItem.h"
 #include "views/findInBaseScreen/FindScreen.h"
@@ -125,7 +126,8 @@ MainWindow::MainWindow() : QMainWindow()
     // P3: меню строит MenuBuilder. DI: menubar для вставки,
     // тогглы доков и десктоп/мобайл режим параметрами
     menuBuilder=new MenuBuilder(menuBar(), this);
-    menuBuilder->buildAll(tagsPanelDock->toggleViewAction(),
+    menuBuilder->buildAll(playlistPanelDock->toggleViewAction(),
+                          tagsPanelDock->toggleViewAction(),
                           historyPanelDock->toggleViewAction(),
                           backlinksPanelDock->toggleViewAction(),
                           AppContext::instance().appConfig()->uiSection()->getInterfaceMode()==QStringLiteral("desktop"));
@@ -351,6 +353,16 @@ void MainWindow::setupUI(void)
     tagsPanelDock->setWidget(tagsPanel);
     tagsPanelDock->hide();
 
+    // Панель плейлистов аудио в доке справа. По умолчанию скрыта,
+    // переключается из меню Tools и горячей клавишей
+    playlistPanel=new PlaylistPanel(this);
+    playlistPanel->setObjectName("playlistPanel");
+
+    playlistPanelDock=new QDockWidget(tr("Playlists"), this);
+    playlistPanelDock->setObjectName("playlistPanelDock");
+    playlistPanelDock->setWidget(playlistPanel);
+    playlistPanelDock->hide();
+
     // todo: Для проверки, почему то в этом месте поиск объекта по имени не работает, разобраться.
     // MetaEditor *edView=find_object<MetaEditor>("editorScreen");
 }
@@ -514,13 +526,15 @@ void MainWindow::assembly(void)
     findSplitter->setCollapsible(1,false); // Часть для поиска не должна смыкаться
     findSplitter->setObjectName("findsplitter");
 
-    // Порядок доков сверху вниз: теги, история, обратные ссылки
+    // Порядок доков сверху вниз: плейлисты, теги, история, обратные ссылки
+    addDockWidget(Qt::RightDockWidgetArea, playlistPanelDock);
     addDockWidget(Qt::RightDockWidgetArea, tagsPanelDock);
     addDockWidget(Qt::RightDockWidgetArea, historyPanelDock);
     addDockWidget(Qt::RightDockWidgetArea, backlinksPanelDock);
 
     // Кнопки-бирок во второй линии записей: те же переключатели
     // что в меню Tools, состояние синхронно само
+    recordTableScreen->addExtraToolAction(playlistPanelDock->toggleViewAction());
     recordTableScreen->addExtraToolAction(tagsPanelDock->toggleViewAction());
     recordTableScreen->addExtraToolAction(historyPanelDock->toggleViewAction());
     recordTableScreen->addExtraToolAction(backlinksPanelDock->toggleViewAction());
@@ -1307,6 +1321,7 @@ void MainWindow::retranslateUi(void)
 
     // Переключатели доков истории и меток: текст тоже идет через шорткаты,
     // но initAction для них звался один раз при построении (как было)
+    AppContext::instance().shortcutManager()->initAction("misc-playlistPanel", playlistPanelDock->toggleViewAction());
     AppContext::instance().shortcutManager()->initAction("misc-historyPanel", historyPanelDock->toggleViewAction());
     AppContext::instance().shortcutManager()->initAction("misc-tagsPanel", tagsPanelDock->toggleViewAction());
 
@@ -1317,6 +1332,8 @@ void MainWindow::retranslateUi(void)
     trayManager->retranslate();
 
     historyPanelDock->setWindowTitle(tr("History"));
+
+    playlistPanelDock->setWindowTitle(tr("Playlists"));
 
     tagsPanelDock->setWindowTitle(tr("Tags"));
 
@@ -1340,6 +1357,9 @@ void MainWindow::retranslateUi(void)
 
     if(tagsPanel!=nullptr)
         tagsPanel->retranslateUi();
+
+    if(playlistPanel!=nullptr)
+        playlistPanel->retranslateUi();
 
     FavoritesPanel *favoritesPanel=find_object<FavoritesPanel>("favoritesPanel");
 

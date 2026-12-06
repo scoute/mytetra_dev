@@ -248,6 +248,12 @@ void AppConfig::set_syncAskStrategy(bool value)
 
 bool AppConfig::get_syncDebugEnabled(void)
 {
+    // Гарда m_conf как в деструкторе (fix/537): headless-тесты ходят
+    // без инициализированного конфига, без проверки - SIGSEGV
+    // в SyncTracer на любом touchNote (fix/628 чинил только прод)
+    if(m_conf==nullptr)
+        return false;
+
     return m_conf->value("syncDebugEnabled", false).toBool();
 }
 

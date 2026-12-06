@@ -562,6 +562,9 @@ void Editor::setupSignals(void)
   connect(editorContextMenu,  &EditorContextMenu::contextMenuPlayVoice,
           audioFormatter,     &AudioFormatter::onPlayVoiceClicked,
           Qt::DirectConnection);
+  connect(editorContextMenu,  &EditorContextMenu::contextMenuRangeVoice,
+          audioFormatter,     &AudioFormatter::onMakeRangeLinkClicked,
+          Qt::DirectConnection);
   connect(editorContextMenu,  &EditorContextMenu::contextMenuRenameVoice,
           audioFormatter,     &AudioFormatter::onRenameVoiceClicked,
           Qt::DirectConnection);

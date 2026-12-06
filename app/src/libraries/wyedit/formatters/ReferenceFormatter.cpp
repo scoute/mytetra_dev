@@ -1084,6 +1084,12 @@ void ReferenceFormatter::onClickedGotoReference(QString href)
       const QString filePath=VoiceNoteHelper::resolveFilePath(editor->getWorkDirectory(), href);
 
       VoicePlayerDialog player(filePath, VoiceNoteHelper::fileNameFromHref(href), editor);
+
+      const VoiceNoteHelper::Range playRange=VoiceNoteHelper::rangeFromHref(href);
+
+      if(playRange.has)
+        player.setRange(playRange.startMs, playRange.endMs);
+
       player.exec();
       return;
     }

@@ -19,7 +19,10 @@ VoicePlayerDialog::VoicePlayerDialog(const QString &filePath, const QString &tit
                                      QWidget *parent) : QDialog(parent),
     totalMs(0),
     opusPlayer(nullptr),
-    useOpusPlayer(false)
+    useOpusPlayer(false),
+    rangeHas(false),
+    rangeStartMs(0),
+    rangeEndMs(0)
 {
     setWindowTitle(tr("Voice note"));
     setModal(true);
@@ -121,18 +124,49 @@ QString VoicePlayerDialog::formatTime(qint64 ms, qint64 totalMs)
 }
 
 
+void VoicePlayerDialog::setRange(qint64 startMs, qint64 endMs)
+{
+    if(startMs<0 || endMs<=startMs)
+        return;
+
+    rangeHas=true;
+    rangeStartMs=startMs;
+    rangeEndMs=endMs;
+
+    setWindowTitle(tr("Voice note")+QStringLiteral(" ")+rangeTitle(startMs, endMs));
+}
+
+
+QString VoicePlayerDialog::rangeTitle(qint64 startMs, qint64 endMs)
+{
+    return VoiceNoteHelper::linkTextRange(startMs, endMs);
+}
+
+
 void VoicePlayerDialog::onPlayToggled(bool checked)
 {
+    // Стартовая позиция: начало отрезка, если позиция вне его
+    // (пауза внутри отрезка продолжается с места, повтор после
+    // конца — с начала отрезка, а не файла)
+    auto startPosition = [&]() -> qint64
+    {
+        const qint64 pos = useOpusPlayer ? opusPlayer->positionMs() : player->position();
+
+        if(rangeHas && (pos<rangeStartMs-500 || pos>=rangeEndMs))
+            return rangeStartMs;
+
+        if(!rangeHas && totalMs>0 && pos>=totalMs-200)
+            return 0;
+
+        return pos;
+    };
+
     if(useOpusPlayer)
     {
         if(checked)
         {
             playButton->setText(tr("Pause"));
-
-            // Повтор после конца: явная перемотка в начало перед play
-            if(totalMs>0 && opusPlayer->positionMs()>=totalMs-200)
-                opusPlayer->setPosition(0);
-
+            opusPlayer->setPosition(startPosition());
             opusPlayer->play();
         }
         else
@@ -151,12 +185,7 @@ void VoicePlayerDialog::onPlayToggled(bool checked)
     if(checked)
     {
         playButton->setText(tr("Pause"));
-
-        // Повтор после конца: бэкенд с EOS сам не перезапускается,
-        // явная перемотка в начало перед play
-        if(totalMs>0 && player->position()>=totalMs-200)
-            player->setPosition(0);
-
+        player->setPosition(startPosition());
         player->play();
     }
     else
@@ -189,6 +218,21 @@ void VoicePlayerDialog::onPositionChanged(qint64 positionMs)
         positionSlider->setValue(static_cast<int>(positionMs));
 
     timeLabel->setText(formatTime(positionMs, totalMs));
+
+    // Конец отрезка: пауза как в конце файла (кнопка снова Play,
+    // повторный запуск встанет на начало отрезка сам)
+    if(rangeHas && positionMs>=rangeEndMs)
+    {
+        if(useOpusPlayer)
+            opusPlayer->pause();
+        else
+            player->pause();
+
+        playButton->blockSignals(true);
+        playButton->setChecked(false);
+        playButton->blockSignals(false);
+        playButton->setText(tr("Play"));
+    }
 }
 
 

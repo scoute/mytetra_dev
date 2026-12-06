@@ -21,6 +21,7 @@
 #include "../EditorCursorPositionDetector.h"
 #include "views/voiceNote/VoiceRecorderDialog.h"
 #include "views/voiceNote/VoicePlayerDialog.h"
+#include "views/voiceNote/VoiceRangeDialog.h"
 #include "libraries/VoiceNoteHelper.h"
 #include "libraries/helpers/DiskHelper.h"
 #include "libraries/helpers/ObjectHelper.h"
@@ -50,8 +51,9 @@ void AudioFormatter::bubblePlaybackState(const QString &href, bool &playing,
 
   if(voicePlayer!=nullptr && activeHref==href)
   {
-    // .opus играет свой декодер, остальное бэкенд
-    const bool opus=activeHref.endsWith(QStringLiteral(".opus"), Qt::CaseInsensitive);
+    // .opus играет свой декодер, остальное бэкенд.
+    // Фрагмент #t=... отрезается: иначе расширение не опознается
+    const bool opus=VoiceNoteHelper::stripRange(activeHref).endsWith(QStringLiteral(".opus"), Qt::CaseInsensitive);
 
     if(opus && opusVoicePlayer!=nullptr)
     {
@@ -78,6 +80,14 @@ void AudioFormatter::bubblePlaybackState(const QString &href, bool &playing,
 
       if(duration>0)
         totalMs=duration;
+    }
+
+    // Отрезок #t=start,end: прогресс и полоса едут по отрезку,
+    // а не по файлу (бабл хранит длину отрезка длительностью)
+    if(activeRangeHas && totalMs>0)
+    {
+      posMs=qBound(activeRangeStartMs, posMs, activeRangeEndMs)-activeRangeStartMs;
+      totalMs=activeRangeEndMs-activeRangeStartMs;
     }
   }
 }
@@ -312,30 +322,56 @@ void AudioFormatter::onBubbleClicked(const QString &href, const QPointF &docPoin
       voicePlayer->setMedia(QUrl::fromLocalFile(QFileInfo(filePath).absoluteFilePath()));
 
     activeHref=href;
+
+    // Отрезок #t=start,end: запоминается на время игры, чистится
+    // вместе с activeHref. Без диапазона — весь файл, как раньше
+    const VoiceNoteHelper::Range playRange=VoiceNoteHelper::rangeFromHref(href);
+    activeRangeHas=playRange.has;
+    activeRangeStartMs=playRange.startMs;
+    activeRangeEndMs=playRange.endMs;
+
+    // Старт отрезка — сразу на начало (медиа еще грузится,
+    // setPosition до готовности Qt кладет в очередь)
+    if(activeRangeHas)
+    {
+      if(useOpus)
+        opusVoicePlayer->setPosition(activeRangeStartMs);
+      else
+        voicePlayer->setPosition(activeRangeStartMs);
+    }
   }
   else if(useOpus)
   {
-    // Доиграло до конца: повтор с начала
+    // Доиграло до конца: повтор с начала (отрезка — с его начала)
+    const qint64 restartMs=activeRangeHas ? activeRangeStartMs : 0;
+
     if(opusVoicePlayer->positionMs()>=opusVoicePlayer->durationMs()-200)
-      opusVoicePlayer->setPosition(0);
+      opusVoicePlayer->setPosition(restartMs);
   }
   else if(voicePlayer->state()==QMediaPlayer::StoppedState)
   {
-    // Доиграло до конца: повтор с начала
-    voicePlayer->setPosition(0);
+    // Доиграло до конца: повтор с начала (отрезка — с его начала)
+    voicePlayer->setPosition(activeRangeHas ? activeRangeStartMs : 0);
   }
 
-  // Мотание по клику: позиция от доли, длительность известна
-  // только после загрузки медиа. Без длительности просто играет
+  // Мотание по клику: доля считается по отрезку, если он есть,
+  // иначе по файлу. Длительность известна только после загрузки
+  // медиа. Без длительности просто играет
   const qint64 totalDuration=useOpus ? opusVoicePlayer->durationMs()
                                     : voicePlayer->duration();
 
   if(seekClicked && totalDuration>0)
   {
+    qint64 seekMs=static_cast<qint64>(seekFraction*totalDuration);
+
+    if(activeRangeHas)
+      seekMs=activeRangeStartMs+static_cast<qint64>(seekFraction*
+             (activeRangeEndMs-activeRangeStartMs));
+
     if(useOpus)
-      opusVoicePlayer->setPosition(static_cast<qint64>(seekFraction*totalDuration));
+      opusVoicePlayer->setPosition(seekMs);
     else
-      voicePlayer->setPosition(static_cast<qint64>(seekFraction*totalDuration));
+      voicePlayer->setPosition(seekMs);
   }
 
   // На паузе клик по полосе только двигает позицию
@@ -364,6 +400,9 @@ void AudioFormatter::onOpusVoiceFinished(void)
   const int pos=findBubblePos(activeHref);
 
   activeHref.clear();
+  activeRangeHas=false;
+  activeRangeStartMs=0;
+  activeRangeEndMs=0;
 
   if(pos>=0)
     textArea->document()->markContentsDirty(pos, 1);
@@ -383,6 +422,22 @@ void AudioFormatter::onVoiceTick(void)
     return;
   }
 
+  // Отрезок #t=start,end доигран: стоп как в конце файла
+  // (300 мс тик — точность остановки заведомо лучше секунды,
+  // для минутных отрезков люфт незаметен)
+  if(activeRangeHas)
+  {
+    const bool useOpus=VoiceNoteHelper::stripRange(activeHref).endsWith(QStringLiteral(".opus"), Qt::CaseInsensitive);
+    const qint64 nowMs=useOpus ? (opusVoicePlayer!=nullptr ? opusVoicePlayer->positionMs() : 0)
+                               : (voicePlayer!=nullptr ? voicePlayer->position() : 0);
+
+    if(nowMs>=activeRangeEndMs)
+    {
+      stopVoicePlayback();
+      return;
+    }
+  }
+
   textArea->document()->markContentsDirty(pos, 1);
 }
 
@@ -398,6 +453,9 @@ void AudioFormatter::onVoiceStateChanged(QMediaPlayer::State state)
     const int pos=findBubblePos(activeHref);
 
     activeHref.clear();
+    activeRangeHas=false;
+    activeRangeStartMs=0;
+    activeRangeEndMs=0;
 
     if(pos>=0)
       textArea->document()->markContentsDirty(pos, 1);
@@ -465,6 +523,9 @@ void AudioFormatter::stopVoicePlayback(void)
   const int pos=findBubblePos(activeHref);
 
   activeHref.clear();
+  activeRangeHas=false;
+  activeRangeStartMs=0;
+  activeRangeEndMs=0;
 
   if(pos>=0 && textArea!=nullptr && textArea->document()!=nullptr)
     textArea->document()->markContentsDirty(pos, 1);
@@ -1052,6 +1113,77 @@ void AudioFormatter::onMoveVoiceClicked(void)
             tr("Moved to \"%1\"").arg(targetName), 3000);
 }
 
+void AudioFormatter::onMakeRangeLinkClicked(void)
+{
+  const QString href=voiceHrefUnderCursor();
+
+  if(href.isEmpty())
+    return;
+
+  const QString workDir=editor->getWorkDirectory();
+
+  if(workDir.isEmpty())
+  {
+    if(AppContext::instance().globalParameters()->getStatusBar()!=nullptr)
+      AppContext::instance().globalParameters()->getStatusBar()->showMessage(tr("Save the note first"), 3000);
+
+    return;
+  }
+
+  // Файл предвыбирается из ссылки/бабла под курсором (без фрагмента),
+  // диапазон — из ссылки если он уже есть
+  QString fileName=VoiceNoteHelper::fileNameFromHref(href);
+
+  if(fileName.isEmpty())
+    fileName=QFileInfo(VoiceNoteHelper::localPathFromHref(href)).fileName();
+
+  const VoiceNoteHelper::Range preset=VoiceNoteHelper::rangeFromHref(href);
+
+  VoiceRangeDialog dialog(workDir, fileName,
+                          preset.has ? preset.startMs : -1,
+                          preset.has ? preset.endMs : -1,
+                          editor);
+
+  if(dialog.exec()!=QDialog::Accepted)
+    return;
+
+  const QString newHref=dialog.rangeHref();
+
+  if(newHref.isEmpty())
+    return;
+
+  const qint64 rangeLen=dialog.endMs()-dialog.startMs();
+
+  QTextDocument *doc=textArea->document();
+
+  // Бабл правится на месте (свойства формата), сырая ссылка
+  // заменяется баблом целиком
+  const int bubblePos=findBubblePos(href);
+
+  if(bubblePos>=0)
+  {
+    QTextCursor cursor(doc);
+    cursor.setPosition(bubblePos);
+    cursor.setPosition(bubblePos+1, QTextCursor::KeepAnchor);
+
+    QTextCharFormat format=cursor.charFormat();
+    format.setProperty(VoiceNoteHelper::BubblePropHref, newHref);
+    format.setProperty(VoiceNoteHelper::BubblePropDurationMs, rangeLen);
+    cursor.setCharFormat(format);
+
+    doc->markContentsDirty(bubblePos, 1);
+  }
+  else
+  {
+    if(!selectVoiceLinkRange(href))
+      return;
+
+    textArea->textCursor().removeSelectedText();
+    insertBubble(newHref, rangeLen,
+                 VoiceNoteHelper::fileNameFromHref(newHref));
+  }
+}
+
 void AudioFormatter::onPlayVoiceClicked(void)
 {  const QString href=voiceHrefUnderCursor();
 
@@ -1067,6 +1199,12 @@ void AudioFormatter::onPlayVoiceClicked(void)
     const QString filePath=VoiceNoteHelper::resolveFilePath(editor->getWorkDirectory(), href);
 
     VoicePlayerDialog player(filePath, VoiceNoteHelper::fileNameFromHref(href), editor);
+
+    const VoiceNoteHelper::Range playRange=VoiceNoteHelper::rangeFromHref(href);
+
+    if(playRange.has)
+      player.setRange(playRange.startMs, playRange.endMs);
+
     player.exec();
   }
 }

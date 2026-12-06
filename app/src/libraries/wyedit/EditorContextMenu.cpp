@@ -46,6 +46,8 @@ void EditorContextMenu::setupActions(void)
  actionEditMathExpression=new QAction(this);
  actionGotoReference=new QAction(this);
  actionPlayVoice=new QAction(this);
+ actionRangeVoice=new QAction(this);
+ actionRangeVoice->setText(tr("Make segment link..."));
  actionRenameVoice=new QAction(this);
 actionMoveVoice=new QAction(this);
 actionMoveAttach=new QAction(this);
@@ -163,6 +165,7 @@ void EditorContextMenu::update(void)
 
         setGotoReference( !voiceLink );
         setPlayVoice( voiceLink );
+        setRangeVoice( voiceLink );
         setRenameVoice( voiceLink );
         setMoveVoice( voiceLink );
         setMoveAttach( ReferenceFormatter::isAttachHref(href) );
@@ -176,6 +179,7 @@ void EditorContextMenu::update(void)
 
         setGotoReference( false );
         setPlayVoice( voiceBubble );
+        setRangeVoice( voiceBubble );
         setRenameVoice( voiceBubble );
         setMoveVoice( voiceBubble );
         setMoveAttach( false );
@@ -327,6 +331,13 @@ void EditorContextMenu::setPlayVoice(bool flag)
   actionPlayVoice->setEnabled(flag);
 }
 
+// Показывать или нет пункт отрезка (идёт парой со "Слушать")
+void EditorContextMenu::setRangeVoice(bool flag)
+{
+  actionRangeVoice->setVisible(flag);
+  actionRangeVoice->setEnabled(flag);
+}
+
 void EditorContextMenu::setRenameVoice(bool flag)
 {
   actionRenameVoice->setVisible(flag);
@@ -431,6 +442,7 @@ void EditorContextMenu::setupSignals(void)
     connect(actionEditMathExpression, &QAction::triggered, this, &EditorContextMenu::onActionContextMenuEditMathExpression);
     connect(actionGotoReference,      &QAction::triggered, this, &EditorContextMenu::onActionContextMenuGotoReference);
     connect(actionPlayVoice,          &QAction::triggered, this, &EditorContextMenu::onActionContextMenuPlayVoice);
+    connect(actionRangeVoice,         &QAction::triggered, this, &EditorContextMenu::onActionContextMenuRangeVoice);
     connect(actionRenameVoice,        &QAction::triggered, this, &EditorContextMenu::onActionContextMenuRenameVoice);
     connect(actionMoveVoice,          &QAction::triggered, this, &EditorContextMenu::onActionContextMenuMoveVoice);
     connect(actionMoveAttach,         &QAction::triggered, this, &EditorContextMenu::onActionContextMenuMoveAttach);
@@ -478,6 +490,7 @@ void EditorContextMenu::setupMenu(void)
     this->addAction(actionEditMathExpression);
     this->addAction(actionGotoReference);
     this->addAction(actionPlayVoice);
+    this->addAction(actionRangeVoice);
     this->addAction(actionRenameVoice);
     this->addAction(actionMoveVoice);
     this->addAction(actionMoveAttach);
@@ -592,6 +605,14 @@ void EditorContextMenu::onActionContextMenuPlayVoice()
     update();
     if(actionPlayVoice->isEnabled()) {
         emit contextMenuPlayVoice();
+    }
+}
+
+void EditorContextMenu::onActionContextMenuRangeVoice()
+{
+    update();
+    if(actionRangeVoice->isEnabled()) {
+        emit contextMenuRangeVoice();
     }
 }
 

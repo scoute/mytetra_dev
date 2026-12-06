@@ -63,6 +63,7 @@ public slots:
 
   // Контекстное меню на голосовой ссылке или бабле
   void onPlayVoiceClicked(void);
+  void onMakeRangeLinkClicked(void);
   void onRenameVoiceClicked(void);
   void onMoveVoiceClicked(void);
   void onDeleteVoiceClicked(void);
@@ -137,6 +138,13 @@ private:
   QTimer *voiceTick=nullptr;
   QString activeHref;
   bool wasPlaying=false;
+
+  // Активный отрезок #t=start,end (feat/274): пусто — весь файл.
+  // Ставится при старте воспроизведения ссылки с диапазоном,
+  // чистится вместе с activeHref
+  bool activeRangeHas=false;
+  qint64 activeRangeStartMs=0;
+  qint64 activeRangeEndMs=0;
 };
 
 #endif // AUDIOFORMATTER_H

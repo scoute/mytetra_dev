@@ -22,11 +22,56 @@ public:
     // Это голосовая ссылка (а не обычная)
     static bool isVoiceHref(const QString &href);
 
-    // Имя файла из ссылки, пусто если ссылка не голосовая
+    // --- Отрезки (feat/274): ссылка вида
+    // "voicenote://lecture.opus#t=120000,300000" играет только отрезок
+    // [startMs, endMs) в миллисекундах. Старые клиенты игнорируют
+    // фрагмент и играют весь файл: формат обратно совместим.
+    // file://-ссылки на аудио с #t= тоже играют инлайн, если файл
+    // есть локально (ручной перенос данных без синка): синкать
+    // абсолютные пути смысла нет, но и бросать их нельзя
+    struct Range
+    {
+        bool has=false;
+        qint64 startMs=0;
+        qint64 endMs=0;
+    };
+
+    // Диапазон из ссылки, has=false если фрагмента нет или он битый
+    // (start<0, end<=start). Миллисекунды, точность — как у плееров
+    static Range rangeFromHref(const QString &href);
+
+    // Ссылка без фрагмента #t=... (для резолва файла и сравнений)
+    static QString stripRange(const QString &href);
+
+    // Базовая ссылка + диапазон. Невалидный диапазон — без фрагмента
+    static QString makeRangeHref(const QString &baseHref,
+                                 qint64 startMs, qint64 endMs);
+
+    // Текст ссылки для отрезка: "[voice 2:00-5:00]"
+    static QString linkTextRange(qint64 startMs, qint64 endMs);
+
+    // file://-ссылка на аудио (расширение из списка ниже)
+    static bool isAudioFileHref(const QString &href);
+
+    // Играется инлайн-баблом: голосовая любая или file://-аудио
+    // с валидным диапазоном. Голосовая без диапазона — как раньше,
+    // file:// без диапазона — внешне, без изменений
+    static bool isBubbleHref(const QString &href);
+
+    // Локальный путь file://-ссылки (без фрагмента), пусто если не file://
+    static QString localPathFromHref(const QString &href);
+
+    // Имена аудиофайлов в каталоге (voicenote + аттачи): для выбора
+    // файла отрезка. Пусто если каталога нет
+    static QStringList audioFileNames(const QString &workDir);
+
+    // Имя файла из ссылки, пусто если ссылка не голосовая.
+    // Фрагмент #t=... отрезается: иначе файл не найдется
     static QString fileNameFromHref(const QString &href);
 
-    // Абсолютный путь файла: каталог записи + имя из ссылки.
-    // Пусто если ссылка не голосовая. Абсолютный чтобы смена
+    // Абсолютный путь файла: каталог записи + имя из ссылки
+    // (voicenote://) или локальный путь (file://). Пусто если
+    // ссылка не играется инлайн. Абсолютный чтобы смена
     // рабочего каталога процесса ничего не ломала
     static QString resolveFilePath(const QString &workDir, const QString &href);
 

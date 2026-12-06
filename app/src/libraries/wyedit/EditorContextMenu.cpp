@@ -49,7 +49,7 @@ void EditorContextMenu::setupActions(void)
  actionRangeVoice=new QAction(this);
  actionRangeVoice->setText(tr("Make segment link..."));
  actionOriginalVoice=new QAction(this);
- actionOriginalVoice->setText(tr("Show original bubble"));
+ actionOriginalVoice->setText(tr("Show source"));
  actionRenameVoice=new QAction(this);actionMoveVoice=new QAction(this);
 actionMoveAttach=new QAction(this);
 actionRemoveFolderBadge=new QAction(this);

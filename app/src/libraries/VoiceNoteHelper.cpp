@@ -17,6 +17,12 @@ static const char *audioExtensions[]={
     "opus", "mp3", "ogg", "oga", "wav", "m4a", "flac", nullptr
 };
 
+// Видео-расширения: движок играет только звуковую дорожку
+// (видеовиджет — отдельным заходом), в списках помечается значком
+static const char *videoExtensions[]={
+    "mp4", "mkv", "avi", "mov", "webm", nullptr
+};
+
 // MIME для переноса голосовых между заметками: пары строк
 // "ссылка \n абсолютный путь файла". По нему вставка в другую
 // заметку копирует файл в ее каталог
@@ -169,22 +175,45 @@ QString VoiceNoteHelper::localPathFromHref(const QString &href)
 
 QStringList VoiceNoteHelper::audioFileNames(const QString &workDir)
 {
-    QStringList names;
-
     if(workDir.isEmpty())
-        return names;
+        return QStringList();
 
-    QStringList filters;
+    const QFileInfoList entries=QDir(workDir).entryInfoList(audioFileFilters(), QDir::Files, QDir::Name);
 
-    for(int i=0; audioExtensions[i]!=nullptr; ++i)
-        filters << QStringLiteral("*.")+QString::fromLatin1(audioExtensions[i]);
-
-    const QFileInfoList entries=QDir(workDir).entryInfoList(filters, QDir::Files, QDir::Name);
+    QStringList names;
 
     for(const QFileInfo &entry : entries)
         names << entry.fileName();
 
     return names;
+}
+
+
+QStringList VoiceNoteHelper::audioFileFilters(void)
+{
+    QStringList filters;
+
+    for(int i=0; audioExtensions[i]!=nullptr; ++i)
+        filters << QStringLiteral("*.")+QString::fromLatin1(audioExtensions[i]);
+
+    return filters;
+}
+
+
+bool VoiceNoteHelper::isVideoFileName(const QString &fileName)
+{
+    const int dotPos=fileName.lastIndexOf(QLatin1Char('.'));
+
+    if(dotPos<0)
+        return false;
+
+    const QString ext=fileName.mid(dotPos+1).toLower();
+
+    for(int i=0; videoExtensions[i]!=nullptr; ++i)
+        if(ext==QString::fromLatin1(videoExtensions[i]))
+            return true;
+
+    return false;
 }
 
 

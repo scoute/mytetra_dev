@@ -65,6 +65,13 @@ public:
     // файла отрезка. Пусто если каталога нет
     static QStringList audioFileNames(const QString &workDir);
 
+    // Маски аудиофайлов для диалогов и библиотеки ("*.opus", ...)
+    static QStringList audioFileFilters(void);
+
+    // Видео по расширению: движок играет звуковую дорожку
+    // (видеовиджет — отдельным заходом), в списках помечается значком
+    static bool isVideoFileName(const QString &fileName);
+
     // Имя файла из ссылки, пусто если ссылка не голосовая.
     // Фрагмент #t=... отрезается: иначе файл не найдется
     static QString fileNameFromHref(const QString &href);

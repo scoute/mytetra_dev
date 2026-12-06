@@ -25,6 +25,7 @@ public:
  void setGotoReference(bool flag); // Активирование добавочного пункта меню "Перейти по ссылке")
  void setPlayVoice(bool flag); // Пункт "Слушать" на голосовой ссылке
  void setRangeVoice(bool flag); // Пункт "Отрезок..." на голосовой ссылке/бабле
+ void setOriginalVoice(bool flag); // Пункт "Показать исходный бабл" на отрезке
  void setRenameVoice(bool flag);
  void setMoveVoice(bool flag); // Пункт "Переместить" на голосовой ссылке
  void setMoveAttach(bool flag); // Пункт "Переместить" на метке аттача
@@ -58,6 +59,7 @@ signals:
   void contextMenuGotoReference(void);
   void contextMenuPlayVoice(void);
   void contextMenuRangeVoice(void);
+  void contextMenuOriginalVoice(void);
   void contextMenuRenameVoice(void);
   void contextMenuMoveVoice(void);
   void contextMenuMoveAttach(void);
@@ -96,8 +98,8 @@ private:
   QAction *actionGotoReference;
   QAction *actionPlayVoice;
   QAction *actionRangeVoice;
-  QAction *actionRenameVoice;
-  QAction *actionMoveVoice;
+  QAction *actionOriginalVoice;
+  QAction *actionRenameVoice;  QAction *actionMoveVoice;
   QAction *actionMoveAttach;
   QAction *actionRemoveFolderBadge;
   QAction *actionShowNoteInFolder;
@@ -108,6 +110,10 @@ private:
   QAction *actionCopySecret;
  QAction *actionCopyCode;
   QAction *actionChangeSecretColor;
+
+  // Подменю аудио: Слушать, Отрезок, Исходник, Переименовать,
+  // Переместить, Удалить. Видно только на голосе (см. update)
+  QMenu *voiceMenu=nullptr;
 
   // Динамические пункты орфографии: чистятся при каждом update()
   QList<QAction *> spellActions;
@@ -132,6 +138,7 @@ protected slots:
   void onActionContextMenuGotoReference(void);
   void onActionContextMenuPlayVoice(void);
   void onActionContextMenuRangeVoice(void);
+  void onActionContextMenuOriginalVoice(void);
   void onActionContextMenuRenameVoice(void);
   void onActionContextMenuMoveVoice(void);
   void onActionContextMenuMoveAttach(void);

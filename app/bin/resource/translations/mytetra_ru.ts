@@ -3527,6 +3527,14 @@ Please enable action logging in Tools -&gt; Preferences -&gt; Misc</source>
         <source>Make segment link...</source>
         <translation>Сделать ссылку на отрезок...</translation>
     </message>
+    <message>
+        <source>Voice note / audio link</source>
+        <translation>Голосовая заметка / ссылка на аудио</translation>
+    </message>
+    <message>
+        <source>Show original bubble</source>
+        <translation>Показать исходный бабл</translation>
+    </message>
 </context>
 <context>
     <name>EditorFindBar</name>
@@ -6357,6 +6365,10 @@ The auto-count threshold can be changed in settings.</source>
         <source>Loading...</source>
         <translation>Загрузка...</translation>
     </message>
+    <message>
+        <source>Playlists</source>
+        <translation>Плейлисты</translation>
+    </message>
 </context>
 <context>
     <name>MathExpressionFormatter</name>
@@ -8931,6 +8943,10 @@ enable «Decrypt to a temporary file» option in Settings.</source>
         <translation>Метки</translation>
     </message>
     <message>
+        <source>Playlists</source>
+        <translation>Плейлисты</translation>
+    </message>
+    <message>
         <location filename="../../../src/libraries/ShortcutManager.cpp" line="195"/>
         <source>Images gallery</source>
         <translation>Галерея картинок</translation>
@@ -9771,6 +9787,26 @@ Please select single item for enabling edit operation.</source>
         <source>Moved to "%1"</source>
         <translation>Перемещено в "%1"</translation>
     </message>
+    <message>
+        <source>Delete segment link</source>
+        <translation>Удалить ссылку на отрезок</translation>
+    </message>
+    <message>
+        <source>Delete segment link %1? File will be kept.</source>
+        <translation>Удалить ссылку на отрезок %1? Файл останется.</translation>
+    </message>
+    <message>
+        <source>File is also used by %1 segment(s): they will stop playing.</source>
+        <translation>Файл также используется отрезками (%1 шт.): они перестанут играть.</translation>
+    </message>
+    <message>
+        <source>Original bubble not found</source>
+        <translation>Исходный бабл не найден</translation>
+    </message>
+    <message>
+        <source>Original bubbles: %1</source>
+        <translation>Исходных баблов: %1</translation>
+    </message>
 </context>
 <context>
     <name>VoicePlayerDialog</name>
@@ -9797,6 +9833,153 @@ Please select single item for enabling edit operation.</source>
     <message>
         <source>Can not open file</source>
         <translation>Не удаётся открыть файл</translation>
+    </message>
+    <message>
+        <source>Segment start from current position</source>
+        <translation>Начало отрезка с текущей позиции</translation>
+    </message>
+    <message>
+        <source>Segment end at current position</source>
+        <translation>Конец отрезка на текущей позиции</translation>
+    </message>
+    <message>
+        <source>Move last touched bound 1s back</source>
+        <translation>Сдвинуть последнюю тронутую границу на 1с назад</translation>
+    </message>
+    <message>
+        <source>Move last touched bound 1s forward</source>
+        <translation>Сдвинуть последнюю тронутую границу на 1с вперёд</translation>
+    </message>
+    <message>
+        <source>To playlist</source>
+        <translation>В плейлист</translation>
+    </message>
+    <message>
+        <source>No duration yet</source>
+        <translation>Длительность пока неизвестна</translation>
+    </message>
+    <message>
+        <source>Mark segment bounds first (A/B)</source>
+        <translation>Сначала отметьте границы отрезка (A/B)</translation>
+    </message>
+    <message>
+        <source>New playlist</source>
+        <translation>Новый плейлист</translation>
+    </message>
+    <message>
+        <source>Playlist name:</source>
+        <translation>Название плейлиста:</translation>
+    </message>
+    <message>
+        <source>Nothing to add</source>
+        <translation>Нечего добавлять</translation>
+    </message>
+    <message>
+        <source>Added to %1</source>
+        <translation>Добавлено в %1</translation>
+    </message>
+</context>
+<context>
+    <name>PlaylistPanel</name>
+    <message>
+        <source>New</source>
+        <translation>Новый</translation>
+    </message>
+    <message>
+        <source>Rename</source>
+        <translation>Переименовать</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Удалить</translation>
+    </message>
+    <message>
+        <source>Up</source>
+        <translation>Вверх</translation>
+    </message>
+    <message>
+        <source>Down</source>
+        <translation>Вниз</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Убрать</translation>
+    </message>
+    <message>
+        <source>Play</source>
+        <translation>Слушать</translation>
+    </message>
+    <message>
+        <source>Pause</source>
+        <translation>Пауза</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>Стоп</translation>
+    </message>
+    <message>
+        <source>Playlists</source>
+        <translation>Плейлисты</translation>
+    </message>
+    <message>
+        <source>Library</source>
+        <translation>Библиотека</translation>
+    </message>
+    <message>
+        <source>Add folder...</source>
+        <translation>Добавить папку...</translation>
+    </message>
+    <message>
+        <source>Remap...</source>
+        <translation>Переназначить...</translation>
+    </message>
+    <message>
+        <source>Search files...</source>
+        <translation>Поиск файлов...</translation>
+    </message>
+    <message>
+        <source>To playlist</source>
+        <translation>В плейлист</translation>
+    </message>
+    <message>
+        <source>New playlist</source>
+        <translation>Новый плейлист</translation>
+    </message>
+    <message>
+        <source>Playlist name:</source>
+        <translation>Название плейлиста:</translation>
+    </message>
+    <message>
+        <source>Rename playlist</source>
+        <translation>Переименовать плейлист</translation>
+    </message>
+    <message>
+        <source>New library</source>
+        <translation>Новая библиотека</translation>
+    </message>
+    <message>
+        <source>Library name:</source>
+        <translation>Название библиотеки:</translation>
+    </message>
+    <message>
+        <source>Library folder</source>
+        <translation>Папка библиотеки</translation>
+    </message>
+    <message>
+        <source>File not found: %1</source>
+        <translation>Файл не найден: %1</translation>
+    </message>
+    <message>
+        <source>Create a playlist first</source>
+        <translation>Сначала создайте плейлист</translation>
+    </message>
+    <message>
+        <source>Added to %1</source>
+        <translation>Добавлено в %1</translation>
+    </message>
+    <message>
+        <source> (missing)</source>
+        <translation> (нет папки)</translation>
     </message>
 </context>
 <context>
@@ -9828,6 +10011,10 @@ Please select single item for enabling edit operation.</source>
     <message>
         <source>Duration: %1</source>
         <translation>Длительность: %1</translation>
+    </message>
+    <message>
+        <source> (external file)</source>
+        <translation> (внешний файл)</translation>
     </message>
 </context>
 <context>

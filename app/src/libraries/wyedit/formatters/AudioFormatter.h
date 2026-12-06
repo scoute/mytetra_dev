@@ -64,6 +64,10 @@ public slots:
   // Контекстное меню на голосовой ссылке или бабле
   void onPlayVoiceClicked(void);
   void onMakeRangeLinkClicked(void);
+  void onShowOriginalBubbleClicked(void);
+
+  // Мигает ли бабл в позиции (для рисовальщика)
+  bool isBubbleFlashing(int pos) const;
   void onRenameVoiceClicked(void);
   void onMoveVoiceClicked(void);
   void onDeleteVoiceClicked(void);
@@ -145,6 +149,14 @@ private:
   bool activeRangeHas=false;
   qint64 activeRangeStartMs=0;
   qint64 activeRangeEndMs=0;
+
+  // Подсветка-флеш найденного бабла (показать исходник): позиция
+  // в документе, -1 — нет. Гасится таймером, см. onFlashTimeout
+  int flashBubblePos=-1;
+
+private slots:
+
+  void onFlashTimeout(void);
 };
 
 #endif // AUDIOFORMATTER_H

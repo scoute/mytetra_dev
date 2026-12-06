@@ -6,10 +6,18 @@
 #include <QFileInfo>
 #include <QUrl>
 #include <QDebug>
+#include <QMenu>
+#include <QCursor>
+#include <QInputDialog>
+#include <QLineEdit>
 #include <QMediaPlayer>
 #include <QMediaContent>
 
 #include "libraries/OpusPlayer.h"
+#include "libraries/AppContext.h"
+#include "models/appConfig/AppConfig.h"
+#include "models/appConfig/AppConfigStorage.h"
+#include "libraries/audio/PlaylistStorage.h"
 
 #include "VoicePlayerDialog.h"
 #include "libraries/VoiceNoteHelper.h"
@@ -22,7 +30,9 @@ VoicePlayerDialog::VoicePlayerDialog(const QString &filePath, const QString &tit
     useOpusPlayer(false),
     rangeHas(false),
     rangeStartMs(0),
-    rangeEndMs(0)
+    rangeEndMs(0),
+    lastTouchedStart(true),
+    filePath(filePath)
 {
     setWindowTitle(tr("Voice note"));
     setModal(true);
@@ -35,14 +45,34 @@ VoicePlayerDialog::VoicePlayerDialog(const QString &filePath, const QString &tit
     statusLabel=new QLabel(this);
     closeButton=new QPushButton(tr("Close"), this);
 
+    // Нарезка отрезка: A/B с текущей позиции, −/+ нудж границы на 1с
+    markStartButton=new QPushButton(QStringLiteral("A"), this);
+    markStartButton->setToolTip(tr("Segment start from current position"));
+    markEndButton=new QPushButton(QStringLiteral("B"), this);
+    markEndButton->setToolTip(tr("Segment end at current position"));
+    nudgeBackButton=new QPushButton(QStringLiteral("-1s"), this);
+    nudgeBackButton->setToolTip(tr("Move last touched bound 1s back"));
+    nudgeFwdButton=new QPushButton(QStringLiteral("+1s"), this);
+    nudgeFwdButton->setToolTip(tr("Move last touched bound 1s forward"));
+    toPlaylistButton=new QPushButton(tr("To playlist"), this);
+
     QHBoxLayout *playerLayout=new QHBoxLayout();
     playerLayout->addWidget(playButton);
     playerLayout->addWidget(positionSlider, 1);
     playerLayout->addWidget(timeLabel);
 
+    QHBoxLayout *cutLayout=new QHBoxLayout();
+    cutLayout->addWidget(markStartButton);
+    cutLayout->addWidget(markEndButton);
+    cutLayout->addWidget(nudgeBackButton);
+    cutLayout->addWidget(nudgeFwdButton);
+    cutLayout->addStretch(1);
+    cutLayout->addWidget(toPlaylistButton);
+
     QVBoxLayout *centralLayout=new QVBoxLayout(this);
     centralLayout->addWidget(titleLabel);
     centralLayout->addLayout(playerLayout);
+    centralLayout->addLayout(cutLayout);
     centralLayout->addWidget(statusLabel);
     centralLayout->addWidget(closeButton);
     setLayout(centralLayout);
@@ -82,6 +112,16 @@ VoicePlayerDialog::VoicePlayerDialog(const QString &filePath, const QString &tit
     }
     connect(positionSlider, &QSlider::sliderMoved,
             this,           &VoicePlayerDialog::onSliderMoved);
+    connect(markStartButton, &QPushButton::clicked,
+            this,            &VoicePlayerDialog::onMarkStart);
+    connect(markEndButton, &QPushButton::clicked,
+            this,          &VoicePlayerDialog::onMarkEnd);
+    connect(nudgeBackButton, &QPushButton::clicked,
+            this,            &VoicePlayerDialog::onNudgeBack);
+    connect(nudgeFwdButton, &QPushButton::clicked,
+            this,           &VoicePlayerDialog::onNudgeFwd);
+    connect(toPlaylistButton, &QPushButton::clicked,
+            this,             &VoicePlayerDialog::onAddToPlaylist);
     connect(closeButton, &QPushButton::clicked,
             this,        &VoicePlayerDialog::accept);
 
@@ -314,4 +354,184 @@ void VoicePlayerDialog::onSliderMoved(int positionMs)
         opusPlayer->setPosition(positionMs);
     else
         player->setPosition(positionMs);
+}
+
+
+qint64 VoicePlayerDialog::currentPositionMs(void) const
+{
+    if(useOpusPlayer && opusPlayer!=nullptr)
+        return opusPlayer->positionMs();
+
+    if(player!=nullptr)
+        return player->position();
+
+    return 0;
+}
+
+
+void VoicePlayerDialog::refreshRangeTitle(void)
+{
+    if(rangeHas)
+        setWindowTitle(tr("Voice note")+QStringLiteral(" ")+rangeTitle(rangeStartMs, rangeEndMs));
+    else
+        setWindowTitle(tr("Voice note"));
+}
+
+
+void VoicePlayerDialog::onMarkStart(void)
+{
+    if(totalMs<=0)
+    {
+        statusLabel->setText(tr("No duration yet"));
+        return;
+    }
+
+    rangeHas=true;
+    rangeStartMs=qBound(0LL, currentPositionMs(), totalMs);
+    lastTouchedStart=true;
+
+    if(rangeEndMs<=rangeStartMs)
+        rangeEndMs=totalMs;
+
+    statusLabel->clear();
+    refreshRangeTitle();
+}
+
+
+void VoicePlayerDialog::onMarkEnd(void)
+{
+    if(totalMs<=0)
+    {
+        statusLabel->setText(tr("No duration yet"));
+        return;
+    }
+
+    rangeHas=true;
+    rangeEndMs=qBound(0LL, currentPositionMs(), totalMs);
+    lastTouchedStart=false;
+
+    // B — точка останова: сразу пауза, повтор встанет на начало
+    if(useOpusPlayer)
+        opusPlayer->pause();
+    else
+        player->pause();
+
+    if(playButton->isChecked())
+    {
+        playButton->blockSignals(true);
+        playButton->setChecked(false);
+        playButton->blockSignals(false);
+        playButton->setText(tr("Play"));
+    }
+
+    statusLabel->clear();
+    refreshRangeTitle();
+}
+
+
+void VoicePlayerDialog::onNudgeBack(void)
+{
+    nudgeRange(-1000);
+}
+
+
+void VoicePlayerDialog::onNudgeFwd(void)
+{
+    nudgeRange(1000);
+}
+
+
+void VoicePlayerDialog::nudgeRange(qint64 deltaMs)
+{
+    if(!rangeHas || totalMs<=0)
+    {
+        statusLabel->setText(tr("Mark segment bounds first (A/B)"));
+        return;
+    }
+
+    if(lastTouchedStart)
+        rangeStartMs=qBound(0LL, rangeStartMs+deltaMs, rangeEndMs-1);
+    else
+        rangeEndMs=qBound(rangeStartMs+1, rangeEndMs+deltaMs, totalMs);
+
+    // Подвинуть позицию к границе чтобы было слышно что правим
+    if(useOpusPlayer)
+        opusPlayer->setPosition(lastTouchedStart ? rangeStartMs : rangeEndMs);
+    else
+        player->setPosition(lastTouchedStart ? rangeStartMs : rangeEndMs);
+
+    statusLabel->clear();
+    refreshRangeTitle();
+}
+
+
+void VoicePlayerDialog::onAddToPlaylist(void)
+{
+    // playlists.xml — рядом с mytetra.xml, а не внутри base/
+    const QString dataDir=AppContext::instance().appConfig()->storageSection()->get_tetradir();
+
+    QString error;
+    QList<PlaylistStorage::Playlist> playlists=PlaylistStorage::load(dataDir, &error);
+
+    QMenu menu(this);
+
+    for(const PlaylistStorage::Playlist &playlist : playlists)
+        menu.addAction(playlist.name)->setData(playlist.name);
+
+    menu.addSeparator();
+    QAction *newAction=menu.addAction(tr("New playlist..."));
+
+    QAction *chosen=menu.exec(QCursor::pos());
+
+    if(chosen==nullptr)
+        return;
+
+    QString targetName=chosen->data().toString();
+
+    if(chosen==newAction || targetName.isEmpty())
+    {
+        bool ok=false;
+        targetName=QInputDialog::getText(this, tr("New playlist"),
+                                        tr("Playlist name:"),
+                                        QLineEdit::Normal, QString(), &ok);
+
+        if(!ok || targetName.trimmed().isEmpty())
+            return;
+
+        targetName=targetName.trimmed();
+
+        PlaylistStorage::Playlist playlist;
+        playlist.name=targetName;
+        playlists.append(playlist);
+    }
+
+    PlaylistStorage::Entry entry;
+    entry.fileName=QFileInfo(filePath).fileName();
+
+    if(rangeHas)
+    {
+        entry.hasRange=true;
+        entry.startMs=rangeStartMs;
+        entry.endMs=rangeEndMs;
+    }
+
+    if(!entry.isValid())
+    {
+        statusLabel->setText(tr("Nothing to add"));
+        return;
+    }
+
+    for(PlaylistStorage::Playlist &playlist : playlists)
+    {
+        if(playlist.name==targetName)
+        {
+            playlist.entries.append(entry);
+            break;
+        }
+    }
+
+    if(!PlaylistStorage::save(dataDir, playlists, PlaylistStorage::loadLibraries(dataDir), &error))
+        statusLabel->setText(error);
+    else
+        statusLabel->setText(tr("Added to %1").arg(targetName));
 }

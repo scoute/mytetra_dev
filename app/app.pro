@@ -379,6 +379,9 @@ HEADERS+=\
     src/libraries/UnifiedDiff.h \
     src/libraries/ChangeHistory.h \
     src/libraries/VoiceNoteHelper.h \
+    src/libraries/audio/PlaylistStorage.h \
+    src/libraries/audio/PlaylistPlayer.h \
+    src/views/playlistPanel/PlaylistPanel.h \
     src/libraries/GlobalParameters.h \
     src/libraries/AppContext.h \
     src/libraries/crypt/CryptKeyHolder.h \
@@ -646,6 +649,9 @@ SOURCES+=\
     src/libraries/UnifiedDiff.cpp \
     src/libraries/ChangeHistory.cpp \
     src/libraries/VoiceNoteHelper.cpp \
+    src/libraries/audio/PlaylistStorage.cpp \
+    src/libraries/audio/PlaylistPlayer.cpp \
+    src/views/playlistPanel/PlaylistPanel.cpp \
     src/libraries/GlobalParameters.cpp \
     src/libraries/AppContext.cpp \
     src/libraries/crypt/CryptKeyHolder.cpp \

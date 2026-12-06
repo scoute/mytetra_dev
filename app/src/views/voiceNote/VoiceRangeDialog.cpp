@@ -9,6 +9,7 @@
 #include <QMediaPlayer>
 #include <QTime>
 #include <QDir>
+#include <QFileInfo>
 #include <QUrl>
 
 #include "libraries/VoiceNoteHelper.h"
@@ -21,7 +22,7 @@
 // Точность — миллисекунды (как у плееров), на практике упирается
 // в кодек (opus почти сэмпл-точный, mp3 — десятки миллисекунд)
 VoiceRangeDialog::VoiceRangeDialog(const QString &workDir,
-                                   const QString &presetFile,
+                                   const QString &presetHref,
                                    qint64 presetStartMs,
                                    qint64 presetEndMs,
                                    QWidget *parent) : QDialog(parent),
@@ -43,8 +44,9 @@ VoiceRangeDialog::VoiceRangeDialog(const QString &workDir,
     endEdit->setDisplayFormat(QStringLiteral("m:ss.zzz"));
 
     // Файлы каталога записи голосовыми ссылками (синкаемые,
-    // относительные). file:// для ручного переноса набирается
-    // руками и тоже играет, но диалог строит переносимые
+    // относительные). file:// для ручного переноса: если предвыбран
+    // внешний файл, он добавляется отдельным пунктом, остальное —
+    // как было
     const QStringList files=VoiceNoteHelper::audioFileNames(workDir);
     int presetIndex=-1;
 
@@ -53,8 +55,21 @@ VoiceRangeDialog::VoiceRangeDialog(const QString &workDir,
         const QString href=VoiceNoteHelper::makeHref(fileName);
         fileCombo->addItem(fileName, href);
 
-        if(!presetFile.isEmpty() && fileName==presetFile)
+        if(!presetHref.isEmpty() && href==presetHref)
             presetIndex=fileCombo->count()-1;
+    }
+
+    if(presetIndex<0 && !presetHref.isEmpty() &&
+       presetHref.startsWith(QStringLiteral("file://")))
+    {
+        const QString localPath=VoiceNoteHelper::localPathFromHref(presetHref);
+
+        if(!localPath.isEmpty())
+        {
+            fileCombo->addItem(QFileInfo(localPath).fileName()+
+                               tr(" (external file)"), presetHref);
+            presetIndex=fileCombo->count()-1;
+        }
     }
 
     if(presetIndex>=0)

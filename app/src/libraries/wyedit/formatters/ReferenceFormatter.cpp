@@ -37,7 +37,7 @@
 #include "libraries/GlobalParameters.h"
 #include "models/appConfig/AppConfig.h"
 #include "models/appConfig/AppConfigStorage.h"
-#include "views/voiceNote/VoicePlayerDialog.h"
+#include "views/voiceNote/AudioTagDialog.h"
 #include "views/notePicker/NotePickerDialog.h"
 #include "views/tree/TreeScreen.h"
 #include "../Editor.h"
@@ -1078,18 +1078,18 @@ void ReferenceFormatter::onContextMenuGotoReference()
 void ReferenceFormatter::onClickedGotoReference(QString href)
 {
     // Голосовая заметка: вместо внешнего открывателя свой плеер.
-    // Файл лежит в каталоге записи рядом с картинками
+    // Файл лежит в каталоге записи рядом с картинками. Режим
+    // только прослушивания: вставки нет (это навигация, не правка)
     if(VoiceNoteHelper::isVoiceHref(href))
     {
-      const QString filePath=VoiceNoteHelper::resolveFilePath(editor->getWorkDirectory(), href);
-
-      VoicePlayerDialog player(filePath, VoiceNoteHelper::fileNameFromHref(href), editor);
-
+      const QString baseHref=VoiceNoteHelper::stripRange(href);
       const VoiceNoteHelper::Range playRange=VoiceNoteHelper::rangeFromHref(href);
 
-      if(playRange.has)
-        player.setRange(playRange.startMs, playRange.endMs);
-
+      AudioTagDialog player(editor->getWorkDirectory(), baseHref,
+                            playRange.has ? playRange.startMs : -1,
+                            playRange.has ? playRange.endMs : -1,
+                            editor);
+      player.setAllowInsert(false);
       player.exec();
       return;
     }

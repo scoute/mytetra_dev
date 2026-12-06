@@ -5,8 +5,14 @@
 // и тоже покрыты: на них держится текст бабла и его длительность.
 #include <QtTest>
 #include <QApplication>
+#include <QSignalSpy>
+#include <QPushButton>
+#include <QCheckBox>
+#include <QTimeEdit>
+#include <QTime>
 
 #include "libraries/VoiceNoteHelper.h"
+#include "views/voiceNote/AudioTagDialog.h"
 
 
 class TestVoiceRange : public QObject
@@ -120,6 +126,86 @@ private slots:
         QVERIFY(VoiceNoteHelper::resolveFilePath(
                     QStringLiteral("/base/rec"),
                     QStringLiteral("https://example.com/a.mp3#t=1,2")).isEmpty());
+    }
+
+    // Чистый валидатор отрезка единого диалога: отрезок валиден
+    // только внутри известной длительности
+    void segmentValidator(void)
+    {
+        QVERIFY(AudioTagDialog::isValidSegment(0, 7000, 7000));
+        QVERIFY(AudioTagDialog::isValidSegment(120000, 300000, 300000));
+        // без длительности валидного отрезка не бывает
+        QVERIFY(!AudioTagDialog::isValidSegment(0, 7000, 0));
+        QVERIFY(!AudioTagDialog::isValidSegment(0, 7000, -1));
+        // пустой, назад, минус, за край
+        QVERIFY(!AudioTagDialog::isValidSegment(5000, 5000, 7000));
+        QVERIFY(!AudioTagDialog::isValidSegment(7000, 5000, 9000));
+        QVERIFY(!AudioTagDialog::isValidSegment(-5, 5000, 9000));
+        QVERIFY(!AudioTagDialog::isValidSegment(0, 8000, 7000));
+    }
+
+    // Регрессия зацикливания конца отрезка: pause() бэкенда может
+    // синхронно вернуть positionChanged с той же позицией — без
+    // проверки "на ходу" цепочка stop-pause-position-stop
+    // рекурсировала до SIGSEGV (111k кадров). На сломанном коде
+    // этот тест не возвращался
+    void segmentEndNoRecursion(void)
+    {
+        AudioTagDialog dialog(QStringLiteral("/nonexistent-workdir"),
+                              QString(), -1, -1);
+
+        dialog.totalMs=60000;
+        dialog.segTouched=true;
+        dialog.wholeCheck->setChecked(false);
+        dialog.startEdit->setTime(QTime(0, 0));
+        dialog.endEdit->setTime(QTime(0, 0).addMSecs(30000));
+
+        // "Играет": toggled глушим чтобы не трогать пустой плеер,
+        // важен только флаг кнопки для проверки "на ходу"
+        dialog.playButton->blockSignals(true);
+        dialog.playButton->setChecked(true);
+        dialog.playButton->blockSignals(false);
+
+        // Позиция за концом на ходу: одна остановка, возврат
+        dialog.onPositionChanged(40000);
+        QVERIFY(!dialog.playButton->isChecked());
+
+        // Эхо позиции на паузе: повторного pause нет, возврат
+        dialog.onPositionChanged(40000);
+        QVERIFY(!dialog.playButton->isChecked());
+    }
+
+    // Дым единого диалога без медиа: пресет помнится, кнопки
+    // погашены пока нет файла и длительности
+    void dialogSmoke(void)
+    {
+        AudioTagDialog dialog(QStringLiteral("/nonexistent-workdir"),
+                              QString(),
+                              120000, 300000);
+
+        QCOMPARE(dialog.startMs(), 120000LL);
+        QCOMPARE(dialog.endMs(), 300000LL);
+        QVERIFY(!dialog.isSegmentInsertEnabled());
+        QVERIFY(!dialog.isFileInsertEnabled());
+    }
+
+    // Зум волны: сик идет в окно просмотра, а не в весь файл
+    void waveZoom(void)
+    {
+        WaveStrip strip;
+        strip.setTotal(60000);
+        strip.resize(208, 86);
+        strip.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&strip, 1000));
+
+        QSignalSpy spy(&strip, &WaveStrip::seekRequested);
+        strip.setViewWindow(10000, 20000);
+
+        // Центр полосы — середина окна (15000), не файла (30000)
+        QTest::mouseClick(&strip, Qt::LeftButton,
+                          Qt::NoModifier, QPoint(104, 43));
+        QCOMPARE(spy.count(), 1);
+        QVERIFY(qAbs(spy.at(0).at(0).toLongLong()-15000)<500);
     }
 };
 

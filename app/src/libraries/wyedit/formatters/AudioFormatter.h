@@ -117,6 +117,11 @@ private:
   // Ссылка или бабл под курсором, пусто если курсор не на голосовой
   QString voiceHrefUnderCursor(void) const;
 
+  // Единый диалог аудио-тега (вариант A) + вставка результата:
+  // отрезок правит свой бабл на месте, новый — отдельным баблом
+  // рядом, файл — целым баблом. false — отмена пользователем
+  bool openAudioTagAndInsert(const QString &href);
+
   // Выделить весь текст ссылки под курсором. Ложь если не на ссылке
   bool selectVoiceLinkRange(const QString &href);
 

@@ -2257,6 +2257,169 @@ enable «Decrypt to a temporary file» option in Settings.</source>
     </message>
 </context>
 <context>
+    <name>AudioTagDialog</name>
+    <message>
+        <source>Voice note / audio link</source>
+        <translation>Голосовая заметка / ссылка на аудио</translation>
+    </message>
+    <message>
+        <source>File:</source>
+        <translation>Файл:</translation>
+    </message>
+    <message>
+        <source>Start:</source>
+        <translation>Начало:</translation>
+    </message>
+    <message>
+        <source>End:</source>
+        <translation>Конец:</translation>
+    </message>
+    <message>
+        <source>Listen</source>
+        <translation>Слушать</translation>
+    </message>
+    <message>
+        <source>Pause</source>
+        <translation>Пауза</translation>
+    </message>
+    <message>
+        <source>loop segment</source>
+        <translation>отрезок</translation>
+    </message>
+    <message>
+        <source>Segment start from current position</source>
+        <translation>Начало отрезка с текущей позиции</translation>
+    </message>
+    <message>
+        <source>Segment end at current position</source>
+        <translation>Конец отрезка на текущей позиции</translation>
+    </message>
+    <message>
+        <source>Move last touched bound 1s back</source>
+        <translation>Сдвинуть последнюю тронутую границу на 1с назад</translation>
+    </message>
+    <message>
+        <source>Move last touched bound 1s forward</source>
+        <translation>Сдвинуть последнюю тронутую границу на 1с вперёд</translation>
+    </message>
+    <message>
+        <source>from cursor</source>
+        <translation>от курсора</translation>
+    </message>
+    <message>
+        <source>Take start from current position</source>
+        <translation>Взять начало с текущей позиции</translation>
+    </message>
+    <message>
+        <source>Take end from current position</source>
+        <translation>Взять конец с текущей позиции</translation>
+    </message>
+    <message>
+        <source>Segment length: %1</source>
+        <translation>Длительность отрезка: %1</translation>
+    </message>
+    <message>
+        <source>Segment length: —</source>
+        <translation>Длительность отрезка: —</translation>
+    </message>
+    <message>
+        <source>Whole file</source>
+        <translation>Весь файл</translation>
+    </message>
+    <message>
+        <source>A/B and ±1s move last touched field, repeat after end returns to A</source>
+        <translation>A/B и ±1с двигают последнее тронутое поле • повтор после конца встанет на A</translation>
+    </message>
+    <message>
+        <source>To playlist...</source>
+        <translation>В плейлист...</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Отмена</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Закрыть</translation>
+    </message>
+    <message>
+        <source>Insert file</source>
+        <translation>Вставить файл</translation>
+    </message>
+    <message>
+        <source>Insert segment</source>
+        <translation>Вставить отрезок</translation>
+    </message>
+    <message>
+        <source>File not found</source>
+        <translation>Файл не найден</translation>
+    </message>
+    <message>
+        <source>Can not open file</source>
+        <translation>Не удаётся открыть файл</translation>
+    </message>
+    <message>
+        <source>Loading...</source>
+        <translation>Загрузка...</translation>
+    </message>
+    <message>
+        <source>Mark segment bounds (A/B) or enter time</source>
+        <translation>Отметьте границы отрезка (A/B) или введите время</translation>
+    </message>
+    <message>
+        <source>No duration yet</source>
+        <translation>Длительность пока неизвестна</translation>
+    </message>
+    <message>
+        <source>Mark segment bounds first (A/B)</source>
+        <translation>Сначала отметьте границы отрезка (A/B)</translation>
+    </message>
+    <message>
+        <source>Nothing to add</source>
+        <translation>Нечего добавлять</translation>
+    </message>
+    <message>
+        <source>Added to %1</source>
+        <translation>Добавлено в %1</translation>
+    </message>
+    <message>
+        <source>New playlist...</source>
+        <translation>Новый плейлист...</translation>
+    </message>
+    <message>
+        <source>New playlist</source>
+        <translation>Новый плейлист</translation>
+    </message>
+    <message>
+        <source>Playlist name:</source>
+        <translation>Название плейлиста:</translation>
+    </message>
+    <message>
+        <source> (external file)</source>
+        <translation> (внешний файл)</translation>
+    </message>
+    <message>
+        <source>stop</source>
+        <translation>остановка</translation>
+    </message>
+    <message>
+        <source>All</source>
+        <translation>Всё</translation>
+    </message>
+    <message>
+        <source>Zoom in</source>
+        <translation>Приблизить</translation>
+    </message>
+    <message>
+        <source>Zoom out</source>
+        <translation>Отдалить</translation>
+    </message>
+    <message>
+        <source>Show whole file</source>
+        <translation>Показать весь файл</translation>
+    </message>
+</context>
+<context>
     <name>BacklinksPanel</name>
     <message>
         <location filename="../../../src/views/backlinksPanel/BacklinksPanel.cpp" line="235"/>
@@ -3532,8 +3695,8 @@ Please enable action logging in Tools -&gt; Preferences -&gt; Misc</source>
         <translation>Голосовая заметка / ссылка на аудио</translation>
     </message>
     <message>
-        <source>Show original bubble</source>
-        <translation>Показать исходный бабл</translation>
+        <source>Show source</source>
+        <translation>Показать исходник</translation>
     </message>
 </context>
 <context>
@@ -9800,12 +9963,8 @@ Please select single item for enabling edit operation.</source>
         <translation>Файл также используется отрезками (%1 шт.): они перестанут играть.</translation>
     </message>
     <message>
-        <source>Original bubble not found</source>
-        <translation>Исходный бабл не найден</translation>
-    </message>
-    <message>
-        <source>Original bubbles: %1</source>
-        <translation>Исходных баблов: %1</translation>
+        <source>Sources: %1</source>
+        <translation>Исходников: %1</translation>
     </message>
 </context>
 <context>

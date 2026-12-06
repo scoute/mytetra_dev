@@ -241,6 +241,7 @@ HEADERS = src/main.h \
     src/views/voiceNote/VoiceRecorderDialog.h \
     src/views/voiceNote/VoicePlayerDialog.h \
     src/views/voiceNote/VoiceRangeDialog.h \
+    src/views/voiceNote/AudioTagDialog.h \
     src/libraries/wyedit/Editor.h \
     src/libraries/wyedit/EditorConfig.h \
     src/libraries/wyedit/EditorConfigDialog.h \
@@ -496,6 +497,7 @@ SOURCES = src/main.cpp \
     src/views/voiceNote/VoiceRecorderDialog.cpp \
     src/views/voiceNote/VoicePlayerDialog.cpp \
     src/views/voiceNote/VoiceRangeDialog.cpp \
+    src/views/voiceNote/AudioTagDialog.cpp \
     src/libraries/wyedit/Editor.cpp \
     src/libraries/wyedit/EditorConfig.cpp \
     src/libraries/wyedit/EditorConfigDialog.cpp \

@@ -24,6 +24,7 @@ public:
  void setEditMathExpression(bool flag); // Активирование добавочного пункта меню "Редактирование формулы")
  void setGotoReference(bool flag); // Активирование добавочного пункта меню "Перейти по ссылке")
  void setPlayVoice(bool flag); // Пункт "Слушать" на голосовой ссылке
+ void setRangeVoice(bool flag); // Пункт "Отрезок..." на голосовой ссылке/бабле
  void setRenameVoice(bool flag);
  void setMoveVoice(bool flag); // Пункт "Переместить" на голосовой ссылке
  void setMoveAttach(bool flag); // Пункт "Переместить" на метке аттача
@@ -56,6 +57,7 @@ signals:
   void contextMenuEditMathExpression(void);
   void contextMenuGotoReference(void);
   void contextMenuPlayVoice(void);
+  void contextMenuRangeVoice(void);
   void contextMenuRenameVoice(void);
   void contextMenuMoveVoice(void);
   void contextMenuMoveAttach(void);
@@ -93,6 +95,7 @@ private:
   QAction *actionEditMathExpression;
   QAction *actionGotoReference;
   QAction *actionPlayVoice;
+  QAction *actionRangeVoice;
   QAction *actionRenameVoice;
   QAction *actionMoveVoice;
   QAction *actionMoveAttach;
@@ -128,6 +131,7 @@ protected slots:
   void onActionContextMenuEditMathExpression(void);
   void onActionContextMenuGotoReference(void);
   void onActionContextMenuPlayVoice(void);
+  void onActionContextMenuRangeVoice(void);
   void onActionContextMenuRenameVoice(void);
   void onActionContextMenuMoveVoice(void);
   void onActionContextMenuMoveAttach(void);

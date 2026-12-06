@@ -20,6 +20,13 @@ public:
     explicit VoicePlayerDialog(const QString &filePath, const QString &title,
                                QWidget *parent=nullptr);
 
+    // Отрезок #t=start,end (feat/274): играть только его. Без вызова —
+    // весь файл, как раньше. Миллисекунды, точность — как у плееров
+    void setRange(qint64 startMs, qint64 endMs);
+
+    // Текст отрезка для заголовка: "[voice 2:00-5:00]", пусто без отрезка
+    static QString rangeTitle(qint64 startMs, qint64 endMs);
+
 private slots:
 
     void onPlayToggled(bool checked);
@@ -52,6 +59,11 @@ private:
     QPushButton *closeButton;
 
     qint64 totalMs;
+
+    // Активный отрезок: has=false — весь файл
+    bool rangeHas;
+    qint64 rangeStartMs;
+    qint64 rangeEndMs;
 };
 
 #endif /* _VOICEPLAYERDIALOG_H_ */

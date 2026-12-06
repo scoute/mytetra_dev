@@ -3523,6 +3523,10 @@ Please enable action logging in Tools -&gt; Preferences -&gt; Misc</source>
         <source>Remove folder link...</source>
         <translation>Убрать ссылку на папку...</translation>
     </message>
+    <message>
+        <source>Make segment link...</source>
+        <translation>Сделать ссылку на отрезок...</translation>
+    </message>
 </context>
 <context>
     <name>EditorFindBar</name>
@@ -9793,6 +9797,37 @@ Please select single item for enabling edit operation.</source>
     <message>
         <source>Can not open file</source>
         <translation>Не удаётся открыть файл</translation>
+    </message>
+</context>
+<context>
+    <name>VoiceRangeDialog</name>
+    <message>
+        <source>Audio segment link</source>
+        <translation>Ссылка на отрезок аудио</translation>
+    </message>
+    <message>
+        <source>File:</source>
+        <translation>Файл:</translation>
+    </message>
+    <message>
+        <source>Start:</source>
+        <translation>Начало:</translation>
+    </message>
+    <message>
+        <source>End:</source>
+        <translation>Конец:</translation>
+    </message>
+    <message>
+        <source>Duration: unknown</source>
+        <translation>Длительность: неизвестна</translation>
+    </message>
+    <message>
+        <source>Preview</source>
+        <translation>Проверить</translation>
+    </message>
+    <message>
+        <source>Duration: %1</source>
+        <translation>Длительность: %1</translation>
     </message>
 </context>
 <context>

@@ -1,12 +1,21 @@
 #include "VoiceNoteHelper.h"
 
 #include <QDir>
+#include <QFileInfo>
 #include <QTextDocument>
 #include <QTextCursor>
 #include <QTextBlock>
 #include <QRegularExpression>
+#include <QUrl>
 
 static const char *voiceSchemePrefix="voicenote://";
+static const char *fileSchemePrefix="file://";
+static const char *rangeFragmentPrefix="#t=";
+
+// Аудио-расширения для file://-ссылок (регистр не важен)
+static const char *audioExtensions[]={
+    "opus", "mp3", "ogg", "oga", "wav", "m4a", "flac", nullptr
+};
 
 // MIME для переноса голосовых между заметками: пары строк
 // "ссылка \n абсолютный путь файла". По нему вставка в другую
@@ -29,9 +38,153 @@ bool VoiceNoteHelper::isVoiceHref(const QString &href)
 QString VoiceNoteHelper::fileNameFromHref(const QString &href)
 {
     if(href.startsWith(QString::fromLatin1(voiceSchemePrefix)))
-        return href.mid(static_cast<int>(sizeof("voicenote://")-1));
+    {
+        const QString rest=href.mid(static_cast<int>(sizeof("voicenote://")-1));
+
+        // Фрагмент диапазона в имя файла не входит
+        const int hashPos=rest.indexOf(QLatin1Char('#'));
+
+        if(hashPos>=0)
+            return rest.left(hashPos);
+
+        return rest;
+    }
 
     return QString();
+}
+
+
+VoiceNoteHelper::Range VoiceNoteHelper::rangeFromHref(const QString &href)
+{
+    Range range;
+
+    const int fragPos=href.indexOf(QString::fromLatin1(rangeFragmentPrefix));
+
+    if(fragPos<0)
+        return range;
+
+    const QString body=href.mid(fragPos+static_cast<int>(sizeof("#t=")-1));
+    const int commaPos=body.indexOf(QLatin1Char(','));
+
+    if(commaPos<0)
+        return range;
+
+    bool okStart=false;
+    bool okEnd=false;
+    const qint64 startMs=body.left(commaPos).toLongLong(&okStart);
+    const qint64 endMs=body.mid(commaPos+1).toLongLong(&okEnd);
+
+    // Хвост после end игнорируется? Нет: строго, иначе тихие ошибки.
+    // toLongLong и так не ест мусор (ok=false), этого достаточно
+    if(!okStart || !okEnd || startMs<0 || endMs<=startMs)
+        return range;
+
+    range.has=true;
+    range.startMs=startMs;
+    range.endMs=endMs;
+
+    return range;
+}
+
+
+QString VoiceNoteHelper::stripRange(const QString &href)
+{
+    const int fragPos=href.indexOf(QString::fromLatin1(rangeFragmentPrefix));
+
+    if(fragPos<0)
+        return href;
+
+    return href.left(fragPos);
+}
+
+
+QString VoiceNoteHelper::makeRangeHref(const QString &baseHref,
+                                       qint64 startMs, qint64 endMs)
+{
+    const QString base=stripRange(baseHref);
+
+    if(base.isEmpty() || startMs<0 || endMs<=startMs)
+        return base;
+
+    return base+QString::fromLatin1(rangeFragmentPrefix)+
+           QString::number(startMs)+QStringLiteral(",")+QString::number(endMs);
+}
+
+
+QString VoiceNoteHelper::linkTextRange(qint64 startMs, qint64 endMs)
+{
+    return QStringLiteral("[voice ")+formatDuration(startMs)+
+           QStringLiteral("-")+formatDuration(endMs)+QStringLiteral("]");
+}
+
+
+bool VoiceNoteHelper::isAudioFileHref(const QString &href)
+{
+    if(!href.startsWith(QString::fromLatin1(fileSchemePrefix)))
+        return false;
+
+    const QString path=stripRange(href).mid(static_cast<int>(sizeof("file://")-1));
+    const int dotPos=path.lastIndexOf(QLatin1Char('.'));
+
+    if(dotPos<0)
+        return false;
+
+    const QString ext=path.mid(dotPos+1).toLower();
+
+    for(int i=0; audioExtensions[i]!=nullptr; ++i)
+        if(ext==QString::fromLatin1(audioExtensions[i]))
+            return true;
+
+    return false;
+}
+
+
+bool VoiceNoteHelper::isBubbleHref(const QString &href)
+{
+    if(isVoiceHref(href))
+        return true;
+
+    // file://-аудио материализуется в бабл только с диапазоном:
+    // без #t= поведение старое (внешний плеер), без изменений
+    if(isAudioFileHref(href))
+        return rangeFromHref(href).has;
+
+    return false;
+}
+
+
+QString VoiceNoteHelper::localPathFromHref(const QString &href)
+{
+    if(!href.startsWith(QString::fromLatin1(fileSchemePrefix)))
+        return QString();
+
+    const QUrl url(stripRange(href));
+
+    if(!url.isValid() || !url.isLocalFile())
+        return QString();
+
+    return url.toLocalFile();
+}
+
+
+QStringList VoiceNoteHelper::audioFileNames(const QString &workDir)
+{
+    QStringList names;
+
+    if(workDir.isEmpty())
+        return names;
+
+    QStringList filters;
+
+    for(int i=0; audioExtensions[i]!=nullptr; ++i)
+        filters << QStringLiteral("*.")+QString::fromLatin1(audioExtensions[i]);
+
+    const QFileInfoList entries=QDir(workDir).entryInfoList(filters, QDir::Files, QDir::Name);
+
+    for(const QFileInfo &entry : entries)
+        names << entry.fileName();
+
+    return names;
 }
 
 
@@ -68,6 +221,11 @@ qint64 VoiceNoteHelper::parseDuration(const QString &text)
 
 QString VoiceNoteHelper::resolveFilePath(const QString &workDir, const QString &href)
 {
+    // file:// резолвится локальным путем (ручной перенос данных),
+    // voicenote:// — каталогом записи
+    if(href.startsWith(QString::fromLatin1(fileSchemePrefix)))
+        return localPathFromHref(href);
+
     const QString fileName=fileNameFromHref(href);
 
     if(fileName.isEmpty() || workDir.isEmpty())
@@ -143,7 +301,7 @@ bool VoiceNoteHelper::hasVoiceLinks(QTextDocument *doc)
         {
             const QTextFragment fragment=it.fragment();
 
-            if(fragment.isValid() && isVoiceHref(fragment.charFormat().anchorHref()))
+            if(fragment.isValid() && isBubbleHref(fragment.charFormat().anchorHref()))
                 return true;
         }
 
@@ -178,7 +336,7 @@ int VoiceNoteHelper::materializeVoiceLinks(QTextDocument *doc)
 
             const QString href=fragment.charFormat().anchorHref();
 
-            if(!isVoiceHref(href))
+            if(!isBubbleHref(href))
                 continue;
 
             const int start=fragment.position();
@@ -202,8 +360,18 @@ int VoiceNoteHelper::materializeVoiceLinks(QTextDocument *doc)
     for(int i=ranges.size()-1; i>=0; --i)
     {
         const VoiceLinkRange range=ranges.at(i);
-        const QString fileName=fileNameFromHref(range.href);
-        qint64 durationMs=parseDuration(range.text);
+        const Range playRange=rangeFromHref(range.href);
+
+        // file://: имя из локального пути, иначе из voicenote://-ссылки
+        QString fileName=fileNameFromHref(range.href);
+
+        if(fileName.isEmpty())
+            fileName=QFileInfo(localPathFromHref(range.href)).fileName();
+
+        // Отрезок: длительность бабла — длина отрезка (по ней едет
+        // прогресс и полоса), иначе длительность из текста ссылки
+        qint64 durationMs=playRange.has ? (playRange.endMs-playRange.startMs)
+                                        : parseDuration(range.text);
 
         if(durationMs<0)
             durationMs=0;
@@ -258,7 +426,11 @@ int VoiceNoteHelper::dematerializeBubbles(QTextDocument *doc)
     for(int i=ranges.size()-1; i>=0; --i)
     {
         const BubbleRange range=ranges.at(i);
-        const QString text=linkText(range.durationMs);
+        const Range playRange=rangeFromHref(range.href);
+
+        // Отрезок хранится текстом "[voice 2:00-5:00]", иначе как раньше
+        const QString text=playRange.has ? linkTextRange(playRange.startMs, playRange.endMs)
+                                         : linkText(range.durationMs);
 
         cursor.setPosition(range.pos);
         cursor.setPosition(range.pos+1, QTextCursor::KeepAnchor);

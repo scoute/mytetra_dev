@@ -1,7 +1,12 @@
 #include "VoiceNoteHelper.h"
 
+#include <QCoreApplication>
+#include <QCryptographicHash>
 #include <QDir>
+#include <QFile>
 #include <QFileInfo>
+#include <QMessageBox>
+#include <QPushButton>
 #include <QTextDocument>
 #include <QTextCursor>
 #include <QTextBlock>
@@ -11,6 +16,7 @@
 static const char *voiceSchemePrefix="voicenote://";
 static const char *fileSchemePrefix="file://";
 static const char *rangeFragmentPrefix="#t=";
+static const char *hashFragmentPrefix="#h=";
 
 // Аудио-расширения для file://-ссылок (регистр не важен)
 static const char *audioExtensions[]={
@@ -66,36 +72,132 @@ VoiceNoteHelper::Range VoiceNoteHelper::rangeFromHref(const QString &href)
 
     const int fragPos=href.indexOf(QString::fromLatin1(rangeFragmentPrefix));
 
+    // Диапазона нет — может быть голый хэш целиком (#h=...):
+    // старые клиенты его переживают без потерь (играют целиком)
     if(fragPos<0)
+    {
+        const int hashPos=href.indexOf(QString::fromLatin1(hashFragmentPrefix));
+
+        if(hashPos<0)
+            return range;
+
+        range.audioHash=canonAudioHash(href.mid(hashPos+static_cast<int>(sizeof("#h=")-1)));
+
         return range;
+    }
 
     const QString body=href.mid(fragPos+static_cast<int>(sizeof("#t=")-1));
-    const int commaPos=body.indexOf(QLatin1Char(','));
 
-    if(commaPos<0)
-        return range;
+    // Хвост после end отрезается по '&': там едет &h=hex, и он
+    // не должен ронять диапазон (feat/278; раньше мусор в end
+    // убивал весь фрагмент — теперь грамматика шире строгости)
+    const QString rangePart=body.section(QLatin1Char('&'), 0, 0);
+    const int commaPos=rangePart.indexOf(QLatin1Char(','));
 
-    bool okStart=false;
-    bool okEnd=false;
-    const qint64 startMs=body.left(commaPos).toLongLong(&okStart);
-    const qint64 endMs=body.mid(commaPos+1).toLongLong(&okEnd);
+    if(commaPos>=0)
+    {
+        bool okStart=false;
+        bool okEnd=false;
+        const qint64 startMs=rangePart.left(commaPos).toLongLong(&okStart);
+        const qint64 endMs=rangePart.mid(commaPos+1).toLongLong(&okEnd);
 
-    // Хвост после end игнорируется? Нет: строго, иначе тихие ошибки.
-    // toLongLong и так не ест мусор (ok=false), этого достаточно
-    if(!okStart || !okEnd || startMs<0 || endMs<=startMs)
-        return range;
+        if(okStart && okEnd && startMs>=0 && endMs>startMs)
+        {
+            range.has=true;
+            range.startMs=startMs;
+            range.endMs=endMs;
+        }
+    }
 
-    range.has=true;
-    range.startMs=startMs;
-    range.endMs=endMs;
+    // Хэш из &h=... после диапазона. Битый h роняет только
+    // проверку, не диапазон: хэш — советчик, диапазон — игра
+    const QString extra=body.section(QLatin1Char('&'), 1);
+
+    if(extra.startsWith(QStringLiteral("h=")))
+        range.audioHash=canonAudioHash(extra.mid(2));
 
     return range;
 }
 
 
+QString VoiceNoteHelper::canonAudioHash(const QString &raw)
+{
+    const QString hex=raw.toLower();
+    const int len=hex.length();
+
+    if(len<8 || len>64)
+        return QString();
+
+    for(int i=0; i<len; ++i)
+    {
+        const QChar c=hex.at(i);
+
+        if(!((c>=QLatin1Char('0') && c<=QLatin1Char('9')) ||
+             (c>=QLatin1Char('a') && c<=QLatin1Char('f'))))
+            return QString();
+    }
+
+    return hex;
+}
+
+
+QString VoiceNoteHelper::fileHashShort16(const QString &filePath)
+{
+    QFile file(filePath);
+
+    if(!file.open(QIODevice::ReadOnly))
+        return QString();
+
+    QCryptographicHash hasher(QCryptographicHash::Sha256);
+    char buf[64*1024];
+    qint64 n=0;
+
+    while((n=file.read(buf, sizeof(buf)))>0)
+        hasher.addData(buf, static_cast<int>(n));
+
+    return QString::fromLatin1(hasher.result().toHex().left(16));
+}
+
+
+bool VoiceNoteHelper::confirmAudioHash(const QString &filePath,
+                                       const QString &expectedHash,
+                                       QWidget *parent)
+{
+    if(expectedHash.isEmpty())
+        return true;
+
+    const QString actual=fileHashShort16(filePath);
+
+    // Файл не читается — это забота вызывающего кода (там уже
+    // есть "not found"): проверка не она, пропускаем
+    if(actual.isEmpty())
+        return true;
+
+    if(QString::compare(actual, expectedHash, Qt::CaseInsensitive)==0)
+        return true;
+
+    QMessageBox box(parent);
+    box.setIcon(QMessageBox::Warning);
+    box.setWindowTitle(QCoreApplication::translate("VoiceNoteHelper", "File differs from the original"));
+    box.setText(QCoreApplication::translate("VoiceNoteHelper", "The audio file does not match the recording hash from the link. It may have been replaced or re-encoded.")+
+                QStringLiteral("\n\n")+filePath+
+                QStringLiteral("\n")+QCoreApplication::translate("VoiceNoteHelper", "File hash: %1, expected: %2").arg(actual, expectedHash));
+    QPushButton *playButton=box.addButton(QCoreApplication::translate("VoiceNoteHelper", "Play anyway"),
+                                          QMessageBox::AcceptRole);
+    box.addButton(QCoreApplication::translate("VoiceNoteHelper", "Cancel"),
+                  QMessageBox::RejectRole);
+    box.setDefaultButton(playButton);
+    box.exec();
+
+    return box.clickedButton()==playButton;
+}
+
+
 QString VoiceNoteHelper::stripRange(const QString &href)
 {
-    const int fragPos=href.indexOf(QString::fromLatin1(rangeFragmentPrefix));
+    // Режется по первому '#': ни #t=, ни #h= в имя не входят.
+    // Раньше резался только #t=, и #h= протекал в путь/имя
+    const int fragPos=href.indexOf(QLatin1Char('#'));
 
     if(fragPos<0)
         return href;
@@ -105,15 +207,36 @@ QString VoiceNoteHelper::stripRange(const QString &href)
 
 
 QString VoiceNoteHelper::makeRangeHref(const QString &baseHref,
-                                       qint64 startMs, qint64 endMs)
+                                       qint64 startMs, qint64 endMs,
+                                       const QString &audioHash)
 {
     const QString base=stripRange(baseHref);
 
     if(base.isEmpty() || startMs<0 || endMs<=startMs)
         return base;
 
-    return base+QString::fromLatin1(rangeFragmentPrefix)+
-           QString::number(startMs)+QStringLiteral(",")+QString::number(endMs);
+    QString result=base+QString::fromLatin1(rangeFragmentPrefix)+
+                   QString::number(startMs)+QStringLiteral(",")+QString::number(endMs);
+
+    const QString hash=canonAudioHash(audioHash);
+
+    if(!hash.isEmpty())
+        result+=QStringLiteral("&h=")+hash;
+
+    return result;
+}
+
+
+QString VoiceNoteHelper::makeHashHref(const QString &baseHref,
+                                        const QString &audioHash)
+{
+    const QString base=stripRange(baseHref);
+    const QString hash=canonAudioHash(audioHash);
+
+    if(base.isEmpty() || hash.isEmpty())
+        return base;
+
+    return base+QString::fromLatin1(hashFragmentPrefix)+hash;
 }
 
 

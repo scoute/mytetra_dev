@@ -9968,6 +9968,29 @@ Please select single item for enabling edit operation.</source>
     </message>
 </context>
 <context>
+    <name>VoiceNoteHelper</name>
+    <message>
+        <source>File differs from the original</source>
+        <translation>Файл отличается от оригинала</translation>
+    </message>
+    <message>
+        <source>The audio file does not match the recording hash from the link. It may have been replaced or re-encoded.</source>
+        <translation>Аудиофайл не сошёлся с хэшем записи из ссылки. Возможно, его заменили или перекодировали.</translation>
+    </message>
+    <message>
+        <source>File hash: %1, expected: %2</source>
+        <translation>Хэш файла: %1, ожидался: %2</translation>
+    </message>
+    <message>
+        <source>Play anyway</source>
+        <translation>Играть всё равно</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Отмена</translation>
+    </message>
+</context>
+<context>
     <name>VoicePlayerDialog</name>
     <message>
         <source>Voice note</source>

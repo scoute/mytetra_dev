@@ -98,7 +98,7 @@ private:
 // слушать, отметить A/B на слух, подправить цифры руками, вставить
 // отрезок или файл целиком — всё в одном окне, один плеер внутри.
 // Возврат: Accepted — вставить отрезок (rangeHref),
-// ResultInsertFile — вставить файл целиком (baseHref),
+// ResultInsertFile — вставить файл целиком с хэшем (hashHref),
 // Rejected — отмена
 class AudioTagDialog : public QDialog
 {
@@ -129,8 +129,13 @@ public:
     // создателем, знающим контекст (дубликат целого бабла)
     void setAllowFileInsert(bool allow);
 
-    // Итоговый href отрезка (с #t=...), пусто если диалог не принят
+    // Итоговый href отрезка (с #t=... и &h=hex оригинала),
+    // пусто если диалог не принят
     QString rangeHref(void) const;
+
+    // Href целого файла с голым хэшем (#h=...): для вставки
+    // файла целиком с проверкой подлинности
+    QString hashHref(void) const;
 
     // Базовый href без диапазона (как выбран: voicenote:// или
     // file:// — combo хранит готовые href)

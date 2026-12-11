@@ -630,10 +630,21 @@ void AudioTagDialog::setAllowFileInsert(bool allow)
 }
 
 
-// Итоговый href отрезка (с #t=...), пусто если диалог не принят
+// Итоговый href отрезка (с #t=... и &h=hex оригинала),
+// пусто если диалог не принят. Хэш считается от текущего
+// файла: замена/перекодировка потом поймается проверкой
 QString AudioTagDialog::rangeHref(void) const
 {
-    return VoiceNoteHelper::makeRangeHref(baseHref(), startMs(), endMs());
+    return VoiceNoteHelper::makeRangeHref(baseHref(), startMs(), endMs(),
+                                          VoiceNoteHelper::fileHashShort16(filePath));
+}
+
+
+// Href целого текущего файла с голым хэшем (#h=...)
+QString AudioTagDialog::hashHref(void) const
+{
+    return VoiceNoteHelper::makeHashHref(baseHref(),
+                                         VoiceNoteHelper::fileHashShort16(filePath));
 }
 
 

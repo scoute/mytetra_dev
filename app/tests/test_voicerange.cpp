@@ -8,6 +8,7 @@
 #include <QSignalSpy>
 #include <QPushButton>
 #include <QCheckBox>
+#include <QTemporaryFile>
 #include <QTimeEdit>
 #include <QTime>
 
@@ -63,6 +64,100 @@ private slots:
         QVERIFY(!VoiceNoteHelper::rangeFromHref(QStringLiteral("voicenote://a.opus#t=ab,cd")).has);
         // пустой фрагмент
         QVERIFY(!VoiceNoteHelper::rangeFromHref(QStringLiteral("voicenote://a.opus#t=")).has);
+    }
+
+    // Хэш оригинала (feat/278): #t=s,e&h=hex и голый #h=hex.
+    // Битый h роняет только проверку, не диапазон
+    void audioHashParses(void)
+    {
+        const VoiceNoteHelper::Range ranged=
+            VoiceNoteHelper::rangeFromHref(QStringLiteral("voicenote://lecture.opus#t=120000,300000&h=abcdef1234567890"));
+
+        QVERIFY(ranged.has);
+        QCOMPARE(ranged.startMs, 120000LL);
+        QCOMPARE(ranged.endMs, 300000LL);
+        QCOMPARE(ranged.audioHash, QStringLiteral("abcdef1234567890"));
+
+        // регистр приводится к нижнему
+        QCOMPARE(VoiceNoteHelper::rangeFromHref(QStringLiteral("voicenote://a.opus#t=1,2&h=ABCDEF1234567890")).audioHash,
+                 QStringLiteral("abcdef1234567890"));
+
+        // голый хэш без диапазона: диапазона нет, хэш есть
+        const VoiceNoteHelper::Range bare=
+            VoiceNoteHelper::rangeFromHref(QStringLiteral("voicenote://a.opus#h=abcdef1234567890"));
+
+        QVERIFY(!bare.has);
+        QCOMPARE(bare.audioHash, QStringLiteral("abcdef1234567890"));
+
+        // битый h — диапазон жив, хэша нет
+        const VoiceNoteHelper::Range brokenHash=
+            VoiceNoteHelper::rangeFromHref(QStringLiteral("voicenote://a.opus#t=1,2&h=xyz"));
+
+        QVERIFY(brokenHash.has);
+        QVERIFY(brokenHash.audioHash.isEmpty());
+
+        // неизвестный &... — диапазон жив, хэша нет
+        const VoiceNoteHelper::Range unknownExtra=
+            VoiceNoteHelper::rangeFromHref(QStringLiteral("voicenote://a.opus#t=1,2&x=9"));
+
+        QVERIFY(unknownExtra.has);
+        QVERIFY(unknownExtra.audioHash.isEmpty());
+
+        // #h= режется из имени и пути, как #t=
+        QCOMPARE(VoiceNoteHelper::stripRange(QStringLiteral("voicenote://a.opus#h=abcdef1234567890")),
+                 QStringLiteral("voicenote://a.opus"));
+        QCOMPARE(VoiceNoteHelper::fileNameFromHref(QStringLiteral("voicenote://a.opus#h=abcdef1234567890")),
+                 QStringLiteral("a.opus"));
+    }
+
+    // Сборка ссылок с хэшем
+    void makeHashHref(void)
+    {
+        // отрезок + хэш
+        QCOMPARE(VoiceNoteHelper::makeRangeHref(QStringLiteral("voicenote://lecture.opus"), 120000, 300000,
+                                                QStringLiteral("abcdef1234567890")),
+                 QStringLiteral("voicenote://lecture.opus#t=120000,300000&h=abcdef1234567890"));
+        // голый хэш
+        QCOMPARE(VoiceNoteHelper::makeHashHref(QStringLiteral("voicenote://a.opus"),
+                                               QStringLiteral("abcdef1234567890")),
+                 QStringLiteral("voicenote://a.opus#h=abcdef1234567890"));
+        // повторная сборка не дублирует фрагмент
+        QCOMPARE(VoiceNoteHelper::makeRangeHref(QStringLiteral("voicenote://a.opus#t=0,1&h=00"),
+                                                1, 2, QStringLiteral("abcdef1234567890")),
+                 QStringLiteral("voicenote://a.opus#t=1,2&h=abcdef1234567890"));
+        // битый хэш — без фрагмента хэша
+        QCOMPARE(VoiceNoteHelper::makeRangeHref(QStringLiteral("voicenote://a.opus"), 1, 2,
+                                                QStringLiteral("xyz")),
+                 QStringLiteral("voicenote://a.opus#t=1,2"));
+        QCOMPARE(VoiceNoteHelper::makeHashHref(QStringLiteral("voicenote://a.opus"),
+                                               QStringLiteral("xyz")),
+                 QStringLiteral("voicenote://a.opus"));
+    }
+
+    // SHA-256 файла: известный вектор, первые 16 hex
+    void fileHashShort16(void)
+    {
+        QTemporaryFile tmpFile;
+
+        QVERIFY(tmpFile.open());
+        tmpFile.write("abc");
+        tmpFile.close();
+
+        // SHA-256("abc") = ba7816bf8f01cfea...
+        QCOMPARE(VoiceNoteHelper::fileHashShort16(tmpFile.fileName()),
+                 QStringLiteral("ba7816bf8f01cfea"));
+        // нет файла — пусто
+        QVERIFY(VoiceNoteHelper::fileHashShort16(tmpFile.fileName()+QStringLiteral(".none")).isEmpty());
+    }
+
+    // Канон h: 8..64 hex, нижний регистр, иначе пусто
+    void canonAudioHash(void)
+    {
+        QCOMPARE(VoiceNoteHelper::canonAudioHash(QStringLiteral("ABCDEF1234567890")),
+                 QStringLiteral("abcdef1234567890"));
+        QVERIFY(VoiceNoteHelper::canonAudioHash(QStringLiteral("ab12")).isEmpty());
+        QVERIFY(VoiceNoteHelper::canonAudioHash(QStringLiteral("xyz")).isEmpty());
+        QVERIFY(VoiceNoteHelper::canonAudioHash(QString()).isEmpty());
     }
 
     // Сборка ссылки из базы и диапазона

@@ -1085,6 +1085,14 @@ void ReferenceFormatter::onClickedGotoReference(QString href)
       const QString baseHref=VoiceNoteHelper::stripRange(href);
       const VoiceNoteHelper::Range playRange=VoiceNoteHelper::rangeFromHref(href);
 
+      // Подлинность оригинала (h из ссылки): несовпадение —
+      // предупреждение с выбором, отказ — плеер не открывать
+      const QString filePath=VoiceNoteHelper::resolveFilePath(editor->getWorkDirectory(), href);
+
+      if(!filePath.isEmpty() &&
+         !VoiceNoteHelper::confirmAudioHash(filePath, playRange.audioHash, editor))
+        return;
+
       AudioTagDialog player(editor->getWorkDirectory(), baseHref,
                             playRange.has ? playRange.startMs : -1,
                             playRange.has ? playRange.endMs : -1,

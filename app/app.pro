@@ -113,7 +113,6 @@ QMAKE_EXTRA_COMPILERS += updateqm
 
 # QMAKE_LFLAGS += -L/usr/lib/qt4/lib
 INCLUDEPATH += $${_PRO_FILE_PWD_}/src
-INCLUDEPATH += $${_PRO_FILE_PWD_}/../thirdParty/qrcodegen
 
 # Прекомпилированный заголовок: Qt-модули и STL компилируются один раз.
 # Состав в src/stable.h, только стабильное (см. комментарий в файле).
@@ -423,7 +422,6 @@ HEADERS+=\
     src/libraries/sync/SyncTls.h \
     src/libraries/sync/SyncDataCrypto.h \
     src/libraries/sync/SyncPairQr.h \
-    $${_PRO_FILE_PWD_}/../thirdParty/qrcodegen/qrcodegen.hpp \
     src/libraries/sync/SyncPairing.h \
     src/libraries/sync/SyncPairFlow.h \
     src/libraries/sync/SyncServer.h \
@@ -729,7 +727,6 @@ SOURCES+=\
     src/libraries/sync/SyncTls.cpp \
     src/libraries/sync/SyncDataCrypto.cpp \
     src/libraries/sync/SyncPairQr.cpp \
-    $${_PRO_FILE_PWD_}/../thirdParty/qrcodegen/qrcodegen.cpp \
     src/libraries/sync/SyncPairing.cpp \
     src/libraries/sync/SyncPairFlow.cpp \
     src/libraries/sync/SyncServer.cpp \
@@ -857,6 +854,13 @@ include(../thirdParty/qcodeeditor/qcodeeditor.pri)
 # Вендорный Hunspell 1.7.2 для проверки орфографии (см. feat/265).
 # Подключается здесь же последним по той же причине
 include(../thirdParty/hunspell/hunspell.pri)
+
+# Вендорный генератор QR-кодов Nayuki (QR спаривания, SyncPairQr).
+# Раньше висел в HEADERS/SOURCES напрямую через ../thirdParty
+# и в Qt Creator показывался как ../../qrcodegen — вынесен в pri
+# по общей конвенции (см. выше): файлы через $$PWD, своим деревом.
+# Подключается здесь же последним по той же причине
+include(../thirdParty/qrcodegen/qrcodegen.pri)
 
 # Словари Hunspell обязаны лежать в подкаталоге dicts рядом
 # с бинарем, иначе SpellChecker молча выключен. Копируются как

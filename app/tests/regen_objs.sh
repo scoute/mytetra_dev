@@ -7,7 +7,7 @@ APP=$(cd "$SCRIPT_DIR/.." && pwd)
 R=$(dirname "$APP")
 BLD=$R/build/Desktop_Qt_5_15_2_GCC_64bit/app/build
 O=/tmp/opencode/objs_tests.txt
-SRCS=$(for f in $APP/app.pro $APP/../thirdParty/qcodeeditor/qcodeeditor.pri $APP/../thirdParty/hunspell/hunspell.pri $APP/src/libraries/qtSingleApplication/qtsingleapplication.h $APP/src/libraries/qtSingleApplication5/*.pri; do
+SRCS=$(for f in $APP/app.pro $APP/../thirdParty/qcodeeditor/qcodeeditor.pri $APP/../thirdParty/hunspell/hunspell.pri $APP/../thirdParty/qrcodegen/qrcodegen.pri $APP/src/libraries/qtSingleApplication/qtsingleapplication.h $APP/src/libraries/qtSingleApplication5/*.pri; do
   [ -f "$f" ] && grep -o '[A-Za-z0-9_./-]*\.\(cpp\|cxx\|h\|hxx\)' "$f"
 done | sort -u)
 > $O

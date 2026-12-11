@@ -232,6 +232,13 @@ void AudioFormatter::onBubbleClicked(const QString &href, const QPointF &docPoin
     return;
   }
 
+  // Подлинность оригинала (h из ссылки): несовпадение —
+  // предупреждение с выбором, отказ — не играть
+  if(!VoiceNoteHelper::confirmAudioHash(filePath,
+                                        VoiceNoteHelper::rangeFromHref(href).audioHash,
+                                        textArea))
+    return;
+
   // .opus играет свой декодер: бэкенд Qt его вне Linux не умеет
   const bool useOpus=filePath.endsWith(QStringLiteral(".opus"), Qt::CaseInsensitive);
 
@@ -1201,6 +1208,10 @@ bool AudioFormatter::openAudioTagAndInsert(const QString &href)
 
     const qint64 totalMs=dialog.fileDurationMs()>0 ? dialog.fileDurationMs() : 0;
 
+    // Целый файл встает с голым хэшем (#h=...): проверка
+    // подлинности работает и без диапазона
+    const QString wholeHref=dialog.hashHref();
+
     if(wasRange && bubblePos>=0)
     {
       // Свой отрезок: целый файл — отдельным баблом сразу за ним
@@ -1208,7 +1219,7 @@ bool AudioFormatter::openAudioTagAndInsert(const QString &href)
       cursor.setPosition(bubblePos+1);
       textArea->setTextCursor(cursor);
 
-      insertBubble(baseHref, totalMs, outFileName);
+      insertBubble(wholeHref, totalMs, outFileName);
     }
     else if(wasRange)
     {
@@ -1217,7 +1228,7 @@ bool AudioFormatter::openAudioTagAndInsert(const QString &href)
         return false;
 
       textArea->textCursor().removeSelectedText();
-      insertBubble(baseHref, totalMs, outFileName);
+      insertBubble(wholeHref, totalMs, outFileName);
     }
     else if(bubblePos>=0)
     {
@@ -1234,7 +1245,7 @@ bool AudioFormatter::openAudioTagAndInsert(const QString &href)
       cursor.clearSelection();
       textArea->setTextCursor(cursor);
 
-      insertBubble(baseHref, totalMs, outFileName);
+      insertBubble(wholeHref, totalMs, outFileName);
     }
 
     return true;

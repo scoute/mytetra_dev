@@ -6,6 +6,7 @@
 #include <QTextCharFormat>
 
 class QTextDocument;
+class QWidget;
 
 // Общее для голосовых заметок: формат ссылки в тексте,
 // запись живет файлом в каталоге записи (как картинки),
@@ -28,24 +29,56 @@ public:
     // фрагмент и играют весь файл: формат обратно совместим.
     // file://-ссылки на аудио с #t= тоже играют инлайн, если файл
     // есть локально (ручной перенос данных без синка): синкать
-    // абсолютные пути смысла нет, но и бросать их нельзя
+    // абсолютные пути смысла нет, но и бросать их нельзя.
+    // --- Хэш (feat/278): "#t=start,end&h=hex" или голый "#h=hex".
+    // h — префикс SHA-256 байтов файла (пишем 16 hex). Несовпадение
+    // при открытии — предупреждение с выбором, не блок. Хэш без
+    // диапазона старые клиенты переживают без потерь (играют целиком)
     struct Range
     {
         bool has=false;
         qint64 startMs=0;
         qint64 endMs=0;
+        QString audioHash;
     };
 
-    // Диапазон из ссылки, has=false если фрагмента нет или он битый
-    // (start<0, end<=start). Миллисекунды, точность — как у плееров
+    // Диапазон и хэш из ссылки. has=false если #t= нет или он битый
+    // (start<0, end<=start); audioHash пуст если #h=/&h= нет или бит.
+    // Битый h роняет только проверку, не диапазон. Миллисекунды,
+    // точность — как у плееров
     static Range rangeFromHref(const QString &href);
 
-    // Ссылка без фрагмента #t=... (для резолва файла и сравнений)
+    // Ссылка без фрагмента (#t=... и #h=...): для резолва файла
+    // и сравнений. Режется по первому '#': фрагмент в имя не входит
     static QString stripRange(const QString &href);
 
-    // Базовая ссылка + диапазон. Невалидный диапазон — без фрагмента
+    // Базовая ссылка + диапазон + опционально хэш. Невалидный
+    // диапазон — без фрагмента; битый хэш — без хэша
     static QString makeRangeHref(const QString &baseHref,
-                                 qint64 startMs, qint64 endMs);
+                                 qint64 startMs, qint64 endMs,
+                                 const QString &audioHash=QString());
+
+    // Канон h: 8..64 hex в нижнем регистре, иначе пусто
+    static QString canonAudioHash(const QString &raw);
+
+    // SHA-256 файла, первые 16 hex в нижнем регистре (для h=...).
+    // Пусто если файл не читается
+    static QString fileHashShort16(const QString &filePath);
+
+    // Проверка h из ссылки против файла: пустой expected или
+    // нечитаемый файл — true без вопросов (отсутствие файла —
+    // забота вызывающего кода, там уже есть "not found").
+    // Несовпадение — QMessageBox с выбором (Играть/Отмена),
+    // true — играть. Тихих решений нет
+    static bool confirmAudioHash(const QString &filePath,
+                                 const QString &expectedHash,
+                                 QWidget *parent);
+
+    // Базовая ссылка + голый хэш оригинала (#h=...). Невалидный
+    // хэш — без фрагмента. Целые файлы тоже несут h: проверка
+    // работает и без диапазона, старые клиенты играют целиком
+    static QString makeHashHref(const QString &baseHref,
+                                const QString &audioHash);
 
     // Текст ссылки для отрезка: "[voice 2:00-5:00]"
     static QString linkTextRange(qint64 startMs, qint64 endMs);

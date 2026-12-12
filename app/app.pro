@@ -381,6 +381,9 @@ HEADERS+=\
     src/libraries/ChangeHistory.h \
     src/libraries/VoiceNoteHelper.h \
     src/libraries/VoiceTranscript.h \
+    src/libraries/SemanticSidecarClient.h \
+    src/libraries/SemanticChunker.h \
+    src/libraries/SemanticIndexer.h \
     src/libraries/VoiceTranscriptRunner.h \
     src/libraries/audio/PlaylistStorage.h \
     src/libraries/audio/PlaylistPlayer.h \
@@ -686,6 +689,9 @@ SOURCES+=\
     src/libraries/ChangeHistory.cpp \
     src/libraries/VoiceNoteHelper.cpp \
     src/libraries/VoiceTranscript.cpp \
+    src/libraries/SemanticSidecarClient.cpp \
+    src/libraries/SemanticChunker.cpp \
+    src/libraries/SemanticIndexer.cpp \
     src/libraries/VoiceTranscriptRunner.cpp \
     src/libraries/audio/PlaylistStorage.cpp \
     src/libraries/audio/PlaylistPlayer.cpp \

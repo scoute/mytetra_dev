@@ -1,18 +1,12 @@
-// Прототип семантического поиска (feat/280): диалог состояния
-// и пересборки векторного индекса с прогресс-баром.
-// Индексация тяжелая (минуты-часы на большой базе) и идет внешним
-// Python-процессом: чанкинг быстрый, транскрипция и эмбеддинг долгие.
-// Прогресс парсится из stdout скрипта ("  done/total (sec)").
-// Отмена убивает процесс; частично посчитанные вектора сохраняются
-// побачно, повторный запуск продолжает с места обрыва
-// (WHERE vec IS NULL). Стадии по порядку: chunk, transcribe,
-// embed, audit.
+// Нативный индексатор в диалоге (feat/282): воркер SemanticIndexer
+// вместо внешнего Python-процесса. Стадии по порядку: transcribe,
+// chunk, embed, audit. Питона больше нет: токенизация — через
+// /tokenize сайдкара, Dense — в Qt, SQLite — в Qt.
 
 #ifndef _SEMANTICINDEXDIALOG_H_
 #define _SEMANTICINDEXDIALOG_H_
 
 #include <QDialog>
-#include <QProcess>
 
 
 class QLineEdit;
@@ -21,6 +15,9 @@ class QProgressBar;
 class QPlainTextEdit;
 class QPushButton;
 class QNetworkAccessManager;
+class QThread;
+
+class SemanticIndexer;
 
 
 class SemanticIndexDialog : public QDialog
@@ -32,8 +29,8 @@ public:
     explicit SemanticIndexDialog(QWidget *parent=nullptr);
     virtual ~SemanticIndexDialog(void);
 
-    // Чистый парсер строки прогресса эмбеддинга для QTest.
-    // Формат probe-скрипта: "  176/235 (79 s)"
+    // Чистый парсер строки прогресса для QTest.
+    // Формат стадий: "  176/235 (79 s)"
     static bool parseEmbedProgress(const QString &line, int &done, int &total);
 
 private slots:
@@ -41,27 +38,28 @@ private slots:
     void onCheck(void);
     void onRebuild(void);
     void onCancelBuild(void);
-    void onProcOutput(void);
-    void onProcFinished(int exitCode, QProcess::ExitStatus exitStatus);
+
+    // Прогресс/лог/финал worker-нити (сыплются из другой нити —
+    // только обновление виджетов, без тяжелой работы)
+    void onIndexerProgress(const QString &stage, int done, int total);
+    void onIndexerLog(const QString &line);
+    void onIndexerFinished(bool ok);
 
 private:
 
     void setupUI(void);
     void setupSignals(void);
 
-    // Сайдкар + индекс + оценки аудита: три строки состояния
+    // Сайдкар + индекс + аудит + транскрипты: строки состояния
     void refreshStatus(void);
     void checkSidecar(void);
     void readIndexStats(void);
 
-    void runNextStage(void);
     void appendLog(const QString &text);
     void setBuilding(bool active);
 
     QLineEdit *m_indexEdit=nullptr;
     QLineEdit *m_serverEdit=nullptr;
-    QLineEdit *m_pythonEdit=nullptr;
-    QLineEdit *m_probeEdit=nullptr;
 
     QLabel *m_sidecarLabel=nullptr;
     QLabel *m_indexLabel=nullptr;
@@ -77,12 +75,10 @@ private:
     QPushButton *m_closeButton=nullptr;
 
     QNetworkAccessManager *m_net=nullptr;
-    QProcess *m_proc=nullptr;
 
-    // Стадии пересборки по порядку: chunk, embed, audit
-    QStringList m_stages;
-    int m_stageIdx=-1;
-    bool m_cancelRequested=false;
+    // Worker пересборки: живет в своей нити весь прогон
+    QThread *m_workerThread=nullptr;
+    SemanticIndexer *m_indexer=nullptr;
 };
 
 #endif // _SEMANTICINDEXDIALOG_H_

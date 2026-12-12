@@ -5117,6 +5117,16 @@ Enter your old password and new password.
         <translation>Семантический поиск ничего не нашел.</translation>
     </message>
     <message>
+        <source>Semantic search found nothing.
+%1 junk note(s) hidden from meaning search (still found by words).</source>
+        <translation>Семантический поиск ничего не нашел.
+Мусорных заметок скрыто из поиска по смыслу: %1 (поиском по словам они находятся).</translation>
+    </message>
+    <message>
+        <source>%1 junk note(s) hidden from meaning search (still found by words).</source>
+        <translation>Мусорных заметок скрыто из поиска по смыслу: %1 (поиском по словам они находятся).</translation>
+    </message>
+    <message>
         <location filename="../../../src/views/findInBaseScreen/FindScreen.cpp" line="230"/>
         <location filename="../../../src/views/findInBaseScreen/FindScreen.cpp" line="246"/>
         <source>Find in: </source>
@@ -10957,6 +10967,176 @@ This cannot be undone.</source>
     <message>
         <source>Transcripts: %1 files in %2 notes</source>
         <translation>Расшифровок: %1 файлов в %2 заметках</translation>
+    </message>
+    <message>
+        <source>Build failed or cancelled. Fix the log above and retry.</source>
+        <translation>Сборка упала или остановлена. Исправьте по логу выше и повторите.</translation>
+    </message>
+</context>
+<context>
+    <name>SemanticIndexer</name>
+    <message>
+        <source>Notes found: %1, encrypted skipped: %2</source>
+        <translation>записей в XML (открытых): %1, шифрованных пропущено: %2</translation>
+    </message>
+    <message>
+        <source>Cannot open mytetra.xml in %1</source>
+        <translation>не открывается mytetra.xml в %1</translation>
+    </message>
+    <message>
+        <source>mytetra.xml parse error: %1</source>
+        <translation>ошибка разбора mytetra.xml: %1</translation>
+    </message>
+    <message>
+        <source>Audio file missing: %1/%2</source>
+        <translation>нет аудиофайла: %1/%2</translation>
+    </message>
+    <message>
+        <source>Audio files to transcribe: %1</source>
+        <translation>аудиофайлов к транскрипции: %1</translation>
+    </message>
+    <message>
+        <source>Cannot open transcripts cache: %1</source>
+        <translation>кэш транскриптов не открывается: %1</translation>
+    </message>
+    <message>
+        <source>Transcribed %1/%2: %3 chars</source>
+        <translation>%1/%2: %3 символов</translation>
+    </message>
+    <message>
+        <source>Transcription done: %1, cached: %2, new: %3</source>
+        <translation>готово: %1, из кэша: %2, новых: %3</translation>
+    </message>
+    <message>
+        <source>Transcription failed, skipped: %1/%2</source>
+        <translation>ОШИБКА %1/%2: пропуск</translation>
+    </message>
+    <message>
+        <source>Transcription cancelled, cached: %1</source>
+        <translation>транскрипция остановлена, закэшировано: %1</translation>
+    </message>
+    <message>
+        <source>Build cancelled by user.</source>
+        <translation>Сборка остановлена пользователем.</translation>
+    </message>
+    <message>
+        <source>Sidecar is unreachable, token counting needs it: %1</source>
+        <translation>Сайдкар недоступен, а подсчёт токенов без него никак: %1</translation>
+    </message>
+    <message>
+        <source>Sidecar is unreachable: %1</source>
+        <translation>Сайдкар недоступен: %1</translation>
+    </message>
+    <message>
+        <source>Cannot open index for writing: %1</source>
+        <translation>Индекс не открывается на запись: %1</translation>
+    </message>
+    <message>
+        <source>Cannot open index: %1</source>
+        <translation>Индекс не открывается: %1</translation>
+    </message>
+    <message>
+        <source>Notes indexed: %1, chunks: %2</source>
+        <translation>заметок проиндексировано: %1, чанков: %2</translation>
+    </message>
+    <message>
+        <source>Missing files: %1, empty: %2, voice blocks: %3</source>
+        <translation>без файла: %1, пустых: %2, аудиорасшифровок подмешано: %3</translation>
+    </message>
+    <message>
+        <source>--- warnings (first 30) ---</source>
+        <translation>--- предупреждения (первые 30) ---</translation>
+    </message>
+    <message>
+        <source>... %1 more</source>
+        <translation>... ещё %1</translation>
+    </message>
+    <message>
+        <source>Dense weights not found next to index (need dense_w.f32 + dense_b.f32)</source>
+        <translation>Весов Dense рядом с индексом нет (нужны dense_w.f32 + dense_b.f32)</translation>
+    </message>
+    <message>
+        <source>Bad Dense weights size</source>
+        <translation>Неверный размер весов Dense</translation>
+    </message>
+    <message>
+        <source>Chunks to vectorize: %1</source>
+        <translation>чанков к векторизации: %1</translation>
+    </message>
+    <message>
+        <source>Embed batch failed: %1</source>
+        <translation>батч не зашёл (%1)</translation>
+    </message>
+    <message>
+        <source>Batch %1 broken, bisecting...</source>
+        <translation>батч %1 битый, бисекция...</translation>
+    </message>
+    <message>
+        <source>Poison chunk %1 skipped</source>
+        <translation>отравленный чанк %1 пропущен</translation>
+    </message>
+    <message>
+        <source>Embedding cancelled at %1/%2</source>
+        <translation>эмбеддинг остановлен на %1/%2</translation>
+    </message>
+    <message>
+        <source>Embedded: %1, left without vectors: %2, notes covered: %3</source>
+        <translation>готово: %1, осталось без векторов: %2, заметок с векторами: %3</translation>
+    </message>
+    <message>
+        <source>Notes in index: %1</source>
+        <translation>заметок в индексе: %1</translation>
+    </message>
+    <message>
+        <source>Diversity threshold (p5): %1</source>
+        <translation>порог разношёрстности (p5): %1</translation>
+    </message>
+    <message>
+        <source>Audit: good %1, so-so %2, bad %3</source>
+        <translation>распределение: хорошо %1, так себе %2, плохо %3</translation>
+    </message>
+    <message>
+        <source>Audit cancelled</source>
+        <translation>аудит остановлен</translation>
+    </message>
+    <message>
+        <source>Chunking cancelled</source>
+        <translation>чанкинг остановлен</translation>
+    </message>
+    <message>
+        <source>Dense weights copied next to index from %1</source>
+        <translation>Веса Dense скопированы рядом с индексом из %1</translation>
+    </message>
+    <message>
+        <source>Voice skipped: already inline %1, empty transcripts %2</source>
+        <translation>Расшифровок пропущено: уже вшито %1, пустых %2</translation>
+    </message>
+</context>
+<context>
+    <name>SemanticSidecarClient</name>
+    <message>
+        <source>Sidecar URL is not set</source>
+        <translation>Адрес сайдкара не задан</translation>
+    </message>
+    <message>
+        <source>Sidecar timeout: %1</source>
+        <translation>Сайдкар не ответил: %1</translation>
+    </message>
+    <message>
+        <source>Sidecar request failed: %1</source>
+        <translation>Запрос к сайдкару не удался: %1</translation>
+    </message>
+    <message>
+        <source>Sidecar returned bad JSON</source>
+        <translation>Сайдкар вернул битый JSON</translation>
+    </message>
+    <message>
+        <source>Bad embedding size: %1 (need %2)</source>
+        <translation>Неверный размер вектора: %1 (нужно %2)</translation>
+    </message>
+    <message>
+        <source>Sidecar returned %1 embeddings for %2 texts</source>
+        <translation>Сайдкар вернул %1 векторов на %2 текстов</translation>
     </message>
 </context>
 </TS>

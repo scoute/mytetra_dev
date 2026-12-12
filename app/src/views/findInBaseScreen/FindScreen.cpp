@@ -1068,12 +1068,21 @@ void FindScreen::findSemantic(void)
     }
 
     QVector<SemanticHit> hits=engine.search(query, 50);
+    int excludedJunk=engine.lastExcludedJunk();
 
     if(hits.isEmpty())
     {
-        // Пусто без ошибки: честное "ничего не найдено", а не молчание
+        // Пусто без ошибки: честное "ничего не найдено", а не молчание.
+        // Word-salad из Meaning исключен — говорим об этом прямо,
+        // By-words такие заметки находит как раньше
         if(engine.errorString().isEmpty())
-            findTable->setOverdrawMessage(tr("Semantic search found nothing."));
+        {
+            if(excludedJunk>0)
+                findTable->setOverdrawMessage(
+                    tr("Semantic search found nothing.\n%1 junk note(s) hidden from meaning search (still found by words).").arg(excludedJunk));
+            else
+                findTable->setOverdrawMessage(tr("Semantic search found nothing."));
+        }
         else
             findTable->setOverdrawMessage(engine.errorString());
         return;
@@ -1088,6 +1097,10 @@ void FindScreen::findSemantic(void)
                           hit.noteId);
     }
     findTable->updateColumnsWidth();
+    if(excludedJunk>0)
+        find_object<MainWindow>("mainwindow")->statusBar->showMessage(
+            tr("%1 junk note(s) hidden from meaning search (still found by words).").arg(excludedJunk),
+            10000);
 }
 
 

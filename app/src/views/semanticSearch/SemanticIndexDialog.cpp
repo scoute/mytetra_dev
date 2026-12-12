@@ -1,4 +1,5 @@
-// Прототип семантического поиска (feat/280): диалог индекса.
+// Нативный индекс в диалоге (feat/282): воркер SemanticIndexer
+// в своей нити вместо внешнего Python-процесса. Питона больше нет.
 
 #include <QDir>
 #include <QEventLoop>
@@ -11,19 +12,20 @@
 #include <QNetworkReply>
 #include <QNetworkRequest>
 #include <QPlainTextEdit>
-#include <QProcess>
 #include <QProgressBar>
 #include <QPushButton>
 #include <QRegularExpression>
 #include <QSqlDatabase>
 #include <QSqlError>
 #include <QSqlQuery>
+#include <QThread>
 #include <QTimer>
 #include <QUuid>
 #include <QVBoxLayout>
 #include <QtDebug>
 
 #include "views/semanticSearch/SemanticIndexDialog.h"
+#include "libraries/SemanticIndexer.h"
 #include "libraries/SemanticSearchEngine.h"
 #include "libraries/AppContext.h"
 #include "models/appConfig/AppConfig.h"
@@ -45,10 +47,14 @@ SemanticIndexDialog::SemanticIndexDialog(QWidget *parent) : QDialog(parent)
 
 SemanticIndexDialog::~SemanticIndexDialog(void)
 {
-    if(m_proc!=nullptr && m_proc->state()!=QProcess::NotRunning)
+    // Прогон останавливается и нить гасится: finished worker-а
+    // в полуразобранный диалог прилететь не должен
+    if(m_indexer!=nullptr)
+        m_indexer->cancel();
+    if(m_workerThread!=nullptr)
     {
-        m_proc->kill();
-        m_proc->waitForFinished(3000);
+        m_workerThread->quit();
+        m_workerThread->wait(5000);
     }
 }
 
@@ -79,14 +85,6 @@ void SemanticIndexDialog::setupUI(void)
     m_serverEdit=new QLineEdit(this);
     m_serverEdit->setText(SemanticSearchEngine::defaultServerUrl());
     fields->addRow(tr("Sidecar URL:"), m_serverEdit);
-
-    m_pythonEdit=new QLineEdit(this);
-    m_pythonEdit->setText(qEnvironmentVariable("SEMSIDE_PYTHON", "python3"));
-    fields->addRow(tr("Python:"), m_pythonEdit);
-
-    m_probeEdit=new QLineEdit(this);
-    m_probeEdit->setText(SemanticSearchEngine::defaultProbeDir());
-    fields->addRow(tr("Index scripts:"), m_probeEdit);
     layout->addLayout(fields);
 
     m_sidecarLabel=new QLabel(this);
@@ -231,10 +229,9 @@ void SemanticIndexDialog::readIndexStats(void)
     else
         m_auditLabel->setText(QString());
 
-    // Кэш расшифровок живет не в индексе, а рядом со скриптами
-    // (пишет стадия transcribe): сколько файлов готово к подмесу
+    // Кэш расшифровок — рядом с индексом (пишет transcribe-стадия)
     m_transcriptLabel->setText(QString());
-    const QString transcriptsPath=QDir(m_probeEdit->text().trimmed())
+    const QString transcriptsPath=QDir(QFileInfo(indexPath).absolutePath())
                                   .filePath("transcripts.sqlite");
     if(QFileInfo::exists(transcriptsPath))
     {
@@ -258,130 +255,101 @@ void SemanticIndexDialog::readIndexStats(void)
 
 void SemanticIndexDialog::onRebuild(void)
 {
-    if(m_proc!=nullptr && m_proc->state()!=QProcess::NotRunning)
+    if(m_workerThread!=nullptr)
         return;
 
     // Пересборка всегда идет по живой базе (tetradir), а не по пути
-    // индекса: скрипт пишет chunks.sqlite рядом с mytetra.xml.
+    // индекса: воркер пишет chunks.sqlite рядом с mytetra.xml.
     // Расхождение с SEMSIDE_INDEX — ограничение прототипа, честно в лог
-    m_stages << "chunk" << "transcribe" << "embed" << "audit";
-    m_stageIdx=-1;
-    m_cancelRequested=false;
     m_log->clear();
 
     QString tetradir=AppContext::instance().appConfig()->storageSection()->get_tetradir();
     if(QDir(tetradir).filePath("chunks.sqlite")!=m_indexEdit->text().trimmed())
         appendLog(tr("Note: SEMSIDE_INDEX overrides the index path; rebuild writes next to mytetra.xml"));
 
+    m_workerThread=new QThread(this);
+    m_indexer=new SemanticIndexer();
+    m_indexer->configure(tetradir,
+                         m_indexEdit->text().trimmed(),
+                         m_serverEdit->text().trimmed());
+    m_indexer->moveToThread(m_workerThread);
+
+    connect(m_workerThread, &QThread::started, m_indexer, &SemanticIndexer::run);
+    connect(m_indexer, &SemanticIndexer::progress, this, &SemanticIndexDialog::onIndexerProgress);
+    connect(m_indexer, &SemanticIndexer::logLine, this, &SemanticIndexDialog::onIndexerLog);
+    connect(m_indexer, &SemanticIndexer::finished, this, &SemanticIndexDialog::onIndexerFinished);
+
     setBuilding(true);
-    runNextStage();
+    m_workerThread->start();
 }
 
 
-void SemanticIndexDialog::runNextStage(void)
+// Прогресс стадий вида done/total; total=0 — количество неизвестно,
+// бар в busy-режиме. Смена стадии — заголовком в лог
+void SemanticIndexDialog::onIndexerProgress(const QString &stage, int done, int total)
 {
-    m_stageIdx++;
-    if(m_stageIdx>=m_stages.size())
+    static QString lastStage;
+
+    if(stage!=lastStage)
     {
-        appendLog(tr("Done."));
-        setBuilding(false);
-        refreshStatus();
-        return;
+        lastStage=stage;
+        appendLog(tr("=== Stage %1 ===").arg(stage));
     }
 
-    QString stage=m_stages[m_stageIdx];
-    QString tetradir=AppContext::instance().appConfig()->storageSection()->get_tetradir();
-    QString script=QDir(m_probeEdit->text().trimmed()).filePath("index_mytetra.py");
-
-    QStringList args;
-    args << script << "--base" << tetradir;
-    if(stage=="embed")
-        args << "--server" << m_serverEdit->text().trimmed();
-    args << stage;
-
-    appendLog(tr("=== Stage %1 ===").arg(stage));
-
-    if(m_proc==nullptr)
+    if(total>0)
     {
-        m_proc=new QProcess(this);
-        connect(m_proc, &QProcess::readyReadStandardOutput, this, &SemanticIndexDialog::onProcOutput);
-        connect(m_proc, &QProcess::readyReadStandardError, this, &SemanticIndexDialog::onProcOutput);
-        connect(m_proc, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished),
-                this, &SemanticIndexDialog::onProcFinished);
-    }
-
-    // Чанкинг без прогресса построчно: busy-режим; транскрипция
-    // и эмбеддинг дают доли
-    if(stage=="embed" || stage=="transcribe")
         m_progress->setRange(0, 100);
+        m_progress->setValue(done*100/total);
+    }
     else
+    {
         m_progress->setRange(0, 0);
-
-    m_proc->start(m_pythonEdit->text().trimmed(), args);
-    if(!m_proc->waitForStarted(10000))
-    {
-        appendLog(tr("Failed to start Python: %1").arg(m_pythonEdit->text().trimmed()));
-        setBuilding(false);
-        return;
     }
 }
 
 
-void SemanticIndexDialog::onProcOutput(void)
+void SemanticIndexDialog::onIndexerLog(const QString &line)
 {
-    if(m_proc==nullptr)
-        return;
-
-    QByteArray out=m_proc->readAllStandardOutput();
-    QByteArray err=m_proc->readAllStandardError();
-    QString text=QString::fromUtf8(out+err);
-
-    // Прогресс эмбеддинга и транскрипции вида "  176/235 (79 s)":
-    // строка за строкой. Формат общий для стадий (см. probe),
-    // парсер один на всех
-    QStringList lines=text.split('\n', QString::SkipEmptyParts);
-    foreach(const QString &line, lines)
-    {
-        int done=0, total=0;
-        if(m_stageIdx>=0 && m_stageIdx<m_stages.size() &&
-           (m_stages[m_stageIdx]=="embed" || m_stages[m_stageIdx]=="transcribe") &&
-           parseEmbedProgress(line, done, total))
-            m_progress->setValue(done*100/total);
-    }
-
-    appendLog(text.trimmed());
+    appendLog(line);
 }
 
 
-void SemanticIndexDialog::onProcFinished(int exitCode, QProcess::ExitStatus exitStatus)
+void SemanticIndexDialog::onIndexerFinished(bool ok)
 {
-    if(m_cancelRequested)
+    if(ok)
     {
-        appendLog(tr("Build cancelled by user."));
-        setBuilding(false);
-        refreshStatus();
-        return;
+        m_progress->setRange(0, 100);
+        m_progress->setValue(100);
+        appendLog(tr("Done."));
+    }
+    else
+    {
+        appendLog(tr("Build failed or cancelled. Fix the log above and retry."));
     }
 
-    if(exitStatus!=QProcess::NormalExit || exitCode!=0)
+    // Нить гасится здесь же: воркер больше не нужен
+    if(m_workerThread!=nullptr)
     {
-        appendLog(tr("Stage failed (exit %1). Fix the log above and retry.").arg(exitCode));
-        setBuilding(false);
-        refreshStatus();
-        return;
+        m_workerThread->quit();
+        m_workerThread->wait(10000);
+        m_workerThread->deleteLater();
+        m_workerThread=nullptr;
+    }
+    if(m_indexer!=nullptr)
+    {
+        m_indexer->deleteLater();
+        m_indexer=nullptr;
     }
 
-    m_progress->setRange(0, 100);
-    m_progress->setValue(100);
-    runNextStage();
+    setBuilding(false);
+    refreshStatus();
 }
 
 
 void SemanticIndexDialog::onCancelBuild(void)
 {
-    m_cancelRequested=true;
-    if(m_proc!=nullptr && m_proc->state()!=QProcess::NotRunning)
-        m_proc->kill();
+    if(m_indexer!=nullptr)
+        m_indexer->cancel();
 }
 
 
@@ -401,7 +369,5 @@ void SemanticIndexDialog::setBuilding(bool active)
     if(!active)
     {
         m_progress->setRange(0, 100);
-        m_stages.clear();
-        m_stageIdx=-1;
     }
 }

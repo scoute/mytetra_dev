@@ -711,7 +711,7 @@ bool SemanticIndexer::runChunk(QHash<QString, QVector<int>> *tokCache, QMutex *t
     QString healthError;
     if(!client.checkHealth(&healthError))
     {
-        emit logLine(tr("Sidecar is unreachable, token counting needs it: %1").arg(healthError));
+        emit logLine(tr("Embeddings are unreachable, token counting needs them: %1").arg(healthError));
         return false;
     }
 
@@ -902,7 +902,7 @@ bool SemanticIndexer::runEmbed(void)
     QString healthError;
     if(!client.checkHealth(&healthError))
     {
-        emit logLine(tr("Sidecar is unreachable: %1").arg(healthError));
+        emit logLine(tr("Embeddings are unreachable: %1").arg(healthError));
         return false;
     }
 

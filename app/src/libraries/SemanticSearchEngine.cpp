@@ -64,8 +64,8 @@ QString SemanticSearchEngine::defaultServerUrl(void)
 
 QString SemanticSearchEngine::defaultProbeDir(void)
 {
-    // Каталог probe-скриптов (индексация): на машине разработчика,
-    // у пользователя — часть поставки сайдкара
+    // Каталог AI-пака (индексация): на машине разработчика,
+    // у пользователя — часть поставки (ai/embed)
     return qEnvironmentVariable("SEMSIDE_PROBE", "/media/user/m2data/kasya-probe");
 }
 
@@ -208,7 +208,7 @@ QVector<float> SemanticSearchEngine::embedQuery(const QString &query)
         // Сработал таймаут, а не finished
         reply->abort();
         reply->deleteLater();
-        m_error=tr("Sidecar timeout (30s): %1").arg(m_serverUrl);
+        m_error=tr("Embeddings timeout (30s): %1").arg(m_serverUrl);
         return empty;
     }
     timer.stop();
@@ -218,7 +218,7 @@ QVector<float> SemanticSearchEngine::embedQuery(const QString &query)
 
     if(reply->error()!=QNetworkReply::NoError)
     {
-        m_error=tr("Sidecar request failed: %1").arg(reply->errorString());
+        m_error=tr("Embeddings request failed: %1").arg(reply->errorString());
         return empty;
     }
 
@@ -226,7 +226,7 @@ QVector<float> SemanticSearchEngine::embedQuery(const QString &query)
     QJsonArray arr=doc.object()["data"].toArray();
     if(arr.isEmpty())
     {
-        m_error=tr("Sidecar returned no embeddings");
+        m_error=tr("Embeddings returned no embeddings");
         return empty;
     }
 

@@ -9,9 +9,14 @@
 #include <QEventLoop>
 #include <QFile>
 #include <QFileInfo>
+#include <QFuture>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QRegularExpression>
+#include <QSet>
+#include <QtConcurrent>
+#include <QThread>
+#include <QThreadPool>
 #include <QtMath>
 #include <QSqlDatabase>
 #include <QSqlError>
@@ -78,6 +83,11 @@ void SemanticIndexer::run(void)
 {
     m_cancel=false;
 
+    // Кэш /tokenize на весь прогон: chunk греет через общий кэш,
+    // audit доедает из него же почти без HTTP
+    QHash<QString, QVector<int>> tokCache;
+    QMutex tokMutex;
+
     if(!runTranscribe())
     {
         emit finished(false);
@@ -89,7 +99,7 @@ void SemanticIndexer::run(void)
         emit finished(false);
         return;
     }
-    if(!runChunk())
+    if(!runChunk(&tokCache, &tokMutex))
     {
         emit finished(false);
         return;
@@ -111,7 +121,7 @@ void SemanticIndexer::run(void)
         emit finished(false);
         return;
     }
-    if(!runAudit())
+    if(!runAudit(&tokCache, &tokMutex))
     {
         emit finished(false);
         return;
@@ -539,7 +549,124 @@ static QList<SemanticTextBlock> voiceBlocks(const QString &noteDirRel, const QSt
 }
 
 
-bool SemanticIndexer::runChunk(void)
+// Воркер пула (см. ChunkPackParam в заголовке): нарезка своей пачки.
+// Клиент сайдкара и коннект transcripts — свои на пачку, кэш
+// токенизатора — общий. Сигналов из потока пула нет, итог — возврат.
+// При cancel — частичный возврат, это норма
+QList<SemanticIndexer::ChunkedNote> SemanticIndexer::chunkPack(ChunkPackParam param)
+{
+    QList<ChunkedNote> out;
+
+    SemanticSidecarClient client;
+    client.configure(param.serverUrl);
+    ServerSemanticTokenizer tok(&client, param.tokCache, param.tokMutex);
+
+    // Свой коннект к кэшу расшифровок на пачку (QSqlDatabase —
+    // по одному соединению на поток)
+    QString tconnName;
+    QSqlDatabase tdb;
+    bool haveTranscripts=false;
+    if(!param.transcriptsPath.isEmpty())
+    {
+        tconnName="semtrxp_"+QUuid::createUuid().toString();
+        tdb=QSqlDatabase::addDatabase("QSQLITE", tconnName);
+        tdb.setDatabaseName(param.transcriptsPath);
+        haveTranscripts=tdb.open();
+    }
+
+    for(const NoteRec &rec : param.records)
+    {
+        if(param.cancel!=nullptr && param.cancel->load())
+            break;
+
+        ChunkedNote cn;
+        cn.id=rec.id;
+        cn.dir=rec.dir;
+        cn.title=rec.title;
+        cn.branch=rec.branch;
+
+        QString textPath=QDir(param.baseDir).filePath("base/"+rec.dir+"/"+rec.file);
+        QFile f(textPath);
+        if(!f.open(QIODevice::ReadOnly))
+        {
+            cn.missing=true;
+            cn.warnings << QString("нет файла: %1").arg(rec.id);
+            out << cn;
+            if(param.done!=nullptr)
+                param.done->fetch_add(1, std::memory_order_relaxed);
+            continue;
+        }
+        QString raw=QString::fromUtf8(f.readAll());
+
+        QList<SemanticTextBlock> blocks;
+        QStringList warnings;
+        if(rec.file.endsWith(".html"))
+            blocks=SemanticChunker::extractBlocks(raw, &warnings);
+        else if(!raw.trimmed().isEmpty())
+        {
+            SemanticTextBlock b;
+            b.kind=QStringLiteral("text");
+            b.text=raw.trimmed();
+            blocks << b;
+        }
+
+        for(const QString &w : warnings)
+            cn.warnings << QString("%1: %2").arg(rec.id).arg(w);
+
+        // Расшифровки — обычными кирпичиками (маркер [аудио: файл],
+        // дальше общий чанкер)
+        if(haveTranscripts)
+        {
+            VoiceSkip skip;
+            QList<SemanticTextBlock> vb=voiceBlocks(
+                rec.dir, QDir(param.baseDir).absoluteFilePath("base/"+rec.dir),
+                raw, tdb, &skip);
+            blocks+=vb;
+            cn.voiceBlocks=vb.size();
+            cn.voiceInlined=skip.inlined;
+            cn.voiceEmpty=skip.empty;
+        }
+
+        if(blocks.isEmpty())
+        {
+            cn.empty=true;
+            out << cn;
+            if(param.done!=nullptr)
+                param.done->fetch_add(1, std::memory_order_relaxed);
+            continue;
+        }
+
+        SemanticChunkResult r=SemanticChunker::chunkNote(rec.title, rec.branch, blocks, tok);
+        if(r.chunks.isEmpty())
+        {
+            cn.empty=true;
+            out << cn;
+            if(param.done!=nullptr)
+                param.done->fetch_add(1, std::memory_order_relaxed);
+            continue;
+        }
+        for(const QString &w : r.warnings)
+            cn.warnings << QString("%1: %2").arg(rec.id).arg(w);
+
+        cn.chunks=r.chunks;
+        cn.tokens.reserve(r.chunks.size());
+        for(const QString &c : r.chunks)
+            cn.tokens << tok.count(c);
+        out << cn;
+        if(param.done!=nullptr)
+            param.done->fetch_add(1, std::memory_order_relaxed);
+    }
+
+    if(haveTranscripts)
+    {
+        tdb.close();
+        QSqlDatabase::removeDatabase(tconnName);
+    }
+    return out;
+}
+
+
+bool SemanticIndexer::runChunk(QHash<QString, QVector<int>> *tokCache, QMutex *tokMutex)
 {
     emit progress("chunk", 0, 0);
 
@@ -551,7 +678,6 @@ bool SemanticIndexer::runChunk(void)
         emit logLine(tr("Sidecar is unreachable, token counting needs it: %1").arg(healthError));
         return false;
     }
-    ServerSemanticTokenizer tok(&client);
 
     bool ok=false;
     int skippedCrypt=0;
@@ -561,19 +687,82 @@ bool SemanticIndexer::runChunk(void)
 
     emit logLine(tr("Notes found: %1, encrypted skipped: %2").arg(records.size()).arg(skippedCrypt));
 
+    // Дубли id в XML — сразу здесь, раньше ловились по ходу дела
+    QSet<QString> seenIds;
+    QList<NoteRec> uniq;
+    QStringList dupeLog;
+    uniq.reserve(records.size());
+    for(const NoteRec &rec : records)
+    {
+        if(seenIds.contains(rec.id))
+        {
+            dupeLog << QString("дубль записи в XML, пропуск: %1").arg(rec.id);
+            continue;
+        }
+        seenIds.insert(rec.id);
+        uniq << rec;
+    }
+    records.swap(uniq);
+
     QString indexDir=QFileInfo(m_indexPath).absolutePath();
     QDir().mkpath(indexDir);
 
     // Кэш расшифровок (пишет transcribe-стадия): нет файла —
     // обычная текстовая база, молча без него
     QString tdbPath=QDir(indexDir).filePath("transcripts.sqlite");
-    QString tconnName="semtrx_"+QUuid::createUuid().toString();
-    QSqlDatabase tdb=QSqlDatabase::addDatabase("QSQLITE", tconnName);
-    bool haveTranscripts=false;
-    if(QFileInfo::exists(tdbPath))
+    QString transcriptsPath=QFileInfo::exists(tdbPath) ? tdbPath : QString();
+
+    // Пул по пачкам записей: стадия упирается в HTTP /tokenize,
+    // не в CPU, так что потоков берем с запасом, но сайдкар
+    // не резиновый — потолок 8. Запись в SQLite серийно ниже
+    int workers=qBound(2, QThread::idealThreadCount(), 8);
+    QThreadPool pool;
+    pool.setMaxThreadCount(qMax(1, workers));
+
+    std::atomic<int> done{0};
+    QList<QFuture<QList<ChunkedNote>>> futures;
+    if(!records.isEmpty())
     {
-        tdb.setDatabaseName(tdbPath);
-        haveTranscripts=tdb.open();
+        int packSize=(records.size()+workers-1)/workers;
+        for(int w=0; w*packSize<records.size(); w++)
+        {
+            ChunkPackParam p;
+            p.records=records.mid(w*packSize, packSize);
+            p.baseDir=m_baseDir;
+            p.serverUrl=m_serverUrl;
+            p.transcriptsPath=transcriptsPath;
+            p.tokCache=tokCache;
+            p.tokMutex=tokMutex;
+            p.cancel=&m_cancel;
+            p.done=&done;
+            futures << QtConcurrent::run(&pool, &SemanticIndexer::chunkPack, p);
+        }
+    }
+    emit logLine(tr("Chunk workers: %1").arg(futures.size()));
+
+    bool allDone=false;
+    while(!allDone)
+    {
+        QThread::msleep(50);
+        emit progress("chunk", done.load(), records.size());
+        allDone=true;
+        for(const QFuture<QList<ChunkedNote>> &fu : futures)
+            if(!fu.isFinished())
+            {
+                allDone=false;
+                break;
+            }
+    }
+
+    // Результаты в порядке пачек, внутри пачки — порядок записей
+    QList<ChunkedNote> notes;
+    for(QFuture<QList<ChunkedNote>> &fu : futures)
+        notes+=fu.result();
+
+    if(m_cancel)
+    {
+        emit logLine(tr("Chunking cancelled"));
+        return true;
     }
 
     QString connName="semch_"+QUuid::createUuid().toString();
@@ -595,104 +784,44 @@ bool SemanticIndexer::runChunk(void)
     q.exec("CREATE TABLE meta(key TEXT PRIMARY KEY, val TEXT)");
 
     int missing=0, empty=0, notesOk=0, nChunks=0, nVoice=0;
-    VoiceSkip voiceSkip;
-    QStringList log;
-    QSet<QString> seenIds;
+    int voiceInlined=0, voiceEmpty=0;
+    QStringList log=dupeLog;
 
-    for(int i=0; i<records.size(); i++)
+    // Одна транзакция на все вставки вместо autocommit на строку
+    db.transaction();
+    for(const ChunkedNote &cn : notes)
     {
-        if(m_cancel)
-            break;
-
-        const NoteRec &rec=records[i];
-        if(seenIds.contains(rec.id))
-        {
-            log << QString("дубль записи в XML, пропуск: %1").arg(rec.id);
-            continue;
-        }
-        seenIds.insert(rec.id);
-
-        QString textPath=QDir(m_baseDir).filePath("base/"+rec.dir+"/"+rec.file);
-        QFile f(textPath);
-        if(!f.open(QIODevice::ReadOnly))
+        if(cn.missing)
         {
             missing++;
-            log << QString("нет файла: %1").arg(rec.id);
+            log+=cn.warnings;
             continue;
         }
-        QString raw=QString::fromUtf8(f.readAll());
-
-        QList<SemanticTextBlock> blocks;
-        QStringList warnings;
-        if(rec.file.endsWith(".html"))
-            blocks=SemanticChunker::extractBlocks(raw, &warnings);
-        else if(!raw.trimmed().isEmpty())
-        {
-            SemanticTextBlock b;
-            b.kind=QStringLiteral("text");
-            b.text=raw.trimmed();
-            blocks << b;
-        }
-
-        for(const QString &w : warnings)
-            log << QString("%1: %2").arg(rec.id).arg(w);
-
-        // Расшифровки — обычными кирпичиками (маркер [аудио: файл],
-        // дальше общий чанкер)
-        if(haveTranscripts)
-        {
-            QList<SemanticTextBlock> vb=voiceBlocks(
-                rec.dir, QDir(m_baseDir).absoluteFilePath("base/"+rec.dir),
-                raw, tdb, &voiceSkip);
-            blocks+=vb;
-            nVoice+=vb.size();
-        }
-
-        if(blocks.isEmpty())
+        if(cn.empty)
         {
             empty++;
             continue;
         }
+        log+=cn.warnings;
 
-        SemanticChunkResult r=SemanticChunker::chunkNote(rec.title, rec.branch, blocks, tok);
-        if(r.chunks.isEmpty())
-        {
-            empty++;
-            continue;
-        }
-        for(const QString &w : r.warnings)
-            log << QString("%1: %2").arg(rec.id).arg(w);
-
-        for(int pos=0; pos<r.chunks.size(); pos++)
+        for(int pos=0; pos<cn.chunks.size(); pos++)
         {
             q.prepare("INSERT INTO chunks(note_id,dir,title,branch,pos,tokens,text,vec)"
                       " VALUES(?,?,?,?,?,?,?,NULL)");
-            q.addBindValue(rec.id);
-            q.addBindValue(rec.dir);
-            q.addBindValue(rec.title);
-            q.addBindValue(rec.branch);
+            q.addBindValue(cn.id);
+            q.addBindValue(cn.dir);
+            q.addBindValue(cn.title);
+            q.addBindValue(cn.branch);
             q.addBindValue(pos);
-            q.addBindValue(tok.count(r.chunks[pos]));
-            q.addBindValue(r.chunks[pos]);
+            q.addBindValue(cn.tokens.value(pos, -1));
+            q.addBindValue(cn.chunks.at(pos));
             q.exec();
         }
         notesOk++;
-        nChunks+=r.chunks.size();
-        emit progress("chunk", i+1, records.size());
-    }
-
-    if(haveTranscripts)
-    {
-        tdb.close();
-        QSqlDatabase::removeDatabase(tconnName);
-    }
-
-    if(m_cancel)
-    {
-        emit logLine(tr("Chunking cancelled"));
-        db.close();
-        QSqlDatabase::removeDatabase(connName);
-        return true;
+        nChunks+=cn.chunks.size();
+        nVoice+=cn.voiceBlocks;
+        voiceInlined+=cn.voiceInlined;
+        voiceEmpty+=cn.voiceEmpty;
     }
 
     q.prepare("INSERT INTO meta VALUES('prompt_query',?)");
@@ -704,14 +833,17 @@ bool SemanticIndexer::runChunk(void)
     q.prepare("INSERT INTO meta VALUES('native', ?)");
     q.addBindValue("1");
     q.exec();
+    db.commit();
     db.close();
     QSqlDatabase::removeDatabase(connName);
 
     emit logLine(tr("Notes indexed: %1, chunks: %2").arg(notesOk).arg(nChunks));
     emit logLine(tr("Missing files: %1, empty: %2, voice blocks: %3").arg(missing).arg(empty).arg(nVoice));
-    if(voiceSkip.inlined>0 || voiceSkip.empty>0)
+    if(voiceInlined>0 || voiceEmpty>0)
         emit logLine(tr("Voice skipped: already inline %1, empty transcripts %2")
-                     .arg(voiceSkip.inlined).arg(voiceSkip.empty));
+                     .arg(voiceInlined).arg(voiceEmpty));
+    if(tokCache!=nullptr)
+        emit logLine(tr("Tokenizer cache: %1 entries (shared with audit)").arg(tokCache->size()));
     emit logLine(tr("--- warnings (first 30) ---"));
     for(int i=0; i<qMin(30, log.size()); i++)
         emit logLine(" "+log[i]);
@@ -720,7 +852,6 @@ bool SemanticIndexer::runChunk(void)
     emit progress("chunk", records.size(), records.size());
     return true;
 }
-
 
 bool SemanticIndexer::runEmbed(void)
 {
@@ -891,13 +1022,14 @@ bool SemanticIndexer::runEmbed(void)
 }
 
 
-bool SemanticIndexer::runAudit(void)
+bool SemanticIndexer::runAudit(QHash<QString, QVector<int>> *tokCache, QMutex *tokMutex)
 {
     emit progress("audit", 0, 0);
 
     SemanticSidecarClient client;
     client.configure(m_serverUrl);
-    ServerSemanticTokenizer tok(&client);
+    // Тот же кэш, что грел chunk: повторные подсчеты — без HTTP
+    ServerSemanticTokenizer tok(&client, tokCache, tokMutex);
 
     QString connName="semau_"+QUuid::createUuid().toString();
     QSqlDatabase db=QSqlDatabase::addDatabase("QSQLITE", connName);

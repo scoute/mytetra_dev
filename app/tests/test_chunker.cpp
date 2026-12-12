@@ -5,6 +5,10 @@
 #include <QtTest>
 
 #include "libraries/SemanticChunker.h"
+#include "libraries/SemanticSidecarClient.h"
+
+#include <QHash>
+#include <QMutex>
 
 
 // Детерминированный счетчик для тестов: токен = кодпоинт
@@ -209,6 +213,25 @@ private slots:
             salad+=QStringLiteral("термин%1%2 ").arg(QChar('а'+i/26)).arg(QChar('а'+i%26));
         double gen=SemanticChunker::typeTokenRatio(salad);
         QVERIFY(gen>0.85);
+    }
+
+    // Общий кэш: второй экземпляр читает без клиента (без HTTP),
+    // мимо кэша без клиента — неуспех и кэш не портит
+    void sharedCache(void)
+    {
+        QHash<QString, QVector<int>> cache;
+        QMutex mutex;
+        QVector<int> want;
+        want << 1 << 2 << 3;
+        cache.insert(QStringLiteral("привет"), want);
+        ServerSemanticTokenizer a(nullptr, &cache, &mutex);
+        ServerSemanticTokenizer b(nullptr, &cache, &mutex);
+        bool ok=false;
+        QCOMPARE(a.encode(QStringLiteral("привет"), &ok), want);
+        QVERIFY(ok);
+        QVERIFY(b.encode(QStringLiteral("новое"), &ok).isEmpty());
+        QVERIFY(!ok);
+        QVERIFY(!cache.contains(QStringLiteral("новое")));
     }
 
     // Простыня режется лимитом 200 с варнингом

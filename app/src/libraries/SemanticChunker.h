@@ -1,10 +1,13 @@
 #ifndef _SEMANTICCHUNKER_H_
 #define _SEMANTICCHUNKER_H_
 
+#include <QHash>
 #include <QList>
 #include <QString>
 #include <QStringList>
 #include <QVector>
+
+class QMutex;
 
 // Нативный чанкер (feat/282): порт kasya-probe/index_mytetra.py
 // (BlockExtractor + Chunker) на Qt. Бюджеты и правила 1:1 с пробой:
@@ -46,13 +49,19 @@ public:
 
 // Серверный токенизатор: /tokenize + /detokenize сайдкара.
 // Счетчик кэширует точные строки: одинаковые кирпичики
-// в разных заметках считаются один раз
+// в разных заметках считаются один раз.
+// sharedCache/sharedMutex — общий кэш на весь прогон (chunk+audit,
+// в chunk — между потоками пула). Без них — приватный кэш как раньше.
+// HTTP-запрос выполняется ВНЕ мьютекса, под ним только lookup+insert,
+// так что потоки ждут друг друга только на хеш-таблице, а не на сети
 class ServerSemanticTokenizer : public SemanticTokenizer
 {
 
 public:
 
-    explicit ServerSemanticTokenizer(class SemanticSidecarClient *client);
+    explicit ServerSemanticTokenizer(class SemanticSidecarClient *client,
+                                        QHash<QString, QVector<int>> *sharedCache=nullptr,
+                                        QMutex *sharedMutex=nullptr);
 
     QVector<int> encode(const QString &text, bool *ok=nullptr) override;
     QString decode(const QVector<int> &ids, bool *ok=nullptr) override;
@@ -61,6 +70,8 @@ private:
 
     class SemanticSidecarClient *m_client;
     QHash<QString, QVector<int>> m_cache;
+    QHash<QString, QVector<int>> *m_shared;
+    QMutex *m_sharedMutex;
 };
 
 

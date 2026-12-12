@@ -1,6 +1,7 @@
 // Нативный чанкер (feat/282): порт probe (BlockExtractor + Chunker).
 
 #include <QHash>
+#include <QMutex>
 #include <QRegularExpression>
 #include <QSet>
 #include <QXmlStreamReader>
@@ -21,14 +22,49 @@ int SemanticTokenizer::count(const QString &text, bool *ok)
 }
 
 
-ServerSemanticTokenizer::ServerSemanticTokenizer(SemanticSidecarClient *client)
-    : m_client(client)
+ServerSemanticTokenizer::ServerSemanticTokenizer(SemanticSidecarClient *client,
+                                                     QHash<QString, QVector<int>> *sharedCache,
+                                                     QMutex *sharedMutex)
+    : m_client(client), m_shared(sharedCache), m_sharedMutex(sharedMutex)
 {
 }
 
 
 QVector<int> ServerSemanticTokenizer::encode(const QString &text, bool *ok)
 {
+    // Общий кэш: lookup под мьютексом, HTTP — снаружи, insert —
+    // снова под мьютексом. Повторная вставка того же текста
+    // гонкой двух потоков безвредна (значение то же)
+    if(m_shared!=nullptr && m_sharedMutex!=nullptr)
+    {
+        m_sharedMutex->lock();
+        auto it=m_shared->find(text);
+        if(it!=m_shared->end())
+        {
+            QVector<int> ids=it.value();
+            m_sharedMutex->unlock();
+            if(ok!=nullptr)
+                *ok=true;
+            return ids;
+        }
+        m_sharedMutex->unlock();
+
+        QVector<int> ids;
+        QString error;
+        bool good=(m_client!=nullptr) && m_client->tokenizeIds(text, ids, &error);
+
+        if(ok!=nullptr)
+            *ok=good;
+
+        if(good)
+        {
+            m_sharedMutex->lock();
+            m_shared->insert(text, ids);
+            m_sharedMutex->unlock();
+        }
+        return ids;
+    }
+
     auto it=m_cache.find(text);
     if(it!=m_cache.end())
     {

@@ -270,6 +270,7 @@ HEADERS = src/main.h \
     src/views/findInBaseScreen/FindScreen.h \
     src/views/findInBaseScreen/VariantPrefixProxy.h \
     src/views/findInBaseScreen/FindTableWidget.h \
+    src/views/semanticSearch/SemanticIndexDialog.h \
     src/views/appConfigWindow/AppConfigDialog.h \
     src/views/appConfigWindow/ConfigDialog.h \
     src/views/appConfigWindow/ConfigPage.h \
@@ -406,6 +407,7 @@ HEADERS+=\
     src/libraries/Favorites.h \
     src/libraries/BacklinkIndex.h \
     src/libraries/FtsTextIndex.h \
+    src/libraries/SemanticSearchEngine.h \
     src/libraries/SpellChecker.h \
     src/libraries/SpellHighlighter.h \
     src/libraries/SearchVariants.h \
@@ -566,6 +568,7 @@ SOURCES = src/main.cpp \
     src/views/findInBaseScreen/FindScreen.cpp \
     src/views/findInBaseScreen/VariantPrefixProxy.cpp \
     src/views/findInBaseScreen/FindTableWidget.cpp \
+    src/views/semanticSearch/SemanticIndexDialog.cpp \
     src/views/appConfigWindow/AppConfigDialog.cpp \
     src/views/appConfigWindow/ConfigDialog.cpp \
     src/views/appConfigWindow/ConfigPage.cpp \
@@ -711,6 +714,7 @@ SOURCES+=\
     src/libraries/Favorites.cpp \
     src/libraries/BacklinkIndex.cpp \
     src/libraries/FtsTextIndex.cpp \
+    src/libraries/SemanticSearchEngine.cpp \
     src/libraries/SpellChecker.cpp \
     src/libraries/SpellHighlighter.cpp \
     src/libraries/SearchVariants.cpp \

@@ -96,6 +96,7 @@ void MenuBuilder::buildToolsMenu(QAction *playlistToggle, QAction *tagsToggle,
         return a;
     };
 
+    add(ActionId::ToolsSemanticSearch, tr("Semantic search..."));
     add(ActionId::ToolsImagesGallery, tr("Images &gallery"));
     add(ActionId::ToolsFilesGallery, tr("Attached &files"));
     add(ActionId::ToolsActionLog, tr("Action &log"));
@@ -378,6 +379,7 @@ void MenuBuilder::retranslate(void)
         toolsMenu->setTitle(tr("&Tools"));
 
         m_actions[ActionId::ToolsActionLog]->setText(tr("Action &log"));
+        m_actions[ActionId::ToolsSemanticSearch]->setText(tr("Semantic search..."));
         m_actions[ActionId::ToolsFilesGallery]->setText(tr("Attached &files"));
 
         if(m_actions.contains(ActionId::ToolsPreferences))

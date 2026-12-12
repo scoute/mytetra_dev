@@ -47,8 +47,10 @@
 #include "libraries/helpers/ObjectHelper.h"
 #include "libraries/helpers/CssHelper.h"
 #include "libraries/AppContext.h"
+#include "libraries/SemanticSearchEngine.h"
 #include "models/appConfig/AppConfigUi.h"
 #include "models/appConfig/AppConfigFind.h"
+#include "views/semanticSearch/SemanticIndexDialog.h"
 
 FindScreen::FindScreen(QWidget *parent) : QWidget(parent),
     exactTagMode(false)
@@ -131,6 +133,19 @@ void FindScreen::setupComboOption(void)
     treeSearchArea->addItem(QIcon(":/resource/pic/find_in_base_search_branch.svg"), tr("Current tree item")); // Текущая ветка
     treeSearchArea->setCurrentIndex(AppContext::instance().appConfig()->findSection()->getFindScreenTreeSearchArea());
 
+    // Метод поиска: Авто (слова, при нуле — смысл), По словам, По смыслу
+    searchMethod=new MtComboBox();
+    searchMethod->addItem(tr("Auto"));
+    searchMethod->addItem(tr("By words"));
+    searchMethod->addItem(tr("By meaning"));
+    searchMethod->setCurrentIndex(static_cast<int>(SearchMethod::Auto));
+    searchMethod->setToolTip(tr("Search method"));
+
+    // Кнопка диалога состояния и пересборки векторного индекса
+    semanticIndexButton=new QToolButton(this);
+    semanticIndexButton->setText(tr("Index"));
+    semanticIndexButton->setToolTip(tr("Semantic index status and rebuild"));
+
     if(AppContext::instance().appConfig()->uiSection()->getInterfaceMode()=="mobile")
     {
         // wordRegard->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
@@ -155,6 +170,11 @@ void FindScreen::setupComboOption(void)
         treeSearchArea->setMaximumWidth(CssHelper::getCalculateIconSizePx()*2);
         treeSearchArea->setMinimumWidth(CssHelper::getCalculateIconSizePx()*2);
         treeSearchArea->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+
+        searchMethod->setMinimumContentsLength(1);
+        searchMethod->setMaximumWidth(CssHelper::getCalculateIconSizePx()*3);
+        searchMethod->setMinimumWidth(CssHelper::getCalculateIconSizePx()*3);
+        searchMethod->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
     }
 }
 
@@ -165,6 +185,8 @@ void FindScreen::assemblyComboOption(void)
     toolsAreaComboOption->addWidget(wordRegard);
     toolsAreaComboOption->addWidget(howExtract);
     toolsAreaComboOption->addWidget(treeSearchArea);
+    toolsAreaComboOption->addWidget(searchMethod);
+    toolsAreaComboOption->addWidget(semanticIndexButton);
     toolsAreaComboOption->addStretch();
 }
 
@@ -223,6 +245,14 @@ void FindScreen::retranslateUi(void)
 
     howExtract->setItemText(0, tr("Whole words"));
     howExtract->setItemText(1, tr("Substring"));
+
+    searchMethod->setItemText(0, tr("Auto"));
+    searchMethod->setItemText(1, tr("By words"));
+    searchMethod->setItemText(2, tr("By meaning"));
+    searchMethod->setToolTip(tr("Search method"));
+
+    semanticIndexButton->setText(tr("Index"));
+    semanticIndexButton->setToolTip(tr("Semantic index status and rebuild"));
 
     treeSearchArea->setItemText(0, tr("Entire base"));
     treeSearchArea->setItemText(1, tr("Current tree item"));
@@ -346,6 +376,18 @@ void FindScreen::setupSignals(void)
 
     connect(treeSearchArea, qOverload<int>(&MtComboBox::currentIndexChanged),
             this,           &FindScreen::changedTreeSearchArea);
+
+    // Метод поиска живет в памяти (без конфига, см. заголовок):
+    // сигнал только запоминает выбор
+    connect(searchMethod, qOverload<int>(&MtComboBox::currentIndexChanged),
+            this,         &FindScreen::changedSearchMethod);
+
+    // Диалог состояния и пересборки векторного индекса
+    connect(semanticIndexButton, &QToolButton::clicked,
+            this, [this]() {
+                SemanticIndexDialog dlg(this);
+                dlg.exec();
+            });
 
     connect(findInName, &QCheckBox::stateChanged,
             this,       &FindScreen::changedFindInName);
@@ -612,6 +654,25 @@ bool FindScreen::isJumpFirstWordOnly(void) const
 // Слот, срабатывающий при нажатии на кнопку начала поиска
 void FindScreen::findClicked(void)
 {
+    // Смысловой режим игнорирует галки полей и область ветки:
+    // ищется по тексту всей базы через векторный индекс.
+    // Клик по тегу (exactTagMode) всегда идет словарным путем
+    if(!exactTagMode && searchMethodValue==SearchMethod::ByMeaning)
+    {
+        if(findText->text().trimmed().isEmpty())
+        {
+            QMessageBox messageBox(this);
+            messageBox.setWindowTitle(tr("Can not start find process"));
+            messageBox.setText(tr("The search request is too short. Enter at least one word."));
+            messageBox.addButton(tr("OK"),QMessageBox::AcceptRole);
+            messageBox.exec();
+            return;
+        }
+
+        findSemantic();
+        return;
+    }
+
     // Поля, где нужно искать (Заголовок, текст, теги...)
     searchArea["name"]    =findInName->isChecked();
     searchArea["author"]  =findInAuthor->isChecked();
@@ -658,6 +719,18 @@ void FindScreen::findClicked(void)
         messageBox.setText(tr("The search request is too short. Enter at least one word."));
         messageBox.addButton(tr("OK"),QMessageBox::AcceptRole);
         messageBox.exec();
+        return;
+    }
+
+    // Авто: слова первыми, при пустой выдаче — смысловой фолбэк
+    // по всей базе (каскад, см. kasya-probe/eval_hybrid.py)
+    if(!exactTagMode && searchMethodValue==SearchMethod::Auto)
+    {
+        findStart();
+
+        if(findTable->getRowCount()==0)
+            findSemantic();
+
         return;
     }
 
@@ -965,6 +1038,56 @@ void FindScreen::findParallel(const TreeItem *startItem)
 
             ++mergeBranch;
         }
+}
+
+
+// Смысловой поиск по векторному индексу всей базы.
+// Таблица та же (FindTableWidget): переход к записи дается бесплатно.
+// Скор в колонке Details в скобках — прототипная визуализация
+void FindScreen::findSemantic(void)
+{
+    // Сохраняется текущая редактируемая запись, как в findStart
+    find_object<MainWindow>("mainwindow")->saveTextarea();
+
+    findTable->clearAll();
+    findTable->setOverdrawMessage("");
+
+    QString query=findText->text().trimmed();
+
+    SemanticSearchEngine engine;
+    QString indexPath=SemanticSearchEngine::defaultIndexPath();
+    QString indexDir=QFileInfo(indexPath).absolutePath();
+
+    if(!engine.configure(indexPath,
+                         QDir(indexDir).filePath("dense_w.f32"),
+                         QDir(indexDir).filePath("dense_b.f32"),
+                         SemanticSearchEngine::defaultServerUrl()))
+    {
+        findTable->setOverdrawMessage(engine.errorString());
+        return;
+    }
+
+    QVector<SemanticHit> hits=engine.search(query, 50);
+
+    if(hits.isEmpty())
+    {
+        // Пусто без ошибки: честное "ничего не найдено", а не молчание
+        if(engine.errorString().isEmpty())
+            findTable->setOverdrawMessage(tr("Semantic search found nothing."));
+        else
+            findTable->setOverdrawMessage(engine.errorString());
+        return;
+    }
+
+    foreach(const SemanticHit &hit, hits)
+    {
+        findTable->addRow(hit.title,
+                          hit.branch,
+                          QString::number(static_cast<double>(hit.score), 'f', 2),
+                          hit.branchPath,
+                          hit.noteId);
+    }
+    findTable->updateColumnsWidth();
 }
 
 
@@ -1555,6 +1678,23 @@ bool FindScreen::matchSnapRecord(const RecSnap &snap,
 void FindScreen::changedWordRegard(int pos)
 {
     AppContext::instance().appConfig()->findSection()->set_findscreen_wordregard(pos);
+}
+
+
+void FindScreen::changedSearchMethod(int pos)
+{
+    // Диапазон на случай рассинхрона комбобокса и enum
+    if(pos<0 || pos>static_cast<int>(SearchMethod::ByMeaning))
+        pos=static_cast<int>(SearchMethod::Auto);
+
+    searchMethodValue=static_cast<SearchMethod>(pos);
+}
+
+
+void FindScreen::setSearchMethod(SearchMethod method)
+{
+    searchMethodValue=method;
+    searchMethod->setCurrentIndex(static_cast<int>(method));
 }
 
 void FindScreen::changedHowExtract(int pos)

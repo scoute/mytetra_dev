@@ -5089,6 +5089,34 @@ Enter your old password and new password.
         <translation>Текущая ветка</translation>
     </message>
     <message>
+        <source>Auto</source>
+        <translation>Авто</translation>
+    </message>
+    <message>
+        <source>By words</source>
+        <translation>По словам</translation>
+    </message>
+    <message>
+        <source>By meaning</source>
+        <translation>По смыслу</translation>
+    </message>
+    <message>
+        <source>Search method</source>
+        <translation>Метод поиска</translation>
+    </message>
+    <message>
+        <source>Index</source>
+        <translation>Индекс</translation>
+    </message>
+    <message>
+        <source>Semantic index status and rebuild</source>
+        <translation>Состояние семантического индекса и пересборка</translation>
+    </message>
+    <message>
+        <source>Semantic search found nothing.</source>
+        <translation>Семантический поиск ничего не нашел.</translation>
+    </message>
+    <message>
         <location filename="../../../src/views/findInBaseScreen/FindScreen.cpp" line="230"/>
         <location filename="../../../src/views/findInBaseScreen/FindScreen.cpp" line="246"/>
         <source>Find in: </source>
@@ -10784,6 +10812,151 @@ This cannot be undone.</source>
     <message>
         <source>Recognition returned garbage on chunk %1</source>
         <translation>Распознавание вернуло мусор на куске %1</translation>
+    </message>
+</context>
+<context>
+    <name>SemanticSearchEngine</name>
+    <message>
+        <source>Index file not found: %1</source>
+        <translation>Файл индекса не найден: %1</translation>
+    </message>
+    <message>
+        <source>Dense weights not found: %1</source>
+        <translation>Веса Dense не найдены: %1</translation>
+    </message>
+    <message>
+        <source>Dense bias not found: %1</source>
+        <translation>Смещение Dense не найдено: %1</translation>
+    </message>
+    <message>
+        <source>Bad Dense weights size (need %1x%1 float32 + %1 float32)</source>
+        <translation>Неверный размер весов Dense (нужно %1x%1 float32 + %1 float32)</translation>
+    </message>
+    <message>
+        <source>Sidecar timeout (30s): %1</source>
+        <translation>Сайдкар не ответил за 30с: %1</translation>
+    </message>
+    <message>
+        <source>Sidecar request failed: %1</source>
+        <translation>Запрос к сайдкару не удался: %1</translation>
+    </message>
+    <message>
+        <source>Sidecar returned no embeddings</source>
+        <translation>Сайдкар не вернул векторов</translation>
+    </message>
+    <message>
+        <source>Bad embedding size: %1 (need %2)</source>
+        <translation>Неверный размер вектора: %1 (нужно %2)</translation>
+    </message>
+    <message>
+        <source>Engine is not configured</source>
+        <translation>Движок не настроен</translation>
+    </message>
+    <message>
+        <source>Cannot open index: %1</source>
+        <translation>Не открывается индекс: %1</translation>
+    </message>
+    <message>
+        <source>Index query failed: %1</source>
+        <translation>Запрос к индексу не удался: %1</translation>
+    </message>
+</context>
+<context>
+    <name>MenuBuilder</name>
+    <message>
+        <source>Semantic search...</source>
+        <translation>Семантический поиск...</translation>
+    </message>
+</context>
+<context>
+    <name>SemanticIndexDialog</name>
+    <message>
+        <source>Semantic index</source>
+        <translation>Семантический индекс</translation>
+    </message>
+    <message>
+        <source>Index file:</source>
+        <translation>Файл индекса:</translation>
+    </message>
+    <message>
+        <source>Sidecar URL:</source>
+        <translation>Адрес сайдкара:</translation>
+    </message>
+    <message>
+        <source>Python:</source>
+        <translation>Python:</translation>
+    </message>
+    <message>
+        <source>Index scripts:</source>
+        <translation>Скрипты индексации:</translation>
+    </message>
+    <message>
+        <source>&amp;Check</source>
+        <translation>&amp;Проверить</translation>
+    </message>
+    <message>
+        <source>&amp;Rebuild index</source>
+        <translation>&amp;Пересобрать индекс</translation>
+    </message>
+    <message>
+        <source>&amp;Cancel build</source>
+        <translation>&amp;Остановить сборку</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Закрыть</translation>
+    </message>
+    <message>
+        <source>Sidecar: online</source>
+        <translation>Сайдкар: в сети</translation>
+    </message>
+    <message>
+        <source>Sidecar: unreachable (start llama-server with embeddings first)</source>
+        <translation>Сайдкар недоступен (сначала запустите llama-server с эмбеддингами)</translation>
+    </message>
+    <message>
+        <source>Index: missing (press Rebuild)</source>
+        <translation>Индекс отсутствует (нажмите Пересобрать)</translation>
+    </message>
+    <message>
+        <source>Index: cannot open (%1)</source>
+        <translation>Индекс не открывается (%1)</translation>
+    </message>
+    <message>
+        <source>Index: %1 chunks, %2 with vectors, %3 notes covered</source>
+        <translation>Индекс: чанков %1, с векторами %2, заметок покрыто %3</translation>
+    </message>
+    <message>
+        <source>Audit: %1</source>
+        <translation>Аудит: %1</translation>
+    </message>
+    <message>
+        <source>Note: SEMSIDE_INDEX overrides the index path; rebuild writes next to mytetra.xml</source>
+        <translation>Заметьте: SEMSIDE_INDEX переопределяет путь индекса; пересборка пишет рядом с mytetra.xml</translation>
+    </message>
+    <message>
+        <source>=== Stage %1 ===</source>
+        <translation>=== Этап %1 ===</translation>
+    </message>
+    <message>
+        <source>Failed to start Python: %1</source>
+        <translation>Не запускается Python: %1</translation>
+    </message>
+    <message>
+        <source>Done.</source>
+        <translation>Готово.</translation>
+    </message>
+    <message>
+        <source>Stage failed (exit %1). Fix the log above and retry.</source>
+        <translation>Этап упал (выход %1). Исправьте по логу выше и повторите.</translation>
+    </message>
+    <message>
+        <source>Build cancelled by user.</source>
+        <translation>Сборка остановлена пользователем.</translation>
+    </message>
+    <message>
+        <source>Transcripts: %1 files in %2 notes</source>
+        <translation>Расшифровок: %1 файлов в %2 заметках</translation>
     </message>
 </context>
 </TS>

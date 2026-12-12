@@ -1,0 +1,145 @@
+// Формат расшифровок (feat/281): порог, имена файлов,
+// inline-блок, заглушка с TOC, текст вложения, автотайтл.
+// Чистая логика без редактора и процессов: QTest без GUI.
+#include <QtTest>
+
+#include "libraries/VoiceTranscript.h"
+
+
+static QList<VoiceTranscriptSegment> twoSegments(void)
+{
+    VoiceTranscriptSegment a, b;
+    a.startMs=0; a.endMs=60000;
+    a.text=QStringLiteral("Посмотрите на опушке ля-ля-ля, показались чьи-то ушки.");
+    b.startMs=60000; b.endMs=85680;
+    b.text=QStringLiteral("Скок-да-скок, это заинька-дружок.");
+    return QList<VoiceTranscriptSegment>() << a << b;
+}
+
+
+class TestTranscript : public QObject
+{
+    Q_OBJECT
+
+private slots:
+
+    // Короткое — молча блоком, длинное — через вопрос.
+    // Граница 3 мин: 179999 молчит, 180000 спрашивает
+    void decideByDuration(void)
+    {
+        QCOMPARE(VoiceTranscript::decidePlace(1000, 100),
+                 VoiceTranscript::PlaceInline);
+        QCOMPARE(VoiceTranscript::decidePlace(179999, 100),
+                 VoiceTranscript::PlaceInline);
+        QCOMPARE(VoiceTranscript::decidePlace(180000, 100),
+                 VoiceTranscript::PlaceAsk);
+        QCOMPARE(VoiceTranscript::decidePlace(3600000, 100),
+                 VoiceTranscript::PlaceAsk);
+    }
+
+    // Без длительности решает длина: простыня всегда через вопрос
+    void decideByLength(void)
+    {
+        QCOMPARE(VoiceTranscript::decidePlace(-1, 100),
+                 VoiceTranscript::PlaceInline);
+        QCOMPARE(VoiceTranscript::decidePlace(-1, 4001),
+                 VoiceTranscript::PlaceAsk);
+        QCOMPARE(VoiceTranscript::decidePlace(1000, 5000),
+                 VoiceTranscript::PlaceAsk);
+    }
+
+    // song.mp3 -> song.transcript.txt, без точки — суффикс
+    void transcriptFileName(void)
+    {
+        QCOMPARE(VoiceTranscript::transcriptFileName(QStringLiteral("song.mp3")),
+                 QStringLiteral("song.transcript.txt"));
+        QCOMPARE(VoiceTranscript::transcriptFileName(QStringLiteral("a.b.opus")),
+                 QStringLiteral("a.b.transcript.txt"));
+        QVERIFY(VoiceTranscript::isTranscriptFileName(QStringLiteral("song.transcript.txt")));
+        QVERIFY(!VoiceTranscript::isTranscriptFileName(QStringLiteral("song.mp3")));
+        QVERIFY(!VoiceTranscript::isTranscriptFileName(QStringLiteral("transcript.txt")));
+    }
+
+    // Диапазоны в формате m:ss–m:ss
+    void formatRange(void)
+    {
+        QCOMPARE(VoiceTranscript::formatRange(0, 60000), QStringLiteral("0:00–1:00"));
+        QCOMPARE(VoiceTranscript::formatRange(60000, 85680), QStringLiteral("1:00–1:25"));
+        QCOMPARE(VoiceTranscript::formatRange(3600000, 3723000), QStringLiteral("60:00–62:03"));
+    }
+
+    // Inline-блок: маркер тем же префиксом "[аудио: файл",
+    // что в пробе (антидубль), сегменты с диапазонами
+    void inlineHtml(void)
+    {
+        const QString html=VoiceTranscript::inlineHtml(QStringLiteral("song.mp3"),
+                                                       twoSegments());
+        QVERIFY(html.contains(QStringLiteral("[аудио: song.mp3")));
+        QVERIFY(html.contains(QStringLiteral("0:00–1:00")));
+        QVERIFY(html.contains(QStringLiteral("1:00–1:25")));
+        QVERIFY(html.contains(QStringLiteral("заинька-дружок")));
+        // Экранирование: угловые скобки текста не рвут HTML
+        QList<VoiceTranscriptSegment> evil;
+        VoiceTranscriptSegment e;
+        e.startMs=0; e.endMs=1000; e.text=QStringLiteral("<b>не тег</b>");
+        evil << e;
+        QVERIFY(!VoiceTranscript::inlineHtml(QStringLiteral("x.mp3"), evil)
+                .contains(QStringLiteral("<b>не тег</b>")));
+    }
+
+    // Заглушка: маркер + превью + TOC якорями на диапазоны.
+    // Пустые сегменты якорей не дают
+    void stubHtml(void)
+    {
+        const QString html=VoiceTranscript::stubHtml(QStringLiteral("song.mp3"),
+                                                    QStringLiteral("song.transcript.txt"),
+                                                    twoSegments());
+        QVERIFY(html.contains(QStringLiteral("[аудио: song.mp3")));
+        QVERIFY(html.contains(QStringLiteral("song.transcript.txt")));
+        QVERIFY(html.contains(QStringLiteral("voicenote://song.mp3#t=0,60000")));
+        QVERIFY(html.contains(QStringLiteral("voicenote://song.mp3#t=60000,85680")));
+        QVERIFY(html.contains(QStringLiteral("0:00–1:00")));
+
+        QList<VoiceTranscriptSegment> withEmpty=twoSegments();
+        VoiceTranscriptSegment e;
+        e.startMs=90000; e.endMs=95000; e.text=QString();
+        withEmpty << e;
+        QVERIFY(!VoiceTranscript::stubHtml(QStringLiteral("s.mp3"),
+                                           QStringLiteral("s.transcript.txt"),
+                                           withEmpty).contains(QStringLiteral("#t=90000,95000")));
+    }
+
+    // Вложение: шапка с движком и файл, сегменты с [m:ss–m:ss]
+    void attachmentText(void)
+    {
+        const QString text=VoiceTranscript::attachmentText(QStringLiteral("song.mp3"),
+                                                           QStringLiteral("gigaam-v4"),
+                                                           twoSegments());
+        QVERIFY(text.startsWith(QStringLiteral("# transcript of song.mp3, engine gigaam-v4")));
+        QVERIFY(text.contains(QStringLiteral("[0:00–1:00]")));
+        QVERIFY(text.contains(QStringLiteral("заинька-дружок")));
+    }
+
+    // Автотайтл: первые слова, пунктуация по краям чистится
+    void suggestTitle(void)
+    {
+        QCOMPARE(VoiceTranscript::suggestTitle(twoSegments()),
+                 QStringLiteral("Посмотрите на опушке ля-ля-ля показались чьи-то"));
+        QVERIFY(VoiceTranscript::suggestTitle(QList<VoiceTranscriptSegment>()).isEmpty());
+    }
+
+    // Склейка пропускает пустые сегменты без двойных пробелов
+    void fullText(void)
+    {
+        QList<VoiceTranscriptSegment> segs=twoSegments();
+        VoiceTranscriptSegment e;
+        e.text=QStringLiteral("   ");
+        segs << e;
+        QVERIFY(!VoiceTranscript::fullText(segs).contains(QStringLiteral("  ")));
+        QVERIFY(VoiceTranscript::fullText(segs).startsWith(QStringLiteral("Посмотрите")));
+    }
+};
+
+QTEST_MAIN(TestTranscript)
+
+#include "test_transcript.moc"

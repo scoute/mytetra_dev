@@ -6,6 +6,7 @@
 #include <QTextDocument>
 #include <QTextBlock>
 #include <QFileInfo>
+#include <QFile>
 #include <QDir>
 #include <QDesktopServices>
 #include <QUrl>
@@ -23,6 +24,8 @@
 #include "views/voiceNote/AudioTagDialog.h"
 #include "libraries/sync/SyncSidecar.h"
 #include "libraries/VoiceNoteHelper.h"
+#include "libraries/VoiceTranscript.h"
+#include "libraries/VoiceTranscriptRunner.h"
 #include "libraries/helpers/DiskHelper.h"
 #include "libraries/helpers/ObjectHelper.h"
 #include "libraries/GlobalParameters.h"
@@ -1191,6 +1194,14 @@ bool AudioFormatter::openAudioTagAndInsert(const QString &href)
 
   const int result=dialog.exec();
 
+  // Готовая расшифровка: вставляется блоком или вложением
+  // с заглушкой (порог и вопрос — внутри), диалог отрезка
+  // дальше не идет
+  if(result==AudioTagDialog::ResultTranscript)
+    return insertTranscript(dialog.transcribedHref(),
+                            dialog.transcriptSegments(),
+                            dialog.fileDurationMs());
+
   if(result!=QDialog::Accepted &&
      result!=AudioTagDialog::ResultInsertFile)
     return false;
@@ -1313,6 +1324,136 @@ bool AudioFormatter::openAudioTagAndInsert(const QString &href)
 
   return true;
 }
+
+void AudioFormatter::onTranscribeVoiceClicked(void)
+{
+  QString href=voiceHrefUnderCursor();
+
+  // Обычная file://-ссылка на аудио подхватывается напрямую,
+  // как у отрезка: транскрипция не только для голосовых баблов
+  if(href.isEmpty())
+  {
+    const QString ref=editor->cursorPositionDetector->referenceHref();
+
+    if(VoiceNoteHelper::isAudioFileHref(ref))
+      href=ref;
+  }
+
+  if(href.isEmpty())
+    return;
+
+  openAudioTagAndInsert(href);
+}
+
+
+// Вставка готовой расшифровки: короткая — блоком в текст,
+// длинная — на выбор (целиком / вложение+заглушка / отмена).
+// Вложение — loose-файл <аудио>.transcript.txt в каталоге записи:
+// синкается как dirFile (см. SyncNoteIo), в индекс читается
+// пробой напрямую. Существующий файл молча не перетирается.
+bool AudioFormatter::insertTranscript(const QString &href,
+                                      const QList<VoiceTranscriptSegment> &segments,
+                                      qint64 durationMs)
+{
+  QString fileName=VoiceNoteHelper::fileNameFromHref(href);
+
+  if(fileName.isEmpty())
+    fileName=QFileInfo(VoiceNoteHelper::localPathFromHref(href)).fileName();
+
+  if(fileName.isEmpty() || segments.isEmpty())
+    return false;
+
+  const QString workDir=editor->getWorkDirectory();
+
+  if(workDir.isEmpty())
+  {
+    if(AppContext::instance().globalParameters()->getStatusBar()!=nullptr)
+      AppContext::instance().globalParameters()->getStatusBar()->showMessage(tr("Save the note first"), 3000);
+
+    return false;
+  }
+
+  const QString full=VoiceTranscript::fullText(segments);
+  bool asAttachment=(VoiceTranscript::decidePlace(durationMs, full.length())==
+                     VoiceTranscript::PlaceAsk);
+
+  // Длинная: спрашиваем целиком или вложением. Без авто-режима:
+  // простыня в текст молча не едет (см. decidePlace)
+  if(asAttachment)
+  {
+    QMessageBox box(editor);
+    box.setWindowTitle(tr("Long transcript"));
+    box.setText(tr("Transcription of \"%1\" is long (%2 characters). Insert it whole or as an attachment with a short preview?")
+                .arg(fileName).arg(full.length()));
+    QPushButton *inlineButton=box.addButton(tr("Insert whole"), QMessageBox::AcceptRole);
+    QPushButton *attachButton=box.addButton(tr("Attach + preview"), QMessageBox::ActionRole);
+    box.addButton(QMessageBox::Cancel);
+    box.setDefaultButton(attachButton);
+    box.exec();
+
+    if(box.clickedButton()==nullptr)
+      return false;
+
+    if(box.clickedButton()!=inlineButton && box.clickedButton()!=attachButton)
+      return false;
+
+    asAttachment=(box.clickedButton()==attachButton);
+  }
+
+  QTextCursor cursor=textArea->textCursor();
+  cursor.clearSelection();
+  cursor.movePosition(QTextCursor::EndOfBlock);
+
+  if(!asAttachment)
+  {
+    cursor.insertHtml(QStringLiteral("<br/>")+VoiceTranscript::inlineHtml(fileName, segments));
+
+    if(AppContext::instance().globalParameters()->getStatusBar()!=nullptr)
+      AppContext::instance().globalParameters()->getStatusBar()->showMessage(tr("Transcript inserted"), 3000);
+
+    return true;
+  }
+
+  const QString transcriptFile=VoiceTranscript::transcriptFileName(fileName);
+  const QString transcriptPath=QDir(workDir).absoluteFilePath(transcriptFile);
+
+  if(QFileInfo::exists(transcriptPath))
+  {
+    const QMessageBox::StandardButton overwrite=
+      QMessageBox::question(editor,
+                            tr("Transcript exists"),
+                            tr("File \"%1\" already exists. Overwrite it?").arg(transcriptFile),
+                            QMessageBox::Yes | QMessageBox::No,
+                            QMessageBox::No);
+
+    if(overwrite!=QMessageBox::Yes)
+      return false;
+  }
+
+  QFile out(transcriptPath);
+
+  if(!out.open(QIODevice::WriteOnly | QIODevice::Text))
+  {
+    QMessageBox::warning(editor,
+                         tr("Cannot write transcript"),
+                         tr("Cannot write file \"%1\"").arg(transcriptPath));
+    return false;
+  }
+
+  out.write(VoiceTranscript::attachmentText(fileName,
+                                            QString::fromLatin1(VoiceTranscriptRunner::ENGINE),
+                                            segments).toUtf8());
+  out.close();
+
+  cursor.insertHtml(QStringLiteral("<br/>")+VoiceTranscript::stubHtml(fileName, transcriptFile, segments));
+
+  if(AppContext::instance().globalParameters()->getStatusBar()!=nullptr)
+    AppContext::instance().globalParameters()->getStatusBar()->showMessage(
+      tr("Transcript saved to \"%1\"").arg(transcriptFile), 3000);
+
+  return true;
+}
+
 
 void AudioFormatter::onShowOriginalBubbleClicked(void)
 {

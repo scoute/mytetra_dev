@@ -2418,6 +2418,42 @@ enable «Decrypt to a temporary file» option in Settings.</source>
         <source>Show whole file</source>
         <translation>Показать весь файл</translation>
     </message>
+    <message>
+        <source>Transcribe...</source>
+        <translation>Расшифровать...</translation>
+    </message>
+    <message>
+        <source>Speech to text locally (GigaAM), inserts below</source>
+        <translation>Речь в текст локально (GigaAM), вставится ниже</translation>
+    </message>
+    <message>
+        <source>Cancel transcription</source>
+        <translation>Отменить расшифровку</translation>
+    </message>
+    <message>
+        <source>Transcription cancelled</source>
+        <translation>Расшифровка отменена</translation>
+    </message>
+    <message>
+        <source>Audio file not found, cannot transcribe</source>
+        <translation>Аудиофайл не найден, расшифровка невозможна</translation>
+    </message>
+    <message>
+        <source>Splitting audio...</source>
+        <translation>Нарезка аудио...</translation>
+    </message>
+    <message>
+        <source>Transcribing %1/%2...</source>
+        <translation>Расшифровка %1/%2...</translation>
+    </message>
+    <message>
+        <source>Transcribed: %1 characters</source>
+        <translation>Расшифровано: %1 символов</translation>
+    </message>
+    <message>
+        <source>Transcription is empty (silence?)</source>
+        <translation>Расшифровка пуста (тишина?)</translation>
+    </message>
 </context>
 <context>
     <name>BacklinksPanel</name>
@@ -3697,6 +3733,10 @@ Please enable action logging in Tools -&gt; Preferences -&gt; Misc</source>
     <message>
         <source>Show source</source>
         <translation>Показать исходник</translation>
+    </message>
+    <message>
+        <source>Transcribe...</source>
+        <translation>Расшифровать...</translation>
     </message>
 </context>
 <context>
@@ -9966,6 +10006,46 @@ Please select single item for enabling edit operation.</source>
         <source>Sources: %1</source>
         <translation>Исходников: %1</translation>
     </message>
+    <message>
+        <source>Long transcript</source>
+        <translation>Длинная расшифровка</translation>
+    </message>
+    <message>
+        <source>Transcription of &quot;%1&quot; is long (%2 characters). Insert it whole or as an attachment with a short preview?</source>
+        <translation>Расшифровка &quot;%1&quot; длинная (%2 символов). Вставить целиком или вложением с кратким превью?</translation>
+    </message>
+    <message>
+        <source>Insert whole</source>
+        <translation>Вставить целиком</translation>
+    </message>
+    <message>
+        <source>Attach + preview</source>
+        <translation>Вложить + превью</translation>
+    </message>
+    <message>
+        <source>Transcript exists</source>
+        <translation>Расшифровка существует</translation>
+    </message>
+    <message>
+        <source>File &quot;%1&quot; already exists. Overwrite it?</source>
+        <translation>Файл &quot;%1&quot; уже существует. Перезаписать?</translation>
+    </message>
+    <message>
+        <source>Cannot write transcript</source>
+        <translation>Не пишется расшифровка</translation>
+    </message>
+    <message>
+        <source>Cannot write file &quot;%1&quot;</source>
+        <translation>Не пишется файл &quot;%1&quot;</translation>
+    </message>
+    <message>
+        <source>Transcript inserted</source>
+        <translation>Расшифровка вставлена</translation>
+    </message>
+    <message>
+        <source>Transcript saved to &quot;%1&quot;</source>
+        <translation>Расшифровка сохранена в &quot;%1&quot;</translation>
+    </message>
 </context>
 <context>
     <name>VoiceNoteHelper</name>
@@ -10662,6 +10742,48 @@ This cannot be undone.</source>
     <message>
         <source>Dictionaries ship with the program next to its binary. Checking updates without restart.</source>
         <translation>Словари поставляются с программой рядом с бинарем. Проверка обновляется без перезапуска.</translation>
+    </message>
+</context>
+<context>
+    <name>VoiceTranscript</name>
+    <message>
+        <source> — transcript]</source>
+        <translation> — расшифровка]</translation>
+    </message>
+    <message>
+        <source> — transcript in attachment: </source>
+        <translation> — расшифровка во вложении: </translation>
+    </message>
+</context>
+<context>
+    <name>VoiceTranscriptRunner</name>
+    <message>
+        <source>Transcription tools not found (GIGAAM_CHUNKER/GIGAAM_BIN/GIGAAM_MODEL/GIGAAM_TOKENS)</source>
+        <translation>Инструменты расшифровки не найдены (GIGAAM_CHUNKER/GIGAAM_BIN/GIGAAM_MODEL/GIGAAM_TOKENS)</translation>
+    </message>
+    <message>
+        <source>Cannot create temp dir for transcription</source>
+        <translation>Не создаётся временный каталог для расшифровки</translation>
+    </message>
+    <message>
+        <source>No audio track in this file, nothing to transcribe</source>
+        <translation>В файле нет звуковой дорожки, расшифровывать нечего</translation>
+    </message>
+    <message>
+        <source>Audio splitter failed: %1</source>
+        <translation>Нарезка аудио упала: %1</translation>
+    </message>
+    <message>
+        <source>Audio splitter produced no chunks</source>
+        <translation>Нарезка не дала кусков</translation>
+    </message>
+    <message>
+        <source>Recognition failed on chunk %1</source>
+        <translation>Распознавание упало на куске %1</translation>
+    </message>
+    <message>
+        <source>Recognition returned garbage on chunk %1</source>
+        <translation>Распознавание вернуло мусор на куске %1</translation>
     </message>
 </context>
 </TS>

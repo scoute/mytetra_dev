@@ -379,6 +379,8 @@ HEADERS+=\
     src/libraries/UnifiedDiff.h \
     src/libraries/ChangeHistory.h \
     src/libraries/VoiceNoteHelper.h \
+    src/libraries/VoiceTranscript.h \
+    src/libraries/VoiceTranscriptRunner.h \
     src/libraries/audio/PlaylistStorage.h \
     src/libraries/audio/PlaylistPlayer.h \
     src/views/playlistPanel/PlaylistPanel.h \
@@ -680,6 +682,8 @@ SOURCES+=\
     src/libraries/UnifiedDiff.cpp \
     src/libraries/ChangeHistory.cpp \
     src/libraries/VoiceNoteHelper.cpp \
+    src/libraries/VoiceTranscript.cpp \
+    src/libraries/VoiceTranscriptRunner.cpp \
     src/libraries/audio/PlaylistStorage.cpp \
     src/libraries/audio/PlaylistPlayer.cpp \
     src/views/playlistPanel/PlaylistPanel.cpp \

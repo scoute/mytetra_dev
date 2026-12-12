@@ -25,6 +25,7 @@ public:
  void setGotoReference(bool flag); // Активирование добавочного пункта меню "Перейти по ссылке")
  void setPlayVoice(bool flag); // Пункт "Слушать" на голосовой ссылке
  void setRangeVoice(bool flag); // Пункт "Отрезок..." на голосовой ссылке/бабле
+ void setTranscribeVoice(bool flag); // Пункт "Расшифровать..." на голосовой ссылке/бабле
  void setOriginalVoice(bool flag); // Пункт "Показать исходный бабл" на отрезке
  void setRenameVoice(bool flag);
  void setMoveVoice(bool flag); // Пункт "Переместить" на голосовой ссылке
@@ -59,6 +60,7 @@ signals:
   void contextMenuGotoReference(void);
   void contextMenuPlayVoice(void);
   void contextMenuRangeVoice(void);
+  void contextMenuTranscribeVoice(void);
   void contextMenuOriginalVoice(void);
   void contextMenuRenameVoice(void);
   void contextMenuMoveVoice(void);
@@ -98,6 +100,7 @@ private:
   QAction *actionGotoReference;
   QAction *actionPlayVoice;
   QAction *actionRangeVoice;
+  QAction *actionTranscribeVoice;
   QAction *actionOriginalVoice;
   QAction *actionRenameVoice;  QAction *actionMoveVoice;
   QAction *actionMoveAttach;
@@ -138,6 +141,7 @@ protected slots:
   void onActionContextMenuGotoReference(void);
   void onActionContextMenuPlayVoice(void);
   void onActionContextMenuRangeVoice(void);
+  void onActionContextMenuTranscribeVoice(void);
   void onActionContextMenuOriginalVoice(void);
   void onActionContextMenuRenameVoice(void);
   void onActionContextMenuMoveVoice(void);

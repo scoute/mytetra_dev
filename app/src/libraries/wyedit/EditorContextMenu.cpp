@@ -48,6 +48,8 @@ void EditorContextMenu::setupActions(void)
  actionPlayVoice=new QAction(this);
  actionRangeVoice=new QAction(this);
  actionRangeVoice->setText(tr("Make segment link..."));
+ actionTranscribeVoice=new QAction(this);
+ actionTranscribeVoice->setText(tr("Transcribe..."));
  actionOriginalVoice=new QAction(this);
  actionOriginalVoice->setText(tr("Show source"));
  actionRenameVoice=new QAction(this);actionMoveVoice=new QAction(this);
@@ -172,6 +174,7 @@ void EditorContextMenu::update(void)
         setGotoReference( !voiceLink );
         setPlayVoice( voiceLink );
         setRangeVoice( voiceLink || fileAudioLink );
+        setTranscribeVoice( voiceLink || fileAudioLink );
         setOriginalVoice( voiceLink &&
                           VoiceNoteHelper::rangeFromHref(href).has );
         setRenameVoice( voiceLink );
@@ -189,6 +192,7 @@ void EditorContextMenu::update(void)
         setGotoReference( false );
         setPlayVoice( voiceBubble );
         setRangeVoice( voiceBubble );
+        setTranscribeVoice( voiceBubble );
         setOriginalVoice( voiceBubble &&
                           VoiceNoteHelper::rangeFromHref(bubbleHref).has );
         setRenameVoice( voiceBubble );
@@ -224,6 +228,7 @@ void EditorContextMenu::update(void)
     if(voiceMenu!=nullptr)
         voiceMenu->menuAction()->setVisible(actionPlayVoice->isVisible() ||
                                            actionRangeVoice->isVisible() ||
+                                           actionTranscribeVoice->isVisible() ||
                                            actionOriginalVoice->isVisible() ||
                                            actionRenameVoice->isVisible() ||
                                            actionMoveVoice->isVisible() ||
@@ -361,6 +366,12 @@ void EditorContextMenu::setRangeVoice(bool flag)
   actionRangeVoice->setEnabled(flag);
 }
 
+void EditorContextMenu::setTranscribeVoice(bool flag)
+{
+  actionTranscribeVoice->setVisible(flag);
+  actionTranscribeVoice->setEnabled(flag);
+}
+
 void EditorContextMenu::setOriginalVoice(bool flag)
 {
   actionOriginalVoice->setVisible(flag);
@@ -472,6 +483,7 @@ void EditorContextMenu::setupSignals(void)
     connect(actionGotoReference,      &QAction::triggered, this, &EditorContextMenu::onActionContextMenuGotoReference);
     connect(actionPlayVoice,          &QAction::triggered, this, &EditorContextMenu::onActionContextMenuPlayVoice);
     connect(actionRangeVoice,         &QAction::triggered, this, &EditorContextMenu::onActionContextMenuRangeVoice);
+    connect(actionTranscribeVoice,    &QAction::triggered, this, &EditorContextMenu::onActionContextMenuTranscribeVoice);
     connect(actionOriginalVoice,      &QAction::triggered, this, &EditorContextMenu::onActionContextMenuOriginalVoice);
     connect(actionRenameVoice,        &QAction::triggered, this, &EditorContextMenu::onActionContextMenuRenameVoice);
     connect(actionMoveVoice,          &QAction::triggered, this, &EditorContextMenu::onActionContextMenuMoveVoice);
@@ -525,6 +537,7 @@ void EditorContextMenu::setupMenu(void)
     voiceMenu->setIcon(QIcon(":/resource/pic/playlist.svg"));
     voiceMenu->addAction(actionPlayVoice);
     voiceMenu->addAction(actionRangeVoice);
+    voiceMenu->addAction(actionTranscribeVoice);
     voiceMenu->addAction(actionOriginalVoice);
     voiceMenu->addAction(actionRenameVoice);
     voiceMenu->addAction(actionMoveVoice);
@@ -650,6 +663,14 @@ void EditorContextMenu::onActionContextMenuRangeVoice()
     update();
     if(actionRangeVoice->isEnabled()) {
         emit contextMenuRangeVoice();
+    }
+}
+
+void EditorContextMenu::onActionContextMenuTranscribeVoice()
+{
+    update();
+    if(actionTranscribeVoice->isEnabled()) {
+        emit contextMenuTranscribeVoice();
     }
 }
 

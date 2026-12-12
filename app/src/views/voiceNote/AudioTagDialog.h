@@ -2,9 +2,13 @@
 #define _AUDIOTAGDIALOG_H_
 
 #include <QDialog>
+#include <QList>
 #include <QSlider>
 #include <QWidget>
 #include <QMediaPlayer>
+
+#include "libraries/VoiceTranscript.h"
+#include "libraries/VoiceTranscriptRunner.h"
 
 class QComboBox;
 class QLabel;
@@ -107,7 +111,8 @@ class AudioTagDialog : public QDialog
 public:
 
     // Код возврата для вставки целого файла (accept()=отрезок)
-    enum { ResultInsertFile=2 };
+    // Код возврата для готовой расшифровки (транскрибированный файл)
+    enum { ResultInsertFile=2, ResultTranscript=3 };
 
     // presetHref — базовый href без фрагмента (voicenote://файл
     // из каталога записи или file:// внешнего файла), presetStartMs/
@@ -140,6 +145,14 @@ public:
     // Базовый href без диапазона (как выбран: voicenote:// или
     // file:// — combo хранит готовые href)
     QString baseHref(void) const;
+
+    // Расшифровка текущего файла: пусто если диалог принят
+    // не через транскрипцию
+    QString transcribedHref(void) const;
+
+    // Сегменты расшифровки (со временем), пусто если
+    // диалог принят не через транскрипцию
+    QList<VoiceTranscriptSegment> transcriptSegments(void) const;
 
     qint64 startMs(void) const;
     qint64 endMs(void) const;
@@ -181,6 +194,13 @@ private slots:
     void onInsertSegment(void);
     void onInsertFile(void);
     void onOpusFinished(void);
+
+    // Транскрипция текущего файла сайдкаром (кнопка дергается
+    // туда-сюда: старт/отмена), прогресс — в строке статуса
+    void onTranscribe(void);
+    void onTranscriptProgress(int done, int total);
+    void onTranscriptFinished(const QList<VoiceTranscriptSegment> &segments);
+    void onTranscriptFailed(const QString &message);
 
 private:
 
@@ -226,6 +246,7 @@ private:
     QCheckBox *wholeCheck;
     QLabel *statusLabel;
     QPushButton *toPlaylistButton;
+    QPushButton *transcribeButton;
     QPushButton *cancelButton;
     QPushButton *insertFileButton;
     QPushButton *insertSegmentButton;
@@ -234,6 +255,11 @@ private:
     OpusPlayer *opusPlayer;
     bool useOpusPlayer;
 
+    // Прогон транскрипции и его итог: какой файл расшифрован
+    // и сегменты. Пустой transcribedHref — транскрипции не было
+    VoiceTranscriptRunner *transcriptRunner=nullptr;
+    QString transcribedHrefValue;
+    QList<VoiceTranscriptSegment> transcriptSegmentsValue;
     qint64 totalMs;
 
     // Отрезок задан руками (A/B/поля/пресет), а не авто-значения

@@ -7,6 +7,7 @@ class OpusPlayer;
 
 #include "Formatter.h"
 #include "VoiceBubbleObject.h"
+#include "libraries/VoiceTranscript.h"
 
 class QTimer;
 
@@ -64,6 +65,7 @@ public slots:
   // Контекстное меню на голосовой ссылке или бабле
   void onPlayVoiceClicked(void);
   void onMakeRangeLinkClicked(void);
+  void onTranscribeVoiceClicked(void);
   void onShowOriginalBubbleClicked(void);
 
   // Мигает ли бабл в позиции (для рисовальщика)
@@ -100,6 +102,13 @@ private:
                                     const QString &oldHref,
                                     const QString &dstDir,
                                     QString *error);
+
+  // Вставка готовой расшифровки: короткая — блоком,
+  // длинная — целиком, вложением+заглушкой или отмена.
+  // Ложь при отказе пользователя или ошибке записи
+  bool insertTranscript(const QString &href,
+                         const QList<VoiceTranscriptSegment> &segments,
+                         qint64 durationMs);
 
   // Дописать голосовую ссылку в конец чужого text.html (закрытая
   // заметка правится напрямую, мимо редактора). Ложь при отказе

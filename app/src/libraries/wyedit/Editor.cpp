@@ -2447,6 +2447,21 @@ void Editor::clearFindMatches(void)
   updateFindCounter();
 }
 
+
+// Полный сброс поиска без прыжка (см. clearFindState в Editor.h).
+// Пустые запросы вместо слов: движок не переподсветит их при смене
+// документа, полоска покажет пустоту вместо чужих совпадений
+void Editor::clearFindState(void)
+{
+  if(findBar!=nullptr)
+    findBar->setSearchText(QString());
+
+  if(findDialog!=nullptr)
+    findDialog->setFindRequest(QString(), findDialog->findRequestFlags());
+
+  clearFindMatches();
+}
+
 // Счетчик полоски: пусто пока нет запроса, дальше число,
 // нет совпадений или i из N. Окно счетчика не имеет
 void Editor::updateFindCounter(void)

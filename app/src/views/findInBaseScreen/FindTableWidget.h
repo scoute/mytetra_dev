@@ -20,8 +20,10 @@ public:
 
   void clearAll(void);
   // Строка результата. Ветки помечаются флагом: двойной клик по ним
-  // только открывает ветку, прыжок к совпадению им не нужен
-  void addRow(QString title, QString branchName, QString tags, QStringList path, QString recordId, bool isBranch=false);
+  // только открывает ветку, прыжок к совпадению им не нужен.
+  // Семантические строки помечаются отдельно: совпадение по смыслу,
+  // прыжок по словам им тоже не нужен
+  void addRow(QString title, QString branchName, QString tags, QStringList path, QString recordId, bool isBranch=false, bool semantic=false);
   int  getRowCount();
   void updateColumnsWidth(void);
   void setOverdrawMessage(const QString iOverdrawMessage); // Установка надписи, которая появляется поверх виджета

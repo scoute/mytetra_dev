@@ -28,6 +28,10 @@
 #define USER_ROLE_PATH      Qt::UserRole
 #define USER_ROLE_RECORD_ID Qt::UserRole+1
 #define USER_ROLE_IS_BRANCH Qt::UserRole+2
+// Семантическая строка: совпадение по смыслу, слов запроса в тексте
+// может не быть. Прыжок по словам дал бы мусор ("то" из "что-то" —
+// 114 подсветок): открывается с начала без прыжка
+#define USER_ROLE_SEMANTIC  Qt::UserRole+3
 
 FindTableWidget::FindTableWidget(QWidget *parent) : QWidget(parent)
 {
@@ -133,7 +137,7 @@ void FindTableWidget::retranslateUi(void)
     findTableModel->setHorizontalHeaderLabels(list);
 }
 
-void FindTableWidget::addRow(QString title, QString branchName, QString tags, QStringList path, QString recordId, bool isBranch)
+void FindTableWidget::addRow(QString title, QString branchName, QString tags, QStringList path, QString recordId, bool isBranch, bool semantic)
 {
     int i=findTableModel->rowCount();
 
@@ -153,6 +157,7 @@ void FindTableWidget::addRow(QString title, QString branchName, QString tags, QS
     item_title->setData(QVariant(path), USER_ROLE_PATH);
     item_title->setData(QVariant(recordId), USER_ROLE_RECORD_ID);
     item_title->setData(QVariant(isBranch), USER_ROLE_IS_BRANCH);
+    item_title->setData(QVariant(semantic), USER_ROLE_SEMANTIC);
 
     // Информация о записи
     QStandardItem *item_info=new QStandardItem();
@@ -215,12 +220,16 @@ void FindTableWidget::selectCell(const QModelIndex & index)
 
     find_object<MainWindow>("mainwindow")->setTreeAndRecordtablePositions(path, recordId);
 
-    // Прыжок включен и строка это запись (а не ветка): открыть поиск
-    // внутри заметки и прыгнуть к первому совпадению. Галка поиска
-    // по тексту не проверяется: слова запроса ищутся в тексте в любом
-    // случае. Совпадений нет - заметка просто открывается с начала.
-    // Повторный клик шагает дальше: прыжок всегда идет от курсора
-    if(item->data(USER_ROLE_IS_BRANCH).toBool()==false)
+    // Прыжок включен и строка это запись (а не ветка) и не семантика:
+    // открыть поиск внутри заметки и прыгнуть к первому совпадению.
+    // Галка поиска по тексту не проверяется: слова запроса ищутся
+    // в тексте в любом случае. Совпадений нет - заметка просто
+    // открывается с начала.
+    // Повторный клик шагает дальше: прыжок всегда идет от курсора.
+    // Семантика сюда не заходит: совпадение там по смыслу, а прыжок
+    // по словам дал бы мусор ("то" из "что-то" — 114 подсветок)
+    if(item->data(USER_ROLE_IS_BRANCH).toBool()==false &&
+       item->data(USER_ROLE_SEMANTIC).toBool()==false)
     {
         FindScreen *findScreen=find_object<FindScreen>("findScreenDisp");
 
@@ -232,6 +241,14 @@ void FindTableWidget::selectCell(const QModelIndex & index)
                !edView->jumpToFirstMatch(words, findScreen->isJumpFirstWordOnly()))
                 edView->setCursorPosition(0);
         }
+    }
+    else if(item->data(USER_ROLE_SEMANTIC).toBool())
+    {
+        // Семантика: слов запроса в тексте может не быть, прыгать некуда.
+        // Подсветка прошлого поиска сбрасывается, иначе движок
+        // переподсветил бы ее в новой заметке. Открывается с начала
+        edView->clearFindState();
+        edView->setCursorPosition(0);
     }
 }
 

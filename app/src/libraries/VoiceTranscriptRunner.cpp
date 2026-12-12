@@ -115,6 +115,10 @@ void VoiceTranscriptRunner::start(const QString &audioPath)
     m_proc=new QProcess(this);
     connect(m_proc, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished),
             this, &VoiceTranscriptRunner::onChunkerFinished);
+    // Незапуск (FailedToStart) finished не дает — без этого
+    // коннекта отказ превращается в вечный «Расшифровка...»
+    connect(m_proc, &QProcess::errorOccurred,
+            this, &VoiceTranscriptRunner::onProcError);
 
     // Цель 180±30/240 — та же, что в пробе: куски ~190 сек
     // декодируются чище длинных (см. замеры 0.894 vs 0.839)
@@ -238,6 +242,42 @@ void VoiceTranscriptRunner::onChunkerFinished(int exitCode, QProcess::ExitStatus
     m_segments.clear();
     emit progress(0, m_chunks.size());
     runNextChunk();
+}
+
+
+// Процесс не стартовал: finished не будет вообще, поэтому failed
+// прямо здесь. Краши после старта сюда не заходят — их разбирают
+// finished-обработчики со stderr как раньше
+void VoiceTranscriptRunner::onProcError(QProcess::ProcessError error)
+{
+    if(m_cancelRequested)
+        return;
+
+    if(error!=QProcess::FailedToStart)
+        return;
+
+    // Дальше никакой finished не придет (и никакой не должен:
+    // отказ уже оглашен здесь)
+    m_cancelRequested=true;
+
+    const QString reason=(m_proc!=nullptr) ? m_proc->errorString() : QString();
+
+    // Кусков еще нет — лег чанкер (под Windows/Wine это .sh без баша).
+    // Куски есть — лег движок распознавания
+    if(m_chunks.isEmpty())
+    {
+#ifdef Q_OS_WIN
+        Q_UNUSED(reason);
+        emit failed(QCoreApplication::translate("VoiceTranscriptRunner",
+            "Audio splitter needs a Unix toolchain (bash, ffmpeg, python3), transcription is not available in Windows builds"));
+#else
+        emit failed(QCoreApplication::translate("VoiceTranscriptRunner",
+            "Cannot start audio splitter: %1").arg(reason));
+#endif
+    }
+    else
+        emit failed(QCoreApplication::translate("VoiceTranscriptRunner",
+            "Cannot start recognition engine: %1").arg(reason));
 }
 
 

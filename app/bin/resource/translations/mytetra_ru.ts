@@ -10883,6 +10883,18 @@ This cannot be undone.</source>
         <source>Recognition returned garbage on chunk %1</source>
         <translation>Распознавание вернуло мусор на куске %1</translation>
     </message>
+    <message>
+        <source>Cannot start audio splitter: %1</source>
+        <translation>Не запускается нарезка аудио: %1</translation>
+    </message>
+    <message>
+        <source>Audio splitter needs a Unix toolchain (bash, ffmpeg, python3), transcription is not available in Windows builds</source>
+        <translation>Нарезке нужен Unix-тулчейн (bash, ffmpeg, python3), в Windows-сборках расшифровка недоступна</translation>
+    </message>
+    <message>
+        <source>Cannot start recognition engine: %1</source>
+        <translation>Не запускается движок распознавания: %1</translation>
+    </message>
 </context>
 <context>
     <name>SemanticSearchEngine</name>

@@ -7,6 +7,7 @@
 #include <QTemporaryDir>
 
 #include "libraries/SpellChecker.h"
+#include "libraries/VoiceNoteHelper.h"
 
 class TestSpellCheck : public QObject
 {
@@ -35,6 +36,10 @@ private slots:
 
     // Пустой набор языков: проверка молча выключена
     void noLanguagesFailOpen(void);
+
+    // Аудио не слово: баблы и аудио-ссылки словарю не отдаются,
+    // обычный текст и обычные ссылки — как раньше
+    void audioSkipped(void);
 
     // Без словарей проверка молча выключена: все верно, подсказок нет
     void missingDictsFailOpen(void);
@@ -154,6 +159,34 @@ void TestSpellCheck::noLanguagesFailOpen(void)
     QVERIFY(!checker.isAvailable());
     QVERIFY(checker.isCorrect(QStringLiteral("bonjour")));
     QVERIFY(checker.suggest(QStringLiteral("bonjour")).isEmpty());
+}
+
+void TestSpellCheck::audioSkipped(void)
+{
+    // Бабл целиком: имя файла и время — не слово для словаря
+    QVERIFY(VoiceNoteHelper::isSpellSkippedFormat(
+        VoiceNoteHelper::bubbleCharFormat(QStringLiteral("voicenote://x.opus"),
+                                          10000,
+                                          QStringLiteral("x.opus"))));
+
+    // Голосовая ссылка и внешняя аудио-ссылка: тоже не слово
+    QTextCharFormat voiceLink;
+    voiceLink.setAnchor(true);
+    voiceLink.setAnchorHref(QStringLiteral("voicenote://x.opus#t=1,2"));
+    QVERIFY(VoiceNoteHelper::isSpellSkippedFormat(voiceLink));
+
+    QTextCharFormat audioLink;
+    audioLink.setAnchor(true);
+    audioLink.setAnchorHref(QStringLiteral("file:///tmp/subsea.mp3"));
+    QVERIFY(VoiceNoteHelper::isSpellSkippedFormat(audioLink));
+
+    // Обычный текст и обычная ссылка проверяются как раньше
+    QVERIFY(!VoiceNoteHelper::isSpellSkippedFormat(QTextCharFormat()));
+
+    QTextCharFormat webLink;
+    webLink.setAnchor(true);
+    webLink.setAnchorHref(QStringLiteral("https://example.com"));
+    QVERIFY(!VoiceNoteHelper::isSpellSkippedFormat(webLink));
 }
 
 QTEST_MAIN(TestSpellCheck)

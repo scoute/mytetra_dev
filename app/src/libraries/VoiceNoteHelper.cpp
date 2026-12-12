@@ -407,6 +407,20 @@ bool VoiceNoteHelper::isBubbleFormat(const QTextCharFormat &format)
 }
 
 
+bool VoiceNoteHelper::isSpellSkippedFormat(const QTextCharFormat &format)
+{
+    if(isBubbleFormat(format))
+        return true;
+
+    if(!format.isAnchor())
+        return false;
+
+    const QString href=format.anchorHref();
+
+    return isVoiceHref(href) || isAudioFileHref(href);
+}
+
+
 QString VoiceNoteHelper::bubbleHrefAt(QTextDocument *doc, int pos)
 {
     if(doc==nullptr)

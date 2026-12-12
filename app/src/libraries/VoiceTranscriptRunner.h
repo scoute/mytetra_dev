@@ -54,13 +54,20 @@ signals:
     // Готово: сегменты со временем (границы из cuts.log чанкера)
     void finished(const QList<VoiceTranscriptSegment> &segments);
 
-    // Отказ: бинаря/модели нет, чанкер упал, в файле нет звука
+    // Отказ: бинаря/модели нет, процесс не стартовал, чанкер упал,
+    // в файле нет звука. Нестарты (FailedToStart: .sh без баша под
+    // Windows/Wine) тоже сюда — иначе вечный «Расшифровка...»,
+    // т. к. finished при незапуске не приходит
     void failed(const QString &message);
 
 private slots:
 
     void onChunkerFinished(int exitCode, QProcess::ExitStatus exitStatus);
     void onSherpaFinished(int exitCode, QProcess::ExitStatus exitStatus);
+
+    // Процесс не стартовал: честный failed вместо вечного ожидания.
+    // Остальные ошибки (краш после старта) разбирают finished-обработчики
+    void onProcError(QProcess::ProcessError error);
 
 private:
 

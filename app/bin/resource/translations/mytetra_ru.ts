@@ -5139,6 +5139,14 @@ Enter your old password and new password.
         <translation>Мусорных заметок скрыто из поиска по смыслу: %1 (поиском по словам они находятся).</translation>
     </message>
     <message>
+        <source>Semantic hits point to missing notes. Rebuild the index.</source>
+        <translation>Семантические хиты ведут в пропавшие заметки. Пересоберите индекс.</translation>
+    </message>
+    <message>
+        <source>%1 hit(s) point to missing notes (index is stale).</source>
+        <translation>Хитов в пропавшие заметки: %1 (индекс устарел).</translation>
+    </message>
+    <message>
         <location filename="../../../src/views/findInBaseScreen/FindScreen.cpp" line="230"/>
         <location filename="../../../src/views/findInBaseScreen/FindScreen.cpp" line="246"/>
         <source>Find in: </source>

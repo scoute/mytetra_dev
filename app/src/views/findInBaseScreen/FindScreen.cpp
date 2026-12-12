@@ -1088,19 +1088,60 @@ void FindScreen::findSemantic(void)
         return;
     }
 
+    // ИД-пути веток берутся из живого дерева (см. ниже), протухшие
+    // хиты считаются отдельно от word-salad мусора
+    int staleHits=0;
+    KnowTreeModel *liveModel=static_cast<KnowTreeModel*>(find_object<KnowTreeView>("knowTreeView")->model());
+
     foreach(const SemanticHit &hit, hits)
     {
+        // ИД-путь ветки из живого дерева: индекс хранит имена
+        // ("a / b"), а открытию по двойному клику нужны ID (как в findStart:
+        // br.path — это getPath(), т.е. ID). Переименования после индексации
+        // чинятся сами, удаленные отсеиваются ниже
+        QStringList idPath;
+
+        if(liveModel!=nullptr)
+            idPath=liveModel->getRecordPath(hit.noteId);
+
+        if(idPath.isEmpty())
+        {
+            ++staleHits;
+            continue;
+        }
+
         findTable->addRow(hit.title,
                           hit.branch,
                           QString::number(static_cast<double>(hit.score), 'f', 2),
-                          hit.branchPath,
-                          hit.noteId);
+                          idPath,
+                          hit.noteId,
+                          false,
+                          true);
     }
+
+    if(findTable->getRowCount()==0)
+    {
+        // Все хиты протухли: заметки удалены после индексации
+        findTable->setOverdrawMessage(tr("Semantic hits point to missing notes. Rebuild the index."));
+        return;
+    }
+
     findTable->updateColumnsWidth();
+
+    // Честные счетчики строкой состояния: word-salad мусор скрыт
+    // из Meaning, протухшие хиты — заметки после индексации
+    // (удалены, нужен пересбор индекса)
+    QStringList notices;
+
     if(excludedJunk>0)
+        notices << tr("%1 junk note(s) hidden from meaning search (still found by words).").arg(excludedJunk);
+
+    if(staleHits>0)
+        notices << tr("%1 hit(s) point to missing notes (index is stale).").arg(staleHits);
+
+    if(!notices.isEmpty())
         find_object<MainWindow>("mainwindow")->statusBar->showMessage(
-            tr("%1 junk note(s) hidden from meaning search (still found by words).").arg(excludedJunk),
-            10000);
+            notices.join(QStringLiteral(" ")), 10000);
 }
 
 

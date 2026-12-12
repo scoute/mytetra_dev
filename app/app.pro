@@ -5,8 +5,9 @@
 TARGET_OS=ANY_OS
 
 # Build type
-# "debug" or "release"
-BUILD_TYPE="debug"
+# "debug" or "release" (перекрывается из командной строки qmake:
+# qmake ... BUILD_TYPE=release — портабл-скрипты так и делают)
+isEmpty(BUILD_TYPE): BUILD_TYPE="debug"
 
 # Enable console for Windows
 # 0 - disable, 1 - enable (this is for compile mytetra.exe and rename to mytetra_debug.exe)

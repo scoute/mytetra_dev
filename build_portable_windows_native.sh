@@ -244,8 +244,9 @@ if [[ "${DO_BUILD}" -eq 1 ]]; then
     }
 
     # Shadow-сборка вне исходников, как в Linux.
+    # Портабл — всегда релиз (см. linux-скрипт: дефолт app.pro — дебаг).
     # --map: link map для разбора адресов падения (nm/addr2line).
-    QMAKE_ARGS=()
+    QMAKE_ARGS=(BUILD_TYPE=release "CONFIG+=release" "CONFIG-=debug")
     if [[ "${DO_MAP}" -eq 1 ]]; then
         QMAKE_ARGS+=("QMAKE_LFLAGS+=-Wl,-Map -Wl,link.map")
     fi

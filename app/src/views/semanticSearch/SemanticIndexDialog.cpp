@@ -84,7 +84,7 @@ void SemanticIndexDialog::setupUI(void)
 
     m_serverEdit=new QLineEdit(this);
     m_serverEdit->setText(SemanticSearchEngine::defaultServerUrl());
-    fields->addRow(tr("Sidecar URL:"), m_serverEdit);
+    fields->addRow(tr("Embeddings server:"), m_serverEdit);
     layout->addLayout(fields);
 
     m_sidecarLabel=new QLabel(this);
@@ -169,9 +169,9 @@ void SemanticIndexDialog::checkSidecar(void)
     reply->deleteLater();
 
     if(ok)
-        m_sidecarLabel->setText(tr("Sidecar: online"));
+        m_sidecarLabel->setText(tr("Embeddings: online"));
     else
-        m_sidecarLabel->setText(tr("Sidecar: unreachable (start llama-server with embeddings first)"));
+        m_sidecarLabel->setText(tr("Embeddings: unreachable (start llama-server first)"));
 }
 
 

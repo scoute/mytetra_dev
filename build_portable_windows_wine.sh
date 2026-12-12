@@ -419,21 +419,21 @@ Prefix=.
 Plugins=plugins
 EOF
 
-# Сайдкары AI в sidecar\: то же зеркало, что в native-скрипте
-# (llama-server.exe + Kasya-Q8_0 + Dense, sherpa + GigaAM,
-# mytetra-portable.bat + start-sidecars.bat). Бинарей под Wine
+# AI-пак в ai\: то же зеркало, что в native-скрипте
+# (embed: llama-server.exe + Kasya-Q8_0 + Dense; asr: sherpa + GigaAM,
+# mytetra-portable.bat + start-embed.bat). Бинарей под Wine
 # здесь обычно нет — пропуск с предупреждением, а не падение
 WITH_SIDECARS="${WITH_SIDECARS:-1}"
 
 if [[ "${WITH_SIDECARS}" -eq 1 ]]; then
-    mkdir -p "${PORTABLE_DIR}/sidecar" "${PORTABLE_DIR}/sidecar/gigaam"
+    mkdir -p "${PORTABLE_DIR}/ai/embed" "${PORTABLE_DIR}/ai/asr/gigaam"
 
     LLAMA_SRC="${LLAMA_DIR:-${KASYA_PROBE:-}/llama/llama-b12977}"
     if [[ -f "${LLAMA_SRC}/llama-server.exe" ]]; then
-        cp "${LLAMA_SRC}/llama-server.exe" "${PORTABLE_DIR}/sidecar/"
+        cp "${LLAMA_SRC}/llama-server.exe" "${PORTABLE_DIR}/ai/embed/"
         for dll in "${LLAMA_SRC}/"*.dll; do
             [[ -f "${dll}" ]] || continue
-            cp "${dll}" "${PORTABLE_DIR}/sidecar/"
+            cp "${dll}" "${PORTABLE_DIR}/ai/embed/"
         done
     else
         echo "ПРЕДУПРЕЖДЕНИЕ: нет llama-server.exe (см. --llama-dir)" >&2
@@ -441,14 +441,14 @@ if [[ "${WITH_SIDECARS}" -eq 1 ]]; then
 
     GGUF_SRC="${KASYA_GGUF:-${KASYA_PROBE:-}/kasya-q8_0.gguf}"
     if [[ -f "${GGUF_SRC}" ]]; then
-        cp "${GGUF_SRC}" "${PORTABLE_DIR}/sidecar/kasya-q8_0.gguf"
+        cp "${GGUF_SRC}" "${PORTABLE_DIR}/ai/embed/kasya-q8_0.gguf"
     else
         echo "ПРЕДУПРЕЖДЕНИЕ: нет модели Kasya (см. --kasya-gguf)" >&2
     fi
 
     for w in dense_w.f32 dense_b.f32; do
         if [[ -n "${KASYA_PROBE:-}" && -f "${KASYA_PROBE}/$w" ]]; then
-            cp "${KASYA_PROBE}/$w" "${PORTABLE_DIR}/sidecar/"
+            cp "${KASYA_PROBE}/$w" "${PORTABLE_DIR}/ai/embed/"
         else
             echo "ПРЕДУПРЕЖДЕНИЕ: нет Dense-веса $w" >&2
         fi
@@ -459,66 +459,66 @@ if [[ "${WITH_SIDECARS}" -eq 1 ]]; then
         SHERPA_SRC="$(find "${GIGAAM_PROBE}" -maxdepth 3 -iname "sherpa-onnx-offline.exe" 2>/dev/null | head -1 || true)"
     fi
     if [[ -n "${SHERPA_SRC}" && -f "${SHERPA_SRC}" ]]; then
-        cp "${SHERPA_SRC}" "${PORTABLE_DIR}/sidecar/sherpa-onnx-offline.exe"
+        cp "${SHERPA_SRC}" "${PORTABLE_DIR}/ai/asr/sherpa-onnx-offline.exe"
         # shared-сборка тянет onnxruntime + sherpa DLL: лежат рядом
         # в bin/ и в ../lib/ (линковочные .lib не нужны)
         sherpa_dir="$(dirname "${SHERPA_SRC}")"
         for sdll in "${sherpa_dir}/"*.dll "${sherpa_dir}/../lib/"*.dll; do
             [[ -f "${sdll}" ]] || continue
-            cp "${sdll}" "${PORTABLE_DIR}/sidecar/"
+            cp "${sdll}" "${PORTABLE_DIR}/ai/asr/"
         done
     else
         echo "ПРЕДУПРЕЖДЕНИЕ: нет sherpa-onnx-offline.exe (см. --sherpa-bin)" >&2
     fi
 
     if [[ -n "${GIGAAM_PROBE:-}" && -f "${GIGAAM_PROBE}/chunk_audio.sh" ]]; then
-        cp "${GIGAAM_PROBE}/chunk_audio.sh" "${PORTABLE_DIR}/sidecar/"
+        cp "${GIGAAM_PROBE}/chunk_audio.sh" "${PORTABLE_DIR}/ai/asr/"
     else
         echo "ПРЕДУПРЕЖДЕНИЕ: нет chunk_audio.sh" >&2
     fi
 
     for gf in model.int8.onnx tokens.txt; do
         if [[ -n "${GIGAAM_PROBE:-}" && -f "${GIGAAM_PROBE}/${gf}" ]]; then
-            cp "${GIGAAM_PROBE}/${gf}" "${PORTABLE_DIR}/sidecar/gigaam/"
+            cp "${GIGAAM_PROBE}/${gf}" "${PORTABLE_DIR}/ai/asr/gigaam/"
         else
             echo "ПРЕДУПРЕЖДЕНИЕ: нет ${gf} в GIGAAM_PROBE" >&2
         fi
     done
 
-    cat > "${PORTABLE_DIR}/sidecar/start-sidecars.bat" <<'BATEOF'
+    cat > "${PORTABLE_DIR}/ai/embed/start-embed.bat" <<'BATEOF'
 @echo off
-set SIDECAR=%~dp0
+set EMBED=%~dp0
 set PORT=%SEMSIDE_PORT%
 if "%PORT%"=="" set PORT=8090
-if not exist "%SIDECAR%llama-server.exe" echo no llama-server.exe & exit /b 2
-if not exist "%SIDECAR%kasya-q8_0.gguf" echo no kasya-q8_0.gguf & exit /b 2
+if not exist "%EMBED%llama-server.exe" echo no llama-server.exe & exit /b 2
+if not exist "%EMBED%kasya-q8_0.gguf" echo no kasya-q8_0.gguf & exit /b 2
 echo llama-server on port %PORT%, Ctrl-C to stop
-"%SIDECAR%llama-server.exe" -m "%SIDECAR%kasya-q8_0.gguf" --embeddings --pooling mean -c 2048 -ub 2048 --port %PORT%
+"%EMBED%llama-server.exe" -m "%EMBED%kasya-q8_0.gguf" --embeddings --pooling mean -c 2048 -ub 2048 --port %PORT%
 BATEOF
 
     cat > "${PORTABLE_DIR}/mytetra-portable.bat" <<'BATEOF'
 @echo off
 set MYTETRA_DIR=%~dp0
-if exist "%MYTETRA_DIR%sidecar" (
-    if "%SEMSIDE_PROBE%"=="" set SEMSIDE_PROBE=%MYTETRA_DIR%sidecar
+if exist "%MYTETRA_DIR%ai" (
+    if "%SEMSIDE_PROBE%"=="" set SEMSIDE_PROBE=%MYTETRA_DIR%ai\embed
     if "%SEMSIDE_URL%"=="" set SEMSIDE_URL=http://127.0.0.1:8090
-    if "%GIGAAM_CHUNKER%"=="" set GIGAAM_CHUNKER=%MYTETRA_DIR%sidecar\chunk_audio.sh
-    if "%GIGAAM_BIN%"=="" set GIGAAM_BIN=%MYTETRA_DIR%sidecar\sherpa-onnx-offline.exe
-    if "%GIGAAM_MODEL%"=="" set GIGAAM_MODEL=%MYTETRA_DIR%sidecar\gigaam\model.int8.onnx
-    if "%GIGAAM_TOKENS%"=="" set GIGAAM_TOKENS=%MYTETRA_DIR%sidecar\gigaam\tokens.txt
+    if "%GIGAAM_CHUNKER%"=="" set GIGAAM_CHUNKER=%MYTETRA_DIR%ai\asr\chunk_audio.sh
+    if "%GIGAAM_BIN%"=="" set GIGAAM_BIN=%MYTETRA_DIR%ai\asr\sherpa-onnx-offline.exe
+    if "%GIGAAM_MODEL%"=="" set GIGAAM_MODEL=%MYTETRA_DIR%ai\asr\gigaam\model.int8.onnx
+    if "%GIGAAM_TOKENS%"=="" set GIGAAM_TOKENS=%MYTETRA_DIR%ai\asr\gigaam\tokens.txt
 )
 start "" "%MYTETRA_DIR%mytetra.exe" %*
 BATEOF
 else
-    echo "Сайдкары пропущены (WITH_SIDECARS=0)"
+    echo "AI-пак пропущен (WITH_SIDECARS=0)"
 fi
 
 cat > "${PORTABLE_DIR}/PORTABLE.txt" <<'EOF'
 MyTetra portable для Windows
 ============================
 Запуск: mytetra.exe (двойной клик, DLL рядом подхватываются сами)
-Запуск с сайдкарами AI: mytetra-portable.bat (прокидывает пути
-  sidecar\ в приложение; двойной клик по exe переменных не получит)
+Запуск с AI-паком: mytetra-portable.bat (прокидывает пути
+  ai\ в приложение; двойной клик по exe переменных не получит)
 
 Первый запуск открывает диалог установки: выбирается портабельный
 режим (база и настройки рядом с программой) или стандартный.
@@ -528,13 +528,13 @@ MyTetra portable для Windows
   "путь\mytetra.exe" --control --clipboard
 MyTetra при этом должна быть запущена.
 
-Сайдкары AI (папка sidecar\):
-  семантика:  sidecar\start-sidecars.bat (llama-server + Kasya-Q8_0,
+AI-пак (папка ai\):
+  векторизация:  ai\embed\start-embed.bat (llama-server + Kasya-Q8_0,
               http://127.0.0.1:8090; дальше «Индекс» в поиске
               пересобирает chunks.sqlite рядом с базой);
   транскрибация: отдельным демоном не нужна, sherpa + GigaAM
-              дергаются приложением (chunk_audio.sh — из Git Bash).
-Без sidecar\ программа работает как обычно.
+              (ai\asr) дергаются приложением (chunk_audio.sh — из Git Bash).
+Без ai\ программа работает как обычно.
 EOF
 
 # --------------------------------------------------------------------------

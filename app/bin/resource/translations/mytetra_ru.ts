@@ -10903,16 +10903,16 @@ This cannot be undone.</source>
         <translation>Неверный размер весов Dense (нужно %1x%1 float32 + %1 float32)</translation>
     </message>
     <message>
-        <source>Sidecar timeout (30s): %1</source>
-        <translation>Сайдкар не ответил за 30с: %1</translation>
+        <source>Embeddings timeout (30s): %1</source>
+        <translation>Таймаут векторизации (30с): %1</translation>
     </message>
     <message>
-        <source>Sidecar request failed: %1</source>
-        <translation>Запрос к сайдкару не удался: %1</translation>
+        <source>Embeddings request failed: %1</source>
+        <translation>Ошибка запроса векторизации: %1</translation>
     </message>
     <message>
-        <source>Sidecar returned no embeddings</source>
-        <translation>Сайдкар не вернул векторов</translation>
+        <source>Embeddings returned no embeddings</source>
+        <translation>Векторизация не вернула векторов</translation>
     </message>
     <message>
         <source>Bad embedding size: %1 (need %2)</source>
@@ -10949,8 +10949,8 @@ This cannot be undone.</source>
         <translation>Файл индекса:</translation>
     </message>
     <message>
-        <source>Sidecar URL:</source>
-        <translation>Адрес сайдкара:</translation>
+        <source>Embeddings server:</source>
+        <translation>Сервер векторизации:</translation>
     </message>
     <message>
         <source>Python:</source>
@@ -10977,12 +10977,12 @@ This cannot be undone.</source>
         <translation>Закрыть</translation>
     </message>
     <message>
-        <source>Sidecar: online</source>
-        <translation>Сайдкар: в сети</translation>
+        <source>Embeddings: online</source>
+        <translation>Векторизация: в сети</translation>
     </message>
     <message>
-        <source>Sidecar: unreachable (start llama-server with embeddings first)</source>
-        <translation>Сайдкар недоступен (сначала запустите llama-server с эмбеддингами)</translation>
+        <source>Embeddings: unreachable (start llama-server first)</source>
+        <translation>Векторизация: недоступна (сначала запустите llama-server)</translation>
     </message>
     <message>
         <source>Index: missing (press Rebuild)</source>
@@ -11080,12 +11080,12 @@ This cannot be undone.</source>
         <translation>Сборка остановлена пользователем.</translation>
     </message>
     <message>
-        <source>Sidecar is unreachable, token counting needs it: %1</source>
-        <translation>Сайдкар недоступен, а подсчёт токенов без него никак: %1</translation>
+        <source>Embeddings are unreachable, token counting needs them: %1</source>
+        <translation>Векторизация недоступна, а подсчёт токенов без неё никак: %1</translation>
     </message>
     <message>
-        <source>Sidecar is unreachable: %1</source>
-        <translation>Сайдкар недоступен: %1</translation>
+        <source>Embeddings are unreachable: %1</source>
+        <translation>Векторизация недоступна: %1</translation>
     </message>
     <message>
         <source>Cannot open index for writing: %1</source>
@@ -11191,28 +11191,28 @@ This cannot be undone.</source>
 <context>
     <name>SemanticSidecarClient</name>
     <message>
-        <source>Sidecar URL is not set</source>
-        <translation>Адрес сайдкара не задан</translation>
+        <source>Embeddings URL is not set</source>
+        <translation>Адрес векторизации не задан</translation>
     </message>
     <message>
-        <source>Sidecar timeout: %1</source>
-        <translation>Сайдкар не ответил: %1</translation>
+        <source>Embeddings timeout: %1</source>
+        <translation>Векторизация не ответила: %1</translation>
     </message>
     <message>
-        <source>Sidecar request failed: %1</source>
-        <translation>Запрос к сайдкару не удался: %1</translation>
+        <source>Embeddings request failed: %1</source>
+        <translation>Запрос векторизации не удался: %1</translation>
     </message>
     <message>
-        <source>Sidecar returned bad JSON</source>
-        <translation>Сайдкар вернул битый JSON</translation>
+        <source>Embeddings returned bad JSON</source>
+        <translation>Векторизация вернула битый JSON</translation>
     </message>
     <message>
         <source>Bad embedding size: %1 (need %2)</source>
         <translation>Неверный размер вектора: %1 (нужно %2)</translation>
     </message>
     <message>
-        <source>Sidecar returned %1 embeddings for %2 texts</source>
-        <translation>Сайдкар вернул %1 векторов на %2 текстов</translation>
+        <source>Embeddings returned %1 embeddings for %2 texts</source>
+        <translation>Векторизация вернула %1 векторов на %2 текстов</translation>
     </message>
 </context>
 </TS>

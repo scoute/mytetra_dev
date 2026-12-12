@@ -36,7 +36,7 @@ QJsonObject SemanticSidecarClient::postJson(const QString &path, const QJsonObje
     if(m_serverUrl.isEmpty())
     {
         if(error!=nullptr)
-            *error=tr("Sidecar URL is not set");
+            *error=tr("Embeddings URL is not set");
         return empty;
     }
 
@@ -59,7 +59,7 @@ QJsonObject SemanticSidecarClient::postJson(const QString &path, const QJsonObje
         reply->abort();
         reply->deleteLater();
         if(error!=nullptr)
-            *error=tr("Sidecar timeout: %1").arg(m_serverUrl+path);
+            *error=tr("Embeddings timeout: %1").arg(m_serverUrl+path);
         return empty;
     }
     timer.stop();
@@ -72,7 +72,7 @@ QJsonObject SemanticSidecarClient::postJson(const QString &path, const QJsonObje
     if(!netOk)
     {
         if(error!=nullptr)
-            *error=tr("Sidecar request failed: %1").arg(netError);
+            *error=tr("Embeddings request failed: %1").arg(netError);
         return empty;
     }
 
@@ -80,7 +80,7 @@ QJsonObject SemanticSidecarClient::postJson(const QString &path, const QJsonObje
     if(!doc.isObject())
     {
         if(error!=nullptr)
-            *error=tr("Sidecar returned bad JSON");
+            *error=tr("Embeddings returned bad JSON");
         return empty;
     }
 
@@ -93,7 +93,7 @@ bool SemanticSidecarClient::checkHealth(QString *error)
     if(m_serverUrl.isEmpty())
     {
         if(error!=nullptr)
-            *error=tr("Sidecar URL is not set");
+            *error=tr("Embeddings URL is not set");
         return false;
     }
 
@@ -113,7 +113,7 @@ bool SemanticSidecarClient::checkHealth(QString *error)
         reply->abort();
         reply->deleteLater();
         if(error!=nullptr)
-            *error=tr("Sidecar timeout: %1").arg(m_serverUrl);
+            *error=tr("Embeddings timeout: %1").arg(m_serverUrl);
         return false;
     }
     timer.stop();
@@ -198,7 +198,7 @@ bool SemanticSidecarClient::embedTexts(const QStringList &texts, QList<QVector<f
     if(sorted.size()!=texts.size())
     {
         if(error!=nullptr)
-            *error=tr("Sidecar returned %1 embeddings for %2 texts")
+            *error=tr("Embeddings returned %1 embeddings for %2 texts")
                    .arg(sorted.size()).arg(texts.size());
         return false;
     }

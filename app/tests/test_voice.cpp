@@ -7,6 +7,7 @@
 #include <QDebug>
 #include <QSettings>
 #include <QDir>
+#include <QtMath>
 #include <QCheckBox>
 #include <QLabel>
 #include <QRadioButton>
@@ -20,9 +21,11 @@
 #include "views/appConfigWindow/AppConfigPage_Voice.h"
 #include "libraries/OpusFileWriter.h"
 #include "libraries/OpusFileReader.h"
+#include "libraries/OpusPlayer.h"
 #include "libraries/VoiceNoteHelper.h"
 #include "libraries/wyedit/formatters/AudioFormatter.h"
 #include "libraries/wyedit/formatters/SecretFormatter.h"
+#include "views/voiceNote/AudioTagDialog.h"
 #include "models/appConfig/AppConfig.h"
 #include "models/appConfig/AppConfigStorage.h"
 #include "models/appConfig/AppConfigUi.h"
@@ -62,6 +65,8 @@ private slots:
     void combo(void);
     void checkboxes(void);
     void secretHideKeepsLinks(void);
+    void opusPeaks(void);
+    void playerAudible(void);
     void writer(void);
     void stereoRead(void);
     void bubbles(void);
@@ -228,6 +233,86 @@ void TestVoice::secretHideKeepsLinks(void)
         }
     QVERIFY2(plainSecret, "plain text must be painted as secret");
     QVERIFY2(linkKept, "explicit html link must keep its href");
+}
+
+void TestVoice::opusPeaks(void)
+{
+    // Настоящие пики: синус 440 Гц моно — размах есть, симметрия есть.
+    // Тишина писателя (нули) дала бы плоскую линию, поэтому свой файл
+    OpusFileWriter w;
+    QVERIFY2(w.open(m_tmp.filePath(QStringLiteral("sine.opus")), 48000),
+             "opus writer must open");
+    short buf[960];
+    for(int f=0; f<100; ++f)
+    {
+        for(int i=0; i<960; ++i)
+            buf[i]=static_cast<short>(20000.0*qSin(2.0*M_PI*440.0*i/48000.0));
+        w.writePcm(buf, 960);
+    }
+    w.close();
+
+    QVector<float> mins, maxs;
+    QVERIFY2(WaveStrip::computeOpusPeaks(m_tmp.filePath(QStringLiteral("sine.opus")),
+                                         64, mins, maxs),
+             "peaks must compute");
+    QCOMPARE(mins.size(), 64);
+    QCOMPARE(maxs.size(), 64);
+
+    bool swung=false;
+    for(int b=0; b<64; ++b)
+    {
+        QVERIFY2(mins[b]<=maxs[b], "min must not exceed max");
+        QVERIFY2(maxs[b]<=1.0f && mins[b]>=-1.0f, "peaks must be normalized");
+        if(maxs[b]-mins[b]>0.2f)
+            swung=true;
+    }
+    QVERIFY2(swung, "sine must swing");
+
+    // Тихий синус (пик ~0.09) автогейн должен вытянуть до видимого
+    OpusFileWriter w2;
+    QVERIFY2(w2.open(m_tmp.filePath(QStringLiteral("quiet.opus")), 48000),
+             "opus writer must open");
+    for(int f=0; f<100; ++f)
+    {
+        for(int i=0; i<960; ++i)
+            buf[i]=static_cast<short>(3000.0*qSin(2.0*M_PI*440.0*i/48000.0));
+        w2.writePcm(buf, 960);
+    }
+    w2.close();
+
+    QVERIFY2(WaveStrip::computeOpusPeaks(m_tmp.filePath(QStringLiteral("quiet.opus")),
+                                         64, mins, maxs),
+             "quiet peaks must compute");
+    bool loud=false;
+    for(int b=0; b<64; ++b)
+    {
+        QVERIFY2(maxs[b]<=1.0f && mins[b]>=-1.0f, "peaks must be normalized");
+        if(maxs[b]-mins[b]>0.2f)
+            loud=true;
+    }
+    QVERIFY2(loud, "quiet must be boosted by autogain");
+
+    // Мусор — отказ без падения, корзины пустые, причина есть
+    QString peakError;
+    QVERIFY(!WaveStrip::computeOpusPeaks(m_tmp.filePath(QStringLiteral("nope.opus")),
+                                         64, mins, maxs, &peakError));
+    QVERIFY(mins.isEmpty());
+    QVERIFY(maxs.isEmpty());
+    QVERIFY(!peakError.isEmpty());
+}
+
+void TestVoice::playerAudible(void)
+{
+    // Волна убегала от звука на длину буфера: слышимая позиция —
+    // прочитанное минус неслышанный хвост. 48 кГц моно 16 бит:
+    // 200 мс буфера = 19200 байт
+    const int bytesPerSec=48000*1*2;
+    QCOMPARE(OpusPlayer::audiblePosition(1000, 19200, bytesPerSec), 800LL);
+    // Хвост длиннее прочитанного — стоим на нуле, не уходим в минус
+    QCOMPARE(OpusPlayer::audiblePosition(100, 19200, bytesPerSec), 0LL);
+    // Пустой буфер и мусорные параметры — как раньше, без поправки
+    QCOMPARE(OpusPlayer::audiblePosition(1000, 0, bytesPerSec), 1000LL);
+    QCOMPARE(OpusPlayer::audiblePosition(1000, 19200, 0), 1000LL);
 }
 
 void TestVoice::writer(void)

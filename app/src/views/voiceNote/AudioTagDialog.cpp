@@ -23,9 +23,11 @@
 #include <QInputDialog>
 #include <QLineEdit>
 #include <QMediaPlayer>
+#include <QtMath>
 #include <QDebug>
 
 #include "libraries/OpusPlayer.h"
+#include "libraries/OpusFileReader.h"
 #include "libraries/AppContext.h"
 #include "models/appConfig/AppConfig.h"
 #include "models/appConfig/AppConfigStorage.h"
@@ -41,7 +43,6 @@ WaveStrip::WaveStrip(QWidget *parent) : QWidget(parent),
     segHas(false),
     segStartMs(0),
     segEndMs(0),
-    seed(0),
     viewFull(true),
     viewStartMs(0),
     viewEndMs(0)
@@ -80,12 +81,155 @@ void WaveStrip::setSegment(bool has, qint64 startMs, qint64 endMs)
 }
 
 
-// Зерно псевдо-волны (хеш имени файла): картинка стабильна
-// между открытиями одного файла
-void WaveStrip::setSeed(uint newSeed)
+// Пики файла для волны: mins/maxs — диапазон сэмплов (-1..1)
+// по корзинам всего файла. Пусто — волны нет
+void WaveStrip::setPeaks(const QVector<float> &mins, const QVector<float> &maxs)
 {
-    seed=newSeed;
+    peakMins=mins;
+    peakMaxs=maxs;
     update();
+}
+
+
+// Волны нет (не-opus так и живут)
+void WaveStrip::clearPeaks(void)
+{
+    peakMins.clear();
+    peakMaxs.clear();
+    update();
+}
+
+
+bool WaveStrip::hasPeaks(void) const
+{
+    return !peakMins.isEmpty() && peakMins.size()==peakMaxs.size();
+}
+
+
+// Пики .opus для волны: полный проход собственным ридером на 8 кГц.
+// Долгие файлы режутся лимитом: синхронный проход в UI-нити,
+// голосовые короткие, лекциям — потоки в следующий раз
+bool WaveStrip::computeOpusPeaks(const QString &filePath, int buckets,
+                                 QVector<float> &mins, QVector<float> &maxs,
+                                 QString *error)
+{
+    mins.clear();
+    maxs.clear();
+
+    // Причина отказа видна в подсказке волны (серая заглушка),
+    // а не только в отладчике: иначе не понять, почему не синяя
+    auto fail=[&](const QString &reason) -> bool
+    {
+        if(error!=nullptr)
+            *error=reason;
+        qDebug() << "WaveStrip peaks failed:" << filePath << reason;
+        return false;
+    };
+
+    if(buckets<=0)
+        return fail(QStringLiteral("bad buckets"));
+
+    OpusFileReader reader;
+
+    if(!reader.open(filePath, 8000))
+        return fail(QStringLiteral("open failed: ")+reader.errorString());
+
+    const qint64 totalMs=reader.durationMs();
+
+    if(totalMs<=0)
+        return fail(QStringLiteral("no duration"));
+
+    if(totalMs>PEAK_MAX_MS)
+        return fail(QStringLiteral("too long"));
+
+    const int channels=qMax(1, reader.channels());
+    const qint64 totalFrames=totalMs*8000/1000;
+
+    if(totalFrames<=0)
+        return fail(QStringLiteral("no frames"));
+
+    mins.fill(1.0f, buckets);
+    maxs.fill(-1.0f, buckets);
+
+    const int CHUNK_FRAMES=4800;
+    QVector<short> buf(CHUNK_FRAMES*channels);
+    qint64 frameBase=0;
+
+    // Ноль — не всегда конец: preskip в единицах 48 кГц на 8 кГц
+    // съедает первые пакеты целиком (fix/539 чинил только стерео).
+    // Терпим подряд идущие нули, рвем по лимиту
+    int zeroStreak=0;
+
+    while(frameBase<totalFrames && zeroStreak<64)
+    {
+        const int got=reader.readPcm(buf.data(), CHUNK_FRAMES);
+
+        if(got<=0)
+        {
+            zeroStreak++;
+            continue;
+        }
+
+        zeroStreak=0;
+
+        for(int k=0; k<got*channels; ++k)
+        {
+            const qint64 frame=frameBase+k/channels;
+            int b=static_cast<int>(frame*buckets/totalFrames);
+
+            if(b<0)
+                b=0;
+            else if(b>=buckets)
+                b=buckets-1;
+
+            const float v=static_cast<float>(buf[k])/32768.0f;
+
+            if(v<mins[b])
+                mins[b]=v;
+            if(v>maxs[b])
+                maxs[b]=v;
+        }
+
+        frameBase+=got;
+    }
+
+    // Нетронутые корзины (хвост короче файла): тишина, а не ±1
+    for(int b=0; b<buckets; ++b)
+    {
+        if(maxs[b]<mins[b])
+        {
+            mins[b]=0.0f;
+            maxs[b]=0.0f;
+        }
+    }
+
+    if(frameBase<=0)
+        return fail(QStringLiteral("no audio data"));
+
+    // Автогейн под голос: запись с микрофона часто тихая (пик 0.1-0.2),
+    // линейная волна тогда ниткой. Тянем пик к 0.9, но не больше 6x,
+    // чтобы шум в паузах не раздувало. Один громкий клик при этом
+    // прижмет остальное — приемлемо для коротких заметок
+    float gmax=0.0f;
+
+    for(int b=0; b<buckets; ++b)
+    {
+        gmax=qMax(gmax, qAbs(mins[b]));
+        gmax=qMax(gmax, qAbs(maxs[b]));
+    }
+
+    if(gmax>0.02f && gmax<0.9f)
+    {
+        const float gain=qMin(0.9f/gmax, 6.0f);
+
+        for(int b=0; b<buckets; ++b)
+        {
+            mins[b]=qBound(-1.0f, mins[b]*gain, 1.0f);
+            maxs[b]=qBound(-1.0f, maxs[b]*gain, 1.0f);
+        }
+    }
+
+    return true;
 }
 
 
@@ -221,19 +365,18 @@ qint64 WaveStrip::posAt(int x) const
 }
 
 
-// Высота псевдо-бара i: хеш абсолютной секундной корзины со сидом,
-// поэтому картинка стабильна при зуме и смене окна
-qreal WaveStrip::barHeight(int i) const
+// Высота серой псевдо-корзины i: хеш абсолютной 40-мс корзины
+// с фиксированным зерном (у заглушки одна картинка на всех)
+qreal WaveStrip::barHeight(int i, int count) const
 {
     qint64 w0=viewFull ? 0 : viewStartMs;
     qint64 w1=viewFull ? totalMs : viewEndMs;
 
-    const int count=(width()-8)/5;
     const qint64 bucket=(count>0 && w1>w0)
-        ? (w0+i*(w1-w0)/count)/1000
+        ? (w0+i*(w1-w0)/count)/40
         : i;
 
-    uint x=seed+static_cast<uint>(bucket)*2654435761u;
+    uint x=static_cast<uint>(bucket)*2654435761u;
     x^=x>>15;
     x*=1103515245u;
     x^=x>>13;
@@ -254,36 +397,107 @@ void WaveStrip::paintEvent(QPaintEvent *event)
     const int barsTop=18;
     const int baseY=height()-10;
 
-    // Подложка отрезка между A и B
+    // Подложка отрезка между A и B (приглушенный синий Audacity)
     if(segHas && totalMs>0 && segEndMs>segStartMs)
     {
         const int x1=pad+static_cast<int>(frac(segStartMs)*(width()-pad*2));
         const int x2=pad+static_cast<int>(frac(segEndMs)*(width()-pad*2));
 
         painter.fillRect(x1, barsTop-2, x2-x1, baseY-barsTop+2,
-                         QColor(45, 124, 194, 46));
+                         QColor(0, 0, 153, 28));
     }
 
-    // Псевдо-волна: бары по центру полосы
-    const int count=(width()-pad*2)/5;
+    // Палитра в духе Audacity: светлый фон, тёмно-синяя волна
+    painter.fillRect(0, barsTop-2, width(), baseY-barsTop+4,
+                     QColor(232, 232, 238));
 
-    painter.setPen(Qt::NoPen);
-    painter.setBrush(QColor(158, 201, 238));
+    // Волна: тонкие (1px) вертикальные линии на каждый пиксель.
+    // Без сглаживания: иначе линии в кашу.
+    // Синяя — настоящие пики .opus, серая — заглушка для остальных:
+    // цвет честно говорит, настоящее это или нет
+    const int count=width()-pad*2;
+    const int midY=barsTop+(baseY-barsTop)/2;
+    const int amp=(baseY-barsTop)/2;
 
-    for(int i=0; i<count; ++i)
+    painter.setRenderHint(QPainter::Antialiasing, false);
+
+    const bool realWave=hasPeaks() && totalMs>0;
+    const QColor waveColor=realWave ? QColor(0, 0, 153)
+                                    : QColor(150, 150, 160);
+
+    // Нулевая ось тем же цветом, но прозрачнее
+    painter.setPen(QColor(waveColor.red(), waveColor.green(),
+                         waveColor.blue(), 90));
+    painter.drawLine(pad, midY, width()-pad, midY);
+    painter.setPen(waveColor);
+
+    // Настоящая волна (.opus): min/max корзин на каждый пиксель
+    if(realWave)
     {
-        const int x=pad+i*5;
-        const int h=static_cast<int>(barHeight(i)*(baseY-barsTop));
-        const int y=barsTop+(baseY-barsTop-h)/2;
+        const int n=peakMaxs.size();
+        const qint64 w0=viewFull ? 0 : viewStartMs;
+        const qint64 w1=viewFull ? totalMs : viewEndMs;
 
-        painter.drawRect(x, y, 3, h);
+        if(n>0 && w1>w0 && count>0)
+        {
+            for(int i=0; i<count; ++i)
+            {
+                // Окно пикселя в корзинах пиков: min/max по диапазону,
+                // вырожденный диапазон — одна корзина
+                const double m0=static_cast<double>(w0)+
+                    static_cast<double>(w1-w0)*i/count;
+                const double m1=static_cast<double>(w0)+
+                    static_cast<double>(w1-w0)*(i+1)/count;
+
+                int b0=qBound(0, static_cast<int>(m0/totalMs*n), n-1);
+                int b1=qBound(0, static_cast<int>(ceil(m1/totalMs*n))-1, n-1);
+
+                if(b1<b0)
+                    b1=b0;
+
+                float mn=1.0f;
+                float mx=-1.0f;
+                for(int b=b0; b<=b1; ++b)
+                {
+                    if(peakMins[b]<mn)
+                        mn=peakMins[b];
+                    if(peakMaxs[b]>mx)
+                        mx=peakMaxs[b];
+                }
+
+                if(mx<mn)
+                {
+                    mn=0.0f;
+                    mx=0.0f;
+                }
+
+                const int x=pad+i;
+                const int yTop=midY-static_cast<int>(qBound(0.0f, mx, 1.0f)*amp);
+                const int yBot=midY+static_cast<int>(qBound(0.0f, -mn, 1.0f)*amp);
+
+                painter.drawLine(x, yTop, x, qMax(yBot, yTop+1));
+            }
+        }
     }
+    else
+    {
+        // Серая заглушка для не-opus: те же тонкие линии,
+        // высота — стабильный хеш 40-мс корзины
+        for(int i=0; i<count; ++i)
+        {
+            const int x=pad+i;
+            const int h=qMax(1, static_cast<int>(barHeight(i, count)*amp));
+
+            painter.drawLine(x, midY-h, x, midY+h);
+        }
+    }
+    painter.setRenderHint(QPainter::Antialiasing, true);
 
     // Прогресс: серая канавка + синяя заливка до позиции
     painter.fillRect(pad, baseY-2, width()-pad*2, 4, QColor(0, 0, 0, 30));
     painter.fillRect(pad, baseY-2,
                      static_cast<int>(frac(posMs)*(width()-pad*2)), 4,
-                     QColor(45, 124, 194));
+                     QColor(0, 0, 153));
 
     // Головка: темная риска + точка на линии прогресса.
     // Позиция вне окна (зум) — треугольник с края, а не палка
@@ -320,12 +534,12 @@ void WaveStrip::paintEvent(QPaintEvent *event)
         const int x1=pad+static_cast<int>(frac(segStartMs)*(width()-pad*2));
         const int x2=pad+static_cast<int>(frac(segEndMs)*(width()-pad*2));
 
-        QPen dashPen(QColor(11, 92, 192), 1.5, Qt::DashLine);
+        QPen dashPen(QColor(0, 0, 153), 1.5, Qt::DashLine);
         painter.setPen(dashPen);
         painter.drawLine(x1, barsTop-2, x1, baseY+2);
         painter.drawLine(x2, barsTop-2, x2, baseY+2);
 
-        painter.setPen(QColor(11, 92, 192));
+        painter.setPen(QColor(0, 0, 153));
         painter.drawText(x1+3, labelTop,
                          QStringLiteral("A ")+
                          VoiceNoteHelper::formatDuration(segStartMs));
@@ -921,11 +1135,37 @@ void AudioTagDialog::loadCurrentFile(void)
             player->setMedia(QUrl::fromLocalFile(absolutePath));
     }
 
-    // Волна с нуля: сид из имени для стабильной картинки,
-    // окно — весь файл
-    wave->setSeed(qHash(QFileInfo(filePath).fileName()));
+    // Волна: настоящие пики для .opus, остальным — серая заглушка.
+    // Причина заглушки видна в подсказке полосы (иначе не понять,
+    // почему вместо синей волны серая). Окно — весь файл
+    if(useOpusPlayer)
+    {
+        QVector<float> mins, maxs;
+        QString peakError;
+
+        if(WaveStrip::computeOpusPeaks(QFileInfo(filePath).absoluteFilePath(),
+                                       WaveStrip::PEAK_BUCKETS, mins, maxs, &peakError))
+        {
+            wave->setPeaks(mins, maxs);
+            wave->setToolTip(tr("Real waveform (.opus)"));
+        }
+        else
+        {
+            wave->clearPeaks();
+            wave->setToolTip(tr("Placeholder wave: %1").arg(peakError));
+        }
+    }
+    else
+    {
+        wave->clearPeaks();
+        wave->setToolTip(tr("Placeholder wave: not an Opus file"));
+    }
     wave->resetView();
-    wave->setTotal(0);
+    // totalMs уже прилетел синхронно из OpusPlayer::setFile
+    // (durationChanged внутри loadCurrentFile). Обнулять его
+    // нельзя: иначе hasPeaks есть, а total=0 — и синяя волна
+    // рисуется серой при честном тултипе "настоящая"
+    wave->setTotal(totalMs);
     wave->setPosition(0);
     wave->setSegment(false, 0, 0);
 

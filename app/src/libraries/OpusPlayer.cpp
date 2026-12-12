@@ -135,7 +135,8 @@ void OpusPlayer::play(void)
             format=device.nearestFormat(format);
 
         audioOutput=new QAudioOutput(device, format, this);
-        audioOutput->setNotifyInterval(100);
+        // Чаще дергаем позицию: волна едет глаже, шаг 50 мс вместо 100
+        audioOutput->setNotifyInterval(50);
 
         connect(audioOutput, &QAudioOutput::notify,
                 this,        &OpusPlayer::onNotify);
@@ -258,9 +259,37 @@ void OpusPlayer::onNotify(void)
     if(reader==nullptr || !reader->isOpen())
         return;
 
-    lastPosition=reader->positionMs();
+    const qint64 readerPos=reader->positionMs();
+
+    // Сколько PCM уже в буфере, но еще не сыграло: вычитаем,
+    // иначе волна убегает вперед звука на ~200-300 мс.
+    // Без audioOutput (тесты) — как раньше, без поправки
+    if(audioOutput!=nullptr)
+    {
+        const QAudioFormat fmt=audioOutput->format();
+        const int bytesPerSec=fmt.sampleRate()*fmt.channelCount()*
+                             fmt.sampleSize()/8;
+
+        const int buffered=qBound(0, audioOutput->bufferSize()-
+                                     static_cast<int>(audioOutput->bytesFree()),
+                                  audioOutput->bufferSize());
+
+        lastPosition=audiblePosition(readerPos, buffered, bytesPerSec);
+    }
+    else
+        lastPosition=readerPos;
 
     emit positionChanged(lastPosition);
+}
+
+
+qint64 OpusPlayer::audiblePosition(qint64 readerPosMs, int bufferedBytes,
+                                   int bytesPerSec)
+{
+    if(bytesPerSec<=0 || bufferedBytes<=0)
+        return qMax(0LL, readerPosMs);
+
+    return qMax(0LL, readerPosMs-bufferedBytes*1000LL/bytesPerSec);
 }
 
 

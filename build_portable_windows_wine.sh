@@ -460,6 +460,13 @@ if [[ "${WITH_SIDECARS}" -eq 1 ]]; then
     fi
     if [[ -n "${SHERPA_SRC}" && -f "${SHERPA_SRC}" ]]; then
         cp "${SHERPA_SRC}" "${PORTABLE_DIR}/sidecar/sherpa-onnx-offline.exe"
+        # shared-сборка тянет onnxruntime + sherpa DLL: лежат рядом
+        # в bin/ и в ../lib/ (линковочные .lib не нужны)
+        sherpa_dir="$(dirname "${SHERPA_SRC}")"
+        for sdll in "${sherpa_dir}/"*.dll "${sherpa_dir}/../lib/"*.dll; do
+            [[ -f "${sdll}" ]] || continue
+            cp "${sdll}" "${PORTABLE_DIR}/sidecar/"
+        done
     else
         echo "ПРЕДУПРЕЖДЕНИЕ: нет sherpa-onnx-offline.exe (см. --sherpa-bin)" >&2
     fi

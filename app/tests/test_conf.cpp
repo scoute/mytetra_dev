@@ -252,6 +252,28 @@ void TestConf::servicesSection(void)
     AppContext::instance().appConfig()->servicesSection()->set_telegramImportMode(QStringLiteral("day"));
     QCOMPARE(AppContext::instance().appConfig()->servicesSection()->get_telegramImportMode(),
              QStringLiteral("day"));
+    AppContext::instance().appConfig()->servicesSection()->set_voiceNoteAutoTranscribe(true);
+    QCOMPARE(AppContext::instance().appConfig()->servicesSection()->get_voiceNoteAutoTranscribe(),
+             true);
+    QCOMPARE(m_raw->value("voiceNoteAutoTranscribe").toBool(), true);
+    AppContext::instance().appConfig()->servicesSection()->set_voiceNoteAutoTranscribe(false);
+    QCOMPARE(AppContext::instance().appConfig()->servicesSection()->get_voiceNoteAutoTranscribe(),
+             false);
+    AppContext::instance().appConfig()->servicesSection()->set_voiceNoteHideTranscriptSecret(true);
+    QCOMPARE(AppContext::instance().appConfig()->servicesSection()->get_voiceNoteHideTranscriptSecret(),
+             true);
+    QCOMPARE(m_raw->value("voiceNoteHideTranscriptSecret").toBool(), true);
+    AppContext::instance().appConfig()->servicesSection()->set_voiceNoteHideTranscriptSecret(false);
+    QCOMPARE(AppContext::instance().appConfig()->servicesSection()->get_voiceNoteHideTranscriptSecret(),
+             false);
+
+    // Дефолты на свежем ini: авто стоит, секрет снят
+    QSettings fresh(m_tmp.filePath(QStringLiteral("test_voice_keys.ini")),
+                    QSettings::IniFormat, this);
+    AppConfigServices svc;
+    svc.setBackend(&fresh, nullptr);
+    QCOMPARE(svc.get_voiceNoteAutoTranscribe(), true);
+    QCOMPARE(svc.get_voiceNoteHideTranscriptSecret(), false);
 
     // get_parameter фолбэк на дефолт известной таблицы
     QCOMPARE(mytetraConfig.get_parameter(QStringLiteral("voiceNoteQuality")),

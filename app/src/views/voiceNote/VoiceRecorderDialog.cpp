@@ -144,7 +144,11 @@ VoiceRecorderDialog::VoiceRecorderDialog(const QString &workDir, QWidget *parent
     dcBlockPrevOut(0.0),
 
     // Подавление фона: флаг фактической галочки
-    noiseSuppressOn(false)
+    noiseSuppressOn(false),
+
+    // Авто-транскрипция и секрет: флаги фактических галочек
+    autoTranscribeOn(true),
+    hideTranscriptSecretOn(false)
 {
     setWindowTitle(tr("Voice note"));
     setModal(true);
@@ -163,6 +167,19 @@ VoiceRecorderDialog::VoiceRecorderDialog(const QString &workDir, QWidget *parent
     // хранится в конфиге, включено по умолчанию
     noiseSuppress->setChecked(AppContext::instance().appConfig()->servicesSection()->get_voiceNoteNoiseSuppress());
     noiseSuppressOn=noiseSuppress->isChecked();
+
+    // Авто-транскрипция после вставки: включена по умолчанию,
+    // состояние хранится в конфиге как у подавления шума
+    autoTranscribeCheck=new QCheckBox(tr("Auto-transcribe"), this);
+    autoTranscribeCheck->setToolTip(tr("Open tag dialog after insert and start transcription at once"));
+    autoTranscribeCheck->setChecked(AppContext::instance().appConfig()->servicesSection()->get_voiceNoteAutoTranscribe());
+    autoTranscribeOn=autoTranscribeCheck->isChecked();
+
+    // Прятать расшифровку как секрет: выключена по умолчанию
+    hideTranscriptSecretCheck=new QCheckBox(tr("Hide transcript as secret"), this);
+    hideTranscriptSecretCheck->setToolTip(tr("Inserted transcription is painted over as a secret"));
+    hideTranscriptSecretCheck->setChecked(AppContext::instance().appConfig()->servicesSection()->get_voiceNoteHideTranscriptSecret());
+    hideTranscriptSecretOn=hideTranscriptSecretCheck->isChecked();
 
     // Свои группы: иначе autoExclusive сиблингов сбрасывает
     // выбор формата при выборе качества и наоборот
@@ -223,6 +240,14 @@ VoiceRecorderDialog::VoiceRecorderDialog(const QString &workDir, QWidget *parent
     formatLayout->addStretch();
     formatLayout->addWidget(noiseSuppress);
     centralLayout->addLayout(formatLayout);
+
+    // Пост-обработка записи: расшифровка и ее вид,
+    // отдельным рядом чтобы не теснить формат
+    QHBoxLayout *afterRecordLayout=new QHBoxLayout();
+    afterRecordLayout->addWidget(autoTranscribeCheck);
+    afterRecordLayout->addWidget(hideTranscriptSecretCheck);
+    afterRecordLayout->addStretch();
+    centralLayout->addLayout(afterRecordLayout);
 
     QHBoxLayout *fileNameLayout=new QHBoxLayout();
     fileNameLayout->addWidget(fileNameLabel);
@@ -334,6 +359,10 @@ VoiceRecorderDialog::VoiceRecorderDialog(const QString &workDir, QWidget *parent
             this,        &VoiceRecorderDialog::onDeviceChanged);
     connect(noiseSuppress, &QCheckBox::toggled,
             this,          &VoiceRecorderDialog::onNoiseSuppressToggled);
+    connect(autoTranscribeCheck, &QCheckBox::toggled,
+            this,                &VoiceRecorderDialog::onAutoTranscribeToggled);
+    connect(hideTranscriptSecretCheck, &QCheckBox::toggled,
+            this,                      &VoiceRecorderDialog::onHideTranscriptSecretToggled);
     connect(opusQuality, QOverload<int>::of(&QComboBox::currentIndexChanged),
             this,        &VoiceRecorderDialog::onOpusQualityChanged);
     connect(recorder, QOverload<QMediaRecorder::Error>::of(&QAudioRecorder::error),
@@ -430,6 +459,16 @@ QString VoiceRecorderDialog::recordedFilePath(void) const
 qint64 VoiceRecorderDialog::recordedDurationMs(void) const
 {
     return durationMs;
+}
+
+bool VoiceRecorderDialog::autoTranscribe(void) const
+{
+    return autoTranscribeOn;
+}
+
+bool VoiceRecorderDialog::hideTranscriptSecret(void) const
+{
+    return hideTranscriptSecretOn;
 }
 
 QMultimedia::EncodingMode VoiceRecorderDialog::encodingMode(void)
@@ -914,6 +953,20 @@ void VoiceRecorderDialog::onNoiseSuppressToggled(bool checked)
 {
     noiseSuppressOn=checked;
     AppContext::instance().appConfig()->servicesSection()->set_voiceNoteNoiseSuppress(checked);
+}
+
+// Пересчет галочки авто-транскрипции: живой флаг и настройка
+void VoiceRecorderDialog::onAutoTranscribeToggled(bool checked)
+{
+    autoTranscribeOn=checked;
+    AppContext::instance().appConfig()->servicesSection()->set_voiceNoteAutoTranscribe(checked);
+}
+
+// Пересчет галочки секрета расшифровки: живой флаг и настройка
+void VoiceRecorderDialog::onHideTranscriptSecretToggled(bool checked)
+{
+    hideTranscriptSecretOn=checked;
+    AppContext::instance().appConfig()->servicesSection()->set_voiceNoteHideTranscriptSecret(checked);
 }
 
 // Доступность выбора качества Opus: битрейт MP3 задает бэкенд,

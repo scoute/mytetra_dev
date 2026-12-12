@@ -10084,6 +10084,30 @@ Please select single item for enabling edit operation.</source>
         <source>Transcript saved to &quot;%1&quot;</source>
         <translation>Расшифровка сохранена в &quot;%1&quot;</translation>
     </message>
+    <message>
+        <source>Transcribing...</source>
+        <translation>Расшифровка...</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Отмена</translation>
+    </message>
+    <message>
+        <source>Transcription already running</source>
+        <translation>Расшифровка уже идёт</translation>
+    </message>
+    <message>
+        <source>Audio file not found, cannot transcribe</source>
+        <translation>Аудиофайл не найден, расшифровка невозможна</translation>
+    </message>
+    <message>
+        <source>Transcription is empty (silence?)</source>
+        <translation>Расшифровка пуста (тишина?)</translation>
+    </message>
+    <message>
+        <source>Transcription cancelled</source>
+        <translation>Расшифровка остановлена</translation>
+    </message>
 </context>
 <context>
     <name>VoiceNoteHelper</name>
@@ -10380,6 +10404,22 @@ Please select single item for enabling edit operation.</source>
     <message>
         <source>Suppress noise</source>
         <translation>Подавлять шум</translation>
+    </message>
+    <message>
+        <source>Auto-transcribe</source>
+        <translation>Авто-транскрипция</translation>
+    </message>
+    <message>
+        <source>Open tag dialog after insert and start transcription at once</source>
+        <translation>После вставки открыть диалог тега и сразу запустить расшифровку</translation>
+    </message>
+    <message>
+        <source>Hide transcript as secret</source>
+        <translation>Прятать транскрипцию как секрет</translation>
+    </message>
+    <message>
+        <source>Inserted transcription is painted over as a secret</source>
+        <translation>Вставленная расшифровка закрашивается как секрет</translation>
     </message>
     <message>
         <source>Quality:</source>

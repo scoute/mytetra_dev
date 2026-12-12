@@ -1,4 +1,5 @@
 #include <QMessageBox>
+#include <QProgressDialog>
 #include <QInputDialog>
 #include <QLineEdit>
 #include <QRegularExpression>
@@ -28,6 +29,7 @@
 #include "libraries/VoiceTranscriptRunner.h"
 #include "libraries/helpers/DiskHelper.h"
 #include "libraries/helpers/ObjectHelper.h"
+#include "libraries/wyedit/formatters/SecretFormatter.h"
 #include "libraries/GlobalParameters.h"
 #include "models/appConfig/AppConfig.h"
 #include "models/recordTable/Record.h"
@@ -36,6 +38,53 @@
 #include "views/tree/KnowTreeView.h"
 #include "libraries/AppContext.h"
 #include "models/appConfig/AppConfigStorage.h"
+
+// Закрасить диапазон как секрет, не трогая явные ссылки html
+// (TOC и файл в стабе расшифровки): у них свой anchorHref,
+// затирать его секретом нельзя
+void AudioFormatter::hideRangeAsSecret(QTextDocument *doc, int from, int to)
+{
+  if(doc==nullptr || to<=from)
+    return;
+
+  QTextCursor cursor(doc);
+
+  for(QTextBlock block=doc->findBlock(from); block.isValid() && block.position()<to;
+      block=block.next())
+    for(QTextBlock::iterator it=block.begin(); !it.atEnd(); ++it)
+    {
+      const QTextFragment frag=it.fragment();
+
+      if(!frag.isValid())
+        continue;
+
+      const int start=qMax(frag.position(), from);
+      const int end=qMin(frag.position()+frag.length(), to);
+
+      if(end<=start)
+        continue;
+
+      // Живая ссылка html — пропуск, иначе TOC перестанет мотать
+      const QTextCharFormat fragFormat=frag.charFormat();
+      if(fragFormat.isAnchor() && !fragFormat.anchorHref().isEmpty() &&
+         fragFormat.anchorHref()!=SecretFormatter::secretHref())
+        continue;
+
+      QTextCharFormat hide;
+      hide.setAnchor(true);
+      hide.setAnchorHref(SecretFormatter::secretHref());
+      hide.setForeground(SecretFormatter::secretColor());
+      hide.setBackground(SecretFormatter::secretColor());
+      hide.setFontUnderline(false);
+
+      cursor.setPosition(start);
+      cursor.setPosition(end, QTextCursor::KeepAnchor);
+      cursor.mergeCharFormat(hide);
+    }
+
+  cursor.clearSelection();
+}
+
 
 AudioFormatter::AudioFormatter()
 {
@@ -163,6 +212,12 @@ void AudioFormatter::onMicRecordClicked(void)
   const QString href=VoiceNoteHelper::makeHref(fileName);
 
   insertBubble(href, recorder.recordedDurationMs(), fileName);
+
+  // Авто-транскрипция из окна записи: сразу headless-режим
+  // с мини-прогрессом, без повторного диалога тега
+  if(recorder.autoTranscribe())
+    transcribeWholeAndInsert(href, recorder.recordedDurationMs(),
+                             recorder.hideTranscriptSecret());
 }
 
 void AudioFormatter::materializeBubbles(void)
@@ -1342,7 +1397,144 @@ void AudioFormatter::onTranscribeVoiceClicked(void)
   if(href.isEmpty())
     return;
 
-  openAudioTagAndInsert(href);
+  // Транскрипция по ПКМ — тоже headless: весь файл с мини-прогрессом,
+  // окно с диапазоном не показывается
+  transcribeWholeAndInsert(href, voiceDurationUnderCursor(href), false);
+}
+
+
+// Расшифровка целого файла без диалога тега: мини-прогресс
+// с отменой, по готовности — вставка (блок или вложение+заглушка).
+// Диапазоны не режутся: транскрипт всегда по целому файлу
+void AudioFormatter::transcribeWholeAndInsert(const QString &href,
+                                              qint64 durationMs,
+                                              bool hideSecret)
+{
+  if(transcribeRunner!=nullptr && transcribeRunner->isRunning())
+  {
+    if(AppContext::instance().globalParameters()->getStatusBar()!=nullptr)
+      AppContext::instance().globalParameters()->getStatusBar()->showMessage(
+        tr("Transcription already running"), 3000);
+    return;
+  }
+
+  const QString workDir=editor->getWorkDirectory();
+
+  if(workDir.isEmpty())
+  {
+    if(AppContext::instance().globalParameters()->getStatusBar()!=nullptr)
+      AppContext::instance().globalParameters()->getStatusBar()->showMessage(
+        tr("Save the note first"), 3000);
+    return;
+  }
+
+  const QString baseHref=VoiceNoteHelper::stripRange(href);
+  const QString audioPath=VoiceNoteHelper::resolveFilePath(workDir, baseHref);
+
+  if(audioPath.isEmpty() || !QFileInfo::exists(audioPath))
+  {
+    if(AppContext::instance().globalParameters()->getStatusBar()!=nullptr)
+      AppContext::instance().globalParameters()->getStatusBar()->showMessage(
+        tr("Audio file not found, cannot transcribe"), 3000);
+    return;
+  }
+
+  transcribeHref=baseHref;
+  transcribeDurationMs=durationMs;
+  transcribeHideSecret=hideSecret;
+
+  transcribeRunner=new VoiceTranscriptRunner(this);
+  connect(transcribeRunner, &VoiceTranscriptRunner::progress,
+          this, &AudioFormatter::onTranscribeProgress);
+  connect(transcribeRunner, &VoiceTranscriptRunner::finished,
+          this, &AudioFormatter::onTranscribeFinished);
+  connect(transcribeRunner, &VoiceTranscriptRunner::failed,
+          this, &AudioFormatter::onTranscribeFailed);
+
+  transcribeProgress=new QProgressDialog(tr("Transcribing..."), tr("Cancel"),
+                                         0, 0, editor);
+  transcribeProgress->setWindowModality(Qt::WindowModal);
+  transcribeProgress->setMinimumDuration(0);
+  connect(transcribeProgress, &QProgressDialog::canceled,
+          this, &AudioFormatter::onTranscribeCancelled);
+
+  transcribeRunner->start(audioPath);
+}
+
+
+// Убрать окно и прибить прогон (finished/failed/cancel — один путь)
+void AudioFormatter::finishTranscribeUi(void)
+{
+  if(transcribeProgress!=nullptr)
+  {
+    transcribeProgress->close();
+    transcribeProgress->deleteLater();
+    transcribeProgress=nullptr;
+  }
+
+  if(transcribeRunner!=nullptr)
+  {
+    transcribeRunner->deleteLater();
+    transcribeRunner=nullptr;
+  }
+}
+
+
+void AudioFormatter::onTranscribeProgress(int done, int total)
+{
+  if(transcribeProgress==nullptr)
+    return;
+
+  if(total>0)
+  {
+    transcribeProgress->setMaximum(total);
+    transcribeProgress->setValue(done);
+  }
+  else
+  {
+    // Нарезка по тишине: количество кусков еще неизвестно
+    transcribeProgress->setMaximum(0);
+    transcribeProgress->setValue(0);
+  }
+}
+
+
+void AudioFormatter::onTranscribeFinished(const QList<VoiceTranscriptSegment> &segments)
+{
+  finishTranscribeUi();
+
+  if(segments.isEmpty())
+  {
+    if(AppContext::instance().globalParameters()->getStatusBar()!=nullptr)
+      AppContext::instance().globalParameters()->getStatusBar()->showMessage(
+        tr("Transcription is empty (silence?)"), 3000);
+    return;
+  }
+
+  insertTranscript(transcribeHref, segments,
+                   transcribeDurationMs, transcribeHideSecret);
+}
+
+
+void AudioFormatter::onTranscribeFailed(const QString &message)
+{
+  finishTranscribeUi();
+
+  if(AppContext::instance().globalParameters()->getStatusBar()!=nullptr)
+    AppContext::instance().globalParameters()->getStatusBar()->showMessage(message, 8000);
+}
+
+
+void AudioFormatter::onTranscribeCancelled(void)
+{
+  if(transcribeRunner!=nullptr)
+    transcribeRunner->cancel();
+
+  finishTranscribeUi();
+
+  if(AppContext::instance().globalParameters()->getStatusBar()!=nullptr)
+    AppContext::instance().globalParameters()->getStatusBar()->showMessage(
+      tr("Transcription cancelled"), 3000);
 }
 
 
@@ -1353,7 +1545,8 @@ void AudioFormatter::onTranscribeVoiceClicked(void)
 // пробой напрямую. Существующий файл молча не перетирается.
 bool AudioFormatter::insertTranscript(const QString &href,
                                       const QList<VoiceTranscriptSegment> &segments,
-                                      qint64 durationMs)
+                                      qint64 durationMs,
+                                       bool hideSecret)
 {
   QString fileName=VoiceNoteHelper::fileNameFromHref(href);
 
@@ -1406,7 +1599,11 @@ bool AudioFormatter::insertTranscript(const QString &href,
 
   if(!asAttachment)
   {
+    const int from=cursor.position();
     cursor.insertHtml(QStringLiteral("<br/>")+VoiceTranscript::inlineHtml(fileName, segments));
+
+    if(hideSecret)
+      hideRangeAsSecret(textArea->document(), from, cursor.position());
 
     if(AppContext::instance().globalParameters()->getStatusBar()!=nullptr)
       AppContext::instance().globalParameters()->getStatusBar()->showMessage(tr("Transcript inserted"), 3000);
@@ -1445,7 +1642,11 @@ bool AudioFormatter::insertTranscript(const QString &href,
                                             segments).toUtf8());
   out.close();
 
+  const int stubFrom=cursor.position();
   cursor.insertHtml(QStringLiteral("<br/>")+VoiceTranscript::stubHtml(fileName, transcriptFile, segments));
+
+  if(hideSecret)
+    hideRangeAsSecret(textArea->document(), stubFrom, cursor.position());
 
   if(AppContext::instance().globalParameters()->getStatusBar()!=nullptr)
     AppContext::instance().globalParameters()->getStatusBar()->showMessage(

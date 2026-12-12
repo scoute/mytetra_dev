@@ -121,6 +121,9 @@ void SemanticIndexDialog::setupUI(void)
     m_log=new QPlainTextEdit(this);
     m_log->setReadOnly(true);
     m_log->setMaximumBlockCount(500);
+    // Длинные строки аудита (word-salad и пр.) переносятся,
+    // а не уезжают за край без скролла (дефолт NoWrap резал)
+    m_log->setLineWrapMode(QPlainTextEdit::WidgetWidth);
     layout->addWidget(m_log);
 }
 

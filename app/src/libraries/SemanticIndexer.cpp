@@ -6,6 +6,7 @@
 #include <QDir>
 #include <QDomDocument>
 #include <QDomElement>
+#include <QElapsedTimer>
 #include <QEventLoop>
 #include <QFile>
 #include <QFileInfo>
@@ -79,6 +80,19 @@ void SemanticIndexer::cancel(void)
 }
 
 
+// Длительность стадии человекочитаемо: "12.3 s" или "2m 30s"
+static QString formatStageSecs(qint64 ms)
+{
+    const double s=ms/1000.0;
+    if(s<60.0)
+        return QString::number(s, 'f', 1)+QStringLiteral(" s");
+    const int m=static_cast<int>(s)/60;
+    const int rest=static_cast<int>(s)%60;
+    return QString::number(m)+QStringLiteral("m ")+
+           QString::number(rest)+QStringLiteral("s");
+}
+
+
 void SemanticIndexer::run(void)
 {
     m_cancel=false;
@@ -88,11 +102,20 @@ void SemanticIndexer::run(void)
     QHash<QString, QVector<int>> tokCache;
     QMutex tokMutex;
 
+    QElapsedTimer totalTimer;
+    QElapsedTimer stageTimer;
+    totalTimer.start();
+    stageTimer.start();
+
     if(!runTranscribe())
     {
+        emit logLine(tr("Stage %1 took %2").arg(QStringLiteral("transcribe"))
+                                           .arg(formatStageSecs(stageTimer.elapsed())));
         emit finished(false);
         return;
     }
+    emit logLine(tr("Stage %1 took %2").arg(QStringLiteral("transcribe"))
+                                       .arg(formatStageSecs(stageTimer.restart())));
     if(m_cancel)
     {
         emit logLine(tr("Build cancelled by user."));
@@ -101,9 +124,13 @@ void SemanticIndexer::run(void)
     }
     if(!runChunk(&tokCache, &tokMutex))
     {
+        emit logLine(tr("Stage %1 took %2").arg(QStringLiteral("chunk"))
+                                           .arg(formatStageSecs(stageTimer.elapsed())));
         emit finished(false);
         return;
     }
+    emit logLine(tr("Stage %1 took %2").arg(QStringLiteral("chunk"))
+                                       .arg(formatStageSecs(stageTimer.restart())));
     if(m_cancel)
     {
         emit logLine(tr("Build cancelled by user."));
@@ -112,9 +139,13 @@ void SemanticIndexer::run(void)
     }
     if(!runEmbed())
     {
+        emit logLine(tr("Stage %1 took %2").arg(QStringLiteral("embed"))
+                                           .arg(formatStageSecs(stageTimer.elapsed())));
         emit finished(false);
         return;
     }
+    emit logLine(tr("Stage %1 took %2").arg(QStringLiteral("embed"))
+                                       .arg(formatStageSecs(stageTimer.restart())));
     if(m_cancel)
     {
         emit logLine(tr("Build cancelled by user."));
@@ -123,9 +154,14 @@ void SemanticIndexer::run(void)
     }
     if(!runAudit(&tokCache, &tokMutex))
     {
+        emit logLine(tr("Stage %1 took %2").arg(QStringLiteral("audit"))
+                                           .arg(formatStageSecs(stageTimer.elapsed())));
         emit finished(false);
         return;
     }
+    emit logLine(tr("Stage %1 took %2").arg(QStringLiteral("audit"))
+                                       .arg(formatStageSecs(stageTimer.elapsed())));
+    emit logLine(tr("Total build time: %1").arg(formatStageSecs(totalTimer.elapsed())));
     emit finished(true);
 }
 

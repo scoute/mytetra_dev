@@ -11084,6 +11084,14 @@ This cannot be undone.</source>
         <translation>Индекс не открывается: %1</translation>
     </message>
     <message>
+        <source>Stage %1 took %2</source>
+        <translation>Этап %1: %2</translation>
+    </message>
+    <message>
+        <source>Total build time: %1</source>
+        <translation>Вся сборка: %1</translation>
+    </message>
+    <message>
         <source>Notes indexed: %1, chunks: %2</source>
         <translation>заметок проиндексировано: %1, чанков: %2</translation>
     </message>

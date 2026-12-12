@@ -294,7 +294,10 @@ if [[ "${DO_BUILD}" -eq 1 ]]; then
 
     # qmake создает Makefile, make собирает. mimetex собирается как отдельный
     # проект и копируется рядом с mytetra, поэтому собирается весь mytetra.pro
-    "${QMAKE}" "${SOURCE_DIR}/mytetra.pro"
+    # Портабл — всегда релиз: BUILD_TYPE=release перекрывает дефолт
+    # app.pro, CONFIG+=release CONFIG-=debug — штатный релиз thirdParty/*.
+    # Без этого qmake молча дает дебаг (-g без -O, ~200 МБ вместо ~7 МБ)
+    "${QMAKE}" "${SOURCE_DIR}/mytetra.pro" BUILD_TYPE=release CONFIG+=release CONFIG-=debug
     "${MAKE_BIN}" -j"${JOBS}"
 fi
 

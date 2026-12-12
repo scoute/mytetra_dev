@@ -143,6 +143,12 @@ public:
     // Это формат бабла (а не обычный текст или картинка)
     static bool isBubbleFormat(const QTextCharFormat &format);
 
+    // Формат словарю не отдаем: бабл целиком и текст голосовой
+    // или внешней аудио-ссылки (имя файла — не слово). Иначе правый
+    // клик по "subsea.mp3" дает однобуквенные подсказки и "В словарь",
+    // а замена подсказки убила бы аудио-объект
+    static bool isSpellSkippedFormat(const QTextCharFormat &format);
+
     // Ссылка бабла в позиции документа, пусто если там не бабл.
     // Проверяются символ под позицией и слева от нее
     static QString bubbleHrefAt(QTextDocument *doc, int pos);

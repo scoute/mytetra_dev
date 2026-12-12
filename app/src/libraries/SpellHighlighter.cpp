@@ -1,8 +1,10 @@
 #include <QTextBlock>
 #include <QRegularExpression>
+#include <QTextCursor>
 
 #include "libraries/SpellHighlighter.h"
 #include "libraries/SpellChecker.h"
+#include "libraries/VoiceNoteHelper.h"
 #include "libraries/wyedit/formatters/TypefaceFormatter.h"
 
 
@@ -60,6 +62,18 @@ void SpellHighlighter::highlightBlock(const QString &text)
             continue;
 
         if(!checker->isCorrect(word))
+        {
+            // Баблы и аудио-ссылки не подчеркиваем: имя файла — не слово.
+            // Формат первого символа слова (charFormat смотрит на символ
+            // слева, поэтому +1), как в misspelledWordUnderCursor
+            QTextCursor cursor(document());
+            cursor.setPosition(currentBlock().position()+
+                               match.capturedStart()+1);
+
+            if(VoiceNoteHelper::isSpellSkippedFormat(cursor.charFormat()))
+                continue;
+
             setFormat(match.capturedStart(), match.capturedLength(), errorFormat);
+        }
     }
 }

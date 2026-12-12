@@ -2861,6 +2861,27 @@ QString Editor::misspelledWordUnderCursor(void) const
     if(typefaceFormatter!=nullptr && typefaceFormatter->isCodeBlock(cursor.block()))
         return QString();
 
+    // Баблы и аудио-ссылки словарю не отдаем: имя файла — не слово.
+    // Формат берется из фрагмента под началом выделения, а не
+    // charFormat() курсора: у границы он может врать соседним символом
+    {
+        QTextBlock block=cursor.block();
+        const int wordPos=cursor.selectionStart();
+
+        for(QTextBlock::iterator it=block.begin(); !it.atEnd(); ++it)
+        {
+            const QTextFragment fragment=it.fragment();
+
+            if(!fragment.isValid() || !fragment.contains(wordPos))
+                continue;
+
+            if(VoiceNoteHelper::isSpellSkippedFormat(fragment.charFormat()))
+                return QString();
+
+            break;
+        }
+    }
+
     if(spellChecker->isCorrect(word))
         return QString();
 

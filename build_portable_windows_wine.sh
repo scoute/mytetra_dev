@@ -473,10 +473,12 @@ if [[ "${WITH_SIDECARS}" -eq 1 ]]; then
         echo "ПРЕДУПРЕЖДЕНИЕ: нет sherpa-onnx-offline.exe (см. --sherpa-bin)" >&2
     fi
 
-    if [[ -n "${GIGAAM_PROBE:-}" && -f "${GIGAAM_PROBE}/chunk_audio.sh" ]]; then
-        cp "${GIGAAM_PROBE}/chunk_audio.sh" "${PORTABLE_DIR}/ai/asr/"
+    # Чанкер — из репо (POSIX sh + awk, без python3), а не из стенда
+    CHUNKER_SRC="${SOURCE_DIR}/app/tools/transcribe-server/chunk_audio.sh"
+    if [[ -f "${CHUNKER_SRC}" ]]; then
+        cp "${CHUNKER_SRC}" "${PORTABLE_DIR}/ai/asr/"
     else
-        echo "ПРЕДУПРЕЖДЕНИЕ: нет chunk_audio.sh" >&2
+        echo "ПРЕДУПРЕЖДЕНИЕ: нет ${CHUNKER_SRC}" >&2
     fi
 
     for gf in model.int8.onnx tokens.txt; do

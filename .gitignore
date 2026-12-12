@@ -45,6 +45,7 @@ build-*-Release/*
 # Ignore bash files
 *.sh
 !app/tests/*.sh
+!app/tools/transcribe-server/*.sh
 !build_portable_windows_*.sh
 
 # Compiled Qt translations: built from .ts by lrelease on every build,

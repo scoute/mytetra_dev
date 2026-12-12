@@ -37,8 +37,17 @@ class FindScreen : public QWidget
     Q_OBJECT
 
 public:
+
+    // Режим поиска: Авто = слова, при нуле — смысловой фолбэк по всей базе.
+    // "Плоско/FTS5" отдельными режимами не выведены осознанно: FTS внутри
+    // лишь предфильтр кандидатов, результат побитово тот же (см. matchWords)
+    enum class SearchMethod { Auto=0, ByWords=1, ByMeaning=2 };
+
     FindScreen(QWidget *parent=nullptr);
     virtual ~FindScreen(void);
+
+    // Предустановка режима извне (пункт меню "Semantic search...")
+    void setSearchMethod(SearchMethod method);
 
 public slots:
 
@@ -118,6 +127,8 @@ public slots:
 
 private slots:
 
+    void changedSearchMethod(int pos);
+
     void enableFindButton(const QString &text);
     void toolsExpandClicked(void);
 
@@ -166,6 +177,13 @@ private:
     MtComboBox *wordRegard;
     MtComboBox *howExtract;
     MtComboBox *treeSearchArea;
+
+    // Режим поиска (Авто/По словам/По смыслу) + кнопка диалога индекса.
+    // В памяти, без сохранения в конфиг: новый ключ EditorConfig тянет
+    // версионирование get_parameter_table_N (прототип, feat/280)
+    MtComboBox *searchMethod;
+    QToolButton *semanticIndexButton;
+    SearchMethod searchMethodValue=SearchMethod::Auto;
 
     QHBoxLayout *whereFindLine;
     QLabel *whereFindLabel;
@@ -264,6 +282,10 @@ private:
 
     void findStart(void);
     void findRecurse(const TreeItem* curritem);
+
+    // Смысловой поиск по векторному индексу (сайдкар + Dense + косинус).
+    // Игнорирует галки полей и область ветки: ищется по всей базе
+    void findSemantic(void);
     bool findInTextProcess(const QString& text);
 
     // FTS5-индекс текстов: подготовка кандидатного множества перед поиском.

@@ -224,6 +224,10 @@ public slots:
 
     void toolsFindInBase(void);
 
+    // Прототип семантического поиска (feat/280): модальный диалог
+    // поверх FindTableWidget, сайдкар на локалхосте
+    void toolsSemanticSearch(void);
+
     void filePrintPreview(void);
 
     // Перестановка списка записей: справа от дерева либо под деревом

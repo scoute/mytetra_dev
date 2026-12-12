@@ -36,7 +36,7 @@ public:
     enum class ActionId {
         FileDatabases, FileExportTree, FileImportTree, FileImportTelegram,
         FilePrint, FilePrintPreview, FileExportPdf, FileQuit,
-        ToolsFindInBase, ToolsImagesGallery, ToolsFilesGallery, ToolsActionLog,
+        ToolsFindInBase, ToolsSemanticSearch, ToolsImagesGallery, ToolsFilesGallery, ToolsActionLog,
         ToolsClipFromClipboard, ToolsPreferences,
         SyncServer, SyncBlockPairing, SyncNow, SyncLastRun,
         SyncPairing, SyncDevices,

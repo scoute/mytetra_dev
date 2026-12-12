@@ -388,6 +388,7 @@ void MainWindow::setupSignals(void)
 
     // Поиск по базе в стандартном меню
     connect(menuBuilder->action(MenuBuilder::ActionId::ToolsFindInBase), &QAction::triggered, this, &MainWindow::toolsFindInBase);
+    connect(menuBuilder->action(MenuBuilder::ActionId::ToolsSemanticSearch), &QAction::triggered, this, &MainWindow::toolsSemanticSearch);
     connect(menuBuilder->action(MenuBuilder::ActionId::ToolsImagesGallery), &QAction::triggered, this, &MainWindow::toolsImagesGallery);
     connect(menuBuilder->action(MenuBuilder::ActionId::ToolsFilesGallery), &QAction::triggered, this, &MainWindow::toolsFilesGallery);
     if(AppContext::instance().appConfig()->uiSection()->getInterfaceMode()=="mobile")
@@ -1565,6 +1566,17 @@ void MainWindow::toolsFindInBase(void)
         findScreenRel->widgetShow();
     else
         findScreenRel->widgetHide();
+}
+
+void MainWindow::toolsSemanticSearch(void)
+{
+    // Открывается общая панель поиска сразу в смысловом режиме
+    FindScreen *findScreenRel=find_object<FindScreen>("findScreenDisp");
+
+    if( !(findScreenRel->isVisible()) )
+        findScreenRel->widgetShow();
+
+    findScreenRel->setSearchMethod(FindScreen::SearchMethod::ByMeaning);
 }
 
 // Уход из полоски поиска в заметке в глобальный поиск с текстом запроса

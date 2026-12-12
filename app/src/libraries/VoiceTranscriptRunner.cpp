@@ -120,11 +120,15 @@ void VoiceTranscriptRunner::start(const QString &audioPath)
     connect(m_proc, &QProcess::errorOccurred,
             this, &VoiceTranscriptRunner::onProcError);
 
-    // Цель 180±30/240 — та же, что в пробе: куски ~190 сек
-    // декодируются чище длинных (см. замеры 0.894 vs 0.839)
+    // Фрагменты ~30 сек по правилам longform GigaAM (feat/297):
+    // короткие куски с полным контекстом декодируются чище длинных.
+    // A/B на 10 мин русской речи: короткие вернули +8% слов, согласие
+    // с длинными 0.89 (старые 180±30/240 теряли слова на длинном
+    // контексте — то же явление, что замеры 0.894 vs 0.839).
+    // Окно 10/хардмакс 45: вынужденных резок 2-3 на 10 мин
     QStringList args;
-    args << m_audioPath << m_tmp.path() << QStringLiteral("180")
-         << QStringLiteral("30") << QStringLiteral("240");
+    args << m_audioPath << m_tmp.path() << QStringLiteral("30")
+         << QStringLiteral("10") << QStringLiteral("45");
 
     emit progress(0, 0);
     m_proc->start(chunkerPath(), args);

@@ -33,6 +33,10 @@
 #                                                (по адресу падения найти функцию)
 #   ./build_portable_windows_native.sh --smoke    тестовый запуск в offscreen
 #                                                (процесс должен жить)
+#   ./build_portable_windows_native.sh --no-sidecars
+#   ./build_portable_windows_native.sh --kasya-probe DIR --gigaam-probe DIR
+#   ./build_portable_windows_native.sh --llama-dir DIR --kasya-gguf FILE --sherpa-bin FILE
+#                                                сайдкары AI (см. linux-скрипт)
 
 set -euo pipefail
 
@@ -74,6 +78,15 @@ DO_STRIP=1
 DO_MAP=0
 DO_SMOKE=0
 
+# Сайдкары AI: источники по умолчанию пустые (стендов разработчика
+# под Windows здесь нет — только явные опции, иначе пропуск
+# с предупреждением). Переменные те же, что в linux-скрипте
+KASYA_PROBE=""
+GIGAAM_PROBE=""
+LLAMA_DIR=""
+KASYA_GGUF=""
+SHERPA_BIN=""
+
 # --------------------------------------------------------------------------
 # Разбор аргументов
 # --------------------------------------------------------------------------
@@ -101,6 +114,13 @@ while [[ $# -gt 0 ]]; do
         --no-strip) DO_STRIP=0; shift;;
         --map) DO_MAP=1; shift;;
         --smoke) DO_SMOKE=1; shift;;
+        --no-sidecars) WITH_SIDECARS=0; shift;;
+        --with-sidecars) WITH_SIDECARS=1; shift;;
+        --kasya-probe) KASYA_PROBE="$2"; shift 2;;
+        --gigaam-probe) GIGAAM_PROBE="$2"; shift 2;;
+        --llama-dir) LLAMA_DIR="$2"; shift 2;;
+        --kasya-gguf) KASYA_GGUF="$2"; shift 2;;
+        --sherpa-bin) SHERPA_BIN="$2"; shift 2;;
         --help) sed -n '2,32p' "$0"; exit 0;;
         *) echo "Неизвестный аргумент: $1" >&2; exit 4;;
     esac
@@ -272,6 +292,18 @@ if [[ ! -f "${BUILT_DIR}/mimetex.exe" ]]; then
     exit 3
 fi
 
+# Словари Hunspell: app.pro кладет их в app/bin/dicts сборочного
+# каталога, SpellChecker ищет их в dicts рядом с exe.
+# Без них проверка орфографии молча выключена: портабл без
+# словарей собирается, но не проверяет
+DICTS_SRC="${BUILT_DIR}/dicts"
+if [[ -d "${DICTS_SRC}" ]]; then
+    mkdir -p "${PORTABLE_DIR}/dicts"
+    cp "${DICTS_SRC}/"*.aff "${DICTS_SRC}/"*.dic "${PORTABLE_DIR}/dicts/"
+else
+    echo "ПРЕДУПРЕЖДЕНИЕ: нет каталога словарей ${DICTS_SRC}: орфография в портабле работать не будет" >&2
+fi
+
 # --------------------------------------------------------------------------
 # Сборка результата в портабельную папку
 # --------------------------------------------------------------------------
@@ -390,10 +422,105 @@ Prefix=.
 Plugins=plugins
 EOF
 
+# --------------------------------------------------------------------------
+# Сайдкары AI в sidecar\ (зеркало линуксового sidecar/): семантика
+# (llama-server.exe + Kasya-Q8_0 + Dense), транскрибация
+# (sherpa-onnx-offline.exe + GigaAM + chunk_audio.sh под Git Bash).
+# Модели (.gguf/.onnx/.f32) кроссплатформенны, бинарей под Windows здесь
+# может не быть — тогда пропуск с предупреждением, а не падение.
+# Пути прокидываются через mytetra-portable.bat (env), прямой даблклик
+# по exe переменных не получит — как без sidecar/
+# --------------------------------------------------------------------------
+
+WITH_SIDECARS="${WITH_SIDECARS:-1}"
+
+if [[ "${WITH_SIDECARS}" -eq 1 ]]; then
+    mkdir -p "${PORTABLE_DIR}/sidecar" "${PORTABLE_DIR}/sidecar/gigaam"
+
+    LLAMA_SRC="${LLAMA_DIR:-${KASYA_PROBE:-}/llama/llama-b12977}"
+    if [[ -f "${LLAMA_SRC}/llama-server.exe" ]]; then
+        cp "${LLAMA_SRC}/llama-server.exe" "${PORTABLE_DIR}/sidecar/"
+        for dll in "${LLAMA_SRC}/"*.dll; do
+            [[ -f "${dll}" ]] || continue
+            cp "${dll}" "${PORTABLE_DIR}/sidecar/"
+        done
+    else
+        echo "ПРЕДУПРЕЖДЕНИЕ: нет llama-server.exe" >&2
+    fi
+
+    GGUF_SRC="${KASYA_GGUF:-${KASYA_PROBE:-}/kasya-q8_0.gguf}"
+    if [[ -f "${GGUF_SRC}" ]]; then
+        cp "${GGUF_SRC}" "${PORTABLE_DIR}/sidecar/kasya-q8_0.gguf"
+    else
+        echo "ПРЕДУПРЕЖДЕНИЕ: нет модели Kasya" >&2
+    fi
+
+    for w in dense_w.f32 dense_b.f32; do
+        if [[ -n "${KASYA_PROBE:-}" && -f "${KASYA_PROBE}/$w" ]]; then
+            cp "${KASYA_PROBE}/$w" "${PORTABLE_DIR}/sidecar/"
+        else
+            echo "ПРЕДУПРЕЖДЕНИЕ: нет Dense-веса $w" >&2
+        fi
+    done
+
+    SHERPA_SRC="${SHERPA_BIN:-}"
+    if [[ -z "${SHERPA_SRC}" && -n "${GIGAAM_PROBE:-}" ]]; then
+        SHERPA_SRC="$(find "${GIGAAM_PROBE}" -maxdepth 3 -iname "sherpa-onnx-offline.exe" 2>/dev/null | head -1 || true)"
+    fi
+    if [[ -n "${SHERPA_SRC}" && -f "${SHERPA_SRC}" ]]; then
+        cp "${SHERPA_SRC}" "${PORTABLE_DIR}/sidecar/sherpa-onnx-offline.exe"
+    else
+        echo "ПРЕДУПРЕЖДЕНИЕ: нет sherpa-onnx-offline.exe: транскрибации не будет" >&2
+    fi
+
+    if [[ -n "${GIGAAM_PROBE:-}" && -f "${GIGAAM_PROBE}/chunk_audio.sh" ]]; then
+        cp "${GIGAAM_PROBE}/chunk_audio.sh" "${PORTABLE_DIR}/sidecar/"
+    else
+        echo "ПРЕДУПРЕЖДЕНИЕ: нет chunk_audio.sh" >&2
+    fi
+
+    for gf in model.int8.onnx tokens.txt; do
+        if [[ -n "${GIGAAM_PROBE:-}" && -f "${GIGAAM_PROBE}/${gf}" ]]; then
+            cp "${GIGAAM_PROBE}/${gf}" "${PORTABLE_DIR}/sidecar/gigaam/"
+        else
+            echo "ПРЕДУПРЕЖДЕНИЕ: нет ${gf} в GIGAAM_PROBE" >&2
+        fi
+    done
+
+    cat > "${PORTABLE_DIR}/sidecar/start-sidecars.bat" <<'BATEOF'
+@echo off
+set SIDECAR=%~dp0
+set PORT=%SEMSIDE_PORT%
+if "%PORT%"=="" set PORT=8090
+if not exist "%SIDECAR%llama-server.exe" echo no llama-server.exe & exit /b 2
+if not exist "%SIDECAR%kasya-q8_0.gguf" echo no kasya-q8_0.gguf & exit /b 2
+echo llama-server on port %PORT%, Ctrl-C to stop
+"%SIDECAR%llama-server.exe" -m "%SIDECAR%kasya-q8_0.gguf" --embeddings --pooling mean -c 2048 -ub 2048 --port %PORT%
+BATEOF
+
+    cat > "${PORTABLE_DIR}/mytetra-portable.bat" <<'BATEOF'
+@echo off
+set MYTETRA_DIR=%~dp0
+if exist "%MYTETRA_DIR%sidecar" (
+    if "%SEMSIDE_PROBE%"=="" set SEMSIDE_PROBE=%MYTETRA_DIR%sidecar
+    if "%SEMSIDE_URL%"=="" set SEMSIDE_URL=http://127.0.0.1:8090
+    if "%GIGAAM_CHUNKER%"=="" set GIGAAM_CHUNKER=%MYTETRA_DIR%sidecar\chunk_audio.sh
+    if "%GIGAAM_BIN%"=="" set GIGAAM_BIN=%MYTETRA_DIR%sidecar\sherpa-onnx-offline.exe
+    if "%GIGAAM_MODEL%"=="" set GIGAAM_MODEL=%MYTETRA_DIR%sidecar\gigaam\model.int8.onnx
+    if "%GIGAAM_TOKENS%"=="" set GIGAAM_TOKENS=%MYTETRA_DIR%sidecar\gigaam\tokens.txt
+)
+start "" "%MYTETRA_DIR%mytetra.exe" %*
+BATEOF
+else
+    echo "Сайдкары пропущены (WITH_SIDECARS=0)"
+fi
+
 cat > "${PORTABLE_DIR}/PORTABLE.txt" <<'EOF'
 MyTetra portable для Windows
 ============================
 Запуск: mytetra.exe (двойной клик, DLL рядом подхватываются сами)
+Запуск с сайдкарами AI: mytetra-portable.bat (прокидывает пути
+  sidecar\ в приложение; двойной клик по exe переменных не получит)
 
 Первый запуск открывает диалог установки: выбирается портабельный
 режим (база и настройки рядом с программой) или стандартный.
@@ -402,6 +529,14 @@ MyTetra portable для Windows
 Глобальный хоткей клиппера вешается средствами Windows на команду:
   "путь\mytetra.exe" --control --clipboard
 MyTetra при этом должна быть запущена.
+
+Сайдкары AI (папка sidecar\):
+  семантика:  sidecar\start-sidecars.bat (llama-server + Kasya-Q8_0,
+              http://127.0.0.1:8090; дальше «Индекс» в поиске
+              пересобирает chunks.sqlite рядом с базой);
+  транскрибация: отдельным демоном не нужна, sherpa + GigaAM
+              дергаются приложением (chunk_audio.sh — из Git Bash).
+Без sidecar\ программа работает как обычно.
 EOF
 
 # --------------------------------------------------------------------------

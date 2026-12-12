@@ -11032,6 +11032,14 @@ This cannot be undone.</source>
         <translation>Индекс не открывается на запись: %1</translation>
     </message>
     <message>
+        <source>Chunk workers: %1</source>
+        <translation>Потоки нарезки: %1</translation>
+    </message>
+    <message>
+        <source>Tokenizer cache: %1 entries (shared with audit)</source>
+        <translation>Кэш токенизатора: %1 записей (общий с аудитом)</translation>
+    </message>
+    <message>
         <source>Cannot open index: %1</source>
         <translation>Индекс не открывается: %1</translation>
     </message>

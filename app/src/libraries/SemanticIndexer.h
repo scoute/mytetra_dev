@@ -3,16 +3,24 @@
 
 #include <atomic>
 
+#include <QHash>
 #include <QList>
+#include <QMutex>
 #include <QObject>
 #include <QString>
+#include <QStringList>
+#include <QVector>
 
 // Нативный индексатор (feat/282): полный цикл без питона.
 // Живет в worker-нити (блокирующие HTTP-вызовы сайдкара!),
 // диалог дергает через сигналы. Стадии по порядку:
 // transcribe (кэш transcripts.sqlite рядом с индексом),
-// chunk (chunks.sqlite с нуля), embed (дельта по vec IS NULL),
+// chunk (chunks.sqlite с нуля — пул потоков по пачкам заметок,
+// SQLite-запись серийно в нити индексатора),
+// embed (дельта по vec IS NULL),
 // audit (note_scores + audit.md рядом с индексом).
+// Кэш токенизатора (/tokenize) общий на chunk+audit и между
+// потоками chunk: повторные подсчеты — без HTTP вообще.
 // Формат выхода 1:1 с probe (index_mytetra.py): таблицы chunks,
 // transcripts, meta, note_scores — индекс, собранный пробой,
 // читается поиском и наоборот. Отличие: note_scores нативного
@@ -65,15 +73,52 @@ private:
         QString file;
     };
 
+    // Готовая нарезка одной заметки — снэпшот из пула в нить
+    // индексатора (сигналы из потоков пула не шлем, только возврат)
+    struct ChunkedNote
+    {
+        QString id;
+        QString dir;
+        QString title;
+        QString branch;
+        QStringList chunks;
+        QList<int> tokens;
+        QStringList warnings;
+        int voiceBlocks=0;
+        int voiceInlined=0;
+        int voiceEmpty=0;
+        bool missing=false;
+        bool empty=false;
+    };
+
+    // Пачка записей + все нужное воркеру (указатели, не копии).
+    // Клиент сайдкара и коннект transcripts — свои на пачку
+    struct ChunkPackParam
+    {
+        QList<NoteRec> records;
+        QString baseDir;
+        QString serverUrl;
+        QString transcriptsPath; // Пусто если кэша расшифровок нет
+        QHash<QString, QVector<int>> *tokCache=nullptr;
+        QMutex *tokMutex=nullptr;
+        std::atomic<bool> *cancel=nullptr;
+        std::atomic<int> *done=nullptr;
+    };
+
+    // Нарезка пачки (чистая функция потока пула): файл, кирпичики,
+    // расшифровки, чанкер. Частичный возврат при cancel — норма
+    static QList<ChunkedNote> chunkPack(ChunkPackParam param);
+
     // Обход mytetra.xml: открытые записи с путем ветки.
     // Шифрованные ветки/записи отсекаются целиком (как в probe)
     QList<NoteRec> walkXml(bool *ok, int *skippedCrypt=nullptr);
 
-    // Стадии; ложь — отказ (причина уже в логе), дальше не идем
+    // Стадии; ложь — отказ (причина уже в логе), дальше не идем.
+    // chunk/audit делят кэш токенизатора всего прогона
     bool runTranscribe(void);
-    bool runChunk(void);
+    bool runChunk(QHash<QString, QVector<int>> *tokCache, QMutex *tokMutex);
     bool runEmbed(void);
-    bool runAudit(void);
+    bool runAudit(QHash<QString, QVector<int>> *tokCache, QMutex *tokMutex);
 
     // Веса Dense (raw float32 LE рядом с индексом, как у движка).
     // Ложь если файлов нет или размер не DIMxDIM+DIM

@@ -14,6 +14,7 @@
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
 #include <QNetworkRequest>
+#include <QSet>
 #include <QSqlDatabase>
 #include <QSqlError>
 #include <QSqlQuery>
@@ -249,6 +250,7 @@ QVector<float> SemanticSearchEngine::embedQuery(const QString &query)
 QVector<SemanticHit> SemanticSearchEngine::search(const QString &query, int topK)
 {
     QVector<SemanticHit> result;
+    m_lastExcludedJunk=0;
 
     if(!m_ready)
     {
@@ -274,6 +276,26 @@ QVector<SemanticHit> SemanticSearchEngine::search(const QString &query, int topK
 
     // Отравленные чанки (vec NULL) пропускаются: в выдачу не попадают,
     // переиндексация чинит их дельтой без полного прогона
+    // Word-salad (junk=1 в note_scores) из Meaning исключается, By-words
+    // его находит как раньше. PRAGMA-чек: probe-индексы без колонки junk
+    // читаются как раньше (денилист пуст, молчаливого вранья нет)
+    QSet<QString> junkIds;
+    {
+        QSqlQuery pragma(db);
+        bool hasJunk=false;
+        if(pragma.exec("PRAGMA table_info(note_scores)"))
+            while(pragma.next())
+                if(pragma.value(1).toString()==QStringLiteral("junk"))
+                { hasJunk=true; break; }
+        if(hasJunk)
+        {
+            QSqlQuery jq(db);
+            jq.setForwardOnly(true);
+            if(jq.exec("SELECT note_id FROM note_scores WHERE junk=1"))
+                while(jq.next())
+                    junkIds.insert(jq.value(0).toString());
+        }
+    }
     QSqlQuery sel(db);
     sel.setForwardOnly(true);
     if(!sel.exec("SELECT note_id,title,branch,pos,text,vec FROM chunks WHERE vec IS NOT NULL"))
@@ -286,10 +308,16 @@ QVector<SemanticHit> SemanticSearchEngine::search(const QString &query, int topK
 
     // Группировка по заметке: скор заметки = max по ее чанкам
     QMap<QString, SemanticHit> best;
+    QSet<QString> excludedIds;
     QVector<float> cvec(DIM);
     while(sel.next())
     {
         QString noteId=sel.value(0).toString();
+        if(junkIds.contains(noteId))
+        {
+            excludedIds.insert(noteId);
+            continue;
+        }
         QByteArray blob=sel.value(5).toByteArray();
         if(blob.size()!=DIM*4)
             continue;
@@ -317,6 +345,7 @@ QVector<SemanticHit> SemanticSearchEngine::search(const QString &query, int topK
     }
     db.close();
     QSqlDatabase::removeDatabase(connName);
+    m_lastExcludedJunk=excludedIds.size();
 
     QVector<SemanticHit> hits=best.values().toVector();
     std::sort(hits.begin(), hits.end(),

@@ -58,6 +58,9 @@ public:
     // Пустой вектор при недоступном сайдкаре или битом индексе
     QVector<SemanticHit> search(const QString &query, int topK=20);
 
+    // Сколько заметок-пустышек (word-salad, junk=1) выкинуто из последней
+    // выдачи. By-words их находит как раньше, Meaning — молча пропускает
+
     // Дефолтные пути прототипа: индекс рядом с mytetra.xml (боевой вариант),
     // переопределение через окружение чтобы не класть кэш в чужую базу.
     // Веса Dense лежат рядом с индексом (пишет probe-экспорт)
@@ -70,6 +73,8 @@ public:
                                      const QVector<float> &matW,
                                      const QVector<float> &vecB);
     static float cosineScore(const float *a, const float *b, int dim);
+
+    int lastExcludedJunk(void) const { return m_lastExcludedJunk; }
 
 private:
 
@@ -84,6 +89,7 @@ private:
     QVector<float> m_vecB; // DIM
     bool m_ready=false;
     QString m_error;
+    int m_lastExcludedJunk=0;
 
     QNetworkAccessManager *m_net=nullptr;
 };

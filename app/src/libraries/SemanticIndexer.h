@@ -1,0 +1,88 @@
+#ifndef _SEMANTICINDEXER_H_
+#define _SEMANTICINDEXER_H_
+
+#include <atomic>
+
+#include <QList>
+#include <QObject>
+#include <QString>
+
+// Нативный индексатор (feat/282): полный цикл без питона.
+// Живет в worker-нити (блокирующие HTTP-вызовы сайдкара!),
+// диалог дергает через сигналы. Стадии по порядку:
+// transcribe (кэш transcripts.sqlite рядом с индексом),
+// chunk (chunks.sqlite с нуля), embed (дельта по vec IS NULL),
+// audit (note_scores + audit.md рядом с индексом).
+// Формат выхода 1:1 с probe (index_mytetra.py): таблицы chunks,
+// transcripts, meta, note_scores — индекс, собранный пробой,
+// читается поиском и наоборот. Отличие: note_scores нативного
+// аудита имеет колонку junk (word-salad, 0/1); движок проверяет
+// ее наличие через PRAGMA, probe-индексы без нее читаются как раньше.
+
+class SemanticIndexer : public QObject
+{
+    Q_OBJECT
+
+public:
+
+    explicit SemanticIndexer(QObject *parent=nullptr);
+    virtual ~SemanticIndexer(void);
+
+    // Каталог базы (где mytetra.xml), путь индекса, адрес сайдкара.
+    // Вызывать до moveToThread/start
+    void configure(const QString &baseDir,
+                   const QString &indexPath,
+                   const QString &serverUrl);
+
+    // Просьба остановиться: проверяется между заметками/батчами.
+    // Текущий HTTP-запрос/прогон doctикивается до конца
+    void cancel(void);
+
+public slots:
+
+    // Точка входа worker-нити: весь цикл, в конце finished(ok)
+    void run(void);
+
+signals:
+
+    // Прогресс стадии: done/total (total=0 — количество неизвестно)
+    void progress(const QString &stage, int done, int total);
+
+    // Строка в лог диалога (уже отформатирована)
+    void logLine(const QString &line);
+
+    // Готово: ok=false — стадия упала, детали в логе
+    void finished(bool ok);
+
+private:
+
+    struct NoteRec
+    {
+        QString id;
+        QString title;
+        QString branch;
+        QString dir;
+        QString file;
+    };
+
+    // Обход mytetra.xml: открытые записи с путем ветки.
+    // Шифрованные ветки/записи отсекаются целиком (как в probe)
+    QList<NoteRec> walkXml(bool *ok, int *skippedCrypt=nullptr);
+
+    // Стадии; ложь — отказ (причина уже в логе), дальше не идем
+    bool runTranscribe(void);
+    bool runChunk(void);
+    bool runEmbed(void);
+    bool runAudit(void);
+
+    // Веса Dense (raw float32 LE рядом с индексом, как у движка).
+    // Ложь если файлов нет или размер не DIMxDIM+DIM
+    bool loadDenseWeights(QVector<float> &matW, QVector<float> &vecB);
+
+    QString m_baseDir;
+    QString m_indexPath;
+    QString m_serverUrl;
+    std::atomic<bool> m_cancel{false};
+};
+
+#endif // _SEMANTICINDEXER_H_

@@ -74,14 +74,15 @@ DO_STRIP=1
 DO_MAP=0
 DO_SMOKE=0
 
-# Сайдкары AI: источников по умолчанию нет (стенды разработчика
-# под Wine здесь недоступны — только явные опции, иначе пропуск
-# с предупреждением). Переменные те же, что в linux-скрипте
-KASYA_PROBE=""
-GIGAAM_PROBE=""
-LLAMA_DIR=""
+# AI-пак: источники по умолчанию — стенды разработчика (pack-шаги идут
+# нативным башем, /media видны; под wine собирается только бинарь).
+# Модели (.gguf/.onnx/.f32) общие с linux-стендами, виндовые бинари —
+# в win-sidecar. Перекрывается опциями ниже
+KASYA_PROBE="/media/user/m2data/kasya-probe"
+GIGAAM_PROBE="/media/user/m2data/gigaam-probe"
+LLAMA_DIR="/media/user/m2data/win-sidecar/llama"
 KASYA_GGUF=""
-SHERPA_BIN=""
+SHERPA_BIN="/media/user/m2data/win-sidecar/sherpa/bin/sherpa-onnx-offline.exe"
 
 # --------------------------------------------------------------------------
 # Разбор аргументов

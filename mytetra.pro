@@ -4,10 +4,12 @@ RC_ICONS = app/bin/resource/pic/icon.ico
 
 # For desktop
 !android {
-SUBDIRS = app mimetex opus ogg monocypher
+SUBDIRS = app mimetex opus ogg monocypher transcribeserver
 
 app.file = app/app.pro
 app.depends = mimetex opus ogg monocypher
+
+transcribeserver.file = app/tools/transcribe-server/transcribe-server.pro
 
 mimetex.file = thirdParty/mimetex/mimetex.pro
 opus.file = thirdParty/opus/opus.pro

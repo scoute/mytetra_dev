@@ -4,6 +4,7 @@
 #include <QDialog>
 #include <QList>
 #include <QSlider>
+#include <QVector>
 #include <QWidget>
 #include <QMediaPlayer>
 
@@ -19,10 +20,11 @@ class QMediaPlayer;
 class OpusPlayer;
 
 
-// Полоса позиции с псевдо-волной и отрезком (вариант A).
-// Волна декоративная: стабильные бары из хеша имени файла
-// (настоящий wave-рендер требовал бы декодировать аудио),
-// линейный сик кликом/тасканием, синяя подложка между A и B,
+// Полоса позиции с волной (вариант A).
+// .opus — настоящая волна: полный проход собственным декодером
+// (min/max корзин). Остальные форматы — серая заглушка теми же
+// тонкими линиями: цвет честно говорит, настоящее это или нет.
+// Линейный сик кликом/тасканием, синяя подложка между A и B,
 // пунктирные границы, точка-головка. Решает макет, не анализ
 class WaveStrip : public QWidget
 {
@@ -57,6 +59,27 @@ public:
     void centerOn(qint64 posMs);
     bool isFullView(void) const;
 
+    // Настоящие пики файла: mins/maxs — диапазон сэмплов (-1..1)
+    // по корзинам всего файла. Пустые вектора — серая заглушка.
+    // Пересчет — через computeOpusPeaks
+    void setPeaks(const QVector<float> &mins, const QVector<float> &maxs);
+    void clearPeaks(void);
+    bool hasPeaks(void) const;
+
+    // Пики .opus для волны: полный проход собственным ридером.
+    // Частота декода 8 кГц — для картинки хватает, в 6 раз быстрее.
+    // Ложь если не открылось, пусто, дольше лимита или в файле нет
+    // аудио-данных (частичные корзины при этом не возвращаются —
+    // либо все, либо нет). Причина отказа — в error, если задан
+    static bool computeOpusPeaks(const QString &filePath, int buckets,
+                                 QVector<float> &mins, QVector<float> &maxs,
+                                 QString *error=nullptr);
+
+    // Корзин пиков на файл и потолок длины для синхронного прохода
+    // (голосовые короткие; лекции пусть сначала подождут потоков)
+    static const int PEAK_BUCKETS=8192;
+    static const qint64 PEAK_MAX_MS=30*60*1000;
+
     // Подпись точки B ("остановка" — задает диалог со своим tr)
     void setStopWord(const QString &word);
 
@@ -79,16 +102,22 @@ private:
     // Позиция по x-координате
     qint64 posAt(int x) const;
 
-    // Высота псевдо-бара i (детерминирована сидом)
-    qreal barHeight(int i) const;
+    // Высота серой псевдо-корзины i: хеш абсолютной 40-мс корзины,
+    // стабильна при зуме и смене окна. Только для не-opus:
+    // серый цвет честно говорит, что это заглушка, а не сигнал
+    qreal barHeight(int i, int count) const;
 
     qint64 totalMs;
     qint64 posMs;
     bool segHas;
     qint64 segStartMs;
     qint64 segEndMs;
-    uint seed;
     QString stopWord;
+
+    // Пики всего файла (min/max сэмплов по корзинам).
+    // Пусто — волны нет
+    QVector<float> peakMins;
+    QVector<float> peakMaxs;
 
     // Окно просмотра: full=true — весь файл, иначе [viewStart, viewEnd)
     bool viewFull;

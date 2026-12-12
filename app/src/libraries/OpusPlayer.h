@@ -39,6 +39,13 @@ public:
     // На паузе (приостановлен, позиция сохранена)
     bool isPaused(void) const;
 
+    // Слышимая позиция: прочитанное минус неслышанный хвост в буфере.
+    // Pull-режим тянет PCM вперед (readData уходит в буфер QAudioOutput),
+    // а reader->positionMs() считает прочитанное — волна убегала от звука
+    // на длину буфера (~200-300 мс). Чистая математика для тестов
+    static qint64 audiblePosition(qint64 readerPosMs, int bufferedBytes,
+                                  int bytesPerSec);
+
 signals:
 
     void positionChanged(qint64 ms);

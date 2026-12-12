@@ -2427,6 +2427,18 @@ enable «Decrypt to a temporary file» option in Settings.</source>
         <translation>Речь в текст локально (GigaAM), вставится ниже</translation>
     </message>
     <message>
+        <source>Real waveform (.opus)</source>
+        <translation>Настоящая волна (.opus)</translation>
+    </message>
+    <message>
+        <source>Placeholder wave: %1</source>
+        <translation>Заглушка вместо волны: %1</translation>
+    </message>
+    <message>
+        <source>Placeholder wave: not an Opus file</source>
+        <translation>Заглушка вместо волны: не Opus-файл</translation>
+    </message>
+    <message>
         <source>Cancel transcription</source>
         <translation>Отменить расшифровку</translation>
     </message>

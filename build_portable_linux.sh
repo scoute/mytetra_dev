@@ -634,11 +634,14 @@ pack_sidecars() {
         missing=1
     fi
 
-    if [[ -f "${GIGAAM_PROBE}/chunk_audio.sh" ]]; then
-        cp "${GIGAAM_PROBE}/chunk_audio.sh" "${AI_ASR}/"
+    # Чанкер — из репо (POSIX sh + awk, без python3), а не из стенда:
+    # версионируется вместе с раннером/сервером (feat/296)
+    CHUNKER_SRC="${SOURCE_DIR}/app/tools/transcribe-server/chunk_audio.sh"
+    if [[ -f "${CHUNKER_SRC}" ]]; then
+        cp "${CHUNKER_SRC}" "${AI_ASR}/"
         chmod +x "${AI_ASR}/chunk_audio.sh"
     else
-        echo "ПРЕДУПРЕЖДЕНИЕ: нет ${GIGAAM_PROBE}/chunk_audio.sh" >&2
+        echo "ПРЕДУПРЕЖДЕНИЕ: нет ${CHUNKER_SRC}" >&2
         missing=1
     fi
 

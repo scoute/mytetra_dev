@@ -1,0 +1,308 @@
+// Прогон транскрипции (feat/281): чанкер + sherpa через QProcess.
+
+#include <QCoreApplication>
+#include <QDir>
+#include <QFileInfo>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QThread>
+
+#include "libraries/VoiceTranscriptRunner.h"
+
+
+const char *VoiceTranscriptRunner::ENGINE="gigaam-v4";
+
+
+// Дефолты probe-стенда (перекрываются env, см. gigaam_paths
+// в kasya-probe/index_mytetra.py — тот же набор имен)
+static const char *DEFAULT_PROBE="/media/user/m2data/gigaam-probe";
+static const char *DEFAULT_CHUNKER="chunk_audio.sh";
+static const char *DEFAULT_SHERPA="sherpa-onnx-v2.0.4-linux-x64-static/bin/sherpa-onnx-offline";
+static const char *DEFAULT_MODEL="model.int8.onnx";
+static const char *DEFAULT_TOKENS="tokens.txt";
+
+
+VoiceTranscriptRunner::VoiceTranscriptRunner(QObject *parent) : QObject(parent)
+{
+    // Песочница под системным tmp: артефакты волатильны,
+    // в репо и в базу ничего не пишется
+    m_tmp.setAutoRemove(true);
+}
+
+
+VoiceTranscriptRunner::~VoiceTranscriptRunner(void)
+{
+    cancel();
+}
+
+
+QString VoiceTranscriptRunner::chunkerPath(void)
+{
+    const QString env=qEnvironmentVariable("GIGAAM_CHUNKER");
+
+    if(!env.isEmpty())
+        return env;
+
+    return QDir(QString::fromLatin1(DEFAULT_PROBE)).filePath(QString::fromLatin1(DEFAULT_CHUNKER));
+}
+
+
+QString VoiceTranscriptRunner::sherpaPath(void)
+{
+    const QString env=qEnvironmentVariable("GIGAAM_BIN");
+
+    if(!env.isEmpty())
+        return env;
+
+    return QDir(QString::fromLatin1(DEFAULT_PROBE)).filePath(QString::fromLatin1(DEFAULT_SHERPA));
+}
+
+
+QString VoiceTranscriptRunner::modelPath(void)
+{
+    const QString env=qEnvironmentVariable("GIGAAM_MODEL");
+
+    if(!env.isEmpty())
+        return env;
+
+    return QDir(QString::fromLatin1(DEFAULT_PROBE)).filePath(QString::fromLatin1(DEFAULT_MODEL));
+}
+
+
+QString VoiceTranscriptRunner::tokensPath(void)
+{
+    const QString env=qEnvironmentVariable("GIGAAM_TOKENS");
+
+    if(!env.isEmpty())
+        return env;
+
+    return QDir(QString::fromLatin1(DEFAULT_PROBE)).filePath(QString::fromLatin1(DEFAULT_TOKENS));
+}
+
+
+void VoiceTranscriptRunner::start(const QString &audioPath)
+{
+    if(isRunning())
+        return;
+
+    m_cancelRequested=false;
+    m_audioPath=audioPath;
+    m_chunks.clear();
+    m_cutStarts.clear();
+    m_cutEnds.clear();
+    m_chunkIdx=-1;
+    m_segments.clear();
+
+    // Сайдкары проверяются до старта песочницы: честная ошибка
+    // вместо молчаливого пустого прогона
+    if(!QFileInfo::exists(chunkerPath()) ||
+       !QFileInfo::exists(sherpaPath()) ||
+       !QFileInfo::exists(modelPath()) ||
+       !QFileInfo::exists(tokensPath()))
+    {
+        emit failed(QCoreApplication::translate("VoiceTranscriptRunner",
+            "Transcription tools not found (GIGAAM_CHUNKER/GIGAAM_BIN/GIGAAM_MODEL/GIGAAM_TOKENS)"));
+        return;
+    }
+
+    if(!m_tmp.isValid())
+    {
+        emit failed(QCoreApplication::translate("VoiceTranscriptRunner",
+            "Cannot create temp dir for transcription"));
+        return;
+    }
+
+    m_proc=new QProcess(this);
+    connect(m_proc, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished),
+            this, &VoiceTranscriptRunner::onChunkerFinished);
+
+    // Цель 180±30/240 — та же, что в пробе: куски ~190 сек
+    // декодируются чище длинных (см. замеры 0.894 vs 0.839)
+    QStringList args;
+    args << m_audioPath << m_tmp.path() << QStringLiteral("180")
+         << QStringLiteral("30") << QStringLiteral("240");
+
+    emit progress(0, 0);
+    m_proc->start(chunkerPath(), args);
+}
+
+
+void VoiceTranscriptRunner::cancel(void)
+{
+    m_cancelRequested=true;
+
+    if(m_proc!=nullptr && m_proc->state()!=QProcess::NotRunning)
+    {
+        m_proc->kill();
+        m_proc->waitForFinished(3000);
+    }
+}
+
+
+bool VoiceTranscriptRunner::isRunning(void) const
+{
+    return m_proc!=nullptr && m_proc->state()!=QProcess::NotRunning;
+}
+
+
+bool VoiceTranscriptRunner::readCuts(const QString &cutsFileName)
+{
+    // cuts.log: секунды начала кусков + финальная длительность,
+    // строки с # — служебные (forced cuts)
+    QList<double> cuts;
+    QFile file(cutsFileName);
+
+    if(!file.open(QIODevice::ReadOnly | QIODevice::Text))
+        return false;
+
+    while(!file.atEnd())
+    {
+        const QString line=QString::fromUtf8(file.readLine()).trimmed();
+
+        if(line.isEmpty() || line.startsWith(QLatin1Char('#')))
+            continue;
+
+        bool ok=false;
+        const double value=line.toDouble(&ok);
+
+        if(!ok)
+            return false;
+
+        cuts << value;
+    }
+
+    if(cuts.size()<2)
+        return false;
+
+    m_cutStarts.clear();
+    m_cutEnds.clear();
+
+    for(int i=0; i+1<cuts.size(); ++i)
+    {
+        m_cutStarts << static_cast<qint64>(cuts.at(i)*1000.0);
+        m_cutEnds << static_cast<qint64>(cuts.at(i+1)*1000.0);
+    }
+
+    return !m_cutStarts.isEmpty();
+}
+
+
+void VoiceTranscriptRunner::onChunkerFinished(int exitCode, QProcess::ExitStatus exitStatus)
+{
+    if(m_cancelRequested)
+        return;
+
+    const QString stderrText=QString::fromUtf8(m_proc->readAllStandardError()).trimmed();
+
+    if(exitStatus!=QProcess::NormalExit || exitCode!=0)
+    {
+        // Видео без звуковой дорожки — штатный отказ чанкера,
+        // переводится человеческим текстом вместо ffmpeg-простыни
+        if(stderrText.contains(QStringLiteral("no audio stream")))
+            emit failed(QCoreApplication::translate("VoiceTranscriptRunner",
+                "No audio track in this file, nothing to transcribe"));
+        else
+            emit failed(QCoreApplication::translate("VoiceTranscriptRunner",
+                "Audio splitter failed: %1").arg(stderrText.left(200)));
+
+        return;
+    }
+
+    QDir tmpDir(m_tmp.path());
+    m_chunks.clear();
+
+    for(const QString &name : tmpDir.entryList(QStringList() << QStringLiteral("p_*.wav"),
+                                               QDir::Files, QDir::Name))
+        m_chunks << tmpDir.absoluteFilePath(name);
+
+    if(m_chunks.isEmpty() || !readCuts(tmpDir.absoluteFilePath(QStringLiteral("cuts.log"))))
+    {
+        emit failed(QCoreApplication::translate("VoiceTranscriptRunner",
+            "Audio splitter produced no chunks"));
+        return;
+    }
+
+    // Кусков может быть больше меток при хвосте-клейке: лишним —
+    // границы последнего известного отрезка
+    while(m_cutStarts.size()<m_chunks.size())
+    {
+        m_cutStarts << m_cutStarts.last();
+        m_cutEnds << m_cutEnds.last();
+    }
+
+    disconnect(m_proc, nullptr, this, nullptr);
+    connect(m_proc, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished),
+            this, &VoiceTranscriptRunner::onSherpaFinished);
+
+    m_chunkIdx=-1;
+    m_segments.clear();
+    emit progress(0, m_chunks.size());
+    runNextChunk();
+}
+
+
+void VoiceTranscriptRunner::runNextChunk(void)
+{
+    if(m_cancelRequested)
+        return;
+
+    m_chunkIdx++;
+
+    if(m_chunkIdx>=m_chunks.size())
+    {
+        emit finished(m_segments);
+        return;
+    }
+
+    const int threads=qMax(1, qMin(8, QThread::idealThreadCount()));
+
+    QStringList args;
+    args << QStringLiteral("--tokens=")+tokensPath()
+         << QStringLiteral("--nemo-ctc-model=")+modelPath()
+         << QStringLiteral("--num-threads=%1").arg(threads)
+         << QStringLiteral("--decoding-method=greedy_search")
+         << m_chunks.at(m_chunkIdx);
+
+    emit progress(m_chunkIdx, m_chunks.size());
+    m_proc->start(sherpaPath(), args);
+}
+
+
+void VoiceTranscriptRunner::onSherpaFinished(int exitCode, QProcess::ExitStatus exitStatus)
+{
+    if(m_cancelRequested)
+        return;
+
+    const QString out=QString::fromUtf8(m_proc->readAllStandardOutput()).trimmed();
+
+    if(exitStatus!=QProcess::NormalExit || exitCode!=0 || out.isEmpty())
+    {
+        emit failed(QCoreApplication::translate("VoiceTranscriptRunner",
+            "Recognition failed on chunk %1").arg(m_chunkIdx+1));
+        return;
+    }
+
+    // sherpa печатает один JSON на файл: {"text": "..."}.
+    // При нескольких файлах в stdout несколько строк — берем первую
+    const QString firstLine=out.section(QLatin1Char('\n'), 0, 0);
+    const QJsonDocument doc=QJsonDocument::fromJson(firstLine.toUtf8());
+
+    if(!doc.isObject())
+    {
+        emit failed(QCoreApplication::translate("VoiceTranscriptRunner",
+            "Recognition returned garbage on chunk %1").arg(m_chunkIdx+1));
+        return;
+    }
+
+    VoiceTranscriptSegment seg;
+    seg.startMs=m_cutStarts.at(m_chunkIdx);
+    seg.endMs=m_cutEnds.at(m_chunkIdx);
+    seg.text=doc.object().value(QStringLiteral("text")).toString().trimmed();
+
+    // Тихий кусок — сегмент без текста, границу времени сохраняем
+    // только если текст есть (иначе TOC засоряется пустыми якорями)
+    if(!seg.text.isEmpty())
+        m_segments << seg;
+
+    runNextChunk();
+}

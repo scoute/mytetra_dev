@@ -1,0 +1,92 @@
+#ifndef _VOICETRANSCRIPTRUNNER_H_
+#define _VOICETRANSCRIPTRUNNER_H_
+
+#include <QList>
+#include <QObject>
+#include <QProcess>
+#include <QString>
+#include <QTemporaryDir>
+
+#include "libraries/VoiceTranscript.h"
+
+// Прогон транскрипции (feat/281): chunk_audio.sh режет по тишине,
+// sherpa-onnx-offline считает каждый кусок. Всё локально (Qt-only,
+// внешних зависимостей сверх Qt нет — правило Qt-only цело),
+// UI не блокируется: шаги идут по finished-процесса, отмена убивает
+// текущий процесс, частично посчитанные куски выбрасываются.
+// Пути — env GIGAAM_CHUNKER/GIGAAM_BIN/GIGAAM_MODEL/GIGAAM_TOKENS,
+// иначе дефолты probe-стенда.
+
+class VoiceTranscriptRunner : public QObject
+{
+    Q_OBJECT
+
+public:
+
+    // Метка движка для шапки вложения (*.transcript.txt)
+    static const char *ENGINE;
+
+    explicit VoiceTranscriptRunner(QObject *parent=nullptr);
+    virtual ~VoiceTranscriptRunner(void);
+
+    // Запуск на аудиофайл (абсолютный путь). Повторный старт
+    // во время работы игнорируется
+    void start(const QString &audioPath);
+
+    // Остановка: текущий процесс убивается, finished не приходит
+    void cancel(void);
+
+    // Идет ли прогон прямо сейчас
+    bool isRunning(void) const;
+
+    // Пути сайдкаров: env выше дефолтов. Чистые для QTest
+    static QString chunkerPath(void);
+    static QString sherpaPath(void);
+    static QString modelPath(void);
+    static QString tokensPath(void);
+
+signals:
+
+    // Прогресс по кускам: done/total (total известен после нарезки,
+    // до нее total=0)
+    void progress(int done, int total);
+
+    // Готово: сегменты со временем (границы из cuts.log чанкера)
+    void finished(const QList<VoiceTranscriptSegment> &segments);
+
+    // Отказ: бинаря/модели нет, чанкер упал, в файле нет звука
+    void failed(const QString &message);
+
+private slots:
+
+    void onChunkerFinished(int exitCode, QProcess::ExitStatus exitStatus);
+    void onSherpaFinished(int exitCode, QProcess::ExitStatus exitStatus);
+
+private:
+
+    // Следующий кусок в sherpa, или finished если куски кончились
+    void runNextChunk(void);
+
+    // Строка cuts.log -> секунды (комментарии #... пропускаются)
+    bool readCuts(const QString &cutsFileName);
+
+    QProcess *m_proc=nullptr;
+
+    // Временная песочница чанкера (_norm.wav + p_*.wav + cuts.log).
+    // Член класса чтобы жила весь прогон, в конце cancel/finish
+    // стирается деструктором
+    QTemporaryDir m_tmp;
+
+    QString m_audioPath;
+
+    // Куски на транскрипцию и накопленные сегменты
+    QStringList m_chunks;
+    QList<qint64> m_cutStarts;
+    QList<qint64> m_cutEnds;
+    int m_chunkIdx=-1;
+    QList<VoiceTranscriptSegment> m_segments;
+
+    bool m_cancelRequested=false;
+};
+
+#endif // _VOICETRANSCRIPTRUNNER_H_

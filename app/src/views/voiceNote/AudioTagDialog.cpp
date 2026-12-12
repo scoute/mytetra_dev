@@ -420,6 +420,8 @@ AudioTagDialog::AudioTagDialog(const QString &workDir,
     segLenLabel=new QLabel(this);
     wholeCheck=new QCheckBox(tr("Whole file"), this);
     statusLabel=new QLabel(this);
+    transcribeButton=new QPushButton(tr("Transcribe..."), this);
+    transcribeButton->setToolTip(tr("Speech to text locally (GigaAM), inserts below"));
     toPlaylistButton=new QPushButton(QStringLiteral("♫ ")+tr("To playlist..."), this);
     cancelButton=new QPushButton(tr("Cancel"), this);
     insertFileButton=new QPushButton(tr("Insert file"), this);
@@ -531,6 +533,7 @@ AudioTagDialog::AudioTagDialog(const QString &workDir,
 
     QHBoxLayout *footerLayout=new QHBoxLayout();
     footerLayout->addWidget(toPlaylistButton);
+    footerLayout->addWidget(transcribeButton);
     footerLayout->addStretch(1);
     footerLayout->addWidget(cancelButton);
     footerLayout->addWidget(insertFileButton);
@@ -587,6 +590,8 @@ AudioTagDialog::AudioTagDialog(const QString &workDir,
             this,       &AudioTagDialog::onWholeFileToggled);
     connect(toPlaylistButton, &QPushButton::clicked,
             this,             &AudioTagDialog::onAddToPlaylist);
+    connect(transcribeButton, &QPushButton::clicked,
+            this,             &AudioTagDialog::onTranscribe);
     connect(cancelButton, &QPushButton::clicked,
             this,         &AudioTagDialog::reject);
     connect(insertFileButton, &QPushButton::clicked,
@@ -601,6 +606,15 @@ AudioTagDialog::AudioTagDialog(const QString &workDir,
 
 AudioTagDialog::~AudioTagDialog(void)
 {
+    // Прогон убивается раньше плеера: иначе finished-процесс
+    // прилетит в полуразобранный диалог
+    if(transcriptRunner!=nullptr)
+    {
+        transcriptRunner->cancel();
+        delete transcriptRunner;
+        transcriptRunner=nullptr;
+    }
+
     stopPlayback();
 }
 
@@ -645,6 +659,101 @@ QString AudioTagDialog::hashHref(void) const
 {
     return VoiceNoteHelper::makeHashHref(baseHref(),
                                          VoiceNoteHelper::fileHashShort16(filePath));
+}
+
+
+// Расшифрованный href (как выбран в combo на момент прогона),
+// пусто если транскрипции не было
+QString AudioTagDialog::transcribedHref(void) const
+{
+    return transcribedHrefValue;
+}
+
+
+// Сегменты расшифровки (со временем), пусто если
+// диалог принят не через транскрипцию
+QList<VoiceTranscriptSegment> AudioTagDialog::transcriptSegments(void) const
+{
+    return transcriptSegmentsValue;
+}
+
+
+// Старт/отмена транскрипции текущего файла. Плеер останавливается:
+// два потребителя аудио (плеер + чанкер) на одном файле не нужны,
+// нарезка идет по файлу, а не по эфиру
+void AudioTagDialog::onTranscribe(void)
+{
+    if(transcriptRunner!=nullptr && transcriptRunner->isRunning())
+    {
+        transcriptRunner->cancel();
+        transcribeButton->setText(tr("Transcribe..."));
+        statusLabel->setText(tr("Transcription cancelled"));
+        return;
+    }
+
+    const QString audioPath=VoiceNoteHelper::resolveFilePath(workDir, baseHref());
+
+    // Внешний file:// мог исчезнуть между открытием диалога и кликом
+    if(audioPath.isEmpty() || !QFileInfo::exists(audioPath))
+    {
+        statusLabel->setText(tr("Audio file not found, cannot transcribe"));
+        return;
+    }
+
+    if(transcriptRunner==nullptr)
+    {
+        transcriptRunner=new VoiceTranscriptRunner(this);
+        connect(transcriptRunner, &VoiceTranscriptRunner::progress,
+                this, &AudioTagDialog::onTranscriptProgress);
+        connect(transcriptRunner, &VoiceTranscriptRunner::finished,
+                this, &AudioTagDialog::onTranscriptFinished);
+        connect(transcriptRunner, &VoiceTranscriptRunner::failed,
+                this, &AudioTagDialog::onTranscriptFailed);
+    }
+
+    stopPlayback();
+    transcribedHrefValue.clear();
+    transcriptSegmentsValue.clear();
+    transcribeButton->setText(tr("Cancel transcription"));
+    transcriptRunner->start(audioPath);
+}
+
+
+// Прогресс по кускам вида "2/6": та же строка, что в пробе
+void AudioTagDialog::onTranscriptProgress(int done, int total)
+{
+    if(total>0)
+        statusLabel->setText(tr("Transcribing %1/%2...").arg(done).arg(total));
+    else
+        statusLabel->setText(tr("Splitting audio..."));
+}
+
+
+// Готово: диалог принимается кодом транскрипции, вставку
+// (блок или вложение+заглушка) делает вызывающая сторона
+void AudioTagDialog::onTranscriptFinished(const QList<VoiceTranscriptSegment> &segments)
+{
+    transcribeButton->setText(tr("Transcribe..."));
+
+    if(segments.isEmpty())
+    {
+        statusLabel->setText(tr("Transcription is empty (silence?)"));
+        return;
+    }
+
+    transcribedHrefValue=baseHref();
+    transcriptSegmentsValue=segments;
+    statusLabel->setText(tr("Transcribed: %1 characters").arg(
+        VoiceTranscript::fullText(segments).length()));
+    done(ResultTranscript);
+}
+
+
+// Отказ сайдкара: диалог остается открыт, файл и плеер целы
+void AudioTagDialog::onTranscriptFailed(const QString &message)
+{
+    transcribeButton->setText(tr("Transcribe..."));
+    statusLabel->setText(message);
 }
 
 
@@ -930,6 +1039,18 @@ void AudioTagDialog::onFileChanged(int index)
 
     segTouched=false;
     endTouched=false;
+
+    // Смена файла убивает прогон чужого аудио: сегменты
+    // привязаны к файлу, а не к диалогу
+    if(transcriptRunner!=nullptr && transcriptRunner->isRunning())
+    {
+        transcriptRunner->cancel();
+        transcribeButton->setText(tr("Transcribe..."));
+        statusLabel->setText(QString());
+    }
+
+    transcribedHrefValue.clear();
+    transcriptSegmentsValue.clear();
 
     loadCurrentFile();
     refreshSegment();

@@ -1,0 +1,205 @@
+// Расшифровки голосовых (feat/281): чистые правила форматирования.
+// Контекст tr — "VoiceTranscript" (переводы добавляются в ru.ts руками).
+
+#include <QCoreApplication>
+#include <QRegularExpression>
+
+#include "libraries/VoiceTranscript.h"
+#include "libraries/VoiceNoteHelper.h"
+
+
+VoiceTranscript::PlaceDecision VoiceTranscript::decidePlace(qint64 durationMs, int textLength)
+{
+    // Длинный текст спрашивает даже без известной длительности:
+    // молча вставлять простыню в текст заметки нельзя
+    if(textLength>INLINE_TEXT_LIMIT)
+        return PlaceAsk;
+
+    if(durationMs>=0 && durationMs>=ASK_THRESHOLD_MS)
+        return PlaceAsk;
+
+    return PlaceInline;
+}
+
+
+QString VoiceTranscript::fullText(const QList<VoiceTranscriptSegment> &segments)
+{
+    QStringList parts;
+
+    for(const VoiceTranscriptSegment &seg : segments)
+    {
+        const QString text=seg.text.trimmed();
+
+        if(!text.isEmpty())
+            parts << text;
+    }
+
+    return parts.join(QStringLiteral(" "));
+}
+
+
+QString VoiceTranscript::transcriptFileName(const QString &audioFileName)
+{
+    // Точка только разделитель расширения: song.mp3 -> song.transcript.txt.
+    // Без точки — просто суффикс (таких аудио не бывает, но правило общее)
+    const int dotPos=audioFileName.lastIndexOf(QLatin1Char('.'));
+
+    if(dotPos<=0)
+        return audioFileName+QStringLiteral(".transcript.txt");
+
+    return audioFileName.left(dotPos)+QStringLiteral(".transcript.txt");
+}
+
+
+bool VoiceTranscript::isTranscriptFileName(const QString &fileName)
+{
+    return fileName.endsWith(QStringLiteral(".transcript.txt"), Qt::CaseInsensitive);
+}
+
+
+QString VoiceTranscript::formatRange(qint64 startMs, qint64 endMs)
+{
+    // Тот же m:ss, что VoiceNoteHelper::formatDuration: TOC и заголовки
+    // читаются одинаково с баблами
+    return VoiceNoteHelper::formatDuration(startMs)+
+           QStringLiteral("–")+
+           VoiceNoteHelper::formatDuration(endMs);
+}
+
+
+QString VoiceTranscript::inlineHtml(const QString &audioFileName,
+                                    const QList<VoiceTranscriptSegment> &segments)
+{
+    // Маркер тем же префиксом "[аудио: файл", что в пробе:
+    // повторный chunk видит вшитую расшифровку и не дублирует
+    // её из transcripts.sqlite
+    QString html=QString::fromUtf8("<p>[аудио: ")+audioFileName.toHtmlEscaped()+
+                 QCoreApplication::translate("VoiceTranscript", " — transcript]")+
+                 QStringLiteral("</p>");
+
+    for(const VoiceTranscriptSegment &seg : segments)
+    {
+        const QString text=seg.text.trimmed();
+
+        if(text.isEmpty())
+            continue;
+
+        QString head=text.toHtmlEscaped();
+        head.replace(QLatin1Char('\n'), QStringLiteral("<br/>"));
+
+        if(seg.startMs>=0 && seg.endMs>seg.startMs)
+            html+=QStringLiteral("<p>[")+formatRange(seg.startMs, seg.endMs)+
+                  QStringLiteral("]<br/>")+head+QStringLiteral("</p>");
+        else
+            html+=QStringLiteral("<p>")+head+QStringLiteral("</p>");
+    }
+
+    return html;
+}
+
+
+QString VoiceTranscript::stubHtml(const QString &audioFileName,
+                                  const QString &transcriptFile,
+                                  const QList<VoiceTranscriptSegment> &segments)
+{
+    // Заглушка: строка-маркер (тот же префикс "[аудио: файл" для
+    // антидубля в пробе), превью и TOC якорями на диапазоны
+    QString html=QString::fromUtf8("<p>[аудио: ")+audioFileName.toHtmlEscaped()+
+                 QCoreApplication::translate("VoiceTranscript", " — transcript in attachment: ")+
+                 transcriptFile.toHtmlEscaped()+QStringLiteral("]</p>");
+
+    const QString full=fullText(segments);
+
+    if(!full.isEmpty())
+    {
+        QString preview=full.left(STUB_PREVIEW_LEN).trimmed().toHtmlEscaped();
+        preview.replace(QLatin1Char('\n'), QStringLiteral(" "));
+        html+=QStringLiteral("<p>")+preview;
+
+        if(full.length()>STUB_PREVIEW_LEN)
+            html+=QStringLiteral(" …");
+
+        html+=QStringLiteral("</p>");
+    }
+
+    // TOC: якорь на диапазон + первые слова сегмента.
+    // Ссылка строится тем же makeRangeHref, что отрезки (feat/274):
+    // клик мотает плеер, хэша нет — проверка подлинности тут лишняя
+    const QString baseHref=VoiceNoteHelper::makeHref(audioFileName);
+
+    for(const VoiceTranscriptSegment &seg : segments)
+    {
+        // Без времени или без текста якорь бесполезен: время некуда
+        // мотать, а пустой лид засоряет TOC
+        if(seg.startMs<0 || seg.endMs<=seg.startMs || seg.text.trimmed().isEmpty())
+            continue;
+
+        const QString rangeHref=VoiceNoteHelper::makeRangeHref(baseHref,
+                                                              seg.startMs,
+                                                              seg.endMs,
+                                                              QString());
+        QString lead=seg.text.trimmed().left(60).toHtmlEscaped();
+        lead.replace(QLatin1Char('\n'), QStringLiteral(" "));
+
+        html+=QStringLiteral("<p><a href=\"")+rangeHref.toHtmlEscaped()+
+              QStringLiteral("\">")+formatRange(seg.startMs, seg.endMs)+
+              QStringLiteral("</a> ")+lead+QStringLiteral("</p>");
+    }
+
+    return html;
+}
+
+
+QString VoiceTranscript::attachmentText(const QString &audioFileName,
+                                        const QString &engine,
+                                        const QList<VoiceTranscriptSegment> &segments)
+{
+    // Шапка машиночитаемая одной строкой: парсинг в пробе не нужен
+    // (проба читает файл целиком), но движок и файл видны глазами
+    QString text=QStringLiteral("# transcript of ")+audioFileName+
+                 QStringLiteral(", engine ")+engine+QStringLiteral("\n\n");
+
+    for(const VoiceTranscriptSegment &seg : segments)
+    {
+        const QString body=seg.text.trimmed();
+
+        if(body.isEmpty())
+            continue;
+
+        if(seg.startMs>=0 && seg.endMs>seg.startMs)
+            text+=QStringLiteral("[")+formatRange(seg.startMs, seg.endMs)+
+                  QStringLiteral("]\n");
+
+        text+=body+QStringLiteral("\n\n");
+    }
+
+    return text.trimmed()+QStringLiteral("\n");
+}
+
+
+QString VoiceTranscript::suggestTitle(const QList<VoiceTranscriptSegment> &segments,
+                                      int maxWords)
+{
+    // Первые maxWords слов первого непустого сегмента.
+    // Знаки препинания с краёв слов чистятся, иначе заголовок
+    // начинается с «ну...» или заканчивается на «ля-ля-ля,»
+    const QString full=fullText(segments);
+    const QStringList words=full.split(QRegExp(QStringLiteral("\\s+")),
+                                       QString::SkipEmptyParts);
+
+    if(words.isEmpty() || maxWords<=0)
+        return QString();
+
+    QStringList picked;
+
+    for(int i=0; i<words.size() && i<maxWords; ++i)
+    {
+        QString word=words.at(i);
+        word.remove(QRegularExpression(QStringLiteral("^[\\p{P}]+|[\\p{P}]+$")));
+
+        if(!word.isEmpty())
+            picked << word;
+    }
+
+    return picked.join(QStringLiteral(" "));
+}

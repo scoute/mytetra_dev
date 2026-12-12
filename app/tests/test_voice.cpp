@@ -21,6 +21,8 @@
 #include "libraries/OpusFileWriter.h"
 #include "libraries/OpusFileReader.h"
 #include "libraries/VoiceNoteHelper.h"
+#include "libraries/wyedit/formatters/AudioFormatter.h"
+#include "libraries/wyedit/formatters/SecretFormatter.h"
 #include "models/appConfig/AppConfig.h"
 #include "models/appConfig/AppConfigStorage.h"
 #include "models/appConfig/AppConfigUi.h"
@@ -58,6 +60,8 @@ private slots:
 
     void bitrates(void);
     void combo(void);
+    void checkboxes(void);
+    void secretHideKeepsLinks(void);
     void writer(void);
     void stereoRead(void);
     void bubbles(void);
@@ -154,6 +158,76 @@ void TestVoice::combo(void)
     QVERIFY2(!dlg->opusQuality->isEnabled(), "opus combo must disable on mp3");
 
     delete dlg;
+}
+
+void TestVoice::checkboxes(void)
+{
+    QWidget win;
+    win.show();
+
+    // Чистые дефолты: авто-транскрипция стоит, секрет снят
+    m_settings->remove(QStringLiteral("voiceNoteAutoTranscribe"));
+    m_settings->remove(QStringLiteral("voiceNoteHideTranscriptSecret"));
+
+    VoiceRecorderDialog *dlg=new VoiceRecorderDialog(m_voiceDir, &win);
+    QVERIFY2(dlg->autoTranscribeCheck->isChecked(),
+             "auto-transcribe must be on by default");
+    QVERIFY2(!dlg->hideTranscriptSecretCheck->isChecked(),
+             "hide-as-secret must be off by default");
+    QVERIFY(dlg->autoTranscribe());
+    QVERIFY(!dlg->hideTranscriptSecret());
+
+    // Переключения: живые флаги + конфиг следуют за галочками
+    dlg->autoTranscribeCheck->setChecked(false);
+    QApplication::processEvents();
+    QVERIFY(!dlg->autoTranscribe());
+    QCOMPARE(AppContext::instance().appConfig()->servicesSection()->get_voiceNoteAutoTranscribe(),
+             false);
+    dlg->autoTranscribeCheck->setChecked(true);
+    QApplication::processEvents();
+    QVERIFY(dlg->autoTranscribe());
+    QCOMPARE(AppContext::instance().appConfig()->servicesSection()->get_voiceNoteAutoTranscribe(),
+             true);
+
+    dlg->hideTranscriptSecretCheck->setChecked(true);
+    QApplication::processEvents();
+    QVERIFY(dlg->hideTranscriptSecret());
+    QCOMPARE(AppContext::instance().appConfig()->servicesSection()->get_voiceNoteHideTranscriptSecret(),
+             true);
+    dlg->hideTranscriptSecretCheck->setChecked(false);
+    QApplication::processEvents();
+    QVERIFY(!dlg->hideTranscriptSecret());
+
+    delete dlg;
+}
+
+void TestVoice::secretHideKeepsLinks(void)
+{
+    // Прятание расшифровки: обычный текст закрашивается как секрет,
+    // а явные ссылки html (TOC/файл в стабе) переживают со своим href
+    QTextDocument doc;
+    QTextCursor cursor(&doc);
+    cursor.insertHtml(QStringLiteral("<p>plain <a href=\"voicenote://v.opus#t=1,2\">0:01</a></p>"));
+
+    AudioFormatter::hideRangeAsSecret(&doc, 0, doc.characterCount()-1);
+
+    bool plainSecret=false;
+    bool linkKept=false;
+    for(QTextBlock block=doc.firstBlock(); block.isValid(); block=block.next())
+        for(QTextBlock::iterator it=block.begin(); !it.atEnd(); ++it)
+        {
+            const QTextFragment frag=it.fragment();
+            if(!frag.isValid())
+                continue;
+            const QString text=frag.text();
+            if(text.contains(QStringLiteral("plain")))
+                plainSecret=SecretFormatter::isSecretFormat(frag.charFormat());
+            if(frag.charFormat().isAnchor() &&
+               frag.charFormat().anchorHref().startsWith(QStringLiteral("voicenote://")))
+                linkKept=true;
+        }
+    QVERIFY2(plainSecret, "plain text must be painted as secret");
+    QVERIFY2(linkKept, "explicit html link must keep its href");
 }
 
 void TestVoice::writer(void)

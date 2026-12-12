@@ -15,6 +15,7 @@
 class QLabel;
 class QPushButton;
 class MtComboBox;
+class QCheckBox;
 class QRadioButton;
 class QLineEdit;
 class QTimer;
@@ -69,6 +70,12 @@ public:
     QString recordedFilePath(void) const;
     qint64 recordedDurationMs(void) const;
 
+    // Авто-транскрипция после вставки (галочка окна записи)
+    bool autoTranscribe(void) const;
+
+    // Прятать вставленную расшифровку как секрет (галочка окна записи)
+    bool hideTranscriptSecret(void) const;
+
 private slots:
 
     void onFormatRadio(bool checked);
@@ -76,6 +83,8 @@ private slots:
     void onRecordToggled(bool checked);
     void onDeviceChanged(int index);
     void onNoiseSuppressToggled(bool checked);
+    void onAutoTranscribeToggled(bool checked);
+    void onHideTranscriptSecretToggled(bool checked);
     void onOpusQualityChanged(int index);
     void onStateChanged(QMediaRecorder::State state);
     void onRecorderError(QMediaRecorder::Error error);
@@ -223,6 +232,13 @@ private:
     // Подавление фонового шума: галочка и живой флаг ее состояния
     QCheckBox *noiseSuppress;
     bool noiseSuppressOn;
+
+    // Авто-транскрипция после вставки и прятание расшифровки
+    // как секрета: галочки и живые флаги их состояния
+    QCheckBox *autoTranscribeCheck;
+    bool autoTranscribeOn;
+    QCheckBox *hideTranscriptSecretCheck;
+    bool hideTranscriptSecretOn;
 
     // Спектральный очиститель фона: объект со своим состоянием
     // между чанками (оценки пола, гейны и окна потока)

@@ -10,6 +10,9 @@ class OpusPlayer;
 #include "libraries/VoiceTranscript.h"
 
 class QTimer;
+class QTextDocument;
+class QProgressDialog;
+class VoiceTranscriptRunner;
 
 // Голосовые заметки: запись с микрофона в Opus/MP3, файл
 // в каталоге записи, в текст вставляется инлайн-бабл.
@@ -105,10 +108,18 @@ private:
 
   // Вставка готовой расшифровки: короткая — блоком,
   // длинная — целиком, вложением+заглушкой или отмена.
+  // hideSecret — вставлять закрашенной как секрет.
   // Ложь при отказе пользователя или ошибке записи
   bool insertTranscript(const QString &href,
                          const QList<VoiceTranscriptSegment> &segments,
-                         qint64 durationMs);
+                         qint64 durationMs,
+                         bool hideSecret=false);
+
+  // Закрасить диапазон как секрет, не трогая явные ссылки html
+  // (TOC и файл в стабе расшифровки): у них свой anchorHref,
+  // затирать его секретом нельзя. Статика чтобы стенд гонял
+  // без редактора
+  static void hideRangeAsSecret(QTextDocument *doc, int from, int to);
 
   // Дописать голосовую ссылку в конец чужого text.html (закрытая
   // заметка правится напрямую, мимо редактора). Ложь при отказе
@@ -134,6 +145,13 @@ private:
   // отрезок правит свой бабл на месте, новый — отдельным баблом
   // рядом, файл — целым баблом. false — отмена пользователем
   bool openAudioTagAndInsert(const QString &href);
+
+  // Расшифровка целого файла без диалога: мини-прогресс,
+  // по готовности вставка (блок или вложение+заглушка).
+  // hideSecret — вставленное закрасить как секрет
+  void transcribeWholeAndInsert(const QString &href,
+                                qint64 durationMs,
+                                bool hideSecret);
 
   // Выделить весь текст ссылки под курсором. Ложь если не на ссылке
   bool selectVoiceLinkRange(const QString &href);
@@ -168,6 +186,14 @@ private:
   qint64 activeRangeStartMs=0;
   qint64 activeRangeEndMs=0;
 
+  // Headless-расшифровка (мини-прогресс без диалога тега):
+  // прогон, его окно и параметры вставки
+  VoiceTranscriptRunner *transcribeRunner=nullptr;
+  QProgressDialog *transcribeProgress=nullptr;
+  QString transcribeHref;
+  qint64 transcribeDurationMs=0;
+  bool transcribeHideSecret=false;
+
   // Подсветка-флеш найденного бабла (показать исходник): позиция
   // в документе, -1 — нет. Гасится таймером, см. onFlashTimeout
   int flashBubblePos=-1;
@@ -175,6 +201,14 @@ private:
 private slots:
 
   void onFlashTimeout(void);
+
+  // Headless-расшифровка: прогресс, итог, отказ, отмена.
+  // Убрать окно и прибить прогон — один путь для всех исходов
+  void finishTranscribeUi(void);
+  void onTranscribeProgress(int done, int total);
+  void onTranscribeFinished(const QList<VoiceTranscriptSegment> &segments);
+  void onTranscribeFailed(const QString &message);
+  void onTranscribeCancelled(void);
 };
 
 #endif // AUDIOFORMATTER_H

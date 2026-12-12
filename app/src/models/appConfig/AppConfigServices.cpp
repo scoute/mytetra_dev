@@ -122,6 +122,34 @@ void AppConfigServices::set_voiceNoteNoiseSuppress(bool value)
 }
 
 
+// Авто-транскрипция после записи с микрофона.
+// Включена по умолчанию: галочка в окне записи сразу стоит
+bool AppConfigServices::get_voiceNoteAutoTranscribe(void)
+{
+    return m_conf->value("voiceNoteAutoTranscribe", true).toBool();
+}
+
+
+void AppConfigServices::set_voiceNoteAutoTranscribe(bool value)
+{
+    m_conf->setValue("voiceNoteAutoTranscribe", value);
+}
+
+
+// Прятать вставленную расшифровку как секрет.
+// Выключена по умолчанию
+bool AppConfigServices::get_voiceNoteHideTranscriptSecret(void)
+{
+    return m_conf->value("voiceNoteHideTranscriptSecret", false).toBool();
+}
+
+
+void AppConfigServices::set_voiceNoteHideTranscriptSecret(bool value)
+{
+    m_conf->setValue("voiceNoteHideTranscriptSecret", value);
+}
+
+
 // Качество Opus голосовых заметок по умолчанию: 0 super low (12 кбит),
 // 1 extra low (16 кбит), 2 low (24 кбит), 3 middle (32 кбит, дефолт),
 // 4 high (48 кбит), 5 extra high (64 кбит).

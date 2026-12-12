@@ -46,6 +46,15 @@ public:
     // По умолчанию включено: цепочка HP+гейт наTurn очищает гул
     bool get_voiceNoteNoiseSuppress(void);
     void set_voiceNoteNoiseSuppress(bool value);
+    // Авто-транскрипция после записи с микрофона: диалог тега
+    // открывается сам и расшифровка стартует без кнопки.
+    // По умолчанию включена
+    bool get_voiceNoteAutoTranscribe(void);
+    void set_voiceNoteAutoTranscribe(bool value);
+    // Прятать вставленную расшифровку как секрет (закраска).
+    // По умолчанию выключено: текст виден сразу
+    bool get_voiceNoteHideTranscriptSecret(void);
+    void set_voiceNoteHideTranscriptSecret(bool value);
     // Качество голосовых заметок по умолчанию: 0 low, 1 medium, 2 high
     int get_voiceNoteQuality(void);
     void set_voiceNoteQuality(int quality);

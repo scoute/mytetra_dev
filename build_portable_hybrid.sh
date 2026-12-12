@@ -99,6 +99,28 @@ if [[ -d "${LINUX_DIR}/translations" ]]; then
     cp "${LINUX_DIR}/translations/"*.qm "${OUT_DIR}/translations/" 2>/dev/null || true
 fi
 
+# Словари hunspell общие (язык один): из линуксового портабла,
+# виндовый их тоже кладет, дубли совпадают
+if [[ -d "${LINUX_DIR}/dicts" ]]; then
+    mkdir -p "${OUT_DIR}/dicts"
+    cp "${LINUX_DIR}/dicts/"*.aff "${LINUX_DIR}/dicts/"*.dic "${OUT_DIR}/dicts/" 2>/dev/null || true
+fi
+
+# Сайдкары AI: модели (.gguf/.onnx/.f32) кроссплатформенны и лежат
+# один раз, бинари — свои под каждую систему (не пересекаются
+# по именам: llama-server vs llama-server.exe). Виндовая часть
+# докладывается поверх, если win-портабл ее упаковал
+if [[ -d "${LINUX_DIR}/sidecar" ]]; then
+    mkdir -p "${OUT_DIR}/sidecar"
+    cp -r "${LINUX_DIR}/sidecar/." "${OUT_DIR}/sidecar/"
+    if [[ -d "${WIN_DIR}/sidecar" ]]; then
+        cp -r "${WIN_DIR}/sidecar/." "${OUT_DIR}/sidecar/"
+    fi
+    if [[ -f "${WIN_DIR}/mytetra-portable.bat" ]]; then
+        cp "${WIN_DIR}/mytetra-portable.bat" "${OUT_DIR}/"
+    fi
+fi
+
 # qt.conf виндовой стороны: Prefix=. Plugins=plugins.
 # Линуксу он не мешает: ланчер задает пути явно через окружение
 cp "${WIN_DIR}/qt.conf" "${OUT_DIR}/qt.conf" 2>/dev/null || true
@@ -111,6 +133,14 @@ PROGDIR=$(dirname $(readlink -e $0))
 export LD_LIBRARY_PATH=$PROGDIR/lib:${LD_LIBRARY_PATH}
 export QT_PLUGIN_PATH=$PROGDIR/plugins-linux
 export QT_QPA_PLATFORM_PLUGIN_PATH=$PROGDIR/plugins-linux/platforms
+if [ -d "$PROGDIR/sidecar" ]; then
+    export SEMSIDE_PROBE="${SEMSIDE_PROBE:-$PROGDIR/sidecar}"
+    export SEMSIDE_URL="${SEMSIDE_URL:-http://127.0.0.1:8090}"
+    export GIGAAM_CHUNKER="${GIGAAM_CHUNKER:-$PROGDIR/sidecar/chunk_audio.sh}"
+    export GIGAAM_BIN="${GIGAAM_BIN:-$PROGDIR/sidecar/sherpa-onnx-offline}"
+    export GIGAAM_MODEL="${GIGAAM_MODEL:-$PROGDIR/sidecar/gigaam/model.int8.onnx}"
+    export GIGAAM_TOKENS="${GIGAAM_TOKENS:-$PROGDIR/sidecar/gigaam/tokens.txt}"
+fi
 exec "$PROGDIR/mytetra" "$@"
 LAUNCHER
 chmod +x "${OUT_DIR}/start.sh"
@@ -130,6 +160,11 @@ Windows: mytetra.exe (двойной клик, DLL рядом подхватыв
 
 Глобальный хоткей клиппера вешается на mytetra --control --clipboard
 (через start.sh в Linux, напрямую через exe в Windows).
+
+Сайдкары AI (папка sidecar\, общая на обе системы):
+  Linux:   ./sidecar/start-sidecars.sh, запуск через ./start.sh;
+  Windows: sidecar\start-sidecars.bat, запуск через mytetra-portable.bat.
+Модели общие, бинари свои под каждую систему.
 
 Собрано из ревизии ${GITREV}.
 EOF

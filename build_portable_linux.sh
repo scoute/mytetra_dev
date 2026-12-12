@@ -30,6 +30,14 @@
 #                                         готовое из сборочного каталога
 #   ./build_portable_linux.sh --strip     вырезать отладочные символы
 #   ./build_portable_linux.sh --smoke     тестовый запуск результата в offscreen
+#   ./build_portable_linux.sh --no-sidecars  без сайдкаров AI (только программа
+#                                         + словари, ~500 МБ моделей не пакуются)
+#   ./build_portable_linux.sh --kasya-probe DIR  стенд семантики (llama-server,
+#                                         Kasya-Q8_0, Dense)
+#   ./build_portable_linux.sh --gigaam-probe DIR  стенд транскрибации (sherpa,
+#                                         GigaAM, chunker)
+#   ./build_portable_linux.sh --llama-dir DIR --kasya-gguf FILE --sherpa-bin FILE
+#                                         точечные перекрытия источников
 
 set -euo pipefail
 
@@ -75,6 +83,19 @@ DO_STRIP=1
 
 # Тестовый запуск результата в offscreen (1 да, 0 нет)
 DO_SMOKE=0
+
+# Сайдкары AI heavy-ветки: llama-server + Kasya-Q8_0 + Dense для семантики,
+# sherpa + GigaAM + chunker для транскрибации, словари hunspell отдельно
+# ниже (без них спеллчекер молча не работает). Модели тяжелые (~500 МБ),
+# поэтому отключаемо: --no-sidecars. Источники по умолчанию — стенды
+# разработчика, на чужой машине задаются опциями (иначе предупреждение
+# и сборка без сайдкаров, а не падение)
+WITH_SIDECARS=1
+KASYA_PROBE="/media/user/m2data/kasya-probe"
+GIGAAM_PROBE="/media/user/m2data/gigaam-probe"
+LLAMA_DIR=""
+KASYA_GGUF=""
+SHERPA_BIN=""
 
 # --------------------------------------------------------------------------
 # Разбор аргументов
@@ -127,6 +148,34 @@ while [[ $# -gt 0 ]]; do
         --smoke)
             DO_SMOKE=1
             shift
+            ;;
+        --no-sidecars)
+            WITH_SIDECARS=0
+            shift
+            ;;
+        --with-sidecars)
+            WITH_SIDECARS=1
+            shift
+            ;;
+        --kasya-probe)
+            KASYA_PROBE="$2"
+            shift 2
+            ;;
+        --gigaam-probe)
+            GIGAAM_PROBE="$2"
+            shift 2
+            ;;
+        --llama-dir)
+            LLAMA_DIR="$2"
+            shift 2
+            ;;
+        --kasya-gguf)
+            KASYA_GGUF="$2"
+            shift 2
+            ;;
+        --sherpa-bin)
+            SHERPA_BIN="$2"
+            shift 2
             ;;
         --help)
             sed -n '2,30p' "$0"
@@ -284,6 +333,29 @@ chmod +x "${PORTABLE_DIR}/mytetra" "${PORTABLE_DIR}/mimetex"
 
 if [[ "${DO_STRIP}" -eq 1 ]] && command -v strip >/dev/null 2>&1; then
     strip "${PORTABLE_DIR}/mytetra" "${PORTABLE_DIR}/mimetex"
+fi
+
+# --------------------------------------------------------------------------
+# Словари hunspell: SpellChecker ищет dicts/ рядом с бинарем. app.pro
+# кладет их в app/bin/dicts сборочного каталога (там же mimetex),
+# запасной источник — вендор thirdParty/hunspell/dicts. Без них проверка
+# орфографии молча выключена (fail-open): портабл бы собирался,
+# но не проверял
+# --------------------------------------------------------------------------
+
+DICTS_SRC=""
+if [[ -d "${BUILT_DIR}/dicts" ]]; then
+    DICTS_SRC="${BUILT_DIR}/dicts"
+elif [[ -d "${SOURCE_DIR}/thirdParty/hunspell/dicts" ]]; then
+    DICTS_SRC="${SOURCE_DIR}/thirdParty/hunspell/dicts"
+fi
+
+if [[ -n "${DICTS_SRC}" ]]; then
+    mkdir -p "${PORTABLE_DIR}/dicts"
+    cp "${DICTS_SRC}/"*.aff "${DICTS_SRC}/"*.dic "${PORTABLE_DIR}/dicts/" 2>/dev/null || true
+    echo "Словари: $(ls "${PORTABLE_DIR}/dicts/"*.dic 2>/dev/null | wc -l) шт из ${DICTS_SRC}"
+else
+    echo "ПРЕДУПРЕЖДЕНИЕ: нет словарей (ни ${BUILT_DIR}/dicts, ни вендор): спеллчекер будет молчать" >&2
 fi
 
 # --------------------------------------------------------------------------
@@ -487,6 +559,138 @@ if [[ "${NOTFOUND}" -ne 0 ]]; then
     exit 5
 fi
 
+# --------------------------------------------------------------------------
+# Сайдкары AI в sidecar/: семантика (llama-server + Kasya-Q8_0 + Dense),
+# транскрибация (sherpa-onnx-offline + GigaAM + chunk_audio.sh).
+# Кодских дефолтов /media/... не меняем: пути прокидываются окружением
+# в start.sh ниже (явное окружение всегда побеждает). Прямой запуск
+# бинаря без start.sh и так не работает (Qt берется из lib/).
+# Частичная сборка честна: чего нет — то пропущено с предупреждением,
+# итог печатается в конце. ffmpeg для chunker в поставку не входит
+# (системный, ~70 МБ статикой тащить не стали): проверяется наличием
+# --------------------------------------------------------------------------
+
+SIDECAR_DIR="${PORTABLE_DIR}/sidecar"
+
+pack_sidecars() {
+    local missing=0
+    mkdir -p "${SIDECAR_DIR}" "${SIDECAR_DIR}/gigaam"
+
+    # llama-server + его .so (RUNPATH $ORIGIN: связка переносимая,
+    # копируется как есть, симлинки сохраняются через -a)
+    local llama_src="${LLAMA_DIR:-${KASYA_PROBE}/llama/llama-b12977}"
+    if [[ -x "${llama_src}/llama-server" ]]; then
+        cp -a "${llama_src}/llama-server" "${SIDECAR_DIR}/"
+        for so in "${llama_src}"/lib*.so*; do
+            [[ -e "${so}" ]] || continue
+            cp -a "${so}" "${SIDECAR_DIR}/"
+        done
+        chmod +x "${SIDECAR_DIR}/llama-server"
+        echo "llama-server из: ${llama_src}"
+    else
+        echo "ПРЕДУПРЕЖДЕНИЕ: нет llama-server в ${llama_src}: семантики не будет" >&2
+        missing=1
+    fi
+
+    # Вес Каси Q8_0 (154 МБ; f16 не тащим: в 2 раза тяжелее без выигрыша
+    # для эмбеддингов)
+    local gguf_src="${KASYA_GGUF:-${KASYA_PROBE}/kasya-q8_0.gguf}"
+    if [[ -f "${gguf_src}" ]]; then
+        cp "${gguf_src}" "${SIDECAR_DIR}/kasya-q8_0.gguf"
+    else
+        echo "ПРЕДУПРЕЖДЕНИЕ: нет модели ${gguf_src}" >&2
+        missing=1
+    fi
+
+    # Dense-веса: рантайм их сам докопирует рядом с индексом
+    # (SEMSIDE_PROBE — источник), сюда кладем источник
+    for w in dense_w.f32 dense_b.f32; do
+        if [[ -f "${KASYA_PROBE}/${w}" ]]; then
+            cp "${KASYA_PROBE}/${w}" "${SIDECAR_DIR}/"
+        else
+            echo "ПРЕДУПРЕЖДЕНИЕ: нет ${KASYA_PROBE}/${w}" >&2
+            missing=1
+        fi
+    done
+
+    # sherpa: нужен только offline-бинарь (~40 МБ), остальной зоопарк
+    # static-сборки (1.4 ГБ) не тащим
+    local sherpa_src="${SHERPA_BIN}"
+    if [[ -z "${sherpa_src}" ]]; then
+        sherpa_src="$(find "${GIGAAM_PROBE}" -maxdepth 3 -name sherpa-onnx-offline -type f 2>/dev/null | head -1 || true)"
+    fi
+    if [[ -n "${sherpa_src}" && -f "${sherpa_src}" ]]; then
+        cp "${sherpa_src}" "${SIDECAR_DIR}/sherpa-onnx-offline"
+        chmod +x "${SIDECAR_DIR}/sherpa-onnx-offline"
+        echo "sherpa из: ${sherpa_src}"
+    else
+        echo "ПРЕДУПРЕЖДЕНИЕ: не найден sherpa-onnx-offline в ${GIGAAM_PROBE} (см. --sherpa-bin): транскрибации не будет" >&2
+        missing=1
+    fi
+
+    if [[ -f "${GIGAAM_PROBE}/chunk_audio.sh" ]]; then
+        cp "${GIGAAM_PROBE}/chunk_audio.sh" "${SIDECAR_DIR}/"
+        chmod +x "${SIDECAR_DIR}/chunk_audio.sh"
+    else
+        echo "ПРЕДУПРЕЖДЕНИЕ: нет ${GIGAAM_PROBE}/chunk_audio.sh" >&2
+        missing=1
+    fi
+
+    for gf in model.int8.onnx tokens.txt; do
+        if [[ -f "${GIGAAM_PROBE}/${gf}" ]]; then
+            cp "${GIGAAM_PROBE}/${gf}" "${SIDECAR_DIR}/gigaam/"
+        else
+            echo "ПРЕДУПРЕЖДЕНИЕ: нет ${GIGAAM_PROBE}/${gf}" >&2
+            missing=1
+        fi
+    done
+
+    if ! command -v ffmpeg >/dev/null 2>&1; then
+        echo "ПРЕДУПРЕЖДЕНИЕ: нет ffmpeg в PATH: нарезка chunk_audio.sh не сработает" >&2
+    fi
+
+    # Подъемник семантики с теми же флагами, что стенд: эмбеддинги,
+    # mean-пулинг, контекст/батч 2048 под чанки нарезки
+    cat > "${SIDECAR_DIR}/start-sidecars.sh" <<'SIDEEOF'
+#!/usr/bin/env bash
+# Подъем сайдкара семантики (llama-server + Kasya) для портабла.
+# GigaAM-демон не нужен: sherpa дергается приложением по файлам.
+# Запуск: ./start-sidecars.sh (фон: ./start-sidecars.sh &)
+set -euo pipefail
+SIDECAR_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+MODEL="${SIDECAR_DIR}/kasya-q8_0.gguf"
+BIN="${LLAMA_BIN:-${SIDECAR_DIR}/llama-server}"
+PORT="${SEMSIDE_PORT:-8090}"
+
+[[ -x "${BIN}" ]] || { echo "ОШИБКА: нет ${BIN}" >&2; exit 2; }
+[[ -f "${MODEL}" ]] || { echo "ОШИБКА: нет ${MODEL}" >&2; exit 2; }
+
+if (exec 3<>"/dev/tcp/127.0.0.1/${PORT}") 2>/dev/null; then
+    exec 3<&-; exec 3>&-
+    echo "Порт ${PORT} уже занят: сервер, похоже, уже поднят"
+    exit 1
+fi
+
+export LD_LIBRARY_PATH="${SIDECAR_DIR}:${LD_LIBRARY_PATH:-}"
+echo "llama-server на порту ${PORT}, модель $(basename "${MODEL}"), Ctrl-C для остановки"
+exec "${BIN}" -m "${MODEL}" --embeddings --pooling mean -c 2048 -ub 2048 --port "${PORT}"
+SIDEEOF
+    chmod +x "${SIDECAR_DIR}/start-sidecars.sh"
+
+    if [[ "${missing}" -eq 0 ]]; then
+        echo "Сайдкары: полный набор, $(du -sh "${SIDECAR_DIR}" | awk '{print $1}')"
+    else
+        echo "Сайдкары: ЧАСТИЧНО (см. предупреждения выше), $(du -sh "${SIDECAR_DIR}" | awk '{print $1}')"
+    fi
+    return 0
+}
+
+if [[ "${WITH_SIDECARS}" -eq 1 ]]; then
+    pack_sidecars
+else
+    echo "Сайдкары пропущены (--no-sidecars)"
+fi
+
 # qt.conf говорит Qt, где искать библиотеки и плагины рядом с программой
 cat > "${PORTABLE_DIR}/qt.conf" <<'EOF'
 [Paths]
@@ -521,6 +725,18 @@ export LD_LIBRARY_PATH="\${PORTABLE_DIR}/lib:\${LD_LIBRARY_PATH}"
 # Плагины Qt (платформа, картинки, иконки)
 export QT_PLUGIN_PATH="\${PORTABLE_DIR}/plugins"
 
+# Сайдкары AI heavy-ветки (sidecar/ рядом с программой). Пути окружением,
+# чтобы не менять кодовые дефолты стенда: явное окружение побеждает.
+# Свои значения (свой SEMSIDE_URL и т.д.) подхватятся как есть
+if [ -d "\${PORTABLE_DIR}/sidecar" ]; then
+    export SEMSIDE_PROBE="\${SEMSIDE_PROBE:-\${PORTABLE_DIR}/sidecar}"
+    export SEMSIDE_URL="\${SEMSIDE_URL:-http://127.0.0.1:8090}"
+    export GIGAAM_CHUNKER="\${GIGAAM_CHUNKER:-\${PORTABLE_DIR}/sidecar/chunk_audio.sh}"
+    export GIGAAM_BIN="\${GIGAAM_BIN:-\${PORTABLE_DIR}/sidecar/sherpa-onnx-offline}"
+    export GIGAAM_MODEL="\${GIGAAM_MODEL:-\${PORTABLE_DIR}/sidecar/gigaam/model.int8.onnx}"
+    export GIGAAM_TOKENS="\${GIGAAM_TOKENS:-\${PORTABLE_DIR}/sidecar/gigaam/tokens.txt}"
+fi
+
 exec "\${PORTABLE_DIR}/mytetra" "\$@"
 EOF
 
@@ -539,6 +755,17 @@ MyTetra portable для Linux
 рабочего стола на команду:
   /путь/к/start.sh --control --clipboard
 MyTetra при этом должна быть запущена.
+
+Сайдкары AI (папка sidecar/, ~500 МБ):
+  семантика:  ./sidecar/start-sidecars.sh (llama-server + Kasya-Q8_0,
+              http://127.0.0.1:8090, CPU; фон: ... &)
+              дальше «Индекс» в поиске пересобирает chunks.sqlite
+              рядом с базой, Dense-веса докопируются сами;
+  транскрибация: отдельным демоном не нужна, sherpa + GigaAM
+              дергаются приложением (нужен системный ffmpeg
+              для chunk_audio.sh).
+Без sidecar/ программа работает как обычно: поиск по словам,
+голос без расшифровки.
 EOF
 
 # --------------------------------------------------------------------------
@@ -550,6 +777,12 @@ VERSION="$(grep -E '^#define APPLICATION_RELEASE_(VERSION|SUBVERSION|MICROVERSIO
 
 echo "Готово. Версия ${VERSION}"
 echo "Бинари: mytetra, mimetex (Qt-библиотеки внутри: ${COPIED_LIBS} шт)"
+if [[ -d "${PORTABLE_DIR}/sidecar" ]]; then
+    echo "Сайдкары: $(du -sh "${PORTABLE_DIR}/sidecar" | awk '{print $1}')"
+fi
+if [[ -d "${PORTABLE_DIR}/dicts" ]]; then
+    echo "Словари: $(ls "${PORTABLE_DIR}/dicts/"*.dic 2>/dev/null | wc -l) шт"
+fi
 echo "Содержимое ${PORTABLE_DIR}:"
 ls -lh "${PORTABLE_DIR}" | tail -n +2 | awk '{print "  " $9 "  " $5}'
 echo "Размер папки: $(du -sh "${PORTABLE_DIR}" | awk '{print $1}')"

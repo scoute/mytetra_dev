@@ -10128,6 +10128,22 @@ Please select single item for enabling edit operation.</source>
         <source>Transcription cancelled</source>
         <translation>Расшифровка остановлена</translation>
     </message>
+    <message>
+        <source>Transcription server is not reachable: %1</source>
+        <translation>Сервер расшифровки недоступен: %1</translation>
+    </message>
+    <message>
+        <source>Transcription server returned an error: %1</source>
+        <translation>Сервер расшифровки вернул ошибку: %1</translation>
+    </message>
+    <message>
+        <source>Transcription server returned bad data</source>
+        <translation>Сервер расшифровки вернул неверные данные</translation>
+    </message>
+    <message>
+        <source>Transcription timed out</source>
+        <translation>Время ожидания расшифровки вышло</translation>
+    </message>
 </context>
 <context>
     <name>VoiceNoteHelper</name>

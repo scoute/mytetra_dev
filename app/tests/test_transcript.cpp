@@ -138,6 +138,53 @@ private slots:
         QVERIFY(!VoiceTranscript::fullText(segs).contains(QStringLiteral("  ")));
         QVERIFY(VoiceTranscript::fullText(segs).startsWith(QStringLiteral("Посмотрите")));
     }
+
+    // Разбор ответа transcribe-server (feat/300): штатный JSON
+    void serverReplyOk(void)
+    {
+        const QByteArray body("{\"engine\":\"gigaam-v4\",\"segments\":["
+                             "{\"startMs\":0,\"endMs\":60000,\"text\":\"aaa\"},"
+                             "{\"startMs\":60000,\"endMs\":85680,\"text\":\"ббб\"}],"
+                             "\"elapsedMs\":1906}");
+        const VoiceTranscript::ServerReply r=
+            VoiceTranscript::parseServerReply(body);
+        QVERIFY(!r.broken);
+        QVERIFY(r.serverError.isEmpty());
+        QCOMPARE(r.segments.size(), 2);
+        QCOMPARE(r.segments.at(0).startMs, (qint64)0);
+        QCOMPARE(r.segments.at(0).endMs, (qint64)60000);
+        QCOMPARE(r.segments.at(0).text, QStringLiteral("aaa"));
+        QCOMPARE(r.segments.at(1).text, QStringLiteral("ббб"));
+    }
+
+    // Штатный отказ сервера: {"error":"..."} — не broken, текст наружу
+    void serverReplyError(void)
+    {
+        const VoiceTranscript::ServerReply r=
+            VoiceTranscript::parseServerReply("{\"error\":\"engine busy, try later\"}");
+        QVERIFY(!r.broken);
+        QCOMPARE(r.serverError, QStringLiteral("engine busy, try later"));
+        QVERIFY(r.segments.isEmpty());
+    }
+
+    // Мусор: не JSON, пусто, не объект, сегменты не массив,
+    // кривой сегмент — все broken
+    void serverReplyBroken(void)
+    {
+        QVERIFY(VoiceTranscript::parseServerReply("not json").broken);
+        QVERIFY(VoiceTranscript::parseServerReply("").broken);
+        QVERIFY(VoiceTranscript::parseServerReply("[1,2]").broken);
+        QVERIFY(VoiceTranscript::parseServerReply("{\"engine\":\"x\"}").broken);
+        QVERIFY(VoiceTranscript::parseServerReply(
+            "{\"segments\":[{\"startMs\":0}]}").broken);
+        QVERIFY(VoiceTranscript::parseServerReply(
+            "{\"segments\":[42]}").broken);
+        // Пустые сегменты — валидно (тишина), не broken
+        const VoiceTranscript::ServerReply e=
+            VoiceTranscript::parseServerReply("{\"segments\":[]}");
+        QVERIFY(!e.broken);
+        QVERIFY(e.segments.isEmpty());
+    }
 };
 
 QTEST_MAIN(TestTranscript)

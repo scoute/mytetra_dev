@@ -12,6 +12,8 @@ class OpusPlayer;
 class QTimer;
 class QTextDocument;
 class QProgressDialog;
+class QNetworkAccessManager;
+class QNetworkReply;
 class VoiceTranscriptRunner;
 
 // Голосовые заметки: запись с микрофона в Opus/MP3, файл
@@ -153,6 +155,12 @@ private:
                                 qint64 durationMs,
                                 bool hideSecret);
 
+  // HTTP-ветка transcribeWholeAndInsert (feat/300): чтение файла
+  // и POST на transcribe-server. Отказы — через onTranscribeFailed,
+  // вставка — через onTranscribeFinished (те же, что у раннера)
+  void transcribeViaHttp(const QString &serverUrl,
+                         const QString &audioPath);
+
   // Выделить весь текст ссылки под курсором. Ложь если не на ссылке
   bool selectVoiceLinkRange(const QString &href);
 
@@ -189,6 +197,9 @@ private:
   // Headless-расшифровка (мини-прогресс без диалога тега):
   // прогон, его окно и параметры вставки
   VoiceTranscriptRunner *transcribeRunner=nullptr;
+  QNetworkAccessManager *transcribeNet=nullptr;
+  QNetworkReply *transcribeReply=nullptr;
+  QTimer *transcribeHttpTimeout=nullptr;
   QProgressDialog *transcribeProgress=nullptr;
   QString transcribeHref;
   qint64 transcribeDurationMs=0;
@@ -203,12 +214,16 @@ private slots:
   void onFlashTimeout(void);
 
   // Headless-расшифровка: прогресс, итог, отказ, отмена.
-  // Убрать окно и прибить прогон — один путь для всех исходов
+  // Убрать окно и прибить прогон — один путь для всех исходов.
+  // HTTP-ветка (GIGAAM_URL задан): POST аудио на transcribe-server,
+  // отмена — abort reply, таймаут 30 мин (как лимит волн)
   void finishTranscribeUi(void);
   void onTranscribeProgress(int done, int total);
   void onTranscribeFinished(const QList<VoiceTranscriptSegment> &segments);
   void onTranscribeFailed(const QString &message);
   void onTranscribeCancelled(void);
+  void onTranscribeHttpFinished(void);
+  void onTranscribeHttpTimeout(void);
 };
 
 #endif // AUDIOFORMATTER_H

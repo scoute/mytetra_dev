@@ -82,6 +82,19 @@ public:
     static QString suggestTitle(const QList<VoiceTranscriptSegment> &segments,
                                 int maxWords=6);
 
+    // Разбор ответа transcribe-server (feat/300): {"segments":[...]}
+    // или {"error":"..."}. Чистая функция — гоняется QTest без сервера.
+    // broken — тело вообще не по протоколу; serverError — штатный
+    // отказ сервера (текст английский, оборачивается tr() вызывающим)
+    struct ServerReply
+    {
+        QList<VoiceTranscriptSegment> segments;
+        QString serverError;
+        bool broken=false;
+    };
+
+    static ServerReply parseServerReply(const QByteArray &body);
+
 };
 
 #endif // _VOICETRANSCRIPT_H_

@@ -1,3 +1,6 @@
+#include <QNetworkAccessManager>
+#include <QNetworkReply>
+#include <QNetworkRequest>
 #include <QMessageBox>
 #include <QProgressDialog>
 #include <QInputDialog>
@@ -1410,7 +1413,8 @@ void AudioFormatter::transcribeWholeAndInsert(const QString &href,
                                               qint64 durationMs,
                                               bool hideSecret)
 {
-  if(transcribeRunner!=nullptr && transcribeRunner->isRunning())
+  if((transcribeRunner!=nullptr && transcribeRunner->isRunning()) ||
+     transcribeReply!=nullptr)
   {
     if(AppContext::instance().globalParameters()->getStatusBar()!=nullptr)
       AppContext::instance().globalParameters()->getStatusBar()->showMessage(
@@ -1458,6 +1462,17 @@ void AudioFormatter::transcribeWholeAndInsert(const QString &href,
   connect(transcribeProgress, &QProgressDialog::canceled,
           this, &AudioFormatter::onTranscribeCancelled);
 
+  // HTTP-ветка (feat/300): GIGAAM_URL задан — POST аудио на
+  // transcribe-server (один движок на всех, в т.ч. Wine).
+  // Пусто — прямой локальный прогон как раньше
+  const QString serverUrl=qEnvironmentVariable("GIGAAM_URL");
+
+  if(!serverUrl.isEmpty())
+  {
+    transcribeViaHttp(serverUrl, audioPath);
+    return;
+  }
+
   transcribeRunner->start(audioPath);
 }
 
@@ -1476,6 +1491,30 @@ void AudioFormatter::finishTranscribeUi(void)
   {
     transcribeRunner->deleteLater();
     transcribeRunner=nullptr;
+  }
+
+  // HTTP-ветка: таймер стопаем, reply отцепляем от слотов и только
+  // потом abort — иначе finished придет вложенно и будет двойная
+  // чистка (тот же класс граблей, что в transcribe-server, feat/295)
+  if(transcribeHttpTimeout!=nullptr)
+  {
+    transcribeHttpTimeout->stop();
+    transcribeHttpTimeout->deleteLater();
+    transcribeHttpTimeout=nullptr;
+  }
+
+  if(transcribeReply!=nullptr)
+  {
+    disconnect(transcribeReply, nullptr, this, nullptr);
+    transcribeReply->abort();
+    transcribeReply->deleteLater();
+    transcribeReply=nullptr;
+  }
+
+  if(transcribeNet!=nullptr)
+  {
+    transcribeNet->deleteLater();
+    transcribeNet=nullptr;
   }
 }
 
@@ -1535,6 +1574,106 @@ void AudioFormatter::onTranscribeCancelled(void)
   if(AppContext::instance().globalParameters()->getStatusBar()!=nullptr)
     AppContext::instance().globalParameters()->getStatusBar()->showMessage(
       tr("Transcription cancelled"), 3000);
+}
+
+
+// HTTP-ветка transcribeWholeAndInsert (feat/300): файл целиком
+// в POST, ответ — JSON сегментов. Прогресс — busy (как фаза нарезки
+// у раннера): сервер долго молчит, потом отдает все сразу
+void AudioFormatter::transcribeViaHttp(const QString &serverUrl,
+                                       const QString &audioPath)
+{
+  QFile file(audioPath);
+
+  if(!file.open(QIODevice::ReadOnly))
+  {
+    onTranscribeFailed(tr("Audio file not found, cannot transcribe"));
+    return;
+  }
+
+  const QByteArray audio=file.readAll();
+  file.close();
+
+  if(audio.isEmpty())
+  {
+    onTranscribeFailed(tr("Audio file not found, cannot transcribe"));
+    return;
+  }
+
+  QString base=serverUrl;
+
+  while(base.endsWith(QLatin1Char('/')))
+    base.chop(1);
+
+  const QUrl url(base+QStringLiteral("/transcribe?name=")+
+                 QString::fromUtf8(QUrl::toPercentEncoding(
+                     QFileInfo(audioPath).fileName())));
+
+  QNetworkRequest req(url);
+  req.setHeader(QNetworkRequest::ContentTypeHeader,
+                QStringLiteral("application/octet-stream"));
+
+  transcribeNet=new QNetworkAccessManager(this);
+  transcribeReply=transcribeNet->post(req, audio);
+  connect(transcribeReply, &QNetworkReply::finished,
+          this, &AudioFormatter::onTranscribeHttpFinished);
+
+  // Лимит волн — 30 мин: дольше файла не бывает, висяка не будет
+  // (тот же класс граблей, что вечный «Расшифровка...», feat/294)
+  transcribeHttpTimeout=new QTimer(this);
+  transcribeHttpTimeout->setSingleShot(true);
+  connect(transcribeHttpTimeout, &QTimer::timeout,
+          this, &AudioFormatter::onTranscribeHttpTimeout);
+  transcribeHttpTimeout->start(30*60*1000);
+}
+
+
+void AudioFormatter::onTranscribeHttpFinished(void)
+{
+  QNetworkReply *reply=qobject_cast<QNetworkReply*>(sender());
+
+  if(reply==nullptr || reply!=transcribeReply)
+    return;
+
+  // Отмена уже прибрана в onTranscribeCancelled: молча выходим,
+  // иначе cancel превратится в failed
+  if(reply->error()==QNetworkReply::OperationCanceledError)
+    return;
+
+  const QString netError=reply->errorString();
+  const QByteArray body=reply->readAll();
+
+  if(reply->error()!=QNetworkReply::NoError)
+  {
+    onTranscribeFailed(tr("Transcription server is not reachable: %1").arg(netError));
+    return;
+  }
+
+  const VoiceTranscript::ServerReply parsed=
+      VoiceTranscript::parseServerReply(body);
+
+  if(parsed.broken)
+  {
+    onTranscribeFailed(tr("Transcription server returned bad data"));
+    return;
+  }
+
+  if(!parsed.serverError.isEmpty())
+  {
+    onTranscribeFailed(tr("Transcription server returned an error: %1")
+                       .arg(parsed.serverError));
+    return;
+  }
+
+  onTranscribeFinished(parsed.segments);
+}
+
+
+void AudioFormatter::onTranscribeHttpTimeout(void)
+{
+  // reply->abort() дернет finished(Canceled) — тот молча выйдет,
+  // поэтому failed шлем сами: он и приберет UI через finishTranscribeUi
+  onTranscribeFailed(tr("Transcription timed out"));
 }
 
 

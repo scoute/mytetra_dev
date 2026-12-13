@@ -442,7 +442,7 @@ EOF
 # только по --with-gigaam; MinGit для истории заметок — всегда).
 # Модели (.gguf/.onnx/.f32) кроссплатформенны, бинарей под Windows здесь
 # может не быть — тогда пропуск с предупреждением, а не падение.
-# Пути прокидываются через mytetra-portable.bat (env),
+# Пути прокидываются через mytetra-win-portable.bat (env),
 # прямой даблклик по exe переменных не получит — как без ai/
 # --------------------------------------------------------------------------
 
@@ -655,7 +655,7 @@ set "PATH=%ASR%toolbox;%ASR%;%PATH%"
 BATEOF
     fi # WITH_GIGAAM (start-asr.bat)
 
-    cat > "${PORTABLE_DIR}/mytetra-portable.bat" <<'BATEOF'
+    cat > "${PORTABLE_DIR}/mytetra-win-portable.bat" <<'BATEOF'
 @echo off
 set MYTETRA_DIR=%~dp0
 if exist "%MYTETRA_DIR%ai" (
@@ -684,7 +684,7 @@ cat > "${PORTABLE_DIR}/PORTABLE.txt" <<'EOF'
 MyTetra portable для Windows
 ============================
 Запуск: mytetra.exe (двойной клик, DLL рядом подхватываются сами)
-Запуск с AI-паком: mytetra-portable.bat (прокидывает пути
+Запуск с AI-паком: mytetra-win-portable.bat (прокидывает пути
   ai\ в приложение; двойной клик по exe переменных не получит)
 
 Первый запуск открывает диалог установки: выбирается портабельный

@@ -116,8 +116,8 @@ if [[ -d "${LINUX_DIR}/ai" ]]; then
     if [[ -d "${WIN_DIR}/ai" ]]; then
         cp -r "${WIN_DIR}/ai/." "${OUT_DIR}/ai/"
     fi
-    if [[ -f "${WIN_DIR}/mytetra-portable.bat" ]]; then
-        cp "${WIN_DIR}/mytetra-portable.bat" "${OUT_DIR}/"
+    if [[ -f "${WIN_DIR}/mytetra-win-portable.bat" ]]; then
+        cp "${WIN_DIR}/mytetra-win-portable.bat" "${OUT_DIR}/"
     fi
 fi
 
@@ -151,7 +151,9 @@ cat > "${OUT_DIR}/PORTABLE.txt" <<EOF
 MyTetra portable гибрид: Linux + Windows с общей базой
 =======================================================
 Linux:   ./start.sh
-Windows: mytetra.exe (двойной клик, DLL рядом подхватываются сами)
+Windows: mytetra-win-portable.bat (ставит пути AI; без него тоже
+         запускается даблкликом по mytetra.exe — тогда поиск только
+         по словам, а расшифровка — быстрым контуром из пака)
 
 База и настройки общие: conf.ini с относительными путями ./data
 работает на обеих системах. Первый запуск на любой из систем
@@ -163,7 +165,7 @@ Windows: mytetra.exe (двойной клик, DLL рядом подхватыв
 
 AI-пак (папка ai\, общая на обе системы):
   Linux:   ./ai/embed/start-embed.sh, запуск через ./start.sh;
-  Windows: ai\embed\start-embed.bat, запуск через mytetra-portable.bat.
+  Windows: ai\embed\start-embed.bat, запуск через mytetra-win-portable.bat.
 Модели общие, бинари свои под каждую систему.
 
 Собрано из ревизии ${GITREV}.

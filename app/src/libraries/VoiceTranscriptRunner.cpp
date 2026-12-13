@@ -22,6 +22,44 @@ static const char *DEFAULT_MODEL="model.int8.onnx";
 static const char *DEFAULT_TOKENS="tokens.txt";
 
 
+// Дефолт портабла (feat/309): ai/asr рядом с бинарником — даблклик
+// по mytetra.exe работает без .bat. Порядок: env выше всего, дальше
+// пак (файл на месте → пак), иначе стенд разработчика
+static QString portableGigaamDir(void)
+{
+    return QDir(QCoreApplication::applicationDirPath())
+        .filePath(QStringLiteral("ai/asr"));
+}
+
+
+static QString resolveGigaamFile(const char *packRel, const char *standRel)
+{
+    const QString inPack=QDir(portableGigaamDir())
+        .filePath(QString::fromLatin1(packRel));
+    if(QFileInfo::exists(inPack))
+        return inPack;
+    return QDir(QString::fromLatin1(DEFAULT_PROBE))
+        .filePath(QString::fromLatin1(standRel));
+}
+
+
+// sh для чанкера: env выше всего; на Windows — boxed sh.exe из пака
+// (toolbox едет только с GigaAM-контуром); иначе системный sh
+static QString transcribeSh(void)
+{
+    const QString env=qEnvironmentVariable("TRANSCRIBE_SH");
+    if(!env.isEmpty())
+        return env;
+#ifdef Q_OS_WIN
+    const QString boxed=QDir(portableGigaamDir())
+        .filePath(QStringLiteral("toolbox/sh.exe"));
+    if(QFileInfo::exists(boxed))
+        return boxed;
+#endif
+    return QStringLiteral("sh");
+}
+
+
 VoiceTranscriptRunner::VoiceTranscriptRunner(QObject *parent) : QObject(parent)
 {
     // Песочница под системным tmp: артефакты волатильны,
@@ -43,7 +81,7 @@ QString VoiceTranscriptRunner::chunkerPath(void)
     if(!env.isEmpty())
         return env;
 
-    return QDir(QString::fromLatin1(DEFAULT_PROBE)).filePath(QString::fromLatin1(DEFAULT_CHUNKER));
+    return resolveGigaamFile("chunk_audio.sh", DEFAULT_CHUNKER);
 }
 
 
@@ -54,7 +92,11 @@ QString VoiceTranscriptRunner::sherpaPath(void)
     if(!env.isEmpty())
         return env;
 
-    return QDir(QString::fromLatin1(DEFAULT_PROBE)).filePath(QString::fromLatin1(DEFAULT_SHERPA));
+#ifdef Q_OS_WIN
+    return resolveGigaamFile("sherpa-onnx-offline.exe", DEFAULT_SHERPA);
+#else
+    return resolveGigaamFile("sherpa-onnx-offline", DEFAULT_SHERPA);
+#endif
 }
 
 
@@ -65,7 +107,7 @@ QString VoiceTranscriptRunner::modelPath(void)
     if(!env.isEmpty())
         return env;
 
-    return QDir(QString::fromLatin1(DEFAULT_PROBE)).filePath(QString::fromLatin1(DEFAULT_MODEL));
+    return resolveGigaamFile("gigaam/model.int8.onnx", DEFAULT_MODEL);
 }
 
 
@@ -76,7 +118,7 @@ QString VoiceTranscriptRunner::tokensPath(void)
     if(!env.isEmpty())
         return env;
 
-    return QDir(QString::fromLatin1(DEFAULT_PROBE)).filePath(QString::fromLatin1(DEFAULT_TOKENS));
+    return resolveGigaamFile("gigaam/tokens.txt", DEFAULT_TOKENS);
 }
 
 
@@ -134,11 +176,11 @@ void VoiceTranscriptRunner::start(const QString &audioPath)
 
 #ifdef Q_OS_WIN
     // Windows не знает shebang: CreateProcess не запустит .sh напрямую.
-    // Крутим через sh из MinGit/busybox: путь — env TRANSCRIBE_SH
-    // (проставляет портабл-.bat), иначе bare "sh" из PATH
+    // sh.exe — из env, иначе boxed из пака (toolbox едет с GigaAM),
+    // иначе bare "sh" из PATH
     QStringList shArgs;
     shArgs << chunkerPath() << args;
-    m_proc->start(qEnvironmentVariable("TRANSCRIBE_SH", QStringLiteral("sh")), shArgs);
+    m_proc->start(transcribeSh(), shArgs);
 #else
     m_proc->start(chunkerPath(), args);
 #endif

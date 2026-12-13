@@ -4,7 +4,9 @@
 
 #include <QtMath>
 #include <QByteArray>
+#include <QCoreApplication>
 #include <QDir>
+#include <QFileInfo>
 #include <QElapsedTimer>
 #include <QEventLoop>
 #include <QFile>
@@ -64,9 +66,17 @@ QString SemanticSearchEngine::defaultServerUrl(void)
 
 QString SemanticSearchEngine::defaultProbeDir(void)
 {
-    // Каталог AI-пака (индексация): на машине разработчика,
-    // у пользователя — часть поставки (ai/embed)
-    return qEnvironmentVariable("SEMSIDE_PROBE", "/media/user/m2data/kasya-probe");
+    // Каталог AI-пака (индексация): env выше всего; дальше пак
+    // (ai/embed рядом с бинарником — даблклик без .bat); иначе
+    // стенд разработчика
+    const QString env=qEnvironmentVariable("SEMSIDE_PROBE");
+    if(!env.isEmpty())
+        return env;
+    const QString packed=QDir(QCoreApplication::applicationDirPath())
+        .filePath(QStringLiteral("ai/embed"));
+    if(QFileInfo::exists(packed))
+        return packed;
+    return QStringLiteral("/media/user/m2data/kasya-probe");
 }
 
 

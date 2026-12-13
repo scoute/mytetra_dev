@@ -656,7 +656,7 @@ set "PATH=%ASR%toolbox;%ASR%;%PATH%"
 BATEOF
     fi # WITH_GIGAAM (start-asr.bat)
 
-    cat > "${PORTABLE_DIR}/mytetra-portable.bat" <<'BATEOF'
+    cat > "${PORTABLE_DIR}/mytetra-win-portable.bat" <<'BATEOF'
 @echo off
 set MYTETRA_DIR=%~dp0
 if exist "%MYTETRA_DIR%ai" (
@@ -685,7 +685,7 @@ cat > "${PORTABLE_DIR}/PORTABLE.txt" <<'EOF'
 MyTetra portable для Windows
 ============================
 Запуск: mytetra.exe (двойной клик, DLL рядом подхватываются сами)
-Запуск с AI-паком: mytetra-portable.bat (прокидывает пути
+Запуск с AI-паком: mytetra-win-portable.bat (прокидывает пути
   ai\ в приложение; двойной клик по exe переменных не получит)
 
 Первый запуск открывает диалог установки: выбирается портабельный

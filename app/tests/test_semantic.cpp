@@ -154,6 +154,23 @@ private slots:
         QCOMPARE(SemanticIndexer::estimateMinutes(0, 30.0), -1.0);
         QCOMPARE(SemanticIndexer::estimateMinutes(-5, 30.0), -1.0);
     }
+
+    // Дефолт probe-каталога (feat/309): env выше всего, без env
+    // и без ai/embed рядом с тест-бинарником — стенд разработчика
+    void probeDirEnvWins(void)
+    {
+        qputenv("SEMSIDE_PROBE", QByteArray("/tmp/fake-probe"));
+        const QString got=SemanticSearchEngine::defaultProbeDir();
+        qunsetenv("SEMSIDE_PROBE");
+        QCOMPARE(got, QStringLiteral("/tmp/fake-probe"));
+    }
+
+    void probeDirStandFallback(void)
+    {
+        qunsetenv("SEMSIDE_PROBE");
+        QCOMPARE(SemanticSearchEngine::defaultProbeDir(),
+                 QStringLiteral("/media/user/m2data/kasya-probe"));
+    }
 };
 
 QTEST_MAIN(TestSemantic)

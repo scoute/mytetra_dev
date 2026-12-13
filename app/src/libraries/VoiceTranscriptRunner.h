@@ -15,7 +15,9 @@
 // UI не блокируется: шаги идут по finished-процесса, отмена убивает
 // текущий процесс, частично посчитанные куски выбрасываются.
 // Пути — env GIGAAM_CHUNKER/GIGAAM_BIN/GIGAAM_MODEL/GIGAAM_TOKENS,
-// иначе дефолты probe-стенда.
+// иначе пак (ai/asr рядом с бинарником — даблклик без .bat),
+// иначе дефолты probe-стенда. sh для чанкера — env TRANSCRIBE_SH,
+// иначе boxed toolbox/sh.exe из пака, иначе системный sh.
 
 class VoiceTranscriptRunner : public QObject
 {

@@ -10,10 +10,11 @@
 #include "libraries/VoiceTranscript.h"
 
 // Прогон транскрипции (feat/281): chunk_audio.sh режет по тишине,
-// sherpa-onnx-offline считает каждый кусок. Всё локально (Qt-only,
-// внешних зависимостей сверх Qt нет — правило Qt-only цело),
-// UI не блокируется: шаги идут по finished-процесса, отмена убивает
-// текущий процесс, частично посчитанные куски выбрасываются.
+// sherpa-onnx-offline считает все куски за один запуск (feat/316:
+// один прогрев модели вместо перезапуска процесса на кусок).
+// Всё локально (Qt-only, внешних зависимостей сверх Qt нет —
+// правило Qt-only цело), UI не блокируется: шаги идут
+// по finished-процесса, отмена убивает текущий процесс.
 // Пути — env GIGAAM_CHUNKER/GIGAAM_BIN/GIGAAM_MODEL/GIGAAM_TOKENS,
 // иначе пак (ai/asr рядом с бинарником — даблклик без .bat),
 // иначе дефолты probe-стенда. sh для чанкера — env TRANSCRIBE_SH,
@@ -44,6 +45,11 @@ public:
     // Есть ли чем считать: чанкер + бинарь + модель + токены на месте
     // (env/пак/стенд — те же пути что ниже). Чистая для QTest
     static bool isAvailable(void);
+
+    // Строка stdout sherpa -> текст ("text" из {"text": "..."}).
+    // Пустота/мусор — false, вызывающий роняет прогон с номером
+    // куска (та же строгость что раньше, feat/316). Чистая для QTest
+    static bool parseSherpaLine(const QString &line, QString &text);
 
     // Пути сайдкаров: env выше дефолтов. Чистые для QTest
     static QString chunkerPath(void);
@@ -77,8 +83,11 @@ private slots:
 
 private:
 
-    // Следующий кусок в sherpa, или finished если куски кончились
-    void runNextChunk(void);
+    // Все куски в sherpa одним запуском, или finished если их нет.
+    // Потоки — те же min(8, ideal) что у tiny: рывки были не от
+    // потоков, а от перезапуска процесса с прогревом модели на кусок
+    // (замер feat/316: 1.45 сек прогрева на запуск, ~60 сек на файле)
+    void runAllChunks(void);
 
     // Строка cuts.log -> секунды (комментарии #... пропускаются)
     bool readCuts(const QString &cutsFileName);
@@ -96,7 +105,6 @@ private:
     QStringList m_chunks;
     QList<qint64> m_cutStarts;
     QList<qint64> m_cutEnds;
-    int m_chunkIdx=-1;
     QList<VoiceTranscriptSegment> m_segments;
 
     bool m_cancelRequested=false;

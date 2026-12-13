@@ -4,6 +4,7 @@
 #include <QtTest>
 
 #include "libraries/VoiceTranscript.h"
+#include "libraries/VoiceTranscriptRunner.h"
 
 
 static QList<VoiceTranscriptSegment> twoSegments(void)
@@ -191,6 +192,29 @@ private slots:
         segs << e;
         QVERIFY(!VoiceTranscript::fullText(segs).contains(QStringLiteral("  ")));
         QVERIFY(VoiceTranscript::fullText(segs).startsWith(QStringLiteral("Посмотрите")));
+    }
+
+    // Строка stdout sherpa (feat/316): объект с text — текст
+    // с триммингом, мусор/пустота — не сегмент, объекта без text —
+    // пустой текст (тихий кусок пропускает вызывающий)
+    void sherpaLine(void)
+    {
+        QString text;
+        QVERIFY(VoiceTranscriptRunner::parseSherpaLine(
+            QStringLiteral("{\"text\":\"  Привет  \"}"), text));
+        QCOMPARE(text, QStringLiteral("Привет"));
+        QVERIFY(VoiceTranscriptRunner::parseSherpaLine(
+            QStringLiteral("{\"text\":\"\"}"), text));
+        QVERIFY(text.isEmpty());
+        QVERIFY(VoiceTranscriptRunner::parseSherpaLine(
+            QStringLiteral("{\"lang\":\"\"}"), text));
+        QVERIFY(text.isEmpty());
+        QVERIFY(!VoiceTranscriptRunner::parseSherpaLine(
+            QStringLiteral("not json"), text));
+        QVERIFY(!VoiceTranscriptRunner::parseSherpaLine(
+            QStringLiteral("[1,2]"), text));
+        QVERIFY(!VoiceTranscriptRunner::parseSherpaLine(
+            QString(), text));
     }
 
     // Разбор ответа transcribe-server (feat/300): штатный JSON

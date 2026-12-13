@@ -15,8 +15,8 @@
 // Сигналы 1:1 как у VoiceTranscriptRunner: AudioFormatter цепляет
 // тот же trio finished/failed/progress без разницы движка.
 // Пути — env TINYASR_BIN/TINYASR_MODEL/TINYASR_VAD, иначе ai/asr/tinyasr
-// рядом с бинарником программы (портабл). Нет файлов — громкий failed,
-// тихих пустых прогонов нет (правило feat/294).
+// рядом с бинарником программы (портабл), иначе стенд разработчика.
+// Нет файлов — громкий failed, тихих пустых прогонов нет (правило feat/294).
 // Отдельный процесс: GPL-3.0 tinyasr границу процесса не пересекает.
 
 class TinyTranscriptRunner : public QObject

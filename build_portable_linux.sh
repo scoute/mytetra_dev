@@ -31,7 +31,11 @@
 #   ./build_portable_linux.sh --strip     вырезать отладочные символы
 #   ./build_portable_linux.sh --smoke     тестовый запуск результата в offscreen
 #   ./build_portable_linux.sh --no-sidecars  без AI-пака (только программа
-#                                         + словари, ~500 МБ моделей не пакуются)
+#                                         + словари, модели не пакуются)
+#   ./build_portable_linux.sh --no-embed  без векторизации (поиск только
+#                                         по словам, -~160 МБ)
+#   ./build_portable_linux.sh --with-gigaam  плюс точный GigaAM-контур
+#                                         (+~270 МБ: sherpa + модель 231М)
 #   ./build_portable_linux.sh --kasya-probe DIR  стенд семантики (llama-server,
 #                                         Kasya-Q4, Dense)
 #   ./build_portable_linux.sh --gigaam-probe DIR  стенд транскрибации (sherpa,
@@ -87,11 +91,17 @@ DO_SMOKE=0
 # Сайдкары AI heavy-ветки лежат в ai/: ai/embed (llama-server +
 # Kasya-Q4 + Dense для семантики), ai/asr (sherpa + GigaAM + chunker
 # + быстрый tinyasr для транскрибации), словари hunspell отдельно ниже (без них спеллчекер
-# молча не работает). Модели тяжелые (~500 МБ), поэтому отключаемо:
+# молча не работает). Дефолт AI-пака ~200 МБ (embed-Q4 + tinyasr);
+# GigaAM-контур (+~270 МБ) — только --with-gigaam. Отключаемо:
 # --no-sidecars. Источники по умолчанию — стенды разработчика,
 # на чужой машине задаются опциями (иначе предупреждение
 # и сборка без сайдкаров, а не падение)
 WITH_SIDECARS=1
+# Модульность AI-пака (feat/306, "больше не значит лучше"):
+# дефолт — минимум (embed-Q4 + tinyasr, ~200М); точный GigaAM-контур
+# (+270М) — только по --with-gigaam; векторизация выкл — --no-embed
+WITH_EMBED=1
+WITH_GIGAAM=0
 KASYA_PROBE="/media/user/m2data/mytetra-tmp-workspace/kasya-probe"
 GIGAAM_PROBE="/media/user/m2data/mytetra-tmp-workspace/gigaam-probe"
 TINYASR_PROBE="/media/user/m2data/mytetra-tmp-workspace/tinyasr-probe"
@@ -158,6 +168,14 @@ while [[ $# -gt 0 ]]; do
             ;;
         --with-sidecars)
             WITH_SIDECARS=1
+            shift
+            ;;
+        --no-embed)
+            WITH_EMBED=0
+            shift
+            ;;
+        --with-gigaam)
+            WITH_GIGAAM=1
             shift
             ;;
         --kasya-probe)
@@ -591,8 +609,15 @@ AI_ASR="${AI_DIR}/asr"
 
 pack_sidecars() {
     local missing=0
-    mkdir -p "${AI_EMBED}" "${AI_ASR}/gigaam"
+    mkdir -p "${AI_ASR}"
+    if [[ "${WITH_EMBED}" -eq 1 ]]; then
+        mkdir -p "${AI_EMBED}"
+    fi
+    if [[ "${WITH_GIGAAM}" -eq 1 ]]; then
+        mkdir -p "${AI_ASR}/gigaam"
+    fi
 
+    if [[ "${WITH_EMBED}" -eq 1 ]]; then
     # llama-server + его .so (RUNPATH $ORIGIN: связка переносимая,
     # копируется как есть, симлинки сохраняются через -a)
     local llama_src="${LLAMA_DIR:-${KASYA_PROBE}/llama/llama-b12977}"
@@ -647,7 +672,9 @@ pack_sidecars() {
             missing=1
         fi
     done
+    fi # WITH_EMBED
 
+    if [[ "${WITH_GIGAAM}" -eq 1 ]]; then
     # sherpa: нужен только offline-бинарь (~40 МБ), остальной зоопарк
     # static-сборки (1.4 ГБ) не тащим
     local sherpa_src="${SHERPA_BIN}"
@@ -683,10 +710,6 @@ pack_sidecars() {
         fi
     done
 
-    if ! command -v ffmpeg >/dev/null 2>&1; then
-        echo "ПРЕДУПРЕЖДЕНИЕ: нет ffmpeg в PATH: нарезка chunk_audio.sh не сработает" >&2
-    fi
-
     # Бинарь HTTP-транскрибации: собирается из app/tools/transcribe-server
     # тем же make (mytetra.pro), лежит предсказуемо в bin/ сборки
     SRV_BIN="${BUILD_DIR}/app/tools/transcribe-server/bin/transcribe-server"
@@ -696,6 +719,15 @@ pack_sidecars() {
         echo "ПРЕДУПРЕЖДЕНИЕ: нет transcribe-server в сборке (${SRV_BIN}): пересоберите" >&2
         missing=1
     fi
+    fi # WITH_GIGAAM
+
+    # ffmpeg нужен обоим контурам (чанкера GigaAM и ресемпл tinyasr):
+    # в поставку не входит (системный), только проверка
+    if ! command -v ffmpeg >/dev/null 2>&1; then
+        echo "ПРЕДУПРЕЖДЕНИЕ: нет ffmpeg в PATH: нарезка аудио и tinyasr не сработают" >&2
+    fi
+
+    # Быстрый контур: tinyasr-cli (Rust staticlib, один файл ~6М) +
 
     # Быстрый контур: tinyasr-cli (Rust staticlib, один файл ~6М) +
     # модель en-ru-uk (37М) + Silero VAD. Отдельный процесс, GPL-3.0:
@@ -736,6 +768,7 @@ EOF2
 
     # Подъемник семантики с теми же флагами, что стенд: эмбеддинги,
     # mean-пулинг, контекст/батч 2048 под чанки нарезки
+    if [[ "${WITH_EMBED}" -eq 1 ]]; then
     cat > "${AI_EMBED}/start-embed.sh" <<'SIDEEOF'
 #!/usr/bin/env bash
 # Подъем сервера векторизации (llama-server + Kasya) для портабла.
@@ -761,10 +794,12 @@ echo "llama-server на порту ${PORT}, модель $(basename "${MODEL}"),
 exec "${BIN}" -m "${MODEL}" --embeddings --pooling mean -c 2048 -ub 2048 --port "${PORT}"
 SIDEEOF
     chmod +x "${AI_EMBED}/start-embed.sh"
+    fi # WITH_EMBED
 
     # Подъемник HTTP-транскрибации: один движок (transcribe-server +
     # sherpa/GigaAM + чанкер) по HTTP для любого UI, в т.ч. Windows/Wine.
     # Пути — из каталога скрипта, перекрываются env как везде
+    if [[ "${WITH_GIGAAM}" -eq 1 ]]; then
     cat > "${AI_ASR}/start-asr.sh" <<'SIDEEOF'
 #!/usr/bin/env bash
 # Подъем HTTP-транскрибации (transcribe-server + GigaAM) для портабла.
@@ -798,9 +833,17 @@ echo "transcribe-server на порту ${PORT} (gigaam-v4), Ctrl-C для ос�
 exec "${BIN}" --port "${PORT}"
 SIDEEOF
     chmod +x "${AI_ASR}/start-asr.sh"
+    fi # WITH_GIGAAM
+
+    # Побайтовый итог: что реально уехало в пак (дефолт ~200М,
+    # с --with-gigaam ~470М)
+    echo "AI-пак по компонентам:"
+    [[ -d "${AI_EMBED}" ]] && echo "  embed: $(du -sh "${AI_EMBED}" | awk '{print $1}')"
+    [[ -d "${AI_ASR}/tinyasr" ]] && echo "  tinyasr: $(du -sh "${AI_ASR}/tinyasr" | awk '{print $1}')"
+    [[ -d "${AI_ASR}/gigaam" ]] && echo "  gigaam: $(du -sh "${AI_ASR}" | awk '{print $1}') (asr целиком)"
 
     if [[ "${missing}" -eq 0 ]]; then
-        echo "AI-пак: полный набор, $(du -sh "${AI_DIR}" | awk '{print $1}')"
+        echo "AI-пак: собран без предупреждений, $(du -sh "${AI_DIR}" | awk '{print $1}')"
     else
         echo "AI-пак: ЧАСТИЧНО (см. предупреждения выше), $(du -sh "${AI_DIR}" | awk '{print $1}')"
     fi
@@ -878,12 +921,14 @@ MyTetra portable для Linux
   /путь/к/start.sh --control --clipboard
 MyTetra при этом должна быть запущена.
 
-Сайдкары AI (папка ai/, ~500 МБ):
-  векторизация:  ./ai/embed/start-embed.sh (llama-server + Kasya-Q8_0,
+Сайдкары AI (папка ai/, по умолчанию ~200 МБ: векторизация Q4 +
+быстрый tinyasr; точный GigaAM-контур +~270 МБ — только по --with-gigaam):
+  векторизация:  ./ai/embed/start-embed.sh (llama-server + Kasya-Q4,
               http://127.0.0.1:8090, CPU; фон: ... &)
               дальше «Индекс» в поиске пересобирает chunks.sqlite
               рядом с базой, Dense-веса докопируются сами;
-  транскрибация: ./ai/asr/start-asr.sh (transcribe-server + sherpa +
+              без ai/embed поиск работает только по словам (каскад);
+  транскрибация-точная (--with-gigaam): ./ai/asr/start-asr.sh (transcribe-server + sherpa +
               GigaAM на http://127.0.0.1:8091; фон: ... &): один движок
               по HTTP для любого UI, проверка — curl'ом
               (POST --data-binary @f.wav .../transcribe?name=f.wav);

@@ -117,6 +117,8 @@ while [[ $# -gt 0 ]]; do
         --smoke) DO_SMOKE=1; shift;;
         --no-sidecars) WITH_SIDECARS=0; shift;;
         --with-sidecars) WITH_SIDECARS=1; shift;;
+        --no-embed) WITH_EMBED=0; shift;;
+        --with-gigaam) WITH_GIGAAM=1; shift;;
         --kasya-probe) KASYA_PROBE="$2"; shift 2;;
         --gigaam-probe) GIGAAM_PROBE="$2"; shift 2;;
         --llama-dir) LLAMA_DIR="$2"; shift 2;;
@@ -430,15 +432,27 @@ Plugins=plugins
 EOF
 
 # AI-пак в ai\: то же зеркало, что в native-скрипте
-# (embed: llama-server.exe + Kasya-Q8_0 + Dense; asr: sherpa + GigaAM
-# через MinGit/busybox + ffmpeg.exe, плюс сам MinGit для истории).
+# (embed: llama-server.exe + Kasya-Q4 + Dense; tinyasr всегда;
+# sherpa/GigaAM — только по --with-gigaam; MinGit для истории всегда).
 # Бинарей под Wine здесь обычно нет — пропуск с предупреждением,
 # а не падение
 WITH_SIDECARS="${WITH_SIDECARS:-1}"
+# Модульность AI-пака (feat/306): дефолт — минимум (embed-Q4 + tinyasr);
+# точный GigaAM-контур — только по --with-gigaam; векторизация выкл —
+# по --no-embed. MinGit (история) и ffmpeg (tinyasr-декод) — всегда
+WITH_EMBED="${WITH_EMBED:-1}"
+WITH_GIGAAM="${WITH_GIGAAM:-0}"
 
 if [[ "${WITH_SIDECARS}" -eq 1 ]]; then
-    mkdir -p "${PORTABLE_DIR}/ai/embed" "${PORTABLE_DIR}/ai/asr/gigaam"
+    mkdir -p "${PORTABLE_DIR}/ai/asr"
+    if [[ "${WITH_EMBED}" -eq 1 ]]; then
+        mkdir -p "${PORTABLE_DIR}/ai/embed"
+    fi
+    if [[ "${WITH_GIGAAM}" -eq 1 ]]; then
+        mkdir -p "${PORTABLE_DIR}/ai/asr/gigaam"
+    fi
 
+    if [[ "${WITH_EMBED}" -eq 1 ]]; then
     LLAMA_SRC="${LLAMA_DIR:-${KASYA_PROBE:-}/llama/llama-b12977}"
     if [[ -f "${LLAMA_SRC}/llama-server.exe" ]]; then
         cp "${LLAMA_SRC}/llama-server.exe" "${PORTABLE_DIR}/ai/embed/"
@@ -479,7 +493,9 @@ if [[ "${WITH_SIDECARS}" -eq 1 ]]; then
             echo "ПРЕДУПРЕЖДЕНИЕ: нет Dense-веса $w" >&2
         fi
     done
+    fi # WITH_EMBED
 
+    if [[ "${WITH_GIGAAM}" -eq 1 ]]; then
     SHERPA_SRC="${SHERPA_BIN:-}"
     if [[ -z "${SHERPA_SRC}" && -n "${GIGAAM_PROBE:-}" ]]; then
         SHERPA_SRC="$(find "${GIGAAM_PROBE}" -maxdepth 3 -iname "sherpa-onnx-offline.exe" 2>/dev/null | head -1 || true)"
@@ -516,6 +532,7 @@ if [[ "${WITH_SIDECARS}" -eq 1 ]]; then
     else
         echo "ПРЕДУПРЕЖДЕНИЕ: нет transcribe-server.exe в сборке: пересоберите" >&2
     fi
+    fi # WITH_GIGAAM (sherpa/chunker/server)
 
     # MinGit (git + POSIX shell): история заметок (GitHelper дергает
     # plain git) + запуск chunk_audio.sh без Git Bash. Дерево целиком:
@@ -527,8 +544,9 @@ if [[ "${WITH_SIDECARS}" -eq 1 ]]; then
         echo "ПРЕДУПРЕЖДЕНИЕ: нет MinGit (см. --mingit-dir): без него нет истории заметок и нарезки аудио" >&2
     fi
 
-    # Аплеты busybox копиями (диспетч по имени exe): sh/awk/grep/sed/
-    # cat/head/mkdir для chunk_audio.sh
+    # Аплеты busybox — только для чанкера GigaAM (feat/306):
+    # sh/awk/grep/sed/cat/head/mkdir для chunk_audio.sh
+    if [[ "${WITH_GIGAAM}" -eq 1 ]]; then
     BB_EXE="${PORTABLE_DIR}/ai/asr/mingit/ucrt64/bin/busybox.exe"
     if [[ -f "${BB_EXE}" ]]; then
         mkdir -p "${PORTABLE_DIR}/ai/asr/toolbox"
@@ -538,6 +556,7 @@ if [[ "${WITH_SIDECARS}" -eq 1 ]]; then
     else
         echo "ПРЕДУПРЕЖДЕНИЕ: нет busybox.exe в MinGit: чанкер не запустится" >&2
     fi
+    fi # WITH_GIGAAM (toolbox)
 
     # ffmpeg.exe для нарезки (ffprobe не нужен: длительность снимается
     # из stderr ffmpeg, см. chunk_audio.sh)
@@ -547,6 +566,7 @@ if [[ "${WITH_SIDECARS}" -eq 1 ]]; then
         echo "ПРЕДУПРЕЖДЕНИЕ: нет ffmpeg.exe (см. --ffmpeg-bin): нарезка аудио не сработает" >&2
     fi
 
+    if [[ "${WITH_GIGAAM}" -eq 1 ]]; then
     for gf in model.int8.onnx tokens.txt; do
         if [[ -n "${GIGAAM_PROBE:-}" && -f "${GIGAAM_PROBE}/${gf}" ]]; then
             cp "${GIGAAM_PROBE}/${gf}" "${PORTABLE_DIR}/ai/asr/gigaam/"
@@ -554,6 +574,7 @@ if [[ "${WITH_SIDECARS}" -eq 1 ]]; then
             echo "ПРЕДУПРЕЖДЕНИЕ: нет ${gf} в GIGAAM_PROBE" >&2
         fi
     done
+    fi # WITH_GIGAAM (модель)
 
     # Быстрый контур: tinyasr-cli.exe (Rust staticlib + пара системных
     # DLL, onnxruntime не нужен) + модель en-ru-uk + Silero VAD.
@@ -590,6 +611,7 @@ wrapper: app/tools/tinyasr-cli (tinycli.c GPL-3.0-or-later + build-win.sh,
 separate process)
 EOF2
 
+    if [[ "${WITH_EMBED}" -eq 1 ]]; then
     cat > "${PORTABLE_DIR}/ai/embed/start-embed.bat" <<'BATEOF'
 @echo off
 set EMBED=%~dp0
@@ -600,7 +622,9 @@ if not exist "%EMBED%kasya.gguf" echo no kasya.gguf & exit /b 2
 echo llama-server on port %PORT%, Ctrl-C to stop
 "%EMBED%llama-server.exe" -m "%EMBED%kasya.gguf" --embeddings --pooling mean -c 2048 -ub 2048 --port %PORT%
 BATEOF
+    fi # WITH_EMBED (start-embed.bat)
 
+    if [[ "${WITH_GIGAAM}" -eq 1 ]]; then
     cat > "${PORTABLE_DIR}/ai/asr/start-asr.bat" <<'BATEOF'
 @echo off
 set ASR=%~dp0
@@ -615,6 +639,7 @@ if "%TRANSCRIBE_SH%"=="" set TRANSCRIBE_SH=%ASR%toolbox\sh.exe
 set "PATH=%ASR%toolbox;%ASR%;%PATH%"
 "%ASR%transcribe-server.exe" --port %PORT%
 BATEOF
+    fi # WITH_GIGAAM (start-asr.bat)
 
     cat > "${PORTABLE_DIR}/mytetra-portable.bat" <<'BATEOF'
 @echo off
@@ -622,15 +647,18 @@ set MYTETRA_DIR=%~dp0
 if exist "%MYTETRA_DIR%ai" (
     if "%SEMSIDE_PROBE%"=="" set SEMSIDE_PROBE=%MYTETRA_DIR%ai\embed
     if "%SEMSIDE_URL%"=="" set SEMSIDE_URL=http://127.0.0.1:8090
-    if "%GIGAAM_CHUNKER%"=="" set GIGAAM_CHUNKER=%MYTETRA_DIR%ai\asr\chunk_audio.sh
-    if "%GIGAAM_BIN%"=="" set GIGAAM_BIN=%MYTETRA_DIR%ai\asr\sherpa-onnx-offline.exe
-    if "%GIGAAM_MODEL%"=="" set GIGAAM_MODEL=%MYTETRA_DIR%ai\asr\gigaam\model.int8.onnx
-    if "%GIGAAM_TOKENS%"=="" set GIGAAM_TOKENS=%MYTETRA_DIR%ai\asr\gigaam\tokens.txt
-    if "%TRANSCRIBE_SH%"=="" set TRANSCRIBE_SH=%MYTETRA_DIR%ai\asr\toolbox\sh.exe
+    if exist "%MYTETRA_DIR%ai\asr\gigaam\model.int8.onnx" (
+        if "%GIGAAM_CHUNKER%"=="" set GIGAAM_CHUNKER=%MYTETRA_DIR%ai\asr\chunk_audio.sh
+        if "%GIGAAM_BIN%"=="" set GIGAAM_BIN=%MYTETRA_DIR%ai\asr\sherpa-onnx-offline.exe
+        if "%GIGAAM_MODEL%"=="" set GIGAAM_MODEL=%MYTETRA_DIR%ai\asr\gigaam\model.int8.onnx
+        if "%GIGAAM_TOKENS%"=="" set GIGAAM_TOKENS=%MYTETRA_DIR%ai\asr\gigaam\tokens.txt
+        if "%TRANSCRIBE_SH%"=="" set TRANSCRIBE_SH=%MYTETRA_DIR%ai\asr\toolbox\sh.exe
+    )
     if "%TINYASR_BIN%"=="" set TINYASR_BIN=%MYTETRA_DIR%ai\asr\tinyasr\tinyasr-cli.exe
     if "%TINYASR_MODEL%"=="" set TINYASR_MODEL=%MYTETRA_DIR%ai\asr\tinyasr\en-ru-uk.tzf
     if "%TINYASR_VAD%"=="" set TINYASR_VAD=%MYTETRA_DIR%ai\asr\tinyasr\silero_vad.onnx
-    set "PATH=%MYTETRA_DIR%ai\asr\toolbox;%MYTETRA_DIR%ai\asr;%MYTETRA_DIR%ai\asr\mingit\cmd;%MYTETRA_DIR%ai\asr\mingit\ucrt64\bin;%MYTETRA_DIR%ai\asr\mingit\mingw64\bin;%PATH%"
+    set "PATH=%MYTETRA_DIR%ai\asr;%MYTETRA_DIR%ai\asr\mingit\cmd;%MYTETRA_DIR%ai\asr\mingit\ucrt64\bin;%MYTETRA_DIR%ai\asr\mingit\mingw64\bin;%PATH%"
+    if exist "%MYTETRA_DIR%ai\asr\toolbox" set "PATH=%MYTETRA_DIR%ai\asr\toolbox;%PATH%"
 )
 start "" "%MYTETRA_DIR%mytetra.exe" %*
 BATEOF
@@ -653,21 +681,23 @@ MyTetra portable для Windows
   "путь\mytetra.exe" --control --clipboard
 MyTetra при этом должна быть запущена.
 
-AI-пак (папка ai\):
-  векторизация:  ai\embed\start-embed.bat (llama-server + Kasya-Q8_0,
+AI-пак (папка ai\, по умолчанию только embed-Q4 + tinyasr;
+точный GigaAM — по --with-gigaam):
+  векторизация:  ai\embed\start-embed.bat (llama-server + Kasya-Q4,
               http://127.0.0.1:8090; дальше «Индекс» в поиске
               пересобирает chunks.sqlite рядом с базой);
-  tranскрибация: ai\asr\start-asr.bat (transcribe-server + sherpa +
-              GigaAM на http://127.0.0.1:8091): один движок по HTTP
-              для любого UI; нарезка через MinGit/busybox
-              (ai\asr\toolbox\sh.exe) + ffmpeg.exe, python не нужен;
+              без ai\embed поиск работает только по словам;
+  расшифровка-точная (--with-gigaam): ai\asr\start-asr.bat
+              (transcribe-server + sherpa + GigaAM на
+              http://127.0.0.1:8091): один движок по HTTP для любого UI;
+              нарезка через MinGit/busybox (ai\asr\toolbox\sh.exe) +
+              ffmpeg.exe, python не нужен.
               история заметок — через MinGit (ai\asr\mingit).
   GIGAAM_URL=http://адрес:8091 — брать расшифровку с HTTP-сервера
               вместо локального прогона (для Wine: указать адрес
               линуксового start-asr.sh).
-  быстрая расшифровка (без чанкера): ai\asr\tinyasr\tinyasr-cli.exe
-              en-ru-uk.tzf silero_vad.onnx file.wav ru — выбирается
-              сама, если файлы на месте (иначе точный GigaAM);
+  быстрая расшифровка (дефолт, без чанкера): ai\asr\tinyasr\tinyasr-cli.exe
+              en-ru-uk.tzf silero_vad.onnx file.wav ru;
               другие языки — .tzf.gz из репо tinyasr с того же пина,
               LICENSE рядом (GPL-3.0, отдельный процесс).
 Без ai\ программа работает как обычно.

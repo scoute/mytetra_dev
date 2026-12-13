@@ -382,11 +382,23 @@ void FindScreen::setupSignals(void)
     connect(searchMethod, qOverload<int>(&MtComboBox::currentIndexChanged),
             this,         &FindScreen::changedSearchMethod);
 
-    // Диалог состояния и пересборки векторного индекса
+    // Диалог состояния и пересборки векторного индекса.
+    // Немодальный (feat/304): индексация 5k+ заметок — полчаса,
+    // держать базу заблокированной диалогом нельзя. Один на виджет:
+    // повторный клик поднимает, второго воркера не плодим
     connect(semanticIndexButton, &QToolButton::clicked,
             this, [this]() {
-                SemanticIndexDialog dlg(this);
-                dlg.exec();
+                if(semanticIndexDlg!=nullptr)
+                {
+                    semanticIndexDlg->raise();
+                    semanticIndexDlg->activateWindow();
+                    return;
+                }
+                semanticIndexDlg=new SemanticIndexDialog(this);
+                semanticIndexDlg->setAttribute(Qt::WA_DeleteOnClose);
+                connect(semanticIndexDlg, &QObject::destroyed,
+                        this, [this]() { semanticIndexDlg=nullptr; });
+                semanticIndexDlg->show();
             });
 
     connect(findInName, &QCheckBox::stateChanged,

@@ -168,13 +168,17 @@ void EditorContextMenu::update(void)
 
         // Обычная file://-ссылка на аудио: в подменю только отрезок
         // (с него и начинается весь путь: отрезок материализуется
-        // в бабл). Остальное — как было, внешнее поведение не меняем
+        // в бабл). Остальное — как было, внешнее поведение не меняем.
+        // attach://-аудио (вложение, feat/310): тот же набор —
+        // отрезок и расшифровка, открытие — как было (через аттачи)
         const bool fileAudioLink=!voiceLink && VoiceNoteHelper::isAudioFileHref(href);
+        const bool attachAudioLink=!voiceLink && !fileAudioLink &&
+                                  VoiceNoteHelper::isAttachAudioHref(href);
 
         setGotoReference( !voiceLink );
         setPlayVoice( voiceLink );
-        setRangeVoice( voiceLink || fileAudioLink );
-        setTranscribeVoice( voiceLink || fileAudioLink );
+        setRangeVoice( voiceLink || fileAudioLink || attachAudioLink );
+        setTranscribeVoice( voiceLink || fileAudioLink || attachAudioLink );
         setOriginalVoice( voiceLink &&
                           VoiceNoteHelper::rangeFromHref(href).has );
         setRenameVoice( voiceLink );
@@ -532,8 +536,9 @@ void EditorContextMenu::setupMenu(void)
     this->addAction(actionEditMathExpression);
     this->addAction(actionGotoReference);
 
-    // Аудио-действия — в подменю, их уже шесть и будет больше
-    voiceMenu=new QMenu(tr("Voice note / audio link"), this);
+    // Аудио-действия — в подменю, их уже шесть и будет больше.
+    // Название без "ссылки": покрывает и вложения (feat/310)
+    voiceMenu=new QMenu(tr("Voice note / audio"), this);
     voiceMenu->setIcon(QIcon(":/resource/pic/playlist.svg"));
     voiceMenu->addAction(actionPlayVoice);
     voiceMenu->addAction(actionRangeVoice);

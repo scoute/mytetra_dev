@@ -199,6 +199,22 @@ private slots:
         QVERIFY(!VoiceNoteHelper::isAudioFileHref(text));
         QVERIFY(!VoiceNoteHelper::isBubbleHref(text));
 
+        // Видео (feat/313): тот же гейт, расшифровка по звуковой дорожке.
+        // Регистр не важен, mov — тоже (синк с SemanticChunker)
+        QVERIFY(VoiceNoteHelper::isAudioFileHref(
+            QStringLiteral("file:///storage/video/lecture.MP4#t=1000,2000")));
+        QVERIFY(VoiceNoteHelper::isAudioFileHref(
+            QStringLiteral("file:///storage/video/clip.mkv#t=1000,2000")));
+        QVERIFY(VoiceNoteHelper::isAudioFileHref(
+            QStringLiteral("file:///storage/video/clip.mov")));
+        QVERIFY(VoiceNoteHelper::isAudioFileHref(
+            QStringLiteral("file:///storage/video/clip.webm")));
+        QVERIFY(VoiceNoteHelper::isAudioFileHref(
+            QStringLiteral("file:///storage/video/clip.avi")));
+        QVERIFY(VoiceNoteHelper::isBubbleHref(
+            QStringLiteral("file:///storage/video/lecture.mp4#t=60000,120000")));
+        QVERIFY(!VoiceNoteHelper::isAudioFileHref(
+            QStringLiteral("file:///storage/video/clip.mp4s")));
         // Локальный путь — без фрагмента, обычный путь с пробелами ест
         QCOMPARE(VoiceNoteHelper::localPathFromHref(
                      QStringLiteral("file:///storage/my%20music/a.mp3#t=1000,2000")),
@@ -240,6 +256,13 @@ private slots:
         QVERIFY(!VoiceNoteHelper::isAttachAudioHref(text));
         QVERIFY(!VoiceNoteHelper::isAttachAudioHref(img));
         QVERIFY(!VoiceNoteHelper::isAttachAudioHref(QString()));
+        // Видео (feat/313): attach mp4/mov — тоже аудио-меню
+        QVERIFY(VoiceNoteHelper::isAttachAudioHref(
+            QStringLiteral("attach://lecture.mp4")));
+        QVERIFY(VoiceNoteHelper::isAttachAudioHref(
+            QStringLiteral("attach://clip.MOV#t=1000,2000")));
+        QVERIFY(!VoiceNoteHelper::isAttachAudioHref(
+            QStringLiteral("attach://clip.mp4s")));
         // Пустое имя и мусор вместо расширения — не аудио
         QVERIFY(!VoiceNoteHelper::isAttachAudioHref(QStringLiteral("attach://")));
         QVERIFY(!VoiceNoteHelper::isAttachAudioHref(QStringLiteral("attach://noext")));

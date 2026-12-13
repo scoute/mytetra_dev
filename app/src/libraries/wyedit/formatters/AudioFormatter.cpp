@@ -1203,10 +1203,11 @@ void AudioFormatter::onMakeRangeLinkClicked(void)
 {
   QString href=voiceHrefUnderCursor();
 
-  // Обычная file://-ссылка на аудио: подхватываем напрямую
+  // Обычная file://-ссылка на аудио/видео: подхватываем напрямую
   // (voiceHrefUnderCursor их не отдает — там только голосовые).
   // Именно так отрезок делается из вставленного file:// mp3.
-  // attach://-аудио (вложение, feat/310) — так же напрямую
+  // attach://-аудио/видео (вложение, feat/310, видео feat/313) —
+  // так же напрямую (видео — по звуковой дорожке)
   if(href.isEmpty())
   {
     const QString ref=editor->cursorPositionDetector->referenceHref();
@@ -1402,9 +1403,10 @@ void AudioFormatter::onTranscribeVoiceClicked(void)
 {
   QString href=voiceHrefUnderCursor();
 
-  // Обычная file://-ссылка на аудио подхватывается напрямую,
+  // Обычная file://-ссылка на аудио/видео подхватывается напрямую,
   // как у отрезка: транскрипция не только для голосовых баблов.
-  // attach://-аудио (вложение, feat/310) — так же напрямую
+  // attach://-аудио/видео (вложение, feat/310, видео feat/313) —
+  // так же напрямую (видео — по звуковой дорожке)
   if(href.isEmpty())
   {
     const QString ref=editor->cursorPositionDetector->referenceHref();

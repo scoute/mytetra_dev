@@ -33,7 +33,7 @@
 #   ./build_portable_linux.sh --no-sidecars  без AI-пака (только программа
 #                                         + словари, ~500 МБ моделей не пакуются)
 #   ./build_portable_linux.sh --kasya-probe DIR  стенд семантики (llama-server,
-#                                         Kasya-Q8_0, Dense)
+#                                         Kasya-Q4, Dense)
 #   ./build_portable_linux.sh --gigaam-probe DIR  стенд транскрибации (sherpa,
 #                                         GigaAM, chunker)
 #   ./build_portable_linux.sh --llama-dir DIR --kasya-gguf FILE --sherpa-bin FILE
@@ -85,7 +85,7 @@ DO_STRIP=1
 DO_SMOKE=0
 
 # Сайдкары AI heavy-ветки лежат в ai/: ai/embed (llama-server +
-# Kasya-Q8_0 + Dense для семантики), ai/asr (sherpa + GigaAM + chunker
+# Kasya-Q4 + Dense для семантики), ai/asr (sherpa + GigaAM + chunker
 # + быстрый tinyasr для транскрибации), словари hunspell отдельно ниже (без них спеллчекер
 # молча не работает). Модели тяжелые (~500 МБ), поэтому отключаемо:
 # --no-sidecars. Источники по умолчанию — стенды разработчика,
@@ -574,7 +574,7 @@ if [[ "${NOTFOUND}" -ne 0 ]]; then
 fi
 
 # --------------------------------------------------------------------------
-# AI-пак в ai/: ai/embed (семантика: llama-server + Kasya-Q8_0 + Dense),
+# AI-пак в ai/: ai/embed (семантика: llama-server + Kasya-Q4 + Dense),
 # ai/asr (транскрибация: sherpa-onnx-offline + GigaAM + chunk_audio.sh,
 # быстрый контур tinyasr-cli + en-ru-uk).
 # Кодских дефолтов /media/... не меняем: пути прокидываются окружением
@@ -609,13 +609,31 @@ pack_sidecars() {
         missing=1
     fi
 
-    # Вес Каси Q8_0 (154 МБ; f16 не тащим: в 2 раза тяжелее без выигрыша
-    # для эмбеддингов)
-    local gguf_src="${KASYA_GGUF:-${KASYA_PROBE}/kasya-q8_0.gguf}"
-    if [[ -f "${gguf_src}" ]]; then
-        cp "${gguf_src}" "${AI_EMBED}/kasya-q8_0.gguf"
+    # Вес Каси: Q4_K_M по умолчанию (102 МБ, паритет с Q8 доказан
+    # spike 2026-12-13: HARD 10/12; --kasya-gguf перекрывает).
+    # Имя в паке унифицировано (kasya.gguf): какая квантовка внутри —
+    # в model.txt рядом. f16 не тащим: в 3 раза тяжелее без выигрыша
+    local gguf_src=""
+    local gguf_note=""
+    if [[ -n "${KASYA_GGUF}" ]]; then
+        gguf_src="${KASYA_GGUF}"
+    elif [[ -f "${KASYA_PROBE}/kasya-q4.gguf" ]]; then
+        gguf_src="${KASYA_PROBE}/kasya-q4.gguf"
+        gguf_note="parity: Q4_K_M HARD 10/12 vs Q8 (spike 2026-12-13)"
+    elif [[ -f "${KASYA_PROBE}/kasya-q8_0.gguf" ]]; then
+        echo "ПРЕДУПРЕЖДЕНИЕ: нет kasya-q4.gguf, беру Q8_0 (+52 МБ)" >&2
+        gguf_src="${KASYA_PROBE}/kasya-q8_0.gguf"
+    fi
+    if [[ -n "${gguf_src}" && -f "${gguf_src}" ]]; then
+        cp "${gguf_src}" "${AI_EMBED}/kasya.gguf"
+        {
+            echo "model: $(basename "${gguf_src}")"
+            echo "sha256: $(sha256sum "${gguf_src}" 2>/dev/null | cut -d' ' -f1)"
+            [[ -n "${gguf_note}" ]] && echo "${gguf_note}"
+        } > "${AI_EMBED}/model.txt"
+        echo "Kasya из: ${gguf_src}"
     else
-        echo "ПРЕДУПРЕЖДЕНИЕ: нет модели ${gguf_src}" >&2
+        echo "ПРЕДУПРЕЖДЕНИЕ: нет модели Kasya (см. --kasya-gguf): семантики не будет" >&2
         missing=1
     fi
 
@@ -725,7 +743,7 @@ EOF2
 # Запуск: ./start-embed.sh (фон: ./start-embed.sh &)
 set -euo pipefail
 EMBED_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-MODEL="${EMBED_DIR}/kasya-q8_0.gguf"
+MODEL="${EMBED_DIR}/kasya.gguf"
 BIN="${LLAMA_BIN:-${EMBED_DIR}/llama-server}"
 PORT="${SEMSIDE_PORT:-8090}"
 

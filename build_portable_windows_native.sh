@@ -458,9 +458,24 @@ if [[ "${WITH_SIDECARS}" -eq 1 ]]; then
         echo "ПРЕДУПРЕЖДЕНИЕ: нет llama-server.exe" >&2
     fi
 
-    GGUF_SRC="${KASYA_GGUF:-${KASYA_PROBE:-}/kasya-q8_0.gguf}"
-    if [[ -f "${GGUF_SRC}" ]]; then
-        cp "${GGUF_SRC}" "${PORTABLE_DIR}/ai/embed/kasya-q8_0.gguf"
+    # Вес Каси: Q4_K_M по умолчанию (паритет spike 2026-12-13),
+    # имя в паке унифицировано (kasya.gguf), квантовка — в model.txt
+    GGUF_SRC=""
+    if [[ -n "${KASYA_GGUF:-}" ]]; then
+        GGUF_SRC="${KASYA_GGUF}"
+    elif [[ -f "${KASYA_PROBE:-}/kasya-q4.gguf" ]]; then
+        GGUF_SRC="${KASYA_PROBE:-}/kasya-q4.gguf"
+    elif [[ -f "${KASYA_PROBE:-}/kasya-q8_0.gguf" ]]; then
+        echo "ПРЕДУПРЕЖДЕНИЕ: нет kasya-q4.gguf, беру Q8_0 (+52 МБ)" >&2
+        GGUF_SRC="${KASYA_PROBE:-}/kasya-q8_0.gguf"
+    fi
+    if [[ -n "${GGUF_SRC}" && -f "${GGUF_SRC}" ]]; then
+        cp "${GGUF_SRC}" "${PORTABLE_DIR}/ai/embed/kasya.gguf"
+        {
+            echo "model: $(basename "${GGUF_SRC}")"
+            echo "sha256: $(sha256sum "${GGUF_SRC}" 2>/dev/null | cut -d' ' -f1)"
+            [[ "$(basename "${GGUF_SRC}")" == "kasya-q4.gguf" ]] && echo "parity: Q4_K_M HARD 10/12 vs Q8 (spike 2026-12-13)"
+        } > "${PORTABLE_DIR}/ai/embed/model.txt"
     else
         echo "ПРЕДУПРЕЖДЕНИЕ: нет модели Kasya" >&2
     fi
@@ -578,9 +593,9 @@ set EMBED=%~dp0
 set PORT=%SEMSIDE_PORT%
 if "%PORT%"=="" set PORT=8090
 if not exist "%EMBED%llama-server.exe" echo no llama-server.exe & exit /b 2
-if not exist "%EMBED%kasya-q8_0.gguf" echo no kasya-q8_0.gguf & exit /b 2
+if not exist "%EMBED%kasya.gguf" echo no kasya.gguf & exit /b 2
 echo llama-server on port %PORT%, Ctrl-C to stop
-"%EMBED%llama-server.exe" -m "%EMBED%kasya-q8_0.gguf" --embeddings --pooling mean -c 2048 -ub 2048 --port %PORT%
+"%EMBED%llama-server.exe" -m "%EMBED%kasya.gguf" --embeddings --pooling mean -c 2048 -ub 2048 --port %PORT%
 BATEOF
 
     cat > "${PORTABLE_DIR}/ai/asr/start-asr.bat" <<'BATEOF'

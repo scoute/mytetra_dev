@@ -6,6 +6,8 @@
 #include <QProcess>
 #include <QString>
 #include <QTemporaryDir>
+#include <QElapsedTimer>
+#include <QTimer>
 
 #include "libraries/VoiceTranscript.h"
 
@@ -51,6 +53,12 @@ public:
     // куска (та же строгость что раньше, feat/316). Чистая для QTest
     static bool parseSherpaLine(const QString &line, QString &text);
 
+    // Оценка готовых кусков по времени (feat/317): elapsed/expected
+    // в куски, потолок total-1 (100% только по finished — иначе
+    // QProgressDialog с autoClose закроется раньше времени).
+    // Чистая для QTest
+    static int estimateDone(double elapsedSec, double expectedSec, int total);
+
     // Пути сайдкаров: env выше дефолтов. Чистые для QTest
     static QString chunkerPath(void);
     static QString sherpaPath(void);
@@ -76,6 +84,10 @@ private slots:
 
     void onChunkerFinished(int exitCode, QProcess::ExitStatus exitStatus);
     void onSherpaFinished(int exitCode, QProcess::ExitStatus exitStatus);
+
+    // Тик ETA во время длинного прогона (feat/317): оценка по времени
+    // вместо тишины — sherpa стриминг-прогресса не дает
+    void onProgressTick(void);
 
     // Процесс не стартовал: честный failed вместо вечного ожидания.
     // Остальные ошибки (краш после старта) разбирают finished-обработчики
@@ -106,6 +118,13 @@ private:
     QList<qint64> m_cutStarts;
     QList<qint64> m_cutEnds;
     QList<VoiceTranscriptSegment> m_segments;
+
+    // ETA-тикер длинного прогона (feat/317): часы + интервал,
+    // последнее показанное (чтобы не спамить), ожидание в секундах
+    QTimer m_tick;
+    QElapsedTimer m_clock;
+    int m_lastTickDone=0;
+    double m_expectedSec=0.0;
 
     bool m_cancelRequested=false;
 };

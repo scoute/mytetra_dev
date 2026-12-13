@@ -83,10 +83,11 @@ public:
     // Текст ссылки для отрезка: "[voice 2:00-5:00]"
     static QString linkTextRange(qint64 startMs, qint64 endMs);
 
-    // file://-ссылка на аудио (расширение из списка ниже)
+    // file://-ссылка на аудио или видео (расширение из списков,
+    // видео — по звуковой дорожке, feat/313)
     static bool isAudioFileHref(const QString &href);
 
-    // attach://-ссылка на аудио (вложение записи, feat/310):
+    // attach://-ссылка на аудио или видео (вложение записи, feat/310):
     // то же подменю что у file://-аудио (отрезок + расшифровка)
     static bool isAttachAudioHref(const QString &href);
 
@@ -94,7 +95,7 @@ public:
     // пусто если ссылка не attach://
     static QString attachFileNameFromHref(const QString &href);
 
-    // Играется инлайн-баблом: голосовая любая или file://-аудио
+    // Играется инлайн-баблом: голосовая любая или file://-аудио/видео
     // с валидным диапазоном. Голосовая без диапазона — как раньше,
     // file:// без диапазона — внешне, без изменений
     static bool isBubbleHref(const QString &href);

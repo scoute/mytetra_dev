@@ -24,7 +24,9 @@ static const char *audioExtensions[]={
 };
 
 // Видео-расширения: движок играет только звуковую дорожку
-// (видеовиджет — отдельным заходом), в списках помечается значком
+// (видеовиджет — отдельным заходом), в списках помечается значком.
+// Для отрезка/расшифровки видео идет той же дорожкой что аудио:
+// оба движка (ffmpeg -> wav) демux'ят контейнер сами (feat/313)
 static const char *videoExtensions[]={
     "mp4", "mkv", "avi", "mov", "webm", nullptr
 };
@@ -259,6 +261,21 @@ static bool extensionIsAudio(const QString &extLower)
 }
 
 
+// Видео со звуковой дорожкой транскрибируется той же дорожкой
+// что аудио (ffmpeg внутри обоих движков demux'ит сам, feat/313)
+static bool extensionIsTranscribable(const QString &extLower)
+{
+    if(extensionIsAudio(extLower))
+        return true;
+
+    for(int i=0; videoExtensions[i]!=nullptr; ++i)
+        if(extLower==QString::fromLatin1(videoExtensions[i]))
+            return true;
+
+    return false;
+}
+
+
 bool VoiceNoteHelper::isAudioFileHref(const QString &href)
 {
     if(!href.startsWith(QString::fromLatin1(fileSchemePrefix)))
@@ -270,12 +287,14 @@ bool VoiceNoteHelper::isAudioFileHref(const QString &href)
     if(dotPos<0)
         return false;
 
-    return extensionIsAudio(path.mid(dotPos+1).toLower());
+    // Видео тоже: транскрипция идет по звуковой дорожке (feat/313)
+    return extensionIsTranscribable(path.mid(dotPos+1).toLower());
 }
 
 
 // attach://-вложение с аудио-расширением (feat/310): внутренний
-// формат тот же что у метки аттача (attach:// + имя на диске)
+// формат тот же что у метки аттача (attach:// + имя на диске).
+// Видео тоже (feat/313): расшифровка идет по звуковой дорожке
 bool VoiceNoteHelper::isAttachAudioHref(const QString &href)
 {
     if(!href.startsWith(QStringLiteral("attach://")))
@@ -287,7 +306,7 @@ bool VoiceNoteHelper::isAttachAudioHref(const QString &href)
     if(dotPos<0)
         return false;
 
-    return extensionIsAudio(inner.mid(dotPos+1).toLower());
+    return extensionIsTranscribable(inner.mid(dotPos+1).toLower());
 }
 
 

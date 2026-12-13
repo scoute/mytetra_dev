@@ -166,11 +166,12 @@ void EditorContextMenu::update(void)
         const QString href=static_cast<Editor*>(this->parent())->cursorPositionDetector->referenceHref();
         const bool voiceLink=VoiceNoteHelper::isVoiceHref(href);
 
-        // Обычная file://-ссылка на аудио: в подменю только отрезок
+        // Обычная file://-ссылка на аудио/видео: в подменю только отрезок
         // (с него и начинается весь путь: отрезок материализуется
         // в бабл). Остальное — как было, внешнее поведение не меняем.
-        // attach://-аудио (вложение, feat/310): тот же набор —
-        // отрезок и расшифровка, открытие — как было (через аттачи)
+        // attach://-аудио/видео (вложение, feat/310, видео feat/313):
+        // тот же набор — отрезок и расшифровка (видео — по звуковой
+        // дорожке, движки demux'ят сами), открытие — как было
         const bool fileAudioLink=!voiceLink && VoiceNoteHelper::isAudioFileHref(href);
         const bool attachAudioLink=!voiceLink && !fileAudioLink &&
                                   VoiceNoteHelper::isAttachAudioHref(href);

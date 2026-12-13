@@ -178,7 +178,7 @@ static bool isAudioHref(const QString &href)
     if(href.startsWith(QStringLiteral("voicenote://")))
         return true;
 
-    static QRegularExpression audioRe("\\.(mp3|ogg|oga|wav|m4a|opus|flac|mp4|avi|mkv|webm)(\\?|#|$)",
+    static QRegularExpression audioRe("\\.(mp3|ogg|oga|wav|m4a|opus|flac|mp4|avi|mkv|mov|webm)(\\?|#|$)",
                                       QRegularExpression::CaseInsensitiveOption);
     return audioRe.match(href).hasMatch();
 }

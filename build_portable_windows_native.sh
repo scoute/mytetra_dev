@@ -471,7 +471,7 @@ if [[ "${WITH_SIDECARS}" -eq 1 ]]; then
     if [[ -f "${LLAMA_SRC}/llama-server.exe" ]]; then
         cp "${LLAMA_SRC}/llama-server.exe" "${PORTABLE_DIR}/ai/embed/"
         for dll in llama-server-impl.dll llama-common.dll llama.dll \
-                   mtmd.dll ggml-base.dll libomp.dll; do
+                   mtmd.dll ggml.dll ggml-base.dll libomp.dll; do
             if [[ -f "${LLAMA_SRC}/${dll}" ]]; then
                 cp "${LLAMA_SRC}/${dll}" "${PORTABLE_DIR}/ai/embed/"
             else

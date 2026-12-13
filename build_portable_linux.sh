@@ -86,17 +86,19 @@ DO_SMOKE=0
 
 # Сайдкары AI heavy-ветки лежат в ai/: ai/embed (llama-server +
 # Kasya-Q8_0 + Dense для семантики), ai/asr (sherpa + GigaAM + chunker
-# для транскрибации), словари hunspell отдельно ниже (без них спеллчекер
+# + быстрый tinyasr для транскрибации), словари hunspell отдельно ниже (без них спеллчекер
 # молча не работает). Модели тяжелые (~500 МБ), поэтому отключаемо:
 # --no-sidecars. Источники по умолчанию — стенды разработчика,
 # на чужой машине задаются опциями (иначе предупреждение
 # и сборка без сайдкаров, а не падение)
 WITH_SIDECARS=1
-KASYA_PROBE="/media/user/m2data/kasya-probe"
-GIGAAM_PROBE="/media/user/m2data/gigaam-probe"
+KASYA_PROBE="/media/user/m2data/mytetra-tmp-workspace/kasya-probe"
+GIGAAM_PROBE="/media/user/m2data/mytetra-tmp-workspace/gigaam-probe"
+TINYASR_PROBE="/media/user/m2data/mytetra-tmp-workspace/tinyasr-probe"
 LLAMA_DIR=""
 KASYA_GGUF=""
 SHERPA_BIN=""
+TINYASR_BIN=""
 
 # --------------------------------------------------------------------------
 # Разбор аргументов
@@ -176,6 +178,14 @@ while [[ $# -gt 0 ]]; do
             ;;
         --sherpa-bin)
             SHERPA_BIN="$2"
+            shift 2
+            ;;
+        --tinyasr-probe)
+            TINYASR_PROBE="$2"
+            shift 2
+            ;;
+        --tinyasr-bin)
+            TINYASR_BIN="$2"
             shift 2
             ;;
         --help)
@@ -565,7 +575,8 @@ fi
 
 # --------------------------------------------------------------------------
 # AI-пак в ai/: ai/embed (семантика: llama-server + Kasya-Q8_0 + Dense),
-# ai/asr (транскрибация: sherpa-onnx-offline + GigaAM + chunk_audio.sh).
+# ai/asr (транскрибация: sherpa-onnx-offline + GigaAM + chunk_audio.sh,
+# быстрый контур tinyasr-cli + en-ru-uk).
 # Кодских дефолтов /media/... не меняем: пути прокидываются окружением
 # в start.sh ниже (явное окружение всегда побеждает). Прямой запуск
 # бинаря без start.sh и так не работает (Qt берется из lib/).
@@ -667,6 +678,43 @@ pack_sidecars() {
         echo "ПРЕДУПРЕЖДЕНИЕ: нет transcribe-server в сборке (${SRV_BIN}): пересоберите" >&2
         missing=1
     fi
+
+    # Быстрый контур: tinyasr-cli (Rust staticlib, один файл ~6М) +
+    # модель en-ru-uk (37М) + Silero VAD. Отдельный процесс, GPL-3.0:
+    # LICENSE и SOURCE.txt рядом. Без чанкера: длинные файлы ест сам.
+    mkdir -p "${AI_ASR}/tinyasr"
+    TINY_CLI="${TINYASR_BIN:-${TINYASR_PROBE}/bin/tinyasr-cli}"
+    if [[ -x "${TINY_CLI}" ]]; then
+        cp "${TINY_CLI}" "${AI_ASR}/tinyasr/tinyasr-cli"
+        echo "tinyasr-cli из: ${TINY_CLI}"
+    else
+        echo "ПРЕДУПРЕЖДЕНИЕ: нет tinyasr-cli (${TINY_CLI}): соберите app/tools/tinyasr-cli/build.sh" >&2
+        missing=1
+    fi
+
+    TINY_SRC="${TINYASR_PROBE}/models"
+    for tf in en-ru-uk.tzf.gz silero_vad.onnx.gz; do
+        if [[ -f "${TINY_SRC}/${tf}" ]]; then
+            gzip -dc "${TINY_SRC}/${tf}" > "${AI_ASR}/tinyasr/${tf%.gz}"
+        else
+            echo "ПРЕДУПРЕЖДЕНИЕ: нет ${TINY_SRC}/${tf}" >&2
+            missing=1
+        fi
+    done
+
+    if [[ -f "${TINYASR_PROBE}/LICENSE" ]]; then
+        cp "${TINYASR_PROBE}/LICENSE" "${AI_ASR}/tinyasr/LICENSE"
+    else
+        echo "ПРЕДУПРЕЖДЕНИЕ: нет LICENSE tinyasr (GPL-3.0 обязан быть в паке)" >&2
+        missing=1
+    fi
+
+    cat > "${AI_ASR}/tinyasr/SOURCE.txt" <<EOF2
+tinyasr: https://github.com/dkaraush/tinyasr
+commit 70ba462fabf7683f1da0252f8223a94396aca4f6 (2026-12-12)
+license: GPL-3.0-or-later (code and models)
+wrapper: app/tools/tinyasr-cli (GPL-3.0-or-later, separate process)
+EOF2
 
     # Подъемник семантики с теми же флагами, что стенд: эмбеддинги,
     # mean-пулинг, контекст/батч 2048 под чанки нарезки
@@ -825,6 +873,10 @@ MyTetra при этом должна быть запущена.
   GIGAAM_URL=http://адрес:8091 — брать расшифровку с HTTP-сервера
               вместо локального прогона (для Wine: указать адрес
               линуксового start-asr.sh).
+  быстрая транскрибация: ./ai/asr/tinyasr/tinyasr-cli en-ru-uk.tzf
+              silero_vad.onnx file.wav ru (один файл ~6М, модель 37М,
+              GPL-3.0, LICENSE рядом; другие языки — .tzf.gz прямо
+              из репо tinyasr с того же пина, конвертация не нужна).
 Без ai/ программа работает как обычно: поиск по словам,
 голос без расшифровки.
 EOF

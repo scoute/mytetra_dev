@@ -78,13 +78,13 @@ DO_SMOKE=0
 # нативным башем, /media видны; под wine собирается только бинарь).
 # Модели (.gguf/.onnx/.f32) общие с linux-стендами, виндовые бинари —
 # в win-sidecar. Перекрывается опциями ниже
-KASYA_PROBE="/media/user/m2data/kasya-probe"
-GIGAAM_PROBE="/media/user/m2data/gigaam-probe"
-LLAMA_DIR="/media/user/m2data/win-sidecar/llama"
+KASYA_PROBE="/media/user/m2data/mytetra-tmp-workspace/kasya-probe"
+GIGAAM_PROBE="/media/user/m2data/mytetra-tmp-workspace/gigaam-probe"
+LLAMA_DIR="/media/user/m2data/mytetra-tmp-workspace/win-sidecar/llama"
 KASYA_GGUF=""
-SHERPA_BIN="/media/user/m2data/win-sidecar/sherpa/bin/sherpa-onnx-offline.exe"
-MINGIT_DIR="/media/user/m2data/win-sidecar/mingit"
-FFMPEG_BIN="/media/user/m2data/win-sidecar/ffmpeg/ffmpeg-9.1-essentials_build/bin/ffmpeg.exe"
+SHERPA_BIN="/media/user/m2data/mytetra-tmp-workspace/win-sidecar/sherpa/bin/sherpa-onnx-offline.exe"
+MINGIT_DIR="/media/user/m2data/mytetra-tmp-workspace/win-sidecar/mingit"
+FFMPEG_BIN="/media/user/m2data/mytetra-tmp-workspace/win-sidecar/ffmpeg/ffmpeg-9.1-essentials_build/bin/ffmpeg.exe"
 
 # --------------------------------------------------------------------------
 # Разбор аргументов

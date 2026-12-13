@@ -85,6 +85,8 @@ private slots:
     void onNoiseSuppressToggled(bool checked);
     void onAutoTranscribeToggled(bool checked);
     void onHideTranscriptSecretToggled(bool checked);
+    void onTimeLabelsToggled(bool checked);
+    void onEngineRadioClicked(int id);
     void onOpusQualityChanged(int index);
     void onStateChanged(QMediaRecorder::State state);
     void onRecorderError(QMediaRecorder::Error error);
@@ -239,6 +241,11 @@ private:
     bool autoTranscribeOn;
     QCheckBox *hideTranscriptSecretCheck;
     bool hideTranscriptSecretOn;
+
+    // Метки времени [m:ss–m:ss] во вставленной расшифровке (feat/303):
+    // только галочка, состояние живёт в конфиге (читается вставкой
+    // напрямую — прогон асинхронный, диалога к тому моменту нет)
+    QCheckBox *timeLabelsCheck;
 
     // Спектральный очиститель фона: объект со своим состоянием
     // между чанками (оценки пола, гейны и окна потока)

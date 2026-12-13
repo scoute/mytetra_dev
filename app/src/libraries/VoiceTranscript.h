@@ -59,22 +59,28 @@ public:
     static QString formatRange(qint64 startMs, qint64 endMs);
 
     // Полный inline-блок в текст заметки (HTML для insertHtml):
-    // заголовок-маркер + по абзацу на сегмент с диапазоном
+    // заголовок-маркер + по абзацу на сегмент, withLabels — с
+    // диапазоном [m:ss–m:ss], иначе чистый текст (дефолт вкл:
+    // поведение до feat/303)
     static QString inlineHtml(const QString &audioFileName,
-                              const QList<VoiceTranscriptSegment> &segments);
+                              const QList<VoiceTranscriptSegment> &segments,
+                              bool withLabels=true);
 
     // Заглушка большого файла (HTML): строка про вложение,
     // превью и TOC — ссылки-якоря на диапазоны аудио
-    // (voicenote://файл#t=start,end, клик мотает плеер)
+    // (voicenote://файл#t=start,end, клик мотает плеер).
+    // withLabels выкл — превью без TOC: без меток это мусор
     static QString stubHtml(const QString &audioFileName,
                             const QString &transcriptFile,
-                            const QList<VoiceTranscriptSegment> &segments);
+                            const QList<VoiceTranscriptSegment> &segments,
+                            bool withLabels=true);
 
     // Текст вложения *.transcript.txt: шапка с движком и файл,
-    // дальше сегменты с [m:ss–m:ss]
+    // дальше сегменты (withLabels — с [m:ss–m:ss], иначе голый текст)
     static QString attachmentText(const QString &audioFileName,
                                   const QString &engine,
-                                  const QList<VoiceTranscriptSegment> &segments);
+                                  const QList<VoiceTranscriptSegment> &segments,
+                                  bool withLabels=true);
 
     // Автотайтл из первых слов расшифровки (maxWords слов).
     // Пусто если текста нет. Решение о подстановке (только при

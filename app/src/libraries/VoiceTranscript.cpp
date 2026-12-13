@@ -71,7 +71,8 @@ QString VoiceTranscript::formatRange(qint64 startMs, qint64 endMs)
 
 
 QString VoiceTranscript::inlineHtml(const QString &audioFileName,
-                                    const QList<VoiceTranscriptSegment> &segments)
+                                    const QList<VoiceTranscriptSegment> &segments,
+                                    bool withLabels)
 {
     // Маркер тем же префиксом "[аудио: файл", что в пробе:
     // повторный chunk видит вшитую расшифровку и не дублирует
@@ -90,7 +91,8 @@ QString VoiceTranscript::inlineHtml(const QString &audioFileName,
         QString head=text.toHtmlEscaped();
         head.replace(QLatin1Char('\n'), QStringLiteral("<br/>"));
 
-        if(seg.startMs>=0 && seg.endMs>seg.startMs)
+        // Метки — навигация, без них абзац голым текстом
+        if(withLabels && seg.startMs>=0 && seg.endMs>seg.startMs)
             html+=QStringLiteral("<p>[")+formatRange(seg.startMs, seg.endMs)+
                   QStringLiteral("]<br/>")+head+QStringLiteral("</p>");
         else
@@ -103,7 +105,8 @@ QString VoiceTranscript::inlineHtml(const QString &audioFileName,
 
 QString VoiceTranscript::stubHtml(const QString &audioFileName,
                                   const QString &transcriptFile,
-                                  const QList<VoiceTranscriptSegment> &segments)
+                                  const QList<VoiceTranscriptSegment> &segments,
+                                  bool withLabels)
 {
     // Заглушка: строка-маркер (тот же префикс "[аудио: файл" для
     // антидубля в пробе), превью и TOC якорями на диапазоны
@@ -127,7 +130,11 @@ QString VoiceTranscript::stubHtml(const QString &audioFileName,
 
     // TOC: якорь на диапазон + первые слова сегмента.
     // Ссылка строится тем же makeRangeHref, что отрезки (feat/274):
-    // клик мотает плеер, хэша нет — проверка подлинности тут лишняя
+    // клик мотает плеер, хэша нет — проверка подлинности тут лишняя.
+    // Без меток списка нет: голые лиды без диапазонов — мусор
+    if(!withLabels)
+        return html;
+
     const QString baseHref=VoiceNoteHelper::makeHref(audioFileName);
 
     for(const VoiceTranscriptSegment &seg : segments)
@@ -155,7 +162,8 @@ QString VoiceTranscript::stubHtml(const QString &audioFileName,
 
 QString VoiceTranscript::attachmentText(const QString &audioFileName,
                                         const QString &engine,
-                                        const QList<VoiceTranscriptSegment> &segments)
+                                        const QList<VoiceTranscriptSegment> &segments,
+                                        bool withLabels)
 {
     // Шапка машиночитаемая одной строкой: парсинг в пробе не нужен
     // (проба читает файл целиком), но движок и файл видны глазами
@@ -169,7 +177,7 @@ QString VoiceTranscript::attachmentText(const QString &audioFileName,
         if(body.isEmpty())
             continue;
 
-        if(seg.startMs>=0 && seg.endMs>seg.startMs)
+        if(withLabels && seg.startMs>=0 && seg.endMs>seg.startMs)
             text+=QStringLiteral("[")+formatRange(seg.startMs, seg.endMs)+
                   QStringLiteral("]\n");
 

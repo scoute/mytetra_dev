@@ -10458,6 +10458,38 @@ Please select single item for enabling edit operation.</source>
         <translation>Вставленная расшифровка закрашивается как секрет</translation>
     </message>
     <message>
+        <source>Recording</source>
+        <translation>Запись</translation>
+    </message>
+    <message>
+        <source>Transcription</source>
+        <translation>Расшифровка</translation>
+    </message>
+    <message>
+        <source>File</source>
+        <translation>Файл</translation>
+    </message>
+    <message>
+        <source>Engine:</source>
+        <translation>Движок:</translation>
+    </message>
+    <message>
+        <source>Fast (tinyasr, seconds)</source>
+        <translation>Быстрый (tinyasr, секунды)</translation>
+    </message>
+    <message>
+        <source>Accurate (GigaAM, minutes)</source>
+        <translation>Точный (GigaAM, минуты)</translation>
+    </message>
+    <message>
+        <source>Time labels</source>
+        <translation>Метки времени</translation>
+    </message>
+    <message>
+        <source>Insert [m:ss–m:ss] marks into the transcript (and the seek list)</source>
+        <translation>Вставлять метки [m:ss–m:ss] в расшифровку (и список перемотки)</translation>
+    </message>
+    <message>
         <source>Quality:</source>
         <translation>Качество:</translation>
     </message>

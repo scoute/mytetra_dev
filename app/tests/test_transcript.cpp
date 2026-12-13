@@ -85,6 +85,11 @@ private slots:
         evil << e;
         QVERIFY(!VoiceTranscript::inlineHtml(QStringLiteral("x.mp3"), evil)
                 .contains(QStringLiteral("<b>не тег</b>")));
+        // Метки выкл (feat/303): чистый текст без диапазонов
+        const QString plain=VoiceTranscript::inlineHtml(QStringLiteral("song.mp3"),
+                                                       twoSegments(), false);
+        QVERIFY(!plain.contains(QStringLiteral("0:00–1:00")));
+        QVERIFY(plain.contains(QStringLiteral("заинька-дружок")));
     }
 
     // Заглушка: маркер + превью + TOC якорями на диапазоны.
@@ -107,6 +112,13 @@ private slots:
         QVERIFY(!VoiceTranscript::stubHtml(QStringLiteral("s.mp3"),
                                            QStringLiteral("s.transcript.txt"),
                                            withEmpty).contains(QStringLiteral("#t=90000,95000")));
+        // Метки выкл (feat/303): превью есть, TOC-списка нет
+        const QString plain=VoiceTranscript::stubHtml(QStringLiteral("song.mp3"),
+                                                     QStringLiteral("song.transcript.txt"),
+                                                     twoSegments(), false);
+        QVERIFY(plain.contains(QStringLiteral("song.transcript.txt")));
+        QVERIFY(!plain.contains(QStringLiteral("#t=")));
+        QVERIFY(!plain.contains(QStringLiteral("0:00–1:00")));
     }
 
     // Вложение: шапка с движком и файл, сегменты с [m:ss–m:ss]
@@ -118,6 +130,13 @@ private slots:
         QVERIFY(text.startsWith(QStringLiteral("# transcript of song.mp3, engine gigaam-v4")));
         QVERIFY(text.contains(QStringLiteral("[0:00–1:00]")));
         QVERIFY(text.contains(QStringLiteral("заинька-дружок")));
+        // Метки выкл (feat/303): шапка есть, диапазонов нет
+        const QString plain=VoiceTranscript::attachmentText(QStringLiteral("song.mp3"),
+                                                           QStringLiteral("tinyasr"),
+                                                           twoSegments(), false);
+        QVERIFY(plain.startsWith(QStringLiteral("# transcript of song.mp3, engine tinyasr")));
+        QVERIFY(!plain.contains(QStringLiteral("[0:00–1:00]")));
+        QVERIFY(plain.contains(QStringLiteral("заинька-дружок")));
     }
 
     // Автотайтл: первые слова, пунктуация по краям чистится

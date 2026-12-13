@@ -14,8 +14,14 @@
 const char *TinyTranscriptRunner::ENGINE="tinyasr";
 
 
+// Стенд разработчика (feat/312): unpacked модель рядом с .gz.
+// Порядок везде один: env → пак (ai/ рядом с бинарником) → стенд.
+// На машинах пользователей стенда нет — ветка молча не срабатывает
+static const char *DEFAULT_PROBE="/media/user/m2data/mytetra-tmp-workspace/tinyasr-probe";
+
+
 // Дефолт портабла: ai/asr/tinyasr рядом с бинарником программы.
-// Probe-стенд перекрывается env (тот же порядок, что GIGAAM_*)
+// Порядок везде один: env → пак → стенд (тот же, что GIGAAM_*)
 static QString portableTinyDir(void)
 {
     return QDir(QCoreApplication::applicationDirPath())
@@ -45,10 +51,15 @@ QString TinyTranscriptRunner::tinyBinPath(void)
         return env;
 
 #ifdef Q_OS_WIN
-    return QDir(portableTinyDir()).filePath(QStringLiteral("tinyasr-cli.exe"));
+    const QString packed=QDir(portableTinyDir()).filePath(QStringLiteral("tinyasr-cli.exe"));
 #else
-    return QDir(portableTinyDir()).filePath(QStringLiteral("tinyasr-cli"));
+    const QString packed=QDir(portableTinyDir()).filePath(QStringLiteral("tinyasr-cli"));
 #endif
+
+    if(QFileInfo::exists(packed))
+        return packed;
+
+    return QDir(QString::fromLatin1(DEFAULT_PROBE)).filePath(QStringLiteral("bin/tinyasr-cli"));
 }
 
 
@@ -59,7 +70,12 @@ QString TinyTranscriptRunner::tinyModelPath(void)
     if(!env.isEmpty())
         return env;
 
-    return QDir(portableTinyDir()).filePath(QStringLiteral("en-ru-uk.tzf"));
+    const QString packed=QDir(portableTinyDir()).filePath(QStringLiteral("en-ru-uk.tzf"));
+
+    if(QFileInfo::exists(packed))
+        return packed;
+
+    return QDir(QString::fromLatin1(DEFAULT_PROBE)).filePath(QStringLiteral("models/en-ru-uk.tzf"));
 }
 
 
@@ -70,7 +86,12 @@ QString TinyTranscriptRunner::tinyVadPath(void)
     if(!env.isEmpty())
         return env;
 
-    return QDir(portableTinyDir()).filePath(QStringLiteral("silero_vad.onnx"));
+    const QString packed=QDir(portableTinyDir()).filePath(QStringLiteral("silero_vad.onnx"));
+
+    if(QFileInfo::exists(packed))
+        return packed;
+
+    return QDir(QString::fromLatin1(DEFAULT_PROBE)).filePath(QStringLiteral("models/silero_vad.onnx"));
 }
 
 

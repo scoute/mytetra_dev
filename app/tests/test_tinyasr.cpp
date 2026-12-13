@@ -81,6 +81,28 @@ private slots:
         QVERIFY(VoiceTranscriptRunner::chunkerPath().endsWith(
             QStringLiteral("chunk_audio.sh")));
     }
+
+    // Env выше всего (feat/312)
+    void tinyEnvWins(void)
+    {
+        qputenv("TINYASR_BIN", QByteArray("/tmp/fake-tiny"));
+        const QString got=TinyTranscriptRunner::tinyBinPath();
+        qunsetenv("TINYASR_BIN");
+        QCOMPARE(got, QStringLiteral("/tmp/fake-tiny"));
+    }
+
+    // Дефолт без env и без пака рядом с тест-бинарником — стенд
+    // (unpacked модель распаковывается один раз рядом с .gz)
+    void tinyStandFallback(void)
+    {
+        qunsetenv("TINYASR_BIN");
+        qunsetenv("TINYASR_MODEL");
+        qunsetenv("TINYASR_VAD");
+        QVERIFY(TinyTranscriptRunner::tinyBinPath().endsWith(
+            QStringLiteral("tinyasr-cli")));
+        QVERIFY(TinyTranscriptRunner::tinyModelPath().endsWith(
+            QStringLiteral("en-ru-uk.tzf")));
+    }
 };
 
 QTEST_MAIN(TestTinyasr)

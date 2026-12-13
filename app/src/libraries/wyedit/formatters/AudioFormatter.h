@@ -211,6 +211,10 @@ private:
   qint64 transcribeDurationMs=0;
   bool transcribeHideSecret=false;
 
+  // Движок активного прогона (метка для шапки *.transcript.txt):
+  // tinyasr / gigaam-v4 / gigaam-v4 (HTTP-сервер тоже GigaAM)
+  QString transcribeEngine;
+
   // Подсветка-флеш найденного бабла (показать исходник): позиция
   // в документе, -1 — нет. Гасится таймером, см. onFlashTimeout
   int flashBubblePos=-1;

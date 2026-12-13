@@ -41,6 +41,7 @@
 #include "views/notePicker/NotePickerDialog.h"
 #include "views/tree/KnowTreeView.h"
 #include "libraries/AppContext.h"
+#include "models/appConfig/AppConfigServices.h"
 #include "models/appConfig/AppConfigStorage.h"
 
 // Закрасить диапазон как секрет, не трогая явные ссылки html
@@ -1448,6 +1449,7 @@ void AudioFormatter::transcribeWholeAndInsert(const QString &href,
   transcribeHref=baseHref;
   transcribeDurationMs=durationMs;
   transcribeHideSecret=hideSecret;
+  transcribeEngine=QString::fromLatin1(VoiceTranscriptRunner::ENGINE);
 
   transcribeRunner=new VoiceTranscriptRunner(this);
   connect(transcribeRunner, &VoiceTranscriptRunner::progress,
@@ -1466,8 +1468,9 @@ void AudioFormatter::transcribeWholeAndInsert(const QString &href,
 
   // HTTP-ветка (feat/300): GIGAAM_URL задан — POST аудио на
   // transcribe-server (один движок на всех, в т.ч. Wine).
-  // Быстрый контур (feat/302): tinyasr-файлы на месте — локально
-  // через tinyasr-cli, без чанкера. Иначе — точный GigaAM как раньше
+  // Выбор движка (feat/303): радио диалога записи, оба железно
+  // в поставке. fast — tinyasr без чанкера, accurate — точный GigaAM.
+  // Быстрый недоступен — молча едет точный (его отказ и так громкий)
   const QString serverUrl=qEnvironmentVariable("GIGAAM_URL");
 
   if(!serverUrl.isEmpty())
@@ -1476,7 +1479,9 @@ void AudioFormatter::transcribeWholeAndInsert(const QString &href,
     return;
   }
 
-  if(TinyTranscriptRunner::isAvailable())
+  const QString engine=AppContext::instance().appConfig()->servicesSection()->get_voiceNoteTranscribeEngine();
+
+  if(engine!=QStringLiteral("accurate") && TinyTranscriptRunner::isAvailable())
   {
     transcribeViaTiny(audioPath);
     return;
@@ -1600,6 +1605,7 @@ void AudioFormatter::onTranscribeCancelled(void)
 // onTranscribeFinished, что у остальных движков
 void AudioFormatter::transcribeViaTiny(const QString &audioPath)
 {
+  transcribeEngine=QString::fromLatin1(TinyTranscriptRunner::ENGINE);
   transcribeTiny=new TinyTranscriptRunner(this);
   connect(transcribeTiny, &TinyTranscriptRunner::progress,
           this, &AudioFormatter::onTranscribeProgress);
@@ -1744,6 +1750,10 @@ bool AudioFormatter::insertTranscript(const QString &href,
   bool asAttachment=(VoiceTranscript::decidePlace(durationMs, full.length())==
                      VoiceTranscript::PlaceAsk);
 
+  // Метки времени (feat/303): галочка диалога записи, читается здесь —
+  // оба пути вставки (блок и вложение) покрываются без смены сигнатур
+  const bool withLabels=AppContext::instance().appConfig()->servicesSection()->get_voiceNoteTimeLabels();
+
   // Длинная: спрашиваем целиком или вложением. Без авто-режима:
   // простыня в текст молча не едет (см. decidePlace)
   if(asAttachment)
@@ -1774,7 +1784,7 @@ bool AudioFormatter::insertTranscript(const QString &href,
   if(!asAttachment)
   {
     const int from=cursor.position();
-    cursor.insertHtml(QStringLiteral("<br/>")+VoiceTranscript::inlineHtml(fileName, segments));
+    cursor.insertHtml(QStringLiteral("<br/>")+VoiceTranscript::inlineHtml(fileName, segments, withLabels));
 
     if(hideSecret)
       hideRangeAsSecret(textArea->document(), from, cursor.position());
@@ -1812,12 +1822,13 @@ bool AudioFormatter::insertTranscript(const QString &href,
   }
 
   out.write(VoiceTranscript::attachmentText(fileName,
-                                            QString::fromLatin1(VoiceTranscriptRunner::ENGINE),
-                                            segments).toUtf8());
+                                            transcribeEngine,
+                                            segments,
+                                            withLabels).toUtf8());
   out.close();
 
   const int stubFrom=cursor.position();
-  cursor.insertHtml(QStringLiteral("<br/>")+VoiceTranscript::stubHtml(fileName, transcriptFile, segments));
+  cursor.insertHtml(QStringLiteral("<br/>")+VoiceTranscript::stubHtml(fileName, transcriptFile, segments, withLabels));
 
   if(hideSecret)
     hideRangeAsSecret(textArea->document(), stubFrom, cursor.position());

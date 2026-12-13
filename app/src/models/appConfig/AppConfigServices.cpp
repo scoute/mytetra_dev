@@ -150,6 +150,43 @@ void AppConfigServices::set_voiceNoteHideTranscriptSecret(bool value)
 }
 
 
+// Движок расшифровки: fast (tinyasr) если не задано или мусор.
+// Оба движка железно в поставке, молчаливого фолбэка тут нет —
+// выбор честный, недоступный движок громко падает в раннере
+QString AppConfigServices::get_voiceNoteTranscribeEngine(void)
+{
+    const QString engine=m_conf->value("voiceNoteTranscribeEngine", "fast").toString();
+
+    if(engine==QStringLiteral("accurate"))
+        return engine;
+
+    return QStringLiteral("fast");
+}
+
+
+void AppConfigServices::set_voiceNoteTranscribeEngine(QString engine)
+{
+    if(engine!=QStringLiteral("accurate"))
+        engine=QStringLiteral("fast");
+
+    m_conf->setValue("voiceNoteTranscribeEngine", engine);
+}
+
+
+// Метки времени во вставленной расшифровке. Включены по умолчанию:
+// поведение до feat/303 (метки вшивались всегда)
+bool AppConfigServices::get_voiceNoteTimeLabels(void)
+{
+    return m_conf->value("voiceNoteTimeLabels", true).toBool();
+}
+
+
+void AppConfigServices::set_voiceNoteTimeLabels(bool value)
+{
+    m_conf->setValue("voiceNoteTimeLabels", value);
+}
+
+
 // Качество Opus голосовых заметок по умолчанию: 0 super low (12 кбит),
 // 1 extra low (16 кбит), 2 low (24 кбит), 3 middle (32 кбит, дефолт),
 // 4 high (48 кбит), 5 extra high (64 кбит).

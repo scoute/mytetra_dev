@@ -55,6 +55,17 @@ public:
     // По умолчанию выключено: текст виден сразу
     bool get_voiceNoteHideTranscriptSecret(void);
     void set_voiceNoteHideTranscriptSecret(bool value);
+    // Движок расшифровки голосовых заметок (feat/303): оба железно
+    // в поставке. "fast" (tinyasr, секунды) или "accurate" (GigaAM,
+    // минуты). Мусор сбрасывается в fast. По умолчанию fast
+    QString get_voiceNoteTranscribeEngine(void);
+    void set_voiceNoteTranscribeEngine(QString engine);
+    // Метки времени [m:ss–m:ss] во вставленной расшифровке (feat/303):
+    // инлайн-блок, TOC заглушки и файл-вложение. Выкл — чистый текст
+    // (TOC-список тоже убирается: без меток это навигационный мусор).
+    // По умолчанию включены
+    bool get_voiceNoteTimeLabels(void);
+    void set_voiceNoteTimeLabels(bool value);
     // Качество голосовых заметок по умолчанию: 0 low, 1 medium, 2 high
     int get_voiceNoteQuality(void);
     void set_voiceNoteQuality(int quality);

@@ -1,5 +1,6 @@
 #include <QVBoxLayout>
 #include <QHBoxLayout>
+#include <QGroupBox>
 #include <QLabel>
 #include <QPushButton>
 #include <QRadioButton>
@@ -181,6 +182,28 @@ VoiceRecorderDialog::VoiceRecorderDialog(const QString &workDir, QWidget *parent
     hideTranscriptSecretCheck->setChecked(AppContext::instance().appConfig()->servicesSection()->get_voiceNoteHideTranscriptSecret());
     hideTranscriptSecretOn=hideTranscriptSecretCheck->isChecked();
 
+    // Движок расшифровки (feat/303): оба железно в поставке (tinyasr
+    // быстрый, GigaAM точный) — выбор радио в одну строку, без
+    // выпадашек. Хранится строкой fast/accurate, дефолт fast
+    QRadioButton *fastEngineRadio=new QRadioButton(tr("Fast (tinyasr, seconds)"), this);
+    QRadioButton *accurateEngineRadio=new QRadioButton(tr("Accurate (GigaAM, minutes)"), this);
+    QButtonGroup *engineGroup=new QButtonGroup(this);
+    engineGroup->addButton(fastEngineRadio, 0);
+    engineGroup->addButton(accurateEngineRadio, 1);
+    connect(engineGroup, QOverload<int>::of(&QButtonGroup::buttonClicked),
+            this, &VoiceRecorderDialog::onEngineRadioClicked);
+
+    if(AppContext::instance().appConfig()->servicesSection()->get_voiceNoteTranscribeEngine()==QStringLiteral("accurate"))
+        accurateEngineRadio->setChecked(true);
+    else
+        fastEngineRadio->setChecked(true);
+
+    // Метки времени во вставленной расшифровке: включены по
+    // умолчанию (поведение до feat/303 — метки вшивались всегда)
+    timeLabelsCheck=new QCheckBox(tr("Time labels"), this);
+    timeLabelsCheck->setToolTip(tr("Insert [m:ss–m:ss] marks into the transcript (and the seek list)"));
+    timeLabelsCheck->setChecked(AppContext::instance().appConfig()->servicesSection()->get_voiceNoteTimeLabels());
+
     // Свои группы: иначе autoExclusive сиблингов сбрасывает
     // выбор формата при выборе качества и наоборот
     QButtonGroup *formatGroup=new QButtonGroup(this);
@@ -233,13 +256,24 @@ VoiceRecorderDialog::VoiceRecorderDialog(const QString &workDir, QWidget *parent
     centralLayout->addWidget(waveform, 1);
     centralLayout->addWidget(timeLabel);
 
+    // Слои опций (feat/303): запись, расшифровка, файл. Раньше все
+    // ряды лежали плоским списком — каша: формат тёк в расшифровку,
+    // имя файла терялось между качеством и микрофоном
+    QHBoxLayout *deviceLayout=new QHBoxLayout();
+    deviceLayout->addWidget(deviceLabel);
+    deviceLayout->addWidget(deviceCombo, 1);
+
     QHBoxLayout *formatLayout=new QHBoxLayout();
     formatLayout->addWidget(formatLabel);
     formatLayout->addWidget(opusRadio);
     formatLayout->addWidget(mp3Radio);
     formatLayout->addStretch();
     formatLayout->addWidget(noiseSuppress);
-    centralLayout->addLayout(formatLayout);
+
+    QHBoxLayout *formatInfoLayout=new QHBoxLayout();
+    formatInfoLayout->addWidget(formatInfoLabel, 1);
+    formatInfoLayout->addWidget(opusQualityLabel);
+    formatInfoLayout->addWidget(opusQuality);
 
     // Пост-обработка записи: расшифровка и ее вид,
     // отдельным рядом чтобы не теснить формат
@@ -247,23 +281,43 @@ VoiceRecorderDialog::VoiceRecorderDialog(const QString &workDir, QWidget *parent
     afterRecordLayout->addWidget(autoTranscribeCheck);
     afterRecordLayout->addWidget(hideTranscriptSecretCheck);
     afterRecordLayout->addStretch();
-    centralLayout->addLayout(afterRecordLayout);
 
     QHBoxLayout *fileNameLayout=new QHBoxLayout();
     fileNameLayout->addWidget(fileNameLabel);
     fileNameLayout->addWidget(fileNameEdit, 1);
-    centralLayout->addLayout(fileNameLayout);
 
-    QHBoxLayout *formatInfoLayout=new QHBoxLayout();
-    formatInfoLayout->addWidget(formatInfoLabel, 1);
-    formatInfoLayout->addWidget(opusQualityLabel);
-    formatInfoLayout->addWidget(opusQuality);
-    centralLayout->addLayout(formatInfoLayout);
+    QGroupBox *recordBox=new QGroupBox(tr("Recording"), this);
+    QVBoxLayout *recordLayout=new QVBoxLayout(recordBox);
+    recordLayout->addLayout(deviceLayout);
+    recordLayout->addLayout(formatLayout);
+    recordLayout->addLayout(formatInfoLayout);
+    centralLayout->addWidget(recordBox);
 
-    QHBoxLayout *deviceLayout=new QHBoxLayout();
-    deviceLayout->addWidget(deviceLabel);
-    deviceLayout->addWidget(deviceCombo, 1);
-    centralLayout->addLayout(deviceLayout);
+    QHBoxLayout *engineLayout=new QHBoxLayout();
+    QLabel *engineLabel=new QLabel(tr("Engine:"), this);
+    engineLayout->addWidget(engineLabel);
+    engineLayout->addWidget(fastEngineRadio);
+    engineLayout->addWidget(accurateEngineRadio);
+    engineLayout->addStretch();
+
+    QHBoxLayout *timeLabelsLayout=new QHBoxLayout();
+    timeLabelsLayout->addWidget(timeLabelsCheck);
+    timeLabelsLayout->addStretch();
+
+    QGroupBox *transcribeBox=new QGroupBox(tr("Transcription"), this);
+    QVBoxLayout *transcribeLayout=new QVBoxLayout(transcribeBox);
+
+    // Пост-обработка записи: расшифровка и ее вид,
+    // отдельным рядом чтобы не теснить формат
+    transcribeLayout->addLayout(afterRecordLayout);
+    transcribeLayout->addLayout(engineLayout);
+    transcribeLayout->addLayout(timeLabelsLayout);
+    centralLayout->addWidget(transcribeBox);
+
+    QGroupBox *fileBox=new QGroupBox(tr("File"), this);
+    QVBoxLayout *fileLayout=new QVBoxLayout(fileBox);
+    fileLayout->addLayout(fileNameLayout);
+    centralLayout->addWidget(fileBox);
 
     centralLayout->addLayout(buttonsLayout);
     setLayout(centralLayout);
@@ -363,6 +417,8 @@ VoiceRecorderDialog::VoiceRecorderDialog(const QString &workDir, QWidget *parent
             this,                &VoiceRecorderDialog::onAutoTranscribeToggled);
     connect(hideTranscriptSecretCheck, &QCheckBox::toggled,
             this,                      &VoiceRecorderDialog::onHideTranscriptSecretToggled);
+    connect(timeLabelsCheck, &QCheckBox::toggled,
+            this,             &VoiceRecorderDialog::onTimeLabelsToggled);
     connect(opusQuality, QOverload<int>::of(&QComboBox::currentIndexChanged),
             this,        &VoiceRecorderDialog::onOpusQualityChanged);
     connect(recorder, QOverload<QMediaRecorder::Error>::of(&QAudioRecorder::error),
@@ -967,6 +1023,22 @@ void VoiceRecorderDialog::onHideTranscriptSecretToggled(bool checked)
 {
     hideTranscriptSecretOn=checked;
     AppContext::instance().appConfig()->servicesSection()->set_voiceNoteHideTranscriptSecret(checked);
+}
+
+// Пересчет галочки меток времени: только настройка (читается
+// вставкой напрямую — прогон асинхронный, диалога к тому моменту нет)
+void VoiceRecorderDialog::onTimeLabelsToggled(bool checked)
+{
+    AppContext::instance().appConfig()->servicesSection()->set_voiceNoteTimeLabels(checked);
+}
+
+// Выбор движка расшифровки (feat/303): id 0 fast (tinyasr),
+// 1 accurate (GigaAM). Хранится строкой, читается раннером
+// через конфиг в момент старта расшифровки
+void VoiceRecorderDialog::onEngineRadioClicked(int id)
+{
+    AppContext::instance().appConfig()->servicesSection()->set_voiceNoteTranscribeEngine(
+        id==1 ? QStringLiteral("accurate") : QStringLiteral("fast"));
 }
 
 // Доступность выбора качества Opus: битрейт MP3 задает бэкенд,

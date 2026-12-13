@@ -1114,6 +1114,33 @@ void ReferenceFormatter::onClickedGotoReference(QString href)
       return;
     }
 
+    // file://- и attach://-аудио/видео с диапазоном (TOC расшифровки,
+    // отрезки, feat/314): тот же плеер, что у голосовых — мотает
+    // на отрезок того файла, что в ссылке. Без диапазона — как раньше
+    // (внешний открыватель/аттачи), поведение не меняется
+    if(VoiceNoteHelper::isAudioFileHref(href) ||
+       VoiceNoteHelper::isAttachAudioHref(href))
+    {
+      const VoiceNoteHelper::Range playRange=VoiceNoteHelper::rangeFromHref(href);
+
+      if(playRange.has)
+      {
+        const QString baseHref=VoiceNoteHelper::stripRange(href);
+        const QString filePath=VoiceNoteHelper::resolveFilePath(editor->getWorkDirectory(), href);
+
+        if(!filePath.isEmpty() &&
+           !VoiceNoteHelper::confirmAudioHash(filePath, playRange.audioHash, editor))
+          return;
+
+        AudioTagDialog player(editor->getWorkDirectory(), baseHref,
+                              playRange.startMs, playRange.endMs,
+                              editor);
+        player.setAllowInsert(false);
+        player.exec();
+        return;
+      }
+    }
+
     // Клик по спойлеру не навигация: выделение и так показывает содержимое.
     // Метка живет в том же anchor-канале что ссылки
     if(href==SecretFormatter::secretHref())

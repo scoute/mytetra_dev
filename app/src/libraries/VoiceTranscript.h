@@ -67,10 +67,13 @@ public:
                               bool withLabels=true);
 
     // Заглушка большого файла (HTML): строка про вложение,
-    // превью и TOC — ссылки-якоря на диапазоны аудио
-    // (voicenote://файл#t=start,end, клик мотает плеер).
-    // withLabels выкл — превью без TOC: без меток это мусор
-    static QString stubHtml(const QString &audioFileName,
+    // превью и TOC — ссылки-якоря на диапазоны исходника.
+    // baseHref — исходная ссылка без фрагмента (voicenote/file/attach,
+    // feat/314): якоря держат её схему, иначе клик по TOC вложения
+    // играл opus из каталога записи. withLabels выкл — превью
+    // без TOC: без меток это мусор
+    static QString stubHtml(const QString &baseHref,
+                            const QString &audioFileName,
                             const QString &transcriptFile,
                             const QList<VoiceTranscriptSegment> &segments,
                             bool withLabels=true);

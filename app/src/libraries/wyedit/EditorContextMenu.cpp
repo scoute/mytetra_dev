@@ -538,8 +538,9 @@ void EditorContextMenu::setupMenu(void)
     this->addAction(actionGotoReference);
 
     // Аудио-действия — в подменю, их уже шесть и будет больше.
-    // Название без "ссылки": покрывает и вложения (feat/310)
-    voiceMenu=new QMenu(tr("Voice note / audio"), this);
+    // Название без "ссылки": покрывает вложения (feat/310)
+    // и видео (feat/313, расшифровка по звуковой дорожке)
+    voiceMenu=new QMenu(tr("Voice note / audio / video"), this);
     voiceMenu->setIcon(QIcon(":/resource/pic/playlist.svg"));
     voiceMenu->addAction(actionPlayVoice);
     voiceMenu->addAction(actionRangeVoice);

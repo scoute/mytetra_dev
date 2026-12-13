@@ -96,7 +96,8 @@ private slots:
     // Пустые сегменты якорей не дают
     void stubHtml(void)
     {
-        const QString html=VoiceTranscript::stubHtml(QStringLiteral("song.mp3"),
+        const QString html=VoiceTranscript::stubHtml(QStringLiteral("voicenote://song.mp3"),
+                                                    QStringLiteral("song.mp3"),
                                                     QStringLiteral("song.transcript.txt"),
                                                     twoSegments());
         QVERIFY(html.contains(QStringLiteral("[аудио: song.mp3")));
@@ -109,16 +110,50 @@ private slots:
         VoiceTranscriptSegment e;
         e.startMs=90000; e.endMs=95000; e.text=QString();
         withEmpty << e;
-        QVERIFY(!VoiceTranscript::stubHtml(QStringLiteral("s.mp3"),
+        QVERIFY(!VoiceTranscript::stubHtml(QStringLiteral("voicenote://s.mp3"),
+                                           QStringLiteral("s.mp3"),
                                            QStringLiteral("s.transcript.txt"),
                                            withEmpty).contains(QStringLiteral("#t=90000,95000")));
         // Метки выкл (feat/303): превью есть, TOC-списка нет
-        const QString plain=VoiceTranscript::stubHtml(QStringLiteral("song.mp3"),
+        const QString plain=VoiceTranscript::stubHtml(QStringLiteral("voicenote://song.mp3"),
+                                                     QStringLiteral("song.mp3"),
                                                      QStringLiteral("song.transcript.txt"),
                                                      twoSegments(), false);
         QVERIFY(plain.contains(QStringLiteral("song.transcript.txt")));
         QVERIFY(!plain.contains(QStringLiteral("#t=")));
         QVERIFY(!plain.contains(QStringLiteral("0:00–1:00")));
+    }
+
+    // TOC держит схему исходника (feat/314): вложение и внешний
+    // файл не пересобираются в voicenote://, иначе клик играл
+    // opus из каталога записи вместо вложения по ссылке
+    void stubHtmlKeepsScheme(void)
+    {
+        const QString attachHtml=VoiceTranscript::stubHtml(
+            QStringLiteral("attach://clip.mp4"),
+            QStringLiteral("clip.mp4"),
+            QStringLiteral("clip.transcript.txt"),
+            twoSegments());
+        QVERIFY(attachHtml.contains(QStringLiteral("attach://clip.mp4#t=0,60000")));
+        QVERIFY(!attachHtml.contains(QStringLiteral("voicenote://")));
+
+        const QString fileHtml=VoiceTranscript::stubHtml(
+            QStringLiteral("file:///storage/video/clip.mp4"),
+            QStringLiteral("clip.mp4"),
+            QStringLiteral("clip.transcript.txt"),
+            twoSegments());
+        QVERIFY(fileHtml.contains(
+            QStringLiteral("file:///storage/video/clip.mp4#t=0,60000")));
+        QVERIFY(!fileHtml.contains(QStringLiteral("voicenote://")));
+
+        // Диапазон на входе режется: двойного фрагмента нет
+        const QString rangedHtml=VoiceTranscript::stubHtml(
+            QStringLiteral("attach://clip.mp4#t=0,1000"),
+            QStringLiteral("clip.mp4"),
+            QStringLiteral("clip.transcript.txt"),
+            twoSegments());
+        QVERIFY(rangedHtml.contains(QStringLiteral("attach://clip.mp4#t=0,60000")));
+        QVERIFY(!rangedHtml.contains(QStringLiteral("#t=0,1000#t=")));
     }
 
     // Вложение: шапка с движком и файл, сегменты с [m:ss–m:ss]

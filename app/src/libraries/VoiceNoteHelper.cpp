@@ -247,6 +247,18 @@ QString VoiceNoteHelper::linkTextRange(qint64 startMs, qint64 endMs)
 }
 
 
+// Расширение (уже в нижнем регистре) в аудио-списке.
+// Общая для file:// и attach:// (feat/310)
+static bool extensionIsAudio(const QString &extLower)
+{
+    for(int i=0; audioExtensions[i]!=nullptr; ++i)
+        if(extLower==QString::fromLatin1(audioExtensions[i]))
+            return true;
+
+    return false;
+}
+
+
 bool VoiceNoteHelper::isAudioFileHref(const QString &href)
 {
     if(!href.startsWith(QString::fromLatin1(fileSchemePrefix)))
@@ -258,13 +270,33 @@ bool VoiceNoteHelper::isAudioFileHref(const QString &href)
     if(dotPos<0)
         return false;
 
-    const QString ext=path.mid(dotPos+1).toLower();
+    return extensionIsAudio(path.mid(dotPos+1).toLower());
+}
 
-    for(int i=0; audioExtensions[i]!=nullptr; ++i)
-        if(ext==QString::fromLatin1(audioExtensions[i]))
-            return true;
 
-    return false;
+// attach://-вложение с аудио-расширением (feat/310): внутренний
+// формат тот же что у метки аттача (attach:// + имя на диске)
+bool VoiceNoteHelper::isAttachAudioHref(const QString &href)
+{
+    if(!href.startsWith(QStringLiteral("attach://")))
+        return false;
+
+    const QString inner=attachFileNameFromHref(href);
+    const int dotPos=inner.lastIndexOf(QLatin1Char('.'));
+
+    if(dotPos<0)
+        return false;
+
+    return extensionIsAudio(inner.mid(dotPos+1).toLower());
+}
+
+
+QString VoiceNoteHelper::attachFileNameFromHref(const QString &href)
+{
+    if(!href.startsWith(QStringLiteral("attach://")))
+        return QString();
+
+    return stripRange(href).mid(static_cast<int>(sizeof("attach://")-1));
 }
 
 
@@ -377,6 +409,18 @@ QString VoiceNoteHelper::resolveFilePath(const QString &workDir, const QString &
     // voicenote:// — каталогом записи
     if(href.startsWith(QString::fromLatin1(fileSchemePrefix)))
         return localPathFromHref(href);
+
+    // attach:// — вложение в каталоге записи (feat/310):
+    // внутреннее имя лежит рядом с text.html
+    if(href.startsWith(QStringLiteral("attach://")))
+    {
+        const QString inner=attachFileNameFromHref(href);
+
+        if(inner.isEmpty() || workDir.isEmpty())
+            return QString();
+
+        return QDir(workDir).absoluteFilePath(inner);
+    }
 
     const QString fileName=fileNameFromHref(href);
 

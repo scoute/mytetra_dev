@@ -223,6 +223,44 @@ private slots:
                     QStringLiteral("https://example.com/a.mp3#t=1,2")).isEmpty());
     }
 
+    // attach://-аудио (feat/310): вложение с аудио-расширением —
+    // аудио-меню, резолв — каталогом записи + внутреннее имя
+    void attachAudioHref(void)
+    {
+        const QString audio=QStringLiteral("attach://rec-20261213-120000.opus");
+        const QString ranged=QStringLiteral("attach://lecture.mp3#t=60000,120000");
+        const QString text=QStringLiteral("attach://notes.txt");
+        const QString img=QStringLiteral("attach://photo.png");
+
+        // Не голос и не file — своя ветка, меню то же
+        QVERIFY(!VoiceNoteHelper::isVoiceHref(audio));
+        QVERIFY(!VoiceNoteHelper::isAudioFileHref(audio));
+        QVERIFY(VoiceNoteHelper::isAttachAudioHref(audio));
+        QVERIFY(VoiceNoteHelper::isAttachAudioHref(ranged));
+        QVERIFY(!VoiceNoteHelper::isAttachAudioHref(text));
+        QVERIFY(!VoiceNoteHelper::isAttachAudioHref(img));
+        QVERIFY(!VoiceNoteHelper::isAttachAudioHref(QString()));
+        // Пустое имя и мусор вместо расширения — не аудио
+        QVERIFY(!VoiceNoteHelper::isAttachAudioHref(QStringLiteral("attach://")));
+        QVERIFY(!VoiceNoteHelper::isAttachAudioHref(QStringLiteral("attach://noext")));
+
+        // Внутреннее имя — без фрагмента диапазона
+        QCOMPARE(VoiceNoteHelper::attachFileNameFromHref(ranged),
+                 QStringLiteral("lecture.mp3"));
+        QVERIFY(VoiceNoteHelper::attachFileNameFromHref(
+                    QStringLiteral("file:///x/a.mp3")).isEmpty());
+
+        // Резолв — каталог записи + внутреннее имя
+        QCOMPARE(VoiceNoteHelper::resolveFilePath(
+                     QStringLiteral("/base/rec"), ranged),
+                 QStringLiteral("/base/rec/lecture.mp3"));
+        QVERIFY(VoiceNoteHelper::resolveFilePath(
+                    QStringLiteral("/base/rec"),
+                    QStringLiteral("attach://")).isEmpty());
+        QVERIFY(VoiceNoteHelper::resolveFilePath(
+                    QString(), audio).isEmpty());
+    }
+
     // Чистый валидатор отрезка единого диалога: отрезок валиден
     // только внутри известной длительности
     void segmentValidator(void)

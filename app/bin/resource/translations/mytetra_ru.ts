@@ -2259,8 +2259,8 @@ enable «Decrypt to a temporary file» option in Settings.</source>
 <context>
     <name>AudioTagDialog</name>
     <message>
-        <source>Voice note / audio link</source>
-        <translation>Голосовая заметка / ссылка на аудио</translation>
+        <source>Voice note / audio</source>
+        <translation>Голосовая заметка / аудио</translation>
     </message>
     <message>
         <source>File:</source>
@@ -3739,8 +3739,8 @@ Please enable action logging in Tools -&gt; Preferences -&gt; Misc</source>
         <translation>Сделать ссылку на отрезок...</translation>
     </message>
     <message>
-        <source>Voice note / audio link</source>
-        <translation>Голосовая заметка / ссылка на аудио</translation>
+        <source>Voice note / audio</source>
+        <translation>Голосовая заметка / аудио</translation>
     </message>
     <message>
         <source>Show source</source>

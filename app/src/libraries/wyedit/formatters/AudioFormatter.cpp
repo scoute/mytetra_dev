@@ -1200,12 +1200,14 @@ void AudioFormatter::onMakeRangeLinkClicked(void)
 
   // Обычная file://-ссылка на аудио: подхватываем напрямую
   // (voiceHrefUnderCursor их не отдает — там только голосовые).
-  // Именно так отрезок делается из вставленного file:// mp3
+  // Именно так отрезок делается из вставленного file:// mp3.
+  // attach://-аудио (вложение, feat/310) — так же напрямую
   if(href.isEmpty())
   {
     const QString ref=editor->cursorPositionDetector->referenceHref();
 
-    if(VoiceNoteHelper::isAudioFileHref(ref))
+    if(VoiceNoteHelper::isAudioFileHref(ref) ||
+       VoiceNoteHelper::isAttachAudioHref(ref))
       href=ref;
   }
 
@@ -1277,6 +1279,9 @@ bool AudioFormatter::openAudioTagAndInsert(const QString &href)
     if(outFileName.isEmpty())
       outFileName=QFileInfo(VoiceNoteHelper::localPathFromHref(baseHref)).fileName();
 
+    if(outFileName.isEmpty())
+      outFileName=VoiceNoteHelper::attachFileNameFromHref(baseHref);
+
     const qint64 totalMs=dialog.fileDurationMs()>0 ? dialog.fileDurationMs() : 0;
 
     // Целый файл встает с голым хэшем (#h=...): проверка
@@ -1334,6 +1339,9 @@ bool AudioFormatter::openAudioTagAndInsert(const QString &href)
   if(outFileName.isEmpty())
     outFileName=QFileInfo(VoiceNoteHelper::localPathFromHref(newHref)).fileName();
 
+  if(outFileName.isEmpty())
+    outFileName=VoiceNoteHelper::attachFileNameFromHref(newHref);
+
   // Семантика отрезка — копия, а не правка: из целого файла новый
   // бабл встает рядом (исходник цел), правится на месте только
   // уже существующий отрезок. Ctrl+Z больше не нужен для возврата
@@ -1390,12 +1398,14 @@ void AudioFormatter::onTranscribeVoiceClicked(void)
   QString href=voiceHrefUnderCursor();
 
   // Обычная file://-ссылка на аудио подхватывается напрямую,
-  // как у отрезка: транскрипция не только для голосовых баблов
+  // как у отрезка: транскрипция не только для голосовых баблов.
+  // attach://-аудио (вложение, feat/310) — так же напрямую
   if(href.isEmpty())
   {
     const QString ref=editor->cursorPositionDetector->referenceHref();
 
-    if(VoiceNoteHelper::isAudioFileHref(ref))
+    if(VoiceNoteHelper::isAudioFileHref(ref) ||
+       VoiceNoteHelper::isAttachAudioHref(ref))
       href=ref;
   }
 

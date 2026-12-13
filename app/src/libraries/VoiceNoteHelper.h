@@ -86,6 +86,14 @@ public:
     // file://-ссылка на аудио (расширение из списка ниже)
     static bool isAudioFileHref(const QString &href);
 
+    // attach://-ссылка на аудио (вложение записи, feat/310):
+    // то же подменю что у file://-аудио (отрезок + расшифровка)
+    static bool isAttachAudioHref(const QString &href);
+
+    // Внутреннее имя аттача из метки (без фрагмента),
+    // пусто если ссылка не attach://
+    static QString attachFileNameFromHref(const QString &href);
+
     // Играется инлайн-баблом: голосовая любая или file://-аудио
     // с валидным диапазоном. Голосовая без диапазона — как раньше,
     // file:// без диапазона — внешне, без изменений
@@ -110,8 +118,8 @@ public:
     static QString fileNameFromHref(const QString &href);
 
     // Абсолютный путь файла: каталог записи + имя из ссылки
-    // (voicenote://) или локальный путь (file://). Пусто если
-    // ссылка не играется инлайн. Абсолютный чтобы смена
+    // (voicenote:// и attach://) или локальный путь (file://).
+    // Пусто если ссылка не играется инлайн. Абсолютный чтобы смена
     // рабочего каталога процесса ничего не ломала
     static QString resolveFilePath(const QString &workDir, const QString &href);
 

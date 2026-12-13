@@ -30,6 +30,7 @@
 #include "libraries/VoiceNoteHelper.h"
 #include "libraries/VoiceTranscript.h"
 #include "libraries/VoiceTranscriptRunner.h"
+#include "libraries/TinyTranscriptRunner.h"
 #include "libraries/helpers/DiskHelper.h"
 #include "libraries/helpers/ObjectHelper.h"
 #include "libraries/wyedit/formatters/SecretFormatter.h"
@@ -1414,6 +1415,7 @@ void AudioFormatter::transcribeWholeAndInsert(const QString &href,
                                               bool hideSecret)
 {
   if((transcribeRunner!=nullptr && transcribeRunner->isRunning()) ||
+     (transcribeTiny!=nullptr && transcribeTiny->isRunning()) ||
      transcribeReply!=nullptr)
   {
     if(AppContext::instance().globalParameters()->getStatusBar()!=nullptr)
@@ -1464,12 +1466,19 @@ void AudioFormatter::transcribeWholeAndInsert(const QString &href,
 
   // HTTP-ветка (feat/300): GIGAAM_URL задан — POST аудио на
   // transcribe-server (один движок на всех, в т.ч. Wine).
-  // Пусто — прямой локальный прогон как раньше
+  // Быстрый контур (feat/302): tinyasr-файлы на месте — локально
+  // через tinyasr-cli, без чанкера. Иначе — точный GigaAM как раньше
   const QString serverUrl=qEnvironmentVariable("GIGAAM_URL");
 
   if(!serverUrl.isEmpty())
   {
     transcribeViaHttp(serverUrl, audioPath);
+    return;
+  }
+
+  if(TinyTranscriptRunner::isAvailable())
+  {
+    transcribeViaTiny(audioPath);
     return;
   }
 
@@ -1491,6 +1500,12 @@ void AudioFormatter::finishTranscribeUi(void)
   {
     transcribeRunner->deleteLater();
     transcribeRunner=nullptr;
+  }
+
+  if(transcribeTiny!=nullptr)
+  {
+    transcribeTiny->deleteLater();
+    transcribeTiny=nullptr;
   }
 
   // HTTP-ветка: таймер стопаем, reply отцепляем от слотов и только
@@ -1569,11 +1584,31 @@ void AudioFormatter::onTranscribeCancelled(void)
   if(transcribeRunner!=nullptr)
     transcribeRunner->cancel();
 
+  if(transcribeTiny!=nullptr)
+    transcribeTiny->cancel();
+
   finishTranscribeUi();
 
   if(AppContext::instance().globalParameters()->getStatusBar()!=nullptr)
     AppContext::instance().globalParameters()->getStatusBar()->showMessage(
       tr("Transcription cancelled"), 3000);
+}
+
+
+// Быстрый контур transcribeWholeAndInsert (feat/302): tinyasr-cli
+// локально, без чанкера. Отказы/вставка — те же onTranscribeFailed/
+// onTranscribeFinished, что у остальных движков
+void AudioFormatter::transcribeViaTiny(const QString &audioPath)
+{
+  transcribeTiny=new TinyTranscriptRunner(this);
+  connect(transcribeTiny, &TinyTranscriptRunner::progress,
+          this, &AudioFormatter::onTranscribeProgress);
+  connect(transcribeTiny, &TinyTranscriptRunner::finished,
+          this, &AudioFormatter::onTranscribeFinished);
+  connect(transcribeTiny, &TinyTranscriptRunner::failed,
+          this, &AudioFormatter::onTranscribeFailed);
+
+  transcribeTiny->start(audioPath);
 }
 
 

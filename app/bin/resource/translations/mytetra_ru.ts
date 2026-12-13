@@ -10913,6 +10913,37 @@ This cannot be undone.</source>
     </message>
 </context>
 <context>
+    <name>TinyTranscriptRunner</name>
+    <message>
+        <source>Fast transcription tools not found (TINYASR_BIN/TINYASR_MODEL/TINYASR_VAD)</source>
+        <translation>Инструменты быстрой расшифровки не найдены (TINYASR_BIN/TINYASR_MODEL/TINYASR_VAD)</translation>
+    </message>
+    <message>
+        <source>Cannot create temp dir for transcription</source>
+        <translation>Не создаётся временный каталог для расшифровки</translation>
+    </message>
+    <message>
+        <source>Cannot start audio decoder: %1</source>
+        <translation>Не запускается декодер аудио: %1</translation>
+    </message>
+    <message>
+        <source>Cannot start fast transcription engine: %1</source>
+        <translation>Не запускается быстрый движок распознавания: %1</translation>
+    </message>
+    <message>
+        <source>No audio track in this file, nothing to transcribe</source>
+        <translation>В файле нет звуковой дорожки, расшифровывать нечего</translation>
+    </message>
+    <message>
+        <source>Audio decoder failed: %1</source>
+        <translation>Декодер аудио упал: %1</translation>
+    </message>
+    <message>
+        <source>Fast transcription failed: %1</source>
+        <translation>Быстрая расшифровка упала: %1</translation>
+    </message>
+</context>
+<context>
     <name>SemanticSearchEngine</name>
     <message>
         <source>Index file not found: %1</source>

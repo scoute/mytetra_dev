@@ -15,6 +15,7 @@ class QProgressDialog;
 class QNetworkAccessManager;
 class QNetworkReply;
 class VoiceTranscriptRunner;
+class TinyTranscriptRunner;
 
 // Голосовые заметки: запись с микрофона в Opus/MP3, файл
 // в каталоге записи, в текст вставляется инлайн-бабл.
@@ -161,6 +162,10 @@ private:
   void transcribeViaHttp(const QString &serverUrl,
                          const QString &audioPath);
 
+  // Быстрый контур (feat/302): tinyasr-cli локально, без чанкера.
+  // Отказы/вставка — те же onTranscribeFailed/onTranscribeFinished
+  void transcribeViaTiny(const QString &audioPath);
+
   // Выделить весь текст ссылки под курсором. Ложь если не на ссылке
   bool selectVoiceLinkRange(const QString &href);
 
@@ -197,6 +202,7 @@ private:
   // Headless-расшифровка (мини-прогресс без диалога тега):
   // прогон, его окно и параметры вставки
   VoiceTranscriptRunner *transcribeRunner=nullptr;
+  TinyTranscriptRunner *transcribeTiny=nullptr;
   QNetworkAccessManager *transcribeNet=nullptr;
   QNetworkReply *transcribeReply=nullptr;
   QTimer *transcribeHttpTimeout=nullptr;

@@ -25,6 +25,7 @@
 #include "../EditorTextArea.h"
 #include "../EditorCursorPositionDetector.h"
 #include "views/voiceNote/VoiceRecorderDialog.h"
+#include "views/voiceNote/TranscribeEngineDialog.h"
 #include "views/voiceNote/AudioTagDialog.h"
 #include "libraries/sync/SyncSidecar.h"
 #include "libraries/VoiceNoteHelper.h"
@@ -219,10 +220,14 @@ void AudioFormatter::onMicRecordClicked(void)
   insertBubble(href, recorder.recordedDurationMs(), fileName);
 
   // Авто-транскрипция из окна записи: сразу headless-режим
-  // с мини-прогрессом, без повторного диалога тега
+  // с мини-прогрессом, без повторного диалога тега.
+  // Движок — микрофонный (feat/311): ручная расшифровка выбирает
+  // отдельно и микрофонный не трогает
   if(recorder.autoTranscribe())
     transcribeWholeAndInsert(href, recorder.recordedDurationMs(),
-                             recorder.hideTranscriptSecret());
+                             recorder.hideTranscriptSecret(),
+                             AppContext::instance().appConfig()->servicesSection()
+                             ->get_voiceNoteTranscribeEngine());
 }
 
 void AudioFormatter::materializeBubbles(void)
@@ -1412,9 +1417,17 @@ void AudioFormatter::onTranscribeVoiceClicked(void)
   if(href.isEmpty())
     return;
 
+  // Ручная расшифровка: движок выбирается в небольшом окне
+  // (feat/311), позиция запоминается отдельно от микрофона.
+  // Отмена — тихий выход, без прогона и без смены памяти
+  const QString engine=TranscribeEngineDialog::askEngine(editor);
+
+  if(engine.isEmpty())
+    return;
+
   // Транскрипция по ПКМ — тоже headless: весь файл с мини-прогрессом,
   // окно с диапазоном не показывается
-  transcribeWholeAndInsert(href, voiceDurationUnderCursor(href), false);
+  transcribeWholeAndInsert(href, voiceDurationUnderCursor(href), false, engine);
 }
 
 
@@ -1423,7 +1436,8 @@ void AudioFormatter::onTranscribeVoiceClicked(void)
 // Диапазоны не режутся: транскрипт всегда по целому файлу
 void AudioFormatter::transcribeWholeAndInsert(const QString &href,
                                               qint64 durationMs,
-                                              bool hideSecret)
+                                              bool hideSecret,
+                                              const QString &engine)
 {
   if((transcribeRunner!=nullptr && transcribeRunner->isRunning()) ||
      (transcribeTiny!=nullptr && transcribeTiny->isRunning()) ||
@@ -1478,9 +1492,10 @@ void AudioFormatter::transcribeWholeAndInsert(const QString &href,
 
   // HTTP-ветка (feat/300): GIGAAM_URL задан — POST аудио на
   // transcribe-server (один движок на всех, в т.ч. Wine).
-  // Выбор движка (feat/303): радио диалога записи, оба железно
-  // в поставке. fast — tinyasr без чанкера, accurate — точный GigaAM.
-  // Быстрый недоступен — молча едет точный (его отказ и так громкий)
+  // Выбор движка (feat/311): вызывающая сторона уже решила
+  // (микрофон — свой, ручная — окно выбора). fast — tinyasr
+  // без чанкера, accurate — точный GigaAM. Выбранный недоступен —
+  // молча едет второй (его отказ и так громкий, висяка нет)
   const QString serverUrl=qEnvironmentVariable("GIGAAM_URL");
 
   if(!serverUrl.isEmpty())
@@ -1489,9 +1504,23 @@ void AudioFormatter::transcribeWholeAndInsert(const QString &href,
     return;
   }
 
-  const QString engine=AppContext::instance().appConfig()->servicesSection()->get_voiceNoteTranscribeEngine();
+  const bool wantAccurate=(engine==QStringLiteral("accurate"));
+  const bool gigaOk=VoiceTranscriptRunner::isAvailable();
+  const bool tinyOk=TinyTranscriptRunner::isAvailable();
 
-  if(engine!=QStringLiteral("accurate") && TinyTranscriptRunner::isAvailable())
+  if(wantAccurate && gigaOk)
+  {
+    transcribeRunner->start(audioPath);
+    return;
+  }
+
+  if(!wantAccurate && tinyOk)
+  {
+    transcribeViaTiny(audioPath);
+    return;
+  }
+
+  if(tinyOk)
   {
     transcribeViaTiny(audioPath);
     return;

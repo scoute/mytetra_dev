@@ -2423,8 +2423,8 @@ enable «Decrypt to a temporary file» option in Settings.</source>
         <translation>Расшифровать...</translation>
     </message>
     <message>
-        <source>Speech to text locally (GigaAM), inserts below</source>
-        <translation>Речь в текст локально (GigaAM), вставится ниже</translation>
+        <source>Speech to text, engine is chosen at start</source>
+        <translation>Речь в текст, движок выбирается при запуске</translation>
     </message>
     <message>
         <source>Real waveform (.opus)</source>
@@ -10166,6 +10166,29 @@ Please select single item for enabling edit operation.</source>
     <message>
         <source>Cancel</source>
         <translation>Отмена</translation>
+    </message>
+</context>
+<context>
+    <name>TranscribeEngineDialog</name>
+    <message>
+        <source>Transcribe audio</source>
+        <translation>Расшифровать аудио</translation>
+    </message>
+    <message>
+        <source>Fast (tinyasr, seconds)</source>
+        <translation>Быстрый (tinyasr, секунды)</translation>
+    </message>
+    <message>
+        <source>Accurate (GigaAM, minutes)</source>
+        <translation>Точный (GigaAM, минуты)</translation>
+    </message>
+    <message>
+        <source>tinyasr files not found</source>
+        <translation>Файлы tinyasr не найдены</translation>
+    </message>
+    <message>
+        <source>GigaAM files not found</source>
+        <translation>Файлы GigaAM не найдены</translation>
     </message>
 </context>
 <context>

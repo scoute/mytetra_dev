@@ -173,6 +173,26 @@ void AppConfigServices::set_voiceNoteTranscribeEngine(QString engine)
 }
 
 
+QString AppConfigServices::get_voiceNoteTranscribeChoice(void)
+{
+    const QString engine=m_conf->value("voiceNoteTranscribeChoice", "fast").toString();
+
+    if(engine==QStringLiteral("accurate"))
+        return engine;
+
+    return QStringLiteral("fast");
+}
+
+
+void AppConfigServices::set_voiceNoteTranscribeChoice(QString engine)
+{
+    if(engine!=QStringLiteral("accurate"))
+        engine=QStringLiteral("fast");
+
+    m_conf->setValue("voiceNoteTranscribeChoice", engine);
+}
+
+
 // Метки времени во вставленной расшифровке. Включены по умолчанию:
 // поведение до feat/303 (метки вшивались всегда)
 bool AppConfigServices::get_voiceNoteTimeLabels(void)

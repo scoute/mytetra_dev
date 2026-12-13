@@ -26,6 +26,7 @@
 #include "libraries/wyedit/formatters/AudioFormatter.h"
 #include "libraries/wyedit/formatters/SecretFormatter.h"
 #include "views/voiceNote/AudioTagDialog.h"
+#include "views/voiceNote/TranscribeEngineDialog.h"
 #include "models/appConfig/AppConfig.h"
 #include "models/appConfig/AppConfigStorage.h"
 #include "models/appConfig/AppConfigUi.h"
@@ -71,6 +72,7 @@ private slots:
     void stereoRead(void);
     void bubbles(void);
     void settingsRadios(void);
+    void transcribeChoice(void);
 
 private:
 
@@ -389,6 +391,26 @@ void TestVoice::settingsRadios(void)
     extra->setChecked(true);
     page.applyChanges();
     QCOMPARE(AppContext::instance().appConfig()->servicesSection()->get_voiceNoteQuality(), 5);
+}
+
+void TestVoice::transcribeChoice(void)
+{
+    // Выбор ручной расшифровки живет отдельно от микрофона (feat/311):
+    // мусор сбрасывается в fast, микрофонный ключ не трогается
+    AppConfigServices *services=AppContext::instance().appConfig()->servicesSection();
+    services->set_voiceNoteTranscribeChoice(QStringLiteral("blah"));
+    QCOMPARE(services->get_voiceNoteTranscribeChoice(), QStringLiteral("fast"));
+    QCOMPARE(services->get_voiceNoteTranscribeEngine(), QStringLiteral("fast"));
+
+    services->set_voiceNoteTranscribeChoice(QStringLiteral("accurate"));
+    QCOMPARE(services->get_voiceNoteTranscribeChoice(), QStringLiteral("accurate"));
+    QCOMPARE(services->get_voiceNoteTranscribeEngine(), QStringLiteral("fast"));
+
+    // Начальная позиция окна — запомненная (без показа: только конструктор)
+    TranscribeEngineDialog dlg;
+    QCOMPARE(dlg.selectedEngine(), QStringLiteral("accurate"));
+
+    services->set_voiceNoteTranscribeChoice(QStringLiteral("fast"));
 }
 
 QTEST_MAIN(TestVoice)

@@ -57,9 +57,15 @@ public:
     void set_voiceNoteHideTranscriptSecret(bool value);
     // Движок расшифровки голосовых заметок (feat/303): оба железно
     // в поставке. "fast" (tinyasr, секунды) или "accurate" (GigaAM,
-    // минуты). Мусор сбрасывается в fast. По умолчанию fast
+    // минуты). Мусор сбрасывается в fast. По умолчанию fast.
+    // Это движок МИКРОФОНА (авто-расшифровка после записи)
     QString get_voiceNoteTranscribeEngine(void);
     void set_voiceNoteTranscribeEngine(QString engine);
+    // Движок РУЧНОЙ расшифровки (feat/311): выбирается в момент
+    // (ПКМ/плеер), запоминается отдельно от микрофона.
+    // Та же нормализация fast/accurate, по умолчанию fast
+    QString get_voiceNoteTranscribeChoice(void);
+    void set_voiceNoteTranscribeChoice(QString engine);
     // Метки времени [m:ss–m:ss] во вставленной расшифровке (feat/303):
     // инлайн-блок, TOC заглушки и файл-вложение. Выкл — чистый текст
     // (TOC-список тоже убирается: без меток это навигационный мусор).

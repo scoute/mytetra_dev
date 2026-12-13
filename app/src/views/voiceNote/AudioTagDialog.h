@@ -11,6 +11,8 @@
 #include "libraries/VoiceTranscript.h"
 #include "libraries/VoiceTranscriptRunner.h"
 
+class TinyTranscriptRunner;
+
 class QComboBox;
 class QLabel;
 class QPushButton;
@@ -285,8 +287,11 @@ private:
     bool useOpusPlayer;
 
     // Прогон транскрипции и его итог: какой файл расшифрован
-    // и сегменты. Пустой transcribedHref — транскрипции не было
+    // и сегменты. Пустой transcribedHref — транскрипции не было.
+    // Два раннера (feat/311): точный GigaAM + быстрый tinyasr,
+    // выбор — окном TranscribeEngineDialog
     VoiceTranscriptRunner *transcriptRunner=nullptr;
+    TinyTranscriptRunner *transcriptTiny=nullptr;
     QString transcribedHrefValue;
     QList<VoiceTranscriptSegment> transcriptSegmentsValue;
     qint64 totalMs;

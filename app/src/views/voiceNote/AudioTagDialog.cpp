@@ -33,6 +33,9 @@
 #include "models/appConfig/AppConfigStorage.h"
 #include "libraries/audio/PlaylistStorage.h"
 #include "libraries/VoiceNoteHelper.h"
+#include "libraries/VoiceTranscriptRunner.h"
+#include "libraries/TinyTranscriptRunner.h"
+#include "views/voiceNote/TranscribeEngineDialog.h"
 
 #include "AudioTagDialog.h"
 
@@ -635,7 +638,7 @@ AudioTagDialog::AudioTagDialog(const QString &workDir,
     wholeCheck=new QCheckBox(tr("Whole file"), this);
     statusLabel=new QLabel(this);
     transcribeButton=new QPushButton(tr("Transcribe..."), this);
-    transcribeButton->setToolTip(tr("Speech to text locally (GigaAM), inserts below"));
+    transcribeButton->setToolTip(tr("Speech to text, engine is chosen at start"));
     toPlaylistButton=new QPushButton(QStringLiteral("♫ ")+tr("To playlist..."), this);
     cancelButton=new QPushButton(tr("Cancel"), this);
     insertFileButton=new QPushButton(tr("Insert file"), this);
@@ -828,6 +831,12 @@ AudioTagDialog::~AudioTagDialog(void)
         delete transcriptRunner;
         transcriptRunner=nullptr;
     }
+    if(transcriptTiny!=nullptr)
+    {
+        transcriptTiny->cancel();
+        delete transcriptTiny;
+        transcriptTiny=nullptr;
+    }
 
     stopPlayback();
 }
@@ -897,9 +906,13 @@ QList<VoiceTranscriptSegment> AudioTagDialog::transcriptSegments(void) const
 // нарезка идет по файлу, а не по эфиру
 void AudioTagDialog::onTranscribe(void)
 {
-    if(transcriptRunner!=nullptr && transcriptRunner->isRunning())
+    if((transcriptRunner!=nullptr && transcriptRunner->isRunning()) ||
+       (transcriptTiny!=nullptr && transcriptTiny->isRunning()))
     {
-        transcriptRunner->cancel();
+        if(transcriptRunner!=nullptr)
+            transcriptRunner->cancel();
+        if(transcriptTiny!=nullptr)
+            transcriptTiny->cancel();
         transcribeButton->setText(tr("Transcribe..."));
         statusLabel->setText(tr("Transcription cancelled"));
         return;
@@ -914,7 +927,14 @@ void AudioTagDialog::onTranscribe(void)
         return;
     }
 
-    if(transcriptRunner==nullptr)
+    // Движок выбирается здесь же (feat/311): память отдельная
+    // от микрофона, отмена — тихий выход
+    const QString engine=TranscribeEngineDialog::askEngine(this);
+
+    if(engine.isEmpty())
+        return;
+
+    if(engine==QStringLiteral("accurate") && transcriptRunner==nullptr)
     {
         transcriptRunner=new VoiceTranscriptRunner(this);
         connect(transcriptRunner, &VoiceTranscriptRunner::progress,
@@ -925,11 +945,26 @@ void AudioTagDialog::onTranscribe(void)
                 this, &AudioTagDialog::onTranscriptFailed);
     }
 
+    if(engine!=QStringLiteral("accurate") && transcriptTiny==nullptr)
+    {
+        transcriptTiny=new TinyTranscriptRunner(this);
+        connect(transcriptTiny, &TinyTranscriptRunner::progress,
+                this, &AudioTagDialog::onTranscriptProgress);
+        connect(transcriptTiny, &TinyTranscriptRunner::finished,
+                this, &AudioTagDialog::onTranscriptFinished);
+        connect(transcriptTiny, &TinyTranscriptRunner::failed,
+                this, &AudioTagDialog::onTranscriptFailed);
+    }
+
     stopPlayback();
     transcribedHrefValue.clear();
     transcriptSegmentsValue.clear();
     transcribeButton->setText(tr("Cancel transcription"));
-    transcriptRunner->start(audioPath);
+
+    if(engine==QStringLiteral("accurate"))
+        transcriptRunner->start(audioPath);
+    else
+        transcriptTiny->start(audioPath);
 }
 
 

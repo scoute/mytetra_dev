@@ -10198,6 +10198,10 @@ Please select single item for enabling edit operation.</source>
         <source>GigaAM files not found</source>
         <translation>Файлы GigaAM не найдены</translation>
     </message>
+    <message>
+        <source>Time labels</source>
+        <translation>Метки времени</translation>
+    </message>
 </context>
 <context>
     <name>VoicePlayerDialog</name>

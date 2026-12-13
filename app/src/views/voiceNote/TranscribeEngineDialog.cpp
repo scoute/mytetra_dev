@@ -3,6 +3,7 @@
 // авто-расшифровки после записи, этот — для ручной (ПКМ/плеер).
 
 #include <QButtonGroup>
+#include <QCheckBox>
 #include <QDialogButtonBox>
 #include <QHBoxLayout>
 #include <QRadioButton>
@@ -57,6 +58,14 @@ TranscribeEngineDialog::TranscribeEngineDialog(QWidget *parent) : QDialog(parent
     layout->addWidget(fastRadio);
     layout->addWidget(accurateRadio);
 
+    // Метки времени (feat/315): начальная позиция — общая
+    // voiceNoteTimeLabels, как у микрофона. Применяется по OK
+    // вместе с движком (см. askEngine), отмена ничего не трогает
+    timeLabelsCheck=new QCheckBox(tr("Time labels"), this);
+    timeLabelsCheck->setChecked(AppContext::instance().appConfig()
+        ->servicesSection()->get_voiceNoteTimeLabels());
+    layout->addWidget(timeLabelsCheck);
+
     QDialogButtonBox *buttons=new QDialogButtonBox(
         QDialogButtonBox::Ok | QDialogButtonBox::Cancel, this);
     connect(buttons, &QDialogButtonBox::accepted, this, &QDialog::accept);
@@ -72,6 +81,12 @@ QString TranscribeEngineDialog::selectedEngine(void) const
 }
 
 
+bool TranscribeEngineDialog::isTimeLabels(void) const
+{
+    return timeLabelsCheck!=nullptr && timeLabelsCheck->isChecked();
+}
+
+
 QString TranscribeEngineDialog::askEngine(QWidget *parent)
 {
     TranscribeEngineDialog dlg(parent);
@@ -82,5 +97,7 @@ QString TranscribeEngineDialog::askEngine(QWidget *parent)
     const QString engine=dlg.selectedEngine();
     AppContext::instance().appConfig()
         ->servicesSection()->set_voiceNoteTranscribeChoice(engine);
+    AppContext::instance().appConfig()
+        ->servicesSection()->set_voiceNoteTimeLabels(dlg.isTimeLabels());
     return engine;
 }

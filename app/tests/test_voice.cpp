@@ -410,6 +410,14 @@ void TestVoice::transcribeChoice(void)
     TranscribeEngineDialog dlg;
     QCOMPARE(dlg.selectedEngine(), QStringLiteral("accurate"));
 
+    // Галочка меток (feat/315): начальная — из общей настройки
+    services->set_voiceNoteTimeLabels(false);
+    TranscribeEngineDialog dlgNoLabels;
+    QVERIFY(!dlgNoLabels.isTimeLabels());
+    services->set_voiceNoteTimeLabels(true);
+    TranscribeEngineDialog dlgLabels;
+    QVERIFY(dlgLabels.isTimeLabels());
+
     services->set_voiceNoteTranscribeChoice(QStringLiteral("fast"));
 }
 

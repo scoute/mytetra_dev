@@ -2,6 +2,9 @@
 // Контекст tr — "VoiceTranscript" (переводы добавляются в ru.ts руками).
 
 #include <QCoreApplication>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QRegularExpression>
 
 #include "libraries/VoiceTranscript.h"
@@ -202,4 +205,66 @@ QString VoiceTranscript::suggestTitle(const QList<VoiceTranscriptSegment> &segme
     }
 
     return picked.join(QStringLiteral(" "));
+}
+
+
+VoiceTranscript::ServerReply VoiceTranscript::parseServerReply(const QByteArray &body)
+{
+    ServerReply reply;
+
+    // Не JSON вообще — битый ответ/прокси/пусто
+    const QJsonDocument doc=QJsonDocument::fromJson(body);
+
+    if(!doc.isObject())
+    {
+        reply.broken=true;
+        return reply;
+    }
+
+    const QJsonObject root=doc.object();
+
+    // Штатный отказ сервера: {"error":"..."} (текст уже английский,
+    // переводится оберткой на вызывающей стороне)
+    if(root.contains(QStringLiteral("error")))
+    {
+        reply.serverError=root.value(QStringLiteral("error")).toString();
+        return reply;
+    }
+
+    // Успех: {"engine":..., "segments":[{"startMs","endMs","text"}]}
+    if(!root.contains(QStringLiteral("segments")) ||
+       !root.value(QStringLiteral("segments")).isArray())
+    {
+        reply.broken=true;
+        return reply;
+    }
+
+    const QJsonArray arr=root.value(QStringLiteral("segments")).toArray();
+
+    for(const QJsonValue &v : arr)
+    {
+        if(!v.isObject())
+        {
+            reply.broken=true;
+            return reply;
+        }
+
+        const QJsonObject obj=v.toObject();
+
+        if(!obj.contains(QStringLiteral("startMs")) ||
+           !obj.contains(QStringLiteral("endMs")) ||
+           !obj.contains(QStringLiteral("text")))
+        {
+            reply.broken=true;
+            return reply;
+        }
+
+        VoiceTranscriptSegment seg;
+        seg.startMs=static_cast<qint64>(obj.value(QStringLiteral("startMs")).toDouble());
+        seg.endMs=static_cast<qint64>(obj.value(QStringLiteral("endMs")).toDouble());
+        seg.text=obj.value(QStringLiteral("text")).toString();
+        reply.segments << seg;
+    }
+
+    return reply;
 }

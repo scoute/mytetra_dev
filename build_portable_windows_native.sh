@@ -613,6 +613,8 @@ AI-пак (папка ai\):
               для любого UI; нарезка через MinGit/busybox
               (ai\asr\toolbox\sh.exe) + ffmpeg.exe, python не нужен;
               история заметок — через MinGit (ai\asr\mingit).
+  GIGAAM_URL=http://адрес:8091 — брать расшифровку с HTTP-сервера
+              вместо локального прогона.
 Без ai\ программа работает как обычно.
 Исходники бандлового софта (GPL): ffmpeg — https://www.gyan.dev/ffmpeg/builds/,
 git — https://github.com/git-for-windows/git/releases (MinGit).

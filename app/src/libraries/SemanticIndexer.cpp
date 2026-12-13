@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <functional>
 
+#include <QCoreApplication>
 #include <QDir>
 #include <QDomDocument>
 #include <QDomElement>
@@ -608,8 +609,16 @@ bool SemanticIndexer::loadDenseWeights(QVector<float> &matW, QVector<float> &vec
 
     if(!QFileInfo::exists(wPath) || !QFileInfo::exists(bPath))
     {
-        QString probeDir=qEnvironmentVariable("SEMSIDE_PROBE",
-            "/media/user/m2data/kasya-probe");
+        // Источник Dense-весов: env выше всего, дальше пак (ai/embed
+        // рядом с бинарником), иначе стенд разработчика (feat/309)
+        QString probeDir=qEnvironmentVariable("SEMSIDE_PROBE");
+        if(probeDir.isEmpty())
+        {
+            const QString packed=QDir(QCoreApplication::applicationDirPath())
+                .filePath(QStringLiteral("ai/embed"));
+            probeDir=QFileInfo::exists(packed)
+                     ? packed : QStringLiteral("/media/user/m2data/kasya-probe");
+        }
         QString srcW=QDir(probeDir).filePath("dense_w.f32");
         QString srcB=QDir(probeDir).filePath("dense_b.f32");
         if(QFileInfo::exists(srcW) && QFileInfo::exists(srcB) &&

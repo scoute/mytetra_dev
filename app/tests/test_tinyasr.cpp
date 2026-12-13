@@ -3,6 +3,7 @@
 #include <QtTest>
 
 #include "libraries/TinyTranscriptRunner.h"
+#include "libraries/VoiceTranscriptRunner.h"
 
 
 class TestTinyasr : public QObject
@@ -50,6 +51,35 @@ private slots:
             "[{\"text\":\"\",\"start\":1.0,\"end\":1.2}]", seg));
         QVERIFY(!TinyTranscriptRunner::parsePieceLine("", seg));
         QVERIFY(!TinyTranscriptRunner::parsePieceLine("   \n  ", seg));
+    }
+
+    // Env выше всего (feat/309): даблклик без .bat подхватывает пак,
+    // явный env перекрывает и пак, и стенд
+    void gigaamEnvWins(void)
+    {
+        qputenv("GIGAAM_BIN", QByteArray("/tmp/fake-sherpa"));
+        const QString got=VoiceTranscriptRunner::sherpaPath();
+        qunsetenv("GIGAAM_BIN");
+        QCOMPARE(got, QStringLiteral("/tmp/fake-sherpa"));
+
+        qputenv("GIGAAM_CHUNKER", QByteArray("/tmp/fake-chunker.sh"));
+        const QString gotChunker=VoiceTranscriptRunner::chunkerPath();
+        qunsetenv("GIGAAM_CHUNKER");
+        QCOMPARE(gotChunker, QStringLiteral("/tmp/fake-chunker.sh"));
+    }
+
+    // Дефолт без env и без пака рядом с тест-бинарником — стенд
+    // (в проде рядом лежит ai/asr из портабла и побеждает он)
+    void gigaamStandFallback(void)
+    {
+        qunsetenv("GIGAAM_BIN");
+        qunsetenv("GIGAAM_CHUNKER");
+        qunsetenv("GIGAAM_MODEL");
+        qunsetenv("GIGAAM_TOKENS");
+        QVERIFY(VoiceTranscriptRunner::sherpaPath().endsWith(
+            QStringLiteral("sherpa-onnx-offline")));
+        QVERIFY(VoiceTranscriptRunner::chunkerPath().endsWith(
+            QStringLiteral("chunk_audio.sh")));
     }
 };
 

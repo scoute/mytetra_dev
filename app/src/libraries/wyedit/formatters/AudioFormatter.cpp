@@ -1868,8 +1868,12 @@ bool AudioFormatter::insertTranscript(const QString &href,
                                             withLabels).toUtf8());
   out.close();
 
+  // Заглушка держит схему исходника (feat/314): TOC-якоря
+  // строятся от этой же ссылки, иначе клик по TOC вложения
+  // играл opus из каталога записи
   const int stubFrom=cursor.position();
-  cursor.insertHtml(QStringLiteral("<br/>")+VoiceTranscript::stubHtml(fileName, transcriptFile, segments, withLabels));
+  cursor.insertHtml(QStringLiteral("<br/>")+VoiceTranscript::stubHtml(
+      VoiceNoteHelper::stripRange(href), fileName, transcriptFile, segments, withLabels));
 
   if(hideSecret)
     hideRangeAsSecret(textArea->document(), stubFrom, cursor.position());

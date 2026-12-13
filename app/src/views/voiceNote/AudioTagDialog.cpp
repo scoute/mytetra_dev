@@ -599,7 +599,7 @@ AudioTagDialog::AudioTagDialog(const QString &workDir,
     opusPlayer(nullptr),
     useOpusPlayer(false)
 {
-    setWindowTitle(tr("Voice note / audio"));
+    setWindowTitle(tr("Voice note / audio / video"));
     setModal(true);
 
     fileCombo=new QComboBox(this);
@@ -1233,11 +1233,11 @@ void AudioTagDialog::refreshSegment(void)
         segLenLabel->setText(tr("Segment length: —"));
 
     if(valid)
-        setWindowTitle(tr("Voice note / audio")+
+        setWindowTitle(tr("Voice note / audio / video")+
                        QStringLiteral(" ")+
                        VoiceNoteHelper::linkTextRange(start, end));
     else
-        setWindowTitle(tr("Voice note / audio"));
+        setWindowTitle(tr("Voice note / audio / video"));
 
     // Авто-масштаб: отрезок задан, смотрим целиком — волна сама
     // зумится на отрезок с полями (для лекций, где весь файл

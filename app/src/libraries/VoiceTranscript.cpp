@@ -103,7 +103,8 @@ QString VoiceTranscript::inlineHtml(const QString &audioFileName,
 }
 
 
-QString VoiceTranscript::stubHtml(const QString &audioFileName,
+QString VoiceTranscript::stubHtml(const QString &baseHref,
+                                  const QString &audioFileName,
                                   const QString &transcriptFile,
                                   const QList<VoiceTranscriptSegment> &segments,
                                   bool withLabels)
@@ -129,13 +130,17 @@ QString VoiceTranscript::stubHtml(const QString &audioFileName,
     }
 
     // TOC: якорь на диапазон + первые слова сегмента.
-    // Ссылка строится тем же makeRangeHref, что отрезки (feat/274):
-    // клик мотает плеер, хэша нет — проверка подлинности тут лишняя.
+    // Ссылка строится тем же makeRangeHref, что отрезки (feat/274),
+    // но от исходной ссылки (feat/314): voicenote/file/attach —
+    // клик мотает плеер того файла, что расшифровывался. Хэша нет —
+    // проверка подлинности тут лишняя.
     // Без меток списка нет: голые лиды без диапазонов — мусор
     if(!withLabels)
         return html;
 
-    const QString baseHref=VoiceNoteHelper::makeHref(audioFileName);
+    // Страховка от диапазона на входе: вызывающий уже режет,
+    // двойной фрагмент якорю не нужен
+    const QString base=VoiceNoteHelper::stripRange(baseHref);
 
     for(const VoiceTranscriptSegment &seg : segments)
     {
@@ -144,7 +149,7 @@ QString VoiceTranscript::stubHtml(const QString &audioFileName,
         if(seg.startMs<0 || seg.endMs<=seg.startMs || seg.text.trimmed().isEmpty())
             continue;
 
-        const QString rangeHref=VoiceNoteHelper::makeRangeHref(baseHref,
+        const QString rangeHref=VoiceNoteHelper::makeRangeHref(base,
                                                               seg.startMs,
                                                               seg.endMs,
                                                               QString());

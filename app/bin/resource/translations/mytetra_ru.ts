@@ -2263,6 +2263,10 @@ enable «Decrypt to a temporary file» option in Settings.</source>
         <translation>Голосовая заметка / аудио</translation>
     </message>
     <message>
+        <source>Voice note / audio / video</source>
+        <translation>Голосовая заметка / аудио / видео</translation>
+    </message>
+    <message>
         <source>File:</source>
         <translation>Файл:</translation>
     </message>
@@ -3741,6 +3745,10 @@ Please enable action logging in Tools -&gt; Preferences -&gt; Misc</source>
     <message>
         <source>Voice note / audio</source>
         <translation>Голосовая заметка / аудио</translation>
+    </message>
+    <message>
+        <source>Voice note / audio / video</source>
+        <translation>Голосовая заметка / аудио / видео</translation>
     </message>
     <message>
         <source>Show source</source>

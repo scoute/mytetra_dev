@@ -486,6 +486,18 @@ if [[ "${WITH_SIDECARS}" -eq 1 ]]; then
         echo "ПРЕДУПРЕЖДЕНИЕ: нет ${CHUNKER_SRC}" >&2
     fi
 
+    # Бинарь HTTP-транскрибации из той же сборки (mytetra.pro):
+    # предсказуемый bin/, запасной вариант — поиск по сборке
+    SRV_BIN="${BUILD_DIR}/app/tools/transcribe-server/bin/transcribe-server.exe"
+    if [[ ! -f "${SRV_BIN}" ]]; then
+        SRV_BIN="$(find "${BUILD_DIR}" -name transcribe-server.exe 2>/dev/null | head -1 || true)"
+    fi
+    if [[ -n "${SRV_BIN}" && -f "${SRV_BIN}" ]]; then
+        cp "${SRV_BIN}" "${PORTABLE_DIR}/ai/asr/transcribe-server.exe"
+    else
+        echo "ПРЕДУПРЕЖДЕНИЕ: нет transcribe-server.exe в сборке: пересоберите" >&2
+    fi
+
     # MinGit (git + POSIX shell): история заметок (GitHelper дергает
     # plain git) + запуск chunk_audio.sh без Git Bash. Дерево целиком:
     # cmd/git.exe сам находит свои DLL в соседних каталогах
@@ -535,6 +547,21 @@ echo llama-server on port %PORT%, Ctrl-C to stop
 "%EMBED%llama-server.exe" -m "%EMBED%kasya-q8_0.gguf" --embeddings --pooling mean -c 2048 -ub 2048 --port %PORT%
 BATEOF
 
+    cat > "${PORTABLE_DIR}/ai/asr/start-asr.bat" <<'BATEOF'
+@echo off
+set ASR=%~dp0
+set PORT=%TRANSCRIBE_PORT%
+if "%PORT%"=="" set PORT=8091
+if not exist "%ASR%transcribe-server.exe" echo no transcribe-server.exe & exit /b 2
+if "%GIGAAM_CHUNKER%"=="" set GIGAAM_CHUNKER=%ASR%chunk_audio.sh
+if "%GIGAAM_BIN%"=="" set GIGAAM_BIN=%ASR%sherpa-onnx-offline.exe
+if "%GIGAAM_MODEL%"=="" set GIGAAM_MODEL=%ASR%gigaam\model.int8.onnx
+if "%GIGAAM_TOKENS%"=="" set GIGAAM_TOKENS=%ASR%gigaam\tokens.txt
+if "%TRANSCRIBE_SH%"=="" set TRANSCRIBE_SH=%ASR%toolbox\sh.exe
+set "PATH=%ASR%toolbox;%ASR%;%PATH%"
+"%ASR%transcribe-server.exe" --port %PORT%
+BATEOF
+
     cat > "${PORTABLE_DIR}/mytetra-portable.bat" <<'BATEOF'
 @echo off
 set MYTETRA_DIR=%~dp0
@@ -573,11 +600,11 @@ AI-пак (папка ai\):
   векторизация:  ai\embed\start-embed.bat (llama-server + Kasya-Q8_0,
               http://127.0.0.1:8090; дальше «Индекс» в поиске
               пересобирает chunks.sqlite рядом с базой);
-  транскрибация: отдельным демоном не нужна, sherpa + GigaAM
-              (ai\asr) дергаются приложением: нарезка через
-              MinGit/busybox (ai\asr\toolbox\sh.exe) + ffmpeg.exe,
-              python не нужен; история заметок — через MinGit
-              (ai\asr\mingit, git из PATH от .bat).
+  tranскрибация: ai\asr\start-asr.bat (transcribe-server + sherpa +
+              GigaAM на http://127.0.0.1:8091): один движок по HTTP
+              для любого UI; нарезка через MinGit/busybox
+              (ai\asr\toolbox\sh.exe) + ffmpeg.exe, python не нужен;
+              история заметок — через MinGit (ai\asr\mingit).
 Без ai\ программа работает как обычно.
 Исходники бандлового софта (GPL): ffmpeg — https://www.gyan.dev/ffmpeg/builds/,
 git — https://github.com/git-for-windows/git/releases (MinGit).

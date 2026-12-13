@@ -93,9 +93,165 @@ static QString formatStageSecs(qint64 ms)
 }
 
 
+// ETA-остаток: секунды как есть, минуты m:ss, часы h:mm:ss.
+// Отрицательный/нулевой — "0 s" (прогресс только начался)
+QString SemanticIndexer::formatEta(qint64 remainMs)
+{
+    const qint64 s=remainMs/1000;
+    if(s<60)
+        return QString::number(qMax<qint64>(s, 0))+QStringLiteral(" s");
+    const qint64 m=s/60;
+    if(m<60)
+        return QString::number(m)+QStringLiteral(":")+
+               QString::number(s%60).rightJustified(2, QLatin1Char('0'));
+    return QString::number(m/60)+QStringLiteral(":")+
+           QString::number(m%60).rightJustified(2, QLatin1Char('0'))+QStringLiteral(":")+
+           QString::number(s%60).rightJustified(2, QLatin1Char('0'));
+}
+
+
+double SemanticIndexer::estimateMinutes(int units, double unitsPerSec)
+{
+    if(units<=0 || unitsPerSec<=0.0)
+        return -1.0;
+    return units/unitsPerSec/60.0;
+}
+
+
+// Дефолты калибровки (пессимистичные, только для первого прогона):
+// 4.0 чанка/заметку — замерено на xintrea-базе (16416 чанков / 3997);
+// 10 чанков/с и 90 с/аудио — заведомо снизу, лог честно пишет "грубо"
+static const double CAL_DEFAULT_CPN=4.0;
+static const double CAL_DEFAULT_CPS=10.0;
+static const double CAL_DEFAULT_SPS=90.0;
+
+
+// Meta читается ДО chunk-стадии (она пересоздает таблицы):
+// нет файла или ключей — остаются -1 (дефолты estimateText)
+void SemanticIndexer::readCalibration(void)
+{
+    m_calCps=m_calCpn=m_calSps=-1.0;
+    if(!QFileInfo::exists(m_indexPath))
+        return;
+
+    QString connName="semcal_"+QUuid::createUuid().toString();
+    QSqlDatabase db=QSqlDatabase::addDatabase("QSQLITE", connName);
+    db.setDatabaseName(m_indexPath);
+    if(!db.open())
+    {
+        QSqlDatabase::removeDatabase(connName);
+        return;
+    }
+    QSqlQuery q(db);
+    if(db.tables().contains(QStringLiteral("meta")))
+    {
+        q.exec("SELECT key, val FROM meta WHERE key IN "
+               "('cal_cps','cal_cpn','cal_sps')");
+        while(q.next())
+        {
+            const double v=q.value(1).toDouble();
+            if(v>0.0)
+            {
+                const QString k=q.value(0).toString();
+                if(k==QStringLiteral("cal_cps"))
+                    m_calCps=v;
+                else if(k==QStringLiteral("cal_cpn"))
+                    m_calCpn=v;
+                else if(k==QStringLiteral("cal_sps"))
+                    m_calSps=v;
+            }
+        }
+    }
+    db.close();
+    QSqlDatabase::removeDatabase(connName);
+}
+
+
+// Пишется в конце embed (meta уже пересоздана chunk-стадией):
+// свежезамеренное плюс несвежее, но лучше дефолтов
+void SemanticIndexer::writeCalibration(void)
+{
+    const double cps=m_runCps>0.0 ? m_runCps : m_calCps;
+    const double sps=m_runSps>0.0 ? m_runSps : m_calSps;
+
+    QSqlQuery q;
+    // chunks.sqlite открыт вызывающей стадией? Нет — открываем сами:
+    // embed уже закрыл свой коннект к этому моменту
+    QString connName="semcal_"+QUuid::createUuid().toString();
+    QSqlDatabase db=QSqlDatabase::addDatabase("QSQLITE", connName);
+    db.setDatabaseName(m_indexPath);
+    if(!db.open())
+    {
+        QSqlDatabase::removeDatabase(connName);
+        return;
+    }
+    QSqlQuery w(db);
+    // Чанков на заметку — по факту из свежей базы, а не оценка
+    double cpn=m_calCpn;
+    w.exec("SELECT COUNT(*), COUNT(DISTINCT note_id) FROM chunks");
+    if(w.next() && w.value(1).toInt()>0)
+        cpn=w.value(0).toDouble()/w.value(1).toDouble();
+    if(cps>0.0)
+    {
+        w.prepare("INSERT OR REPLACE INTO meta VALUES('cal_cps', ?)");
+        w.addBindValue(QString::number(cps, 'f', 2));
+        w.exec();
+    }
+    if(cpn>0.0)
+    {
+        w.prepare("INSERT OR REPLACE INTO meta VALUES('cal_cpn', ?)");
+        w.addBindValue(QString::number(cpn, 'f', 2));
+        w.exec();
+    }
+    if(sps>0.0)
+    {
+        w.prepare("INSERT OR REPLACE INTO meta VALUES('cal_sps', ?)");
+        w.addBindValue(QString::number(sps, 'f', 1));
+        w.exec();
+    }
+    db.close();
+    QSqlDatabase::removeDatabase(connName);
+}
+
+
+QString SemanticIndexer::estimateText(int notes, int audioFiles) const
+{
+    const bool rough=m_calCps<=0.0 || m_calCpn<=0.0;
+    const double cpn=m_calCpn>0.0 ? m_calCpn : CAL_DEFAULT_CPN;
+    const double cps=m_calCps>0.0 ? m_calCps : CAL_DEFAULT_CPS;
+    const double sps=m_calSps>0.0 ? m_calSps : CAL_DEFAULT_SPS;
+    const QString src=rough ? tr("first run, rough") : tr("from last run");
+
+    const int estChunks=qMax(1, static_cast<int>(notes*cpn));
+    const double embedMin=estimateMinutes(estChunks, cps);
+    const double per1000=estimateMinutes(static_cast<int>(1000*cpn), cps);
+
+    QString out=tr("Estimate: ~%1 chunks -> ~%2 min embed "
+                   "(~%3 min per 1000 notes at %4 chunks/s, %5)")
+                .arg(estChunks)
+                .arg(embedMin<0.0 ? QStringLiteral("?") : QString::number(embedMin, 'f', 1))
+                .arg(per1000<0.0 ? QStringLiteral("?") : QString::number(per1000, 'f', 1))
+                .arg(QString::number(cps, 'f', 1))
+                .arg(src);
+    if(audioFiles>0)
+    {
+        const double audioMin=estimateMinutes(audioFiles, 1.0/sps);
+        out+=tr("; + %1 audio files -> ~%2 min transcribe")
+             .arg(audioFiles)
+             .arg(audioMin<0.0 ? QStringLiteral("?") : QString::number(audioMin, 'f', 1));
+    }
+    return out;
+}
+
+
 void SemanticIndexer::run(void)
 {
     m_cancel=false;
+    m_runCps=-1.0;
+    m_runSps=-1.0;
+
+    // Калибровка прошлого прогона читается до chunk (он сносит meta)
+    readCalibration();
 
     // Кэш /tokenize на весь прогон: chunk греет через общий кэш,
     // audit доедает из него же почти без HTTP
@@ -309,6 +465,12 @@ bool SemanticIndexer::runTranscribe(void)
 
     emit logLine(tr("Audio files to transcribe: %1").arg(jobs.size()));
     emit progress("transcribe", 0, jobs.size());
+
+    // Предварительная оценка всего прогона: заметки и аудио уже
+    // известны, чанки — по калибровке (feat/304). Целевая аудитория
+    // 5k+ заметок: молча уходить в получасовой прогон нельзя
+    emit logLine(estimateText(records.size(), jobs.size()));
+
     if(jobs.isEmpty())
         return true;
 
@@ -329,6 +491,8 @@ bool SemanticIndexer::runTranscribe(void)
            "size INTEGER, engine TEXT, text TEXT, segs TEXT, PRIMARY KEY(dir, file, engine))");
 
     int done=0, fresh=0, wrote=0;
+    QElapsedTimer transcribeTimer;
+    transcribeTimer.start();
     for(const Job &job : jobs)
     {
         if(m_cancel)
@@ -424,6 +588,10 @@ bool SemanticIndexer::runTranscribe(void)
         return true; // Отмена — не ошибка стадии, run() остановится сам
     }
     emit logLine(tr("Transcription done: %1, cached: %2, new: %3").arg(done).arg(fresh).arg(wrote));
+    // Секунд на файл — калибровка следующего прогона (только свежие,
+    // кэш в замер не входит). Ноль файлов — калибровку не трогаем
+    if(wrote>0)
+        m_runSps=transcribeTimer.elapsed()/1000.0/wrote;
     return true;
 }
 
@@ -874,6 +1042,18 @@ bool SemanticIndexer::runChunk(QHash<QString, QVector<int>> *tokCache, QMutex *t
     QSqlDatabase::removeDatabase(connName);
 
     emit logLine(tr("Notes indexed: %1, chunks: %2").arg(notesOk).arg(nChunks));
+    // Точная картина после чанкера (feat/304): оценка выше была
+    // по калибровке, теперь счет известен — минуты уточняются
+    {
+        const double cps=m_calCps>0.0 ? m_calCps : CAL_DEFAULT_CPS;
+        const double exactMin=estimateMinutes(nChunks, cps);
+        const QString src=(m_calCps>0.0) ? tr("from last run") : tr("first run, rough");
+        emit logLine(tr("Exact: %1 chunks -> ~%2 min embed at %3 chunks/s (%4)")
+                     .arg(nChunks)
+                     .arg(exactMin<0.0 ? QStringLiteral("?") : QString::number(exactMin, 'f', 1))
+                     .arg(QString::number(cps, 'f', 1))
+                     .arg(src));
+    }
     emit logLine(tr("Missing files: %1, empty: %2, voice blocks: %3").arg(missing).arg(empty).arg(nVoice));
     if(voiceInlined>0 || voiceEmpty>0)
         emit logLine(tr("Voice skipped: already inline %1, empty transcripts %2")
@@ -934,6 +1114,12 @@ bool SemanticIndexer::runEmbed(void)
     const int batch=16;
     int done=0;
     QStringList poison;
+
+    // Живой замер скорости: ETA после каждого батча, веха в лог
+    // каждые 10% (спам строками на чанк при 20k чанков никому не нужен)
+    QElapsedTimer embedTimer;
+    embedTimer.start();
+    int nextMilestone=10;
 
     // Один батч целиком; битый батч — бисекция до конкретных чанков
     std::function<bool(const QList<Row> &, QList<QVector<float>> &)> postBatch;
@@ -1026,7 +1212,25 @@ bool SemanticIndexer::runEmbed(void)
             }
             done+=okCount;
         }
-        emit progress("embed", done, rows.size());
+        // ETA по живой скорости (первые полсекунды — тишина, рано)
+        QString eta;
+        double rate=0.0;
+        const double elapsedS=embedTimer.elapsed()/1000.0;
+        if(done>0 && elapsedS>0.5)
+        {
+            rate=done/elapsedS;
+            eta=formatEta(static_cast<qint64>((rows.size()-done)/rate*1000.0));
+        }
+        emit progress("embed", done, rows.size(), eta);
+        const int pct=rows.size()>0 ? done*100/rows.size() : 100;
+        if(pct>=nextMilestone && done<rows.size())
+        {
+            emit logLine(tr("Embed %1/%2 (%3%), %4 chunks/s, ETA %5")
+                         .arg(done).arg(rows.size()).arg(pct)
+                         .arg(QString::number(rate, 'f', 1))
+                         .arg(eta.isEmpty() ? QStringLiteral("?") : eta));
+            nextMilestone+=10;
+        }
     }
 
     if(m_cancel)
@@ -1054,6 +1258,10 @@ bool SemanticIndexer::runEmbed(void)
 
     emit logLine(tr("Embedded: %1, left without vectors: %2, notes covered: %3")
                  .arg(done).arg(left).arg(covered));
+    // Живая скорость этого прогона — калибровка следующего
+    if(done>0 && embedTimer.elapsed()>0)
+        m_runCps=done/(embedTimer.elapsed()/1000.0);
+    writeCalibration();
     return true;
 }
 

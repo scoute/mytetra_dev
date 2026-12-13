@@ -11123,6 +11123,14 @@ This cannot be undone.</source>
         <source>Build failed or cancelled. Fix the log above and retry.</source>
         <translation>Сборка упала или остановлена. Исправьте по логу выше и повторите.</translation>
     </message>
+    <message>
+        <source>Background build: edits made during the run are picked up by the next run</source>
+        <translation>Фоновая сборка: правки, сделанные во время прогона, подхватит следующий прогон</translation>
+    </message>
+    <message>
+        <source>ETA %1</source>
+        <translation>Осталось %1</translation>
+    </message>
 </context>
 <context>
     <name>SemanticIndexer</name>
@@ -11277,6 +11285,30 @@ This cannot be undone.</source>
     <message>
         <source>Voice skipped: already inline %1, empty transcripts %2</source>
         <translation>Расшифровок пропущено: уже вшито %1, пустых %2</translation>
+    </message>
+    <message>
+        <source>Estimate: ~%1 chunks -&gt; ~%2 min embed (~%3 min per 1000 notes at %4 chunks/s, %5)</source>
+        <translation>Оценка: ~%1 чанков -&gt; ~%2 мин векторизации (~%3 мин на 1000 заметок при %4 ч/с, %5)</translation>
+    </message>
+    <message>
+        <source>; + %1 audio files -&gt; ~%2 min transcribe</source>
+        <translation>; + %1 аудиофайлов -&gt; ~%2 мин расшифровки</translation>
+    </message>
+    <message>
+        <source>first run, rough</source>
+        <translation>первый прогон, грубо</translation>
+    </message>
+    <message>
+        <source>from last run</source>
+        <translation>по прошлому прогону</translation>
+    </message>
+    <message>
+        <source>Exact: %1 chunks -&gt; ~%2 min embed at %3 chunks/s (%4)</source>
+        <translation>Точно: чанков %1 -&gt; ~%2 мин векторизации при %3 ч/с (%4)</translation>
+    </message>
+    <message>
+        <source>Embed %1/%2 (%3%), %4 chunks/s, ETA %5</source>
+        <translation>Векторизация %1/%2 (%3%), %4 ч/с, осталось %5</translation>
     </message>
 </context>
 <context>

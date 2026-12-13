@@ -42,6 +42,14 @@ public:
                    const QString &indexPath,
                    const QString &serverUrl);
 
+    // ETA-строка из остатка мс: "45 s", "1:52", "1:02:03".
+    // Чистая функция для QTest
+    static QString formatEta(qint64 remainMs);
+
+    // Минуты на units единиц при скорости unitsPerSec.
+    // Скорость <=0 — считать не по чему, возврат -1. Чистая для QTest
+    static double estimateMinutes(int units, double unitsPerSec);
+
     // Просьба остановиться: проверяется между заметками/батчами.
     // Текущий HTTP-запрос/прогон doctикивается до конца
     void cancel(void);
@@ -53,8 +61,10 @@ public slots:
 
 signals:
 
-    // Прогресс стадии: done/total (total=0 — количество неизвестно)
-    void progress(const QString &stage, int done, int total);
+    // Прогресс стадии: done/total (total=0 — количество неизвестно).
+    // eta — человекочитаемый остаток ("1:52"), пусто если рано считать
+    void progress(const QString &stage, int done, int total,
+                  const QString &eta=QString());
 
     // Строка в лог диалога (уже отформатирована)
     void logLine(const QString &line);
@@ -128,6 +138,24 @@ private:
     QString m_indexPath;
     QString m_serverUrl;
     std::atomic<bool> m_cancel{false};
+
+    // Калибровка с прошлого прогона (meta индекса, feat/304):
+    // чанков/с, чанков на заметку, секунд на аудиофайл.
+    // <0 — данных нет, берутся пессимистичные дефолты с пометкой
+    // "грубая оценка" в логе
+    double m_calCps=-1.0;
+    double m_calCpn=-1.0;
+    double m_calSps=-1.0;
+    // Замерено в этом прогоне (пишется в meta в конце embed)
+    double m_runCps=-1.0;
+    double m_runSps=-1.0;
+
+    void readCalibration(void);
+    void writeCalibration(void);
+
+    // Строки предварительной оценки (notes/audio уже известны):
+    // чанки/минуты/embed + минуты на 1000 заметок + аудио
+    QString estimateText(int notes, int audioFiles) const;
 };
 
 #endif // _SEMANTICINDEXER_H_

@@ -8,6 +8,7 @@
 #include <QtMath>
 
 #include "libraries/SemanticSearchEngine.h"
+#include "libraries/SemanticIndexer.h"
 #include "views/semanticSearch/SemanticIndexDialog.h"
 
 
@@ -125,6 +126,33 @@ private slots:
         int done=-1, total=-1;
         QVERIFY(!SemanticIndexDialog::parseEmbedProgress(QStringLiteral("  5/0 (1 s)"), done, total));
         QVERIFY(!SemanticIndexDialog::parseEmbedProgress(QStringLiteral("  300/235 (79 s)"), done, total));
+    }
+
+    // ETA-формат (feat/304): секунды как есть, минуты m:ss, часы h:mm:ss
+    void etaFormat(void)
+    {
+        QCOMPARE(SemanticIndexer::formatEta(0), QStringLiteral("0 s"));
+        QCOMPARE(SemanticIndexer::formatEta(45000), QStringLiteral("45 s"));
+        QCOMPARE(SemanticIndexer::formatEta(59000), QStringLiteral("59 s"));
+        QCOMPARE(SemanticIndexer::formatEta(90000), QStringLiteral("1:30"));
+        QCOMPARE(SemanticIndexer::formatEta(112000), QStringLiteral("1:52"));
+        QCOMPARE(SemanticIndexer::formatEta(3599000), QStringLiteral("59:59"));
+        QCOMPARE(SemanticIndexer::formatEta(3723000), QStringLiteral("1:02:03"));
+        // Двузначность минут/секунд обязательна: "1:5" не ETA, а баг
+        QCOMPARE(SemanticIndexer::formatEta(65000), QStringLiteral("1:05"));
+    }
+
+    // Оценка минут (feat/304): 20k чанков при 30 ч/с — ~11 мин;
+    // целевая норма "минут на 1000 заметок" считается той же функцией
+    void estimateMinutes(void)
+    {
+        QVERIFY(qAbs(SemanticIndexer::estimateMinutes(20000, 30.0)-11.111)<1e-3);
+        // 1000 заметок по 4 чанка при 10 ч/с — 6.7 мин (первый прогон)
+        QVERIFY(qAbs(SemanticIndexer::estimateMinutes(4000, 10.0)-6.667)<1e-3);
+        // Считать не по чему — честный -1, а не ноль ("мгновенно")
+        QCOMPARE(SemanticIndexer::estimateMinutes(1000, 0.0), -1.0);
+        QCOMPARE(SemanticIndexer::estimateMinutes(0, 30.0), -1.0);
+        QCOMPARE(SemanticIndexer::estimateMinutes(-5, 30.0), -1.0);
     }
 };
 

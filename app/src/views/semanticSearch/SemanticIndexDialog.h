@@ -40,8 +40,10 @@ private slots:
     void onCancelBuild(void);
 
     // Прогресс/лог/финал worker-нити (сыплются из другой нити —
-    // только обновление виджетов, без тяжелой работы)
-    void onIndexerProgress(const QString &stage, int done, int total);
+    // только обновление виджетов, без тяжелой работы).
+    // eta — остаток стадии от воркера, пусто если рано считать
+    void onIndexerProgress(const QString &stage, int done, int total,
+                           const QString &eta=QString());
     void onIndexerLog(const QString &line);
     void onIndexerFinished(bool ok);
 
@@ -67,6 +69,7 @@ private:
     QLabel *m_transcriptLabel=nullptr;
 
     QProgressBar *m_progress=nullptr;
+    QLabel *m_etaLabel=nullptr;
     QPlainTextEdit *m_log=nullptr;
 
     QPushButton *m_checkButton=nullptr;

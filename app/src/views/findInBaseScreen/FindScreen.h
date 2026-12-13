@@ -29,6 +29,8 @@ class FindTableWidget;
 
 class MtComboBox;
 
+class SemanticIndexDialog;
+
 // Виджет поиска по базе
 
 
@@ -183,6 +185,9 @@ private:
     // версионирование get_parameter_table_N (прототип, feat/280)
     MtComboBox *searchMethod;
     QToolButton *semanticIndexButton;
+    // Немодальный диалог индекса (feat/304): один на виджет, повторный
+    // клик — поднять существующий (два воркера на один sqlite нельзя)
+    SemanticIndexDialog *semanticIndexDlg=nullptr;
     SearchMethod searchMethodValue=SearchMethod::Auto;
 
     QHBoxLayout *whereFindLine;

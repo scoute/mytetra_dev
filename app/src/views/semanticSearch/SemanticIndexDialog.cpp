@@ -118,6 +118,11 @@ void SemanticIndexDialog::setupUI(void)
     m_progress->setValue(0);
     layout->addWidget(m_progress);
 
+    // Остаток текущей стадии от воркера (feat/304): бар — проценты,
+    // текст — "ETA ...". Отдельной строкой, не в лог — лог и так шумный
+    m_etaLabel=new QLabel(this);
+    layout->addWidget(m_etaLabel);
+
     m_log=new QPlainTextEdit(this);
     m_log->setReadOnly(true);
     m_log->setMaximumBlockCount(500);
@@ -282,14 +287,22 @@ void SemanticIndexDialog::onRebuild(void)
     connect(m_indexer, &SemanticIndexer::logLine, this, &SemanticIndexDialog::onIndexerLog);
     connect(m_indexer, &SemanticIndexer::finished, this, &SemanticIndexDialog::onIndexerFinished);
 
+    // Немодальный прогон (feat/304): правки базы во время сборки
+    // подхватятся следующим прогоном, молчаливой порчи нет —
+    // чанкер читает снэпшот mytetra.xml на старте стадии
+    appendLog(tr("Background build: edits made during the run are picked up by the next run"));
+    m_etaLabel->clear();
+
     setBuilding(true);
     m_workerThread->start();
 }
 
 
 // Прогресс стадий вида done/total; total=0 — количество неизвестно,
-// бар в busy-режиме. Смена стадии — заголовком в лог
-void SemanticIndexDialog::onIndexerProgress(const QString &stage, int done, int total)
+// бар в busy-режиме. Смена стадии — заголовком в лог.
+// eta от воркера — в отдельную строку (feat/304)
+void SemanticIndexDialog::onIndexerProgress(const QString &stage, int done, int total,
+                                            const QString &eta)
 {
     static QString lastStage;
 
@@ -297,12 +310,17 @@ void SemanticIndexDialog::onIndexerProgress(const QString &stage, int done, int 
     {
         lastStage=stage;
         appendLog(tr("=== Stage %1 ===").arg(stage));
+        m_etaLabel->clear();
     }
 
     if(total>0)
     {
         m_progress->setRange(0, 100);
         m_progress->setValue(done*100/total);
+        if(!eta.isEmpty())
+            m_etaLabel->setText(tr("ETA %1").arg(eta));
+        else if(done>=total)
+            m_etaLabel->clear();
     }
     else
     {

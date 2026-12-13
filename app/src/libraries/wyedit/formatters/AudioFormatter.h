@@ -151,10 +151,13 @@ private:
 
   // Расшифровка целого файла без диалога: мини-прогресс,
   // по готовности вставка (блок или вложение+заглушка).
-  // hideSecret — вставленное закрасить как секрет
+  // hideSecret — вставленное закрасить как секрет.
+  // engine — "fast"/"accurate" уже решенный вызывающей стороной
+  // (микрофон — свой движок, ручная — выбор из окна)
   void transcribeWholeAndInsert(const QString &href,
                                 qint64 durationMs,
-                                bool hideSecret);
+                                bool hideSecret,
+                                const QString &engine);
 
   // HTTP-ветка transcribeWholeAndInsert (feat/300): чтение файла
   // и POST на transcribe-server. Отказы — через onTranscribeFailed,

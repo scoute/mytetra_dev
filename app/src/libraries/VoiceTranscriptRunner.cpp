@@ -74,6 +74,15 @@ VoiceTranscriptRunner::~VoiceTranscriptRunner(void)
 }
 
 
+bool VoiceTranscriptRunner::isAvailable(void)
+{
+    return QFileInfo::exists(chunkerPath()) &&
+           QFileInfo::exists(sherpaPath()) &&
+           QFileInfo::exists(modelPath()) &&
+           QFileInfo::exists(tokensPath());
+}
+
+
 QString VoiceTranscriptRunner::chunkerPath(void)
 {
     const QString env=qEnvironmentVariable("GIGAAM_CHUNKER");

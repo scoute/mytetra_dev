@@ -240,6 +240,7 @@ HEADERS = src/main.h \
     src/views/contentGallery/GalleryTileDelegate.h \
     src/views/changeHistory/ChangeHistoryDialog.h \
     src/views/voiceNote/VoiceRecorderDialog.h \
+    src/views/voiceNote/TranscribeEngineDialog.h \
     src/views/voiceNote/VoicePlayerDialog.h \
     src/views/voiceNote/AudioTagDialog.h \
     src/libraries/wyedit/Editor.h \
@@ -532,6 +533,7 @@ SOURCES = src/main.cpp \
     src/views/contentGallery/GalleryTileDelegate.cpp \
     src/views/changeHistory/ChangeHistoryDialog.cpp \
     src/views/voiceNote/VoiceRecorderDialog.cpp \
+    src/views/voiceNote/TranscribeEngineDialog.cpp \
     src/views/voiceNote/VoicePlayerDialog.cpp \
     src/views/voiceNote/AudioTagDialog.cpp \
     src/libraries/wyedit/Editor.cpp \

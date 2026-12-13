@@ -41,6 +41,10 @@ public:
     // Идет ли прогон прямо сейчас
     bool isRunning(void) const;
 
+    // Есть ли чем считать: чанкер + бинарь + модель + токены на месте
+    // (env/пак/стенд — те же пути что ниже). Чистая для QTest
+    static bool isAvailable(void);
+
     // Пути сайдкаров: env выше дефолтов. Чистые для QTest
     static QString chunkerPath(void);
     static QString sherpaPath(void);

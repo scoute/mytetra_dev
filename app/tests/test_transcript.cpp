@@ -217,6 +217,20 @@ private slots:
             QString(), text));
     }
 
+    // Оценка готовых кусков по времени (feat/317): доля в кусках,
+    // потолок total-1 (100% только по finished), мусор — 0
+    void sherpaEta(void)
+    {
+        QCOMPARE(VoiceTranscriptRunner::estimateDone(0.0, 10.0, 37), 0);
+        QCOMPARE(VoiceTranscriptRunner::estimateDone(5.0, 10.0, 40), 20);
+        QCOMPARE(VoiceTranscriptRunner::estimateDone(10.0, 10.0, 40), 39);
+        QCOMPARE(VoiceTranscriptRunner::estimateDone(99.0, 10.0, 40), 39);
+        QCOMPARE(VoiceTranscriptRunner::estimateDone(5.0, 10.0, 1), 0);
+        QCOMPARE(VoiceTranscriptRunner::estimateDone(5.0, 0.0, 40), 0);
+        QCOMPARE(VoiceTranscriptRunner::estimateDone(-1.0, 10.0, 40), 0);
+        QCOMPARE(VoiceTranscriptRunner::estimateDone(5.0, 10.0, 0), 0);
+    }
+
     // Разбор ответа transcribe-server (feat/300): штатный JSON
     void serverReplyOk(void)
     {

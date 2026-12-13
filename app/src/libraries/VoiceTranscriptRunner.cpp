@@ -13,6 +13,14 @@
 const char *VoiceTranscriptRunner::ENGINE="gigaam-v4";
 
 
+// Оценка скорости счета (feat/317): секунд работы на секунду аудио.
+// Стартовая — замер стенда (8 потоков, RTF~0.03, взято с запасом),
+// дальше самокалибруется по каждому прогону в сессии. Хранится
+// только в памяти: ради прогресс-бара версионировать конфиг
+// (EditorConfig-таблицы + миграции) — избыточно
+static double s_rtfEstimate=0.06;
+
+
 // Дефолты probe-стенда (перекрываются env, см. gigaam_paths
 // в kasya-probe/index_mytetra.py — тот же набор имен)
 static const char *DEFAULT_PROBE="/media/user/m2data/gigaam-probe";
@@ -65,6 +73,11 @@ VoiceTranscriptRunner::VoiceTranscriptRunner(QObject *parent) : QObject(parent)
     // Песочница под системным tmp: артефакты волатильны,
     // в репо и в базу ничего не пишется
     m_tmp.setAutoRemove(true);
+
+    // ETA-тикер (feat/317): полсекунды, оценка — в слоте
+    m_tick.setInterval(500);
+    connect(&m_tick, &QTimer::timeout,
+            this, &VoiceTranscriptRunner::onProgressTick);
 }
 
 
@@ -198,6 +211,7 @@ void VoiceTranscriptRunner::start(const QString &audioPath)
 void VoiceTranscriptRunner::cancel(void)
 {
     m_cancelRequested=true;
+    m_tick.stop();
 
     if(m_proc!=nullptr && m_proc->state()!=QProcess::NotRunning)
     {
@@ -368,8 +382,50 @@ void VoiceTranscriptRunner::runAllChunks(void)
     // модель греется один раз вместо N перезапусков
     args << m_chunks;
 
+    // ETA по времени (feat/317): стриминг-прогресса sherpa не дает,
+    // поэтому бар едет оценкой (калибруется по прогонам в сессии),
+    // 100% — только по finished
+    const double totalAudioSec=m_cutEnds.isEmpty() ? 0.0 :
+        (static_cast<double>(m_cutEnds.last())/1000.0);
+    m_expectedSec=totalAudioSec*s_rtfEstimate;
+    m_lastTickDone=0;
+    m_clock.start();
+    m_tick.start();
+
     emit progress(0, m_chunks.size());
     m_proc->start(sherpaPath(), args);
+}
+
+
+// Оценка готовых кусков по времени: доля elapsed/expected
+// в кусках, потолок total-1 (см. шапку). Пустой total — 0
+int VoiceTranscriptRunner::estimateDone(double elapsedSec,
+                                        double expectedSec,
+                                        int total)
+{
+    if(total<=0 || expectedSec<=0.0 || elapsedSec<=0.0)
+        return 0;
+
+    const int done=static_cast<int>((elapsedSec/expectedSec)*
+                                    static_cast<double>(total));
+    return qBound(0, done, total-1);
+}
+
+
+// Тик ETA: часы в оценку, сигнал — только если продвинулись
+void VoiceTranscriptRunner::onProgressTick(void)
+{
+    if(m_cancelRequested || m_chunks.isEmpty())
+        return;
+
+    const double elapsedSec=static_cast<double>(m_clock.elapsed())/1000.0;
+    const int done=estimateDone(elapsedSec, m_expectedSec, m_chunks.size());
+
+    if(done>m_lastTickDone)
+    {
+        m_lastTickDone=done;
+        emit progress(done, m_chunks.size());
+    }
 }
 
 
@@ -392,6 +448,9 @@ void VoiceTranscriptRunner::onSherpaFinished(int exitCode, QProcess::ExitStatus 
 {
     if(m_cancelRequested)
         return;
+
+    // Тикер больше не нужен в любом исходе (успех/отказ/обрыв)
+    m_tick.stop();
 
     const QString out=QString::fromUtf8(m_proc->readAllStandardOutput()).trimmed();
 
@@ -444,6 +503,18 @@ void VoiceTranscriptRunner::onSherpaFinished(int exitCode, QProcess::ExitStatus 
         // только если текст есть (иначе TOC засоряется пустыми якорями)
         if(!seg.text.isEmpty())
             m_segments << seg;
+    }
+
+    // Самокалибровка ETA (feat/317): замер этого прогона — оценка
+    // следующих в сессии. Деление guard'ится: нулевая длина/время
+    // оценку не портят
+    if(!m_cutEnds.isEmpty() && m_cutEnds.last()>0 && m_clock.isValid())
+    {
+        const double elapsedSec=static_cast<double>(m_clock.elapsed())/1000.0;
+        const double totalAudioSec=static_cast<double>(m_cutEnds.last())/1000.0;
+
+        if(elapsedSec>0.0)
+            s_rtfEstimate=elapsedSec/totalAudioSec;
     }
 
     emit finished(m_segments);

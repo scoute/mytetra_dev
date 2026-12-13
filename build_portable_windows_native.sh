@@ -36,6 +36,7 @@
 #   ./build_portable_windows_native.sh --no-sidecars
 #   ./build_portable_windows_native.sh --kasya-probe DIR --gigaam-probe DIR
 #   ./build_portable_windows_native.sh --llama-dir DIR --kasya-gguf FILE --sherpa-bin FILE
+#   ./build_portable_windows_native.sh --mingit-dir DIR --ffmpeg-bin FILE
 #                                                сайдкары AI (см. linux-скрипт)
 
 set -euo pipefail
@@ -86,6 +87,8 @@ GIGAAM_PROBE=""
 LLAMA_DIR=""
 KASYA_GGUF=""
 SHERPA_BIN=""
+MINGIT_DIR=""
+FFMPEG_BIN=""
 
 # --------------------------------------------------------------------------
 # Разбор аргументов
@@ -121,6 +124,8 @@ while [[ $# -gt 0 ]]; do
         --llama-dir) LLAMA_DIR="$2"; shift 2;;
         --kasya-gguf) KASYA_GGUF="$2"; shift 2;;
         --sherpa-bin) SHERPA_BIN="$2"; shift 2;;
+        --mingit-dir) MINGIT_DIR="$2"; shift 2;;
+        --ffmpeg-bin) FFMPEG_BIN="$2"; shift 2;;
         --help) sed -n '2,32p' "$0"; exit 0;;
         *) echo "Неизвестный аргумент: $1" >&2; exit 4;;
     esac
@@ -426,9 +431,10 @@ EOF
 # --------------------------------------------------------------------------
 # AI-пак в ai\: зеркало линуксового ai/ (embed: llama-server.exe +
 # Kasya-Q8_0 + Dense; asr: sherpa-onnx-offline.exe + GigaAM + chunk_audio.sh
-# под Git Bash). Модели (.gguf/.onnx/.f32) кроссплатформенны, бинарей
-# под Windows здесь может не быть — тогда пропуск с предупреждением,
-# а не падение. Пути прокидываются через mytetra-portable.bat (env),
+# через MinGit/busybox + ffmpeg.exe, плюс сам MinGit для истории заметок).
+# Модели (.gguf/.onnx/.f32) кроссплатформенны, бинарей под Windows здесь
+# может не быть — тогда пропуск с предупреждением, а не падение.
+# Пути прокидываются через mytetra-portable.bat (env),
 # прямой даблклик по exe переменных не получит — как без ai/
 # --------------------------------------------------------------------------
 
@@ -488,6 +494,36 @@ if [[ "${WITH_SIDECARS}" -eq 1 ]]; then
         echo "ПРЕДУПРЕЖДЕНИЕ: нет ${CHUNKER_SRC}" >&2
     fi
 
+    # MinGit (git + POSIX shell): история заметок (GitHelper дергает
+    # plain git) + запуск chunk_audio.sh без Git Bash. Дерево целиком:
+    # cmd/git.exe сам находит свои DLL в соседних каталогах
+    if [[ -n "${MINGIT_DIR:-}" && -d "${MINGIT_DIR}" ]]; then
+        mkdir -p "${PORTABLE_DIR}/ai/asr/mingit"
+        cp -r "${MINGIT_DIR}/." "${PORTABLE_DIR}/ai/asr/mingit/"
+    else
+        echo "ПРЕДУПРЕЖДЕНИЕ: нет MinGit (см. --mingit-dir): без него нет истории заметок и нарезки аудио" >&2
+    fi
+
+    # Аплеты busybox копиями (диспетч по имени exe): sh/awk/grep/sed/
+    # cat/head/mkdir для chunk_audio.sh
+    BB_EXE="${PORTABLE_DIR}/ai/asr/mingit/ucrt64/bin/busybox.exe"
+    if [[ -f "${BB_EXE}" ]]; then
+        mkdir -p "${PORTABLE_DIR}/ai/asr/toolbox"
+        for app in sh awk grep sed cat head mkdir printf tr; do
+            cp "${BB_EXE}" "${PORTABLE_DIR}/ai/asr/toolbox/${app}.exe"
+        done
+    else
+        echo "ПРЕДУПРЕЖДЕНИЕ: нет busybox.exe в MinGit: чанкер не запустится" >&2
+    fi
+
+    # ffmpeg.exe для нарезки (ffprobe не нужен: длительность снимается
+    # из stderr ffmpeg, см. chunk_audio.sh)
+    if [[ -n "${FFMPEG_BIN:-}" && -f "${FFMPEG_BIN}" ]]; then
+        cp "${FFMPEG_BIN}" "${PORTABLE_DIR}/ai/asr/ffmpeg.exe"
+    else
+        echo "ПРЕДУПРЕЖДЕНИЕ: нет ffmpeg.exe (см. --ffmpeg-bin): нарезка аудио не сработает" >&2
+    fi
+
     for gf in model.int8.onnx tokens.txt; do
         if [[ -n "${GIGAAM_PROBE:-}" && -f "${GIGAAM_PROBE}/${gf}" ]]; then
             cp "${GIGAAM_PROBE}/${gf}" "${PORTABLE_DIR}/ai/asr/gigaam/"
@@ -517,6 +553,8 @@ if exist "%MYTETRA_DIR%ai" (
     if "%GIGAAM_BIN%"=="" set GIGAAM_BIN=%MYTETRA_DIR%ai\asr\sherpa-onnx-offline.exe
     if "%GIGAAM_MODEL%"=="" set GIGAAM_MODEL=%MYTETRA_DIR%ai\asr\gigaam\model.int8.onnx
     if "%GIGAAM_TOKENS%"=="" set GIGAAM_TOKENS=%MYTETRA_DIR%ai\asr\gigaam\tokens.txt
+    if "%TRANSCRIBE_SH%"=="" set TRANSCRIBE_SH=%MYTETRA_DIR%ai\asr\toolbox\sh.exe
+    set "PATH=%MYTETRA_DIR%ai\asr\toolbox;%MYTETRA_DIR%ai\asr;%MYTETRA_DIR%ai\asr\mingit\cmd;%MYTETRA_DIR%ai\asr\mingit\ucrt64\bin;%MYTETRA_DIR%ai\asr\mingit\mingw64\bin;%PATH%"
 )
 start "" "%MYTETRA_DIR%mytetra.exe" %*
 BATEOF
@@ -544,8 +582,13 @@ AI-пак (папка ai\):
               http://127.0.0.1:8090; дальше «Индекс» в поиске
               пересобирает chunks.sqlite рядом с базой);
   транскрибация: отдельным демоном не нужна, sherpa + GigaAM
-              (ai\asr) дергаются приложением (chunk_audio.sh — из Git Bash).
+              (ai\asr) дергаются приложением: нарезка через
+              MinGit/busybox (ai\asr\toolbox\sh.exe) + ffmpeg.exe,
+              python не нужен; история заметок — через MinGit
+              (ai\asr\mingit, git из PATH от .bat).
 Без ai\ программа работает как обычно.
+Исходники бандлового софта (GPL): ffmpeg — https://www.gyan.dev/ffmpeg/builds/,
+git — https://github.com/git-for-windows/git/releases (MinGit).
 EOF
 
 # --------------------------------------------------------------------------

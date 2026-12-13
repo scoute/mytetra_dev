@@ -658,6 +658,16 @@ pack_sidecars() {
         echo "ПРЕДУПРЕЖДЕНИЕ: нет ffmpeg в PATH: нарезка chunk_audio.sh не сработает" >&2
     fi
 
+    # Бинарь HTTP-транскрибации: собирается из app/tools/transcribe-server
+    # тем же make (mytetra.pro), лежит предсказуемо в bin/ сборки
+    SRV_BIN="${BUILD_DIR}/app/tools/transcribe-server/bin/transcribe-server"
+    if [[ -x "${SRV_BIN}" ]]; then
+        cp "${SRV_BIN}" "${AI_ASR}/transcribe-server"
+    else
+        echo "ПРЕДУПРЕЖДЕНИЕ: нет transcribe-server в сборке (${SRV_BIN}): пересоберите" >&2
+        missing=1
+    fi
+
     # Подъемник семантики с теми же флагами, что стенд: эмбеддинги,
     # mean-пулинг, контекст/батч 2048 под чанки нарезки
     cat > "${AI_EMBED}/start-embed.sh" <<'SIDEEOF'
@@ -685,6 +695,43 @@ echo "llama-server на порту ${PORT}, модель $(basename "${MODEL}"),
 exec "${BIN}" -m "${MODEL}" --embeddings --pooling mean -c 2048 -ub 2048 --port "${PORT}"
 SIDEEOF
     chmod +x "${AI_EMBED}/start-embed.sh"
+
+    # Подъемник HTTP-транскрибации: один движок (transcribe-server +
+    # sherpa/GigaAM + чанкер) по HTTP для любого UI, в т.ч. Windows/Wine.
+    # Пути — из каталога скрипта, перекрываются env как везде
+    cat > "${AI_ASR}/start-asr.sh" <<'SIDEEOF'
+#!/usr/bin/env bash
+# Подъем HTTP-транскрибации (transcribe-server + GigaAM) для портабла.
+# Проверка: curl -X POST --data-binary @f.wav \
+#   "http://127.0.0.1:8091/transcribe?name=f.wav"
+# Запуск: ./start-asr.sh (фон: ./start-asr.sh &)
+set -euo pipefail
+ASR_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT="$(cd "${ASR_DIR}/../.." && pwd)"
+BIN="${TRANSCRIBE_BIN:-${ASR_DIR}/transcribe-server}"
+PORT="${TRANSCRIBE_PORT:-8091}"
+export GIGAAM_CHUNKER="${GIGAAM_CHUNKER:-${ASR_DIR}/chunk_audio.sh}"
+export GIGAAM_BIN="${GIGAAM_BIN:-${ASR_DIR}/sherpa-onnx-offline}"
+export GIGAAM_MODEL="${GIGAAM_MODEL:-${ASR_DIR}/gigaam/model.int8.onnx}"
+export GIGAAM_TOKENS="${GIGAAM_TOKENS:-${ASR_DIR}/gigaam/tokens.txt}"
+
+[[ -x "${BIN}" ]] || { echo "ОШИБКА: нет ${BIN}" >&2; exit 2; }
+for f in "${GIGAAM_CHUNKER}" "${GIGAAM_BIN}" "${GIGAAM_MODEL}" "${GIGAAM_TOKENS}"; do
+    [[ -e "$f" ]] || { echo "ОШИБКА: нет $f" >&2; exit 2; }
+done
+command -v ffmpeg >/dev/null || { echo "ОШИБКА: нет ffmpeg в PATH" >&2; exit 2; }
+
+if (exec 3<>"/dev/tcp/127.0.0.1/${PORT}") 2>/dev/null; then
+    exec 3<&-; exec 3>&-
+    echo "Порт ${PORT} уже занят: сервер, похоже, уже поднят"
+    exit 1
+fi
+
+export LD_LIBRARY_PATH="${ROOT}/lib:${LD_LIBRARY_PATH:-}"
+echo "transcribe-server на порту ${PORT} (gigaam-v4), Ctrl-C для остановки"
+exec "${BIN}" --port "${PORT}"
+SIDEEOF
+    chmod +x "${AI_ASR}/start-asr.sh"
 
     if [[ "${missing}" -eq 0 ]]; then
         echo "AI-пак: полный набор, $(du -sh "${AI_DIR}" | awk '{print $1}')"
@@ -770,9 +817,11 @@ MyTetra при этом должна быть запущена.
               http://127.0.0.1:8090, CPU; фон: ... &)
               дальше «Индекс» в поиске пересобирает chunks.sqlite
               рядом с базой, Dense-веса докопируются сами;
-  транскрибация: отдельным демоном не нужна, sherpa + GigaAM
-              (ai/asr/) дергаются приложением (нужен системный ffmpeg
-              для chunk_audio.sh).
+  транскрибация: ./ai/asr/start-asr.sh (transcribe-server + sherpa +
+              GigaAM на http://127.0.0.1:8091; фон: ... &): один движок
+              по HTTP для любого UI, проверка — curl'ом
+              (POST --data-binary @f.wav .../transcribe?name=f.wav);
+              чанкер — системный ffmpeg + awk, python не нужен.
 Без ai/ программа работает как обычно: поиск по словам,
 голос без расшифровки.
 EOF

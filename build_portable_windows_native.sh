@@ -463,12 +463,27 @@ if [[ "${WITH_SIDECARS}" -eq 1 ]]; then
     fi
 
     if [[ "${WITH_EMBED}" -eq 1 ]]; then
+    # Allowlist вместо *.dll (feat/307): тулы bench/cli и rpc серверу
+    # не нужны (~4М мусора); из arch — x64 + haswell + zen4 + alderlake.
+    # libomp.dll нужен (OpenMP-треды). Остальные 10 arch сервер
+    # покрывает фолбэком
     LLAMA_SRC="${LLAMA_DIR:-${KASYA_PROBE:-}/llama/llama-b12977}"
     if [[ -f "${LLAMA_SRC}/llama-server.exe" ]]; then
         cp "${LLAMA_SRC}/llama-server.exe" "${PORTABLE_DIR}/ai/embed/"
-        for dll in "${LLAMA_SRC}/"*.dll; do
-            [[ -f "${dll}" ]] || continue
-            cp "${dll}" "${PORTABLE_DIR}/ai/embed/"
+        for dll in llama-server-impl.dll llama-common.dll llama.dll \
+                   mtmd.dll ggml-base.dll libomp.dll; do
+            if [[ -f "${LLAMA_SRC}/${dll}" ]]; then
+                cp "${LLAMA_SRC}/${dll}" "${PORTABLE_DIR}/ai/embed/"
+            else
+                echo "ПРЕДУПРЕЖДЕНИЕ: нет ${dll}" >&2
+            fi
+        done
+        for arch in x64 haswell zen4 alderlake; do
+            if [[ -f "${LLAMA_SRC}/ggml-cpu-${arch}.dll" ]]; then
+                cp "${LLAMA_SRC}/ggml-cpu-${arch}.dll" "${PORTABLE_DIR}/ai/embed/"
+            else
+                echo "ПРЕДУПРЕЖДЕНИЕ: нет arch-бэкенда ${arch} (фолбэк через x64)" >&2
+            fi
         done
     else
         echo "ПРЕДУПРЕЖДЕНИЕ: нет llama-server.exe" >&2

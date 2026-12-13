@@ -619,16 +619,39 @@ pack_sidecars() {
 
     if [[ "${WITH_EMBED}" -eq 1 ]]; then
     # llama-server + его .so (RUNPATH $ORIGIN: связка переносимая,
-    # копируется как есть, симлинки сохраняются через -a)
+    # копируется как есть, симлинки сохраняются через -a).
+    # Allowlist вместо lib*.so* (feat/307): тулы bench/cli/completion/
+    # perplexity/quantize/rpc серверу не нужны (~1.6М мусора); из arch —
+    # только x64 (универсальный фолбэк) + haswell (AVX2, 2013+) +
+    # zen4 + alderlake (современные AMD/Intel). Остальные 10 arch
+    # (~15М) сервер покрывает фолбэком: корректность везде, только
+    # пик скорости на редких AVX-512. ldd-контроль: server тянет
+    # server-impl/common/llama/mtmd/ggml/ggml-base + arch-бэкенд
     local llama_src="${LLAMA_DIR:-${KASYA_PROBE}/llama/llama-b12977}"
     if [[ -x "${llama_src}/llama-server" ]]; then
         cp -a "${llama_src}/llama-server" "${AI_EMBED}/"
-        for so in "${llama_src}"/lib*.so*; do
-            [[ -e "${so}" ]] || continue
-            cp -a "${so}" "${AI_EMBED}/"
+        for lib in libllama-server-impl.so libllama-common.so libllama.so \
+                   libmtmd.so libggml.so libggml-base.so; do
+            local hit=0
+            for f in "${llama_src}/${lib}"*; do
+                [[ -e "${f}" ]] || continue
+                cp -a "${f}" "${AI_EMBED}/"
+                hit=1
+            done
+            if [[ "${hit}" -eq 0 ]]; then
+                echo "ПРЕДУПРЕЖДЕНИЕ: нет ${llama_src}/${lib}" >&2
+                missing=1
+            fi
+        done
+        for arch in x64 haswell zen4 alderlake; do
+            if [[ -f "${llama_src}/libggml-cpu-${arch}.so" ]]; then
+                cp -a "${llama_src}/libggml-cpu-${arch}.so" "${AI_EMBED}/"
+            else
+                echo "ПРЕДУПРЕЖДЕНИЕ: нет arch-бэкенда ${arch} (фолбэк через x64)" >&2
+            fi
         done
         chmod +x "${AI_EMBED}/llama-server"
-        echo "llama-server из: ${llama_src}"
+        echo "llama-server из: ${llama_src} (allowlist, без bench/cli/rpc)"
     else
         echo "ПРЕДУПРЕЖДЕНИЕ: нет llama-server в ${llama_src}: семантики не будет" >&2
         missing=1

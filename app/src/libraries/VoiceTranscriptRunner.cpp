@@ -131,7 +131,17 @@ void VoiceTranscriptRunner::start(const QString &audioPath)
          << QStringLiteral("10") << QStringLiteral("45");
 
     emit progress(0, 0);
+
+#ifdef Q_OS_WIN
+    // Windows не знает shebang: CreateProcess не запустит .sh напрямую.
+    // Крутим через sh из MinGit/busybox: путь — env TRANSCRIBE_SH
+    // (проставляет портабл-.bat), иначе bare "sh" из PATH
+    QStringList shArgs;
+    shArgs << chunkerPath() << args;
+    m_proc->start(qEnvironmentVariable("TRANSCRIBE_SH", QStringLiteral("sh")), shArgs);
+#else
     m_proc->start(chunkerPath(), args);
+#endif
 }
 
 

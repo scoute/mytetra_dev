@@ -2,8 +2,9 @@
 # Умная нарезка длинного аудио для полноконтекстных ASR-моделей.
 # POSIX-порт стендового chunk_audio.sh (bash + python3) — feat/296:
 # поведение 1:1 (те же параметры, те же разрезы, тот же cuts.log),
-# внешки только ffmpeg + ffprobe + awk + POSIX-шелл (bash/dash/ash,
-# Git Bash, MinGit). python3 НЕ нужен, башизмы вычищены.
+# внешки только ffmpeg + awk + POSIX-шелл (bash/dash/ash,
+# Git Bash, MinGit). python3 НЕ нужен, ffprobe НЕ нужен (длительность
+# снимается из stderr ffmpeg), башизмы вычищены.
 # Правила VAD GigaAM (склейка пауз 700мс, поля 200мс, фрагменты до 30с)
 # сюда НЕ входят — следующим шагом (feat/297) поверх этой механики.
 # Логика: цель TARGET (эмпирически куски ~190 сек декодируются чище
@@ -31,7 +32,10 @@ if ! ffmpeg -v error -y -i "$IN" -ar 16000 -ac 1 -c:a pcm_s16le "$NORM" 2>"$OUT/
   echo "ERROR: no audio stream in $IN ($(cat "$OUT/_norm.err" 2>/dev/null | head -c 200))" >&2
   exit 1
 fi
-DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$NORM")
+# Длительность — из stderr ffmpeg (ffprobe НЕ нужен: на Windows тащить
+# второй 110-МБ бинарь ради одной цифры нет смысла). Формат Duration
+# стабилен десятилетиями; нет строки — та же честная ошибка
+DUR=$(ffmpeg -i "$NORM" 2>&1 | grep -m1 Duration | sed -e 's/.*Duration: //' -e 's/,.*//' | awk -F: '{ print ($1 * 3600) + ($2 * 60) + $3 }')
 if [ -z "$DUR" ]; then
   echo "ERROR: cannot probe duration of $IN" >&2
   exit 1

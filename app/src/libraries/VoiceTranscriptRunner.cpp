@@ -141,7 +141,6 @@ void VoiceTranscriptRunner::start(const QString &audioPath)
     m_chunks.clear();
     m_cutStarts.clear();
     m_cutEnds.clear();
-    m_chunkIdx=-1;
     m_segments.clear();
 
     // Сайдкары проверяются до старта песочницы: честная ошибка
@@ -303,10 +302,9 @@ void VoiceTranscriptRunner::onChunkerFinished(int exitCode, QProcess::ExitStatus
     connect(m_proc, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished),
             this, &VoiceTranscriptRunner::onSherpaFinished);
 
-    m_chunkIdx=-1;
     m_segments.clear();
     emit progress(0, m_chunks.size());
-    runNextChunk();
+    runAllChunks();
 }
 
 
@@ -346,14 +344,12 @@ void VoiceTranscriptRunner::onProcError(QProcess::ProcessError error)
 }
 
 
-void VoiceTranscriptRunner::runNextChunk(void)
+void VoiceTranscriptRunner::runAllChunks(void)
 {
     if(m_cancelRequested)
         return;
 
-    m_chunkIdx++;
-
-    if(m_chunkIdx>=m_chunks.size())
+    if(m_chunks.isEmpty())
     {
         emit finished(m_segments);
         return;
@@ -365,11 +361,30 @@ void VoiceTranscriptRunner::runNextChunk(void)
     args << QStringLiteral("--tokens=")+tokensPath()
          << QStringLiteral("--nemo-ctc-model=")+modelPath()
          << QStringLiteral("--num-threads=%1").arg(threads)
-         << QStringLiteral("--decoding-method=greedy_search")
-         << m_chunks.at(m_chunkIdx);
+         << QStringLiteral("--decoding-method=greedy_search");
 
-    emit progress(m_chunkIdx, m_chunks.size());
+    // Все куски одним запуском: sherpa печатает по одному JSON
+    // на файл в порядке аргументов (проверено пробой feat/316) —
+    // модель греется один раз вместо N перезапусков
+    args << m_chunks;
+
+    emit progress(0, m_chunks.size());
     m_proc->start(sherpaPath(), args);
+}
+
+
+// Строка stdout sherpa -> текст сегмента. Пустота и мусор —
+// не сегмент (та же строгость что раньше: вызывающий роняет
+// прогон с номером куска, тихих пропусков нет)
+bool VoiceTranscriptRunner::parseSherpaLine(const QString &line, QString &text)
+{
+    const QJsonDocument doc=QJsonDocument::fromJson(line.trimmed().toUtf8());
+
+    if(!doc.isObject())
+        return false;
+
+    text=doc.object().value(QStringLiteral("text")).toString().trimmed();
+    return true;
 }
 
 
@@ -383,31 +398,53 @@ void VoiceTranscriptRunner::onSherpaFinished(int exitCode, QProcess::ExitStatus 
     if(exitStatus!=QProcess::NormalExit || exitCode!=0 || out.isEmpty())
     {
         emit failed(QCoreApplication::translate("VoiceTranscriptRunner",
-            "Recognition failed on chunk %1").arg(m_chunkIdx+1));
+            "Recognition failed"));
         return;
     }
 
-    // sherpa печатает один JSON на файл: {"text": "..."}.
-    // При нескольких файлах в stdout несколько строк — берем первую
-    const QString firstLine=out.section(QLatin1Char('\n'), 0, 0);
-    const QJsonDocument doc=QJsonDocument::fromJson(firstLine.toUtf8());
+    // Один JSON на файл, строки идут в порядке аргументов (feat/316).
+    // Пустые строки пропускаются, мусор и недостача роняют прогон
+    // с номером куска — как раньше, тихих пропусков нет
+    QStringList jsonLines;
 
-    if(!doc.isObject())
+    for(const QString &rawLine : out.split(QLatin1Char('\n')))
     {
-        emit failed(QCoreApplication::translate("VoiceTranscriptRunner",
-            "Recognition returned garbage on chunk %1").arg(m_chunkIdx+1));
-        return;
+        const QString line=rawLine.trimmed();
+
+        if(!line.isEmpty())
+            jsonLines << line;
     }
 
-    VoiceTranscriptSegment seg;
-    seg.startMs=m_cutStarts.at(m_chunkIdx);
-    seg.endMs=m_cutEnds.at(m_chunkIdx);
-    seg.text=doc.object().value(QStringLiteral("text")).toString().trimmed();
+    m_segments.clear();
 
-    // Тихий кусок — сегмент без текста, границу времени сохраняем
-    // только если текст есть (иначе TOC засоряется пустыми якорями)
-    if(!seg.text.isEmpty())
-        m_segments << seg;
+    for(int i=0; i<m_chunks.size(); ++i)
+    {
+        if(i>=jsonLines.size())
+        {
+            emit failed(QCoreApplication::translate("VoiceTranscriptRunner",
+                "Recognition failed on chunk %1").arg(i+1));
+            return;
+        }
 
-    runNextChunk();
+        QString text;
+
+        if(!parseSherpaLine(jsonLines.at(i), text))
+        {
+            emit failed(QCoreApplication::translate("VoiceTranscriptRunner",
+                "Recognition returned garbage on chunk %1").arg(i+1));
+            return;
+        }
+
+        VoiceTranscriptSegment seg;
+        seg.startMs=m_cutStarts.at(i);
+        seg.endMs=m_cutEnds.at(i);
+        seg.text=text;
+
+        // Тихий кусок — сегмент без текста, границу времени сохраняем
+        // только если текст есть (иначе TOC засоряется пустыми якорями)
+        if(!seg.text.isEmpty())
+            m_segments << seg;
+    }
+
+    emit finished(m_segments);
 }

@@ -85,6 +85,8 @@ KASYA_GGUF=""
 SHERPA_BIN="/media/user/m2data/mytetra-tmp-workspace/win-sidecar/sherpa/bin/sherpa-onnx-offline.exe"
 MINGIT_DIR="/media/user/m2data/mytetra-tmp-workspace/win-sidecar/mingit"
 FFMPEG_BIN="/media/user/m2data/mytetra-tmp-workspace/win-sidecar/ffmpeg/ffmpeg-9.1-essentials_build/bin/ffmpeg.exe"
+TINYASR_PROBE="/media/user/m2data/mytetra-tmp-workspace/tinyasr-probe"
+TINYASR_BIN="/media/user/m2data/mytetra-tmp-workspace/win-sidecar/tinyasr/tinyasr-cli.exe"
 
 # --------------------------------------------------------------------------
 # Разбор аргументов
@@ -122,6 +124,8 @@ while [[ $# -gt 0 ]]; do
         --sherpa-bin) SHERPA_BIN="$2"; shift 2;;
         --mingit-dir) MINGIT_DIR="$2"; shift 2;;
         --ffmpeg-bin) FFMPEG_BIN="$2"; shift 2;;
+        --tinyasr-probe) TINYASR_PROBE="$2"; shift 2;;
+        --tinyasr-bin) TINYASR_BIN="$2"; shift 2;;
         --help) sed -n '2,32p' "$0"; exit 0;;
         *) echo "Неизвестный аргумент: $1" >&2; exit 4;;
     esac
@@ -536,6 +540,41 @@ if [[ "${WITH_SIDECARS}" -eq 1 ]]; then
         fi
     done
 
+    # Быстрый контур: tinyasr-cli.exe (Rust staticlib + пара системных
+    # DLL, onnxruntime не нужен) + модель en-ru-uk + Silero VAD.
+    # Отдельный процесс, GPL-3.0: LICENSE и SOURCE.txt рядом.
+    # Без чанкера: движок длинные файлы ест сам, раннер вызывает
+    # напрямую (isAvailable в TinyTranscriptRunner)
+    mkdir -p "${PORTABLE_DIR}/ai/asr/tinyasr"
+    TINY_CLI="${TINYASR_BIN:-}"
+    if [[ -f "${TINY_CLI}" ]]; then
+        cp "${TINY_CLI}" "${PORTABLE_DIR}/ai/asr/tinyasr/tinyasr-cli.exe"
+    else
+        echo "ПРЕДУПРЕЖДЕНИЕ: нет tinyasr-cli.exe (${TINY_CLI}): соберите app/tools/tinyasr-cli/build-win.sh" >&2
+    fi
+
+    for tf in en-ru-uk.tzf.gz silero_vad.onnx.gz; do
+        if [[ -n "${TINYASR_PROBE:-}" && -f "${TINYASR_PROBE}/models/${tf}" ]]; then
+            gzip -dc "${TINYASR_PROBE}/models/${tf}" > "${PORTABLE_DIR}/ai/asr/tinyasr/${tf%.gz}"
+        else
+            echo "ПРЕДУПРЕЖДЕНИЕ: нет ${tf} в ${TINYASR_PROBE}/models" >&2
+        fi
+    done
+
+    if [[ -n "${TINYASR_PROBE:-}" && -f "${TINYASR_PROBE}/LICENSE" ]]; then
+        cp "${TINYASR_PROBE}/LICENSE" "${PORTABLE_DIR}/ai/asr/tinyasr/LICENSE"
+    else
+        echo "ПРЕДУПРЕЖДЕНИЕ: нет LICENSE tinyasr (GPL-3.0 обязан быть в паке)" >&2
+    fi
+
+    cat > "${PORTABLE_DIR}/ai/asr/tinyasr/SOURCE.txt" <<'EOF2'
+tinyasr: https://github.com/dkaraush/tinyasr
+commit 70ba462fabf7683f1da0252f8223a94396aca4f6 (2026-12-12)
+license: GPL-3.0-or-later (code and models)
+wrapper: app/tools/tinyasr-cli (tinycli.c GPL-3.0-or-later + build-win.sh,
+separate process)
+EOF2
+
     cat > "${PORTABLE_DIR}/ai/embed/start-embed.bat" <<'BATEOF'
 @echo off
 set EMBED=%~dp0
@@ -573,6 +612,9 @@ if exist "%MYTETRA_DIR%ai" (
     if "%GIGAAM_MODEL%"=="" set GIGAAM_MODEL=%MYTETRA_DIR%ai\asr\gigaam\model.int8.onnx
     if "%GIGAAM_TOKENS%"=="" set GIGAAM_TOKENS=%MYTETRA_DIR%ai\asr\gigaam\tokens.txt
     if "%TRANSCRIBE_SH%"=="" set TRANSCRIBE_SH=%MYTETRA_DIR%ai\asr\toolbox\sh.exe
+    if "%TINYASR_BIN%"=="" set TINYASR_BIN=%MYTETRA_DIR%ai\asr\tinyasr\tinyasr-cli.exe
+    if "%TINYASR_MODEL%"=="" set TINYASR_MODEL=%MYTETRA_DIR%ai\asr\tinyasr\en-ru-uk.tzf
+    if "%TINYASR_VAD%"=="" set TINYASR_VAD=%MYTETRA_DIR%ai\asr\tinyasr\silero_vad.onnx
     set "PATH=%MYTETRA_DIR%ai\asr\toolbox;%MYTETRA_DIR%ai\asr;%MYTETRA_DIR%ai\asr\mingit\cmd;%MYTETRA_DIR%ai\asr\mingit\ucrt64\bin;%MYTETRA_DIR%ai\asr\mingit\mingw64\bin;%PATH%"
 )
 start "" "%MYTETRA_DIR%mytetra.exe" %*
@@ -608,6 +650,11 @@ AI-пак (папка ai\):
   GIGAAM_URL=http://адрес:8091 — брать расшифровку с HTTP-сервера
               вместо локального прогона (для Wine: указать адрес
               линуксового start-asr.sh).
+  быстрая расшифровка (без чанкера): ai\asr\tinyasr\tinyasr-cli.exe
+              en-ru-uk.tzf silero_vad.onnx file.wav ru — выбирается
+              сама, если файлы на месте (иначе точный GigaAM);
+              другие языки — .tzf.gz из репо tinyasr с того же пина,
+              LICENSE рядом (GPL-3.0, отдельный процесс).
 Без ai\ программа работает как обычно.
 Исходники бандлового софта (GPL): ffmpeg — https://www.gyan.dev/ffmpeg/builds/,
 git — https://github.com/git-for-windows/git/releases (MinGit).

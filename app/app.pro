@@ -386,6 +386,7 @@ HEADERS+=\
     src/libraries/SemanticChunker.h \
     src/libraries/SemanticIndexer.h \
     src/libraries/VoiceTranscriptRunner.h \
+    src/libraries/TinyTranscriptRunner.h \
     src/libraries/audio/PlaylistStorage.h \
     src/libraries/audio/PlaylistPlayer.h \
     src/views/playlistPanel/PlaylistPanel.h \
@@ -694,6 +695,7 @@ SOURCES+=\
     src/libraries/SemanticChunker.cpp \
     src/libraries/SemanticIndexer.cpp \
     src/libraries/VoiceTranscriptRunner.cpp \
+    src/libraries/TinyTranscriptRunner.cpp \
     src/libraries/audio/PlaylistStorage.cpp \
     src/libraries/audio/PlaylistPlayer.cpp \
     src/views/playlistPanel/PlaylistPanel.cpp \

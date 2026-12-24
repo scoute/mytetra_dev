@@ -6877,6 +6877,18 @@ A phone must start the sync itself; a desktop hub can be started here first.</so
         <translation>Фоновая синхронизация не удалась: %1</translation>
     </message>
     <message>
+        <source>Background sync is already running, the button will work when it finishes</source>
+        <translation>Фоновая синхронизация уже идёт, кнопка заработает после её завершения</translation>
+    </message>
+    <message>
+        <source>Background sync with %1...</source>
+        <translation>Фоновая синхронизация с %1...</translation>
+    </message>
+    <message>
+        <source>Background sync finished</source>
+        <translation>Фоновая синхронизация завершена</translation>
+    </message>
+    <message>
         <source>No sync yet</source>
         <translation>Синхронизаций ещё не было</translation>
     </message>

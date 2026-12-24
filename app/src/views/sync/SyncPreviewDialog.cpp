@@ -612,6 +612,16 @@ bool SyncPreviewDialog::itemVisibleOnTab(const Item &item, int tab) const
 }
 
 
+bool SyncPreviewDialog::hasItemsOnTab(int tab) const
+{
+    for(const Item &item : m_preview.items)
+        if(!isSynced(item.id) && sectionOf(item)==tab)
+            return true;
+
+    return false;
+}
+
+
 QString SyncPreviewDialog::tabName(int tab) const
 {
     if(tab==0)
@@ -732,17 +742,19 @@ void SyncPreviewDialog::buildTabs(void)
 
     m_tabs->setIconSize(iconSize);
 
-    // Начальная вкладка: обоюдные, если есть правки — иначе вверх
-    bool hasEdit=false;
+    // Начальная вкладка: «требует выбора», если там что-то есть;
+    // иначе первый непустой раздел (чистые загрузки — вверх,
+    // чистые скачивания — вниз). Пустой раздел не выбираем:
+    // в «Сравнении» вкладки фильтруют список и он казался бы пустым
+    if(hasItemsOnTab(2))
+        m_tab=2;
+    else if(hasItemsOnTab(0))
+        m_tab=0;
+    else if(hasItemsOnTab(1))
+        m_tab=1;
+    else
+        m_tab=0;
 
-    for(const Item &item : m_preview.items)
-        if(item.category==Category::Edit)
-        {
-            hasEdit=true;
-            break;
-        }
-
-    m_tab=hasEdit ? 2 : 0;
     m_tabs->setCurrentIndex(m_tab);
 }
 
@@ -2365,6 +2377,32 @@ void SyncPreviewDialog::setMeldMode(bool meld)
 
     if(meld && m_meldModel!=nullptr)
     {
+        // В meld вкладки фильтруют список: если текущая вкладка пуста
+        // (например, в дереве на неё просто прокрутили-якорем), переходим
+        // на первый непустой раздел, иначе «Сравнение» выглядит пустым
+        if(!hasItemsOnTab(m_tab))
+        {
+            int fallback=m_tab;
+
+            if(hasItemsOnTab(2))
+                fallback=2;
+            else if(hasItemsOnTab(0))
+                fallback=0;
+            else if(hasItemsOnTab(1))
+                fallback=1;
+
+            if(fallback!=m_tab)
+            {
+                m_tab=fallback;
+
+                if(m_tabs!=nullptr)
+                {
+                    const QSignalBlocker block(m_tabs);
+                    m_tabs->setCurrentIndex(m_tab);
+                }
+            }
+        }
+
         m_meldModel->setSection(m_tab);
         m_meldModel->rebuild();
 

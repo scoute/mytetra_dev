@@ -14,6 +14,10 @@
 #include "libraries/sync/SyncManifest.h"
 #include "libraries/sync/SyncPairQr.h"
 #include "models/attachTable/Attach.h"
+#include "views/sync/SyncPreviewDialog.h"
+#include <QRadioButton>
+#include <QTreeView>
+#include <QTreeWidget>
 #include "libraries/AppContext.h"
 #include "libraries/GlobalParameters.h"
 #include "libraries/FixedParameters.h"
@@ -83,6 +87,50 @@ private slots:
         const QPixmap qr=SyncPairQr::render(uri);
         QVERIFY2(!qr.isNull(), "QR must render");
         QVERIFY2(qr.width()>100 && qr.height()>100, "QR must have size");
+    }
+
+    void meldStartsOnNonEmptyTab(void)
+    {
+        // Только входящие новые записи (раздел «↓ Безопасно назад»):
+        // стартовая вкладка не должна быть пустой, иначе в «Сравнении»
+        // фильтр показывает пустой список
+        SyncPreview::Preview preview;
+        SyncPreview::Item item;
+        item.id=QStringLiteral("n1");
+        item.name=QStringLiteral("Запись");
+        item.category=SyncPreview::Category::Create;
+        item.fromLocal=false;
+        preview.items << item;
+
+        auto fetcher=[](const SyncPreview::Item &, bool *ok) -> QString {
+            if(ok!=nullptr) *ok=false;
+            return QString();
+        };
+
+        SyncPreviewDialog dialog(preview,
+                                 SyncPreview::Decisions::defaults(),
+                                 fetcher, fetcher, nullptr);
+
+        QRadioButton *meldRadio=nullptr;
+        for(QRadioButton *rb : dialog.findChildren<QRadioButton *>())
+            if(rb->text()==QStringLiteral("Сравнение"))
+                meldRadio=rb;
+
+        QVERIFY2(meldRadio!=nullptr, "meld radio must exist");
+        meldRadio->click();
+
+        QTreeView *meldView=nullptr;
+        for(QTreeView *v : dialog.findChildren<QTreeView *>())
+            if(qobject_cast<QTreeWidget *>(v)==nullptr
+               && v->model()!=nullptr && v->model()->columnCount()==3)
+            {
+                meldView=v;
+                break;
+            }
+
+        QVERIFY2(meldView!=nullptr, "meld view must exist");
+        QVERIFY2(meldView->model()->rowCount()>0,
+                 "meld list must not be empty for incoming creates");
     }
 
     void previewBulkThreshold(void)

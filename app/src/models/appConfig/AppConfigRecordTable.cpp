@@ -13,6 +13,10 @@ void AppConfigRecordTable::setBackend(QSettings *conf, AppConfig *host)
 {
     m_conf=conf;
     m_host=host;
+
+    // Новый бэкенд - другие значения: кеш колонок сбрасываем
+    m_showFieldsCacheValid=false;
+    m_showFieldsCache.clear();
 }
 
 
@@ -40,6 +44,12 @@ void AppConfigRecordTable::set_recordtable_selected_record_id(QString id)
 // перезапишется уже чистым
 QStringList AppConfigRecordTable::getRecordTableShowFields(void)
 {
+    // Кеш (fix/329): это читается на каждую отрисованную ячейку и на
+    // каждое сравнение при сортировке таблицы. Инвалидация - в set-е,
+    // остальные пути записи (set_recordTableShowFields) сходятся туда
+    if(m_showFieldsCacheValid)
+        return m_showFieldsCache;
+
     QStringList fields=(m_conf->value("recordTableShowFields", "name")).toString().split(",");
     QStringList columns;
 
@@ -49,6 +59,9 @@ QStringList AppConfigRecordTable::getRecordTableShowFields(void)
 
     if(columns.isEmpty())
       columns << "name";
+
+    m_showFieldsCache=columns;
+    m_showFieldsCacheValid=true;
 
     return columns;
 }
@@ -63,6 +76,10 @@ void AppConfigRecordTable::setRecordTableShowFields(QStringList fields)
     }
 
     m_conf->setValue("recordTableShowFields", fields.join(","));
+
+    // Кеш колонок больше не соответствует записи
+    m_showFieldsCacheValid=false;
+    m_showFieldsCache.clear();
 }
 
 

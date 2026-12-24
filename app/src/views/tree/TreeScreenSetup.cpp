@@ -12,6 +12,11 @@
 #include <QLineEdit>
 #include <QInputDialog>
 #include <QTimer>
+#include <QDialog>
+#include <QDialogButtonBox>
+#include <QLabel>
+#include <QRadioButton>
+#include <QButtonGroup>
 
 #include "views/mainWindow/MainWindow.h"
 #include <QProgressDialog>
@@ -134,6 +139,14 @@ void TreeScreen::setupActions(void)
  ac->setIcon(QIcon(":/resource/pic/branch_decrypt.svg"));
  connect(ac, &QAction::triggered, this, &TreeScreen::decryptBranch);
  actionList["decryptBranch"]=ac;
+
+ // Синхронизация ветки со всем поддеревом (тот же раннер и то же
+ // окно предпросмотра, что у обычного синка, но план срезан по scope)
+ ac = new QAction(tr("Sync branch"), this);
+ ac->setIcon(QIcon(":/resource/pic/synchronization.svg"));
+ ac->setToolTip(tr("Sync branch with all subbranches"));
+ connect(ac, &QAction::triggered, this, &TreeScreen::syncBranch);
+ actionList["syncBranch"]=ac;
 
  // Добавление иконки к ветке
  ac = new QAction(this);
@@ -653,6 +666,8 @@ void TreeScreen::onCustomContextMenuRequested(const QPoint &pos)
   menu.addSeparator();
   menu.addAction(actionList["encryptBranch"]);
   menu.addAction(actionList["decryptBranch"]);
+  menu.addSeparator();
+  menu.addAction(actionList["syncBranch"]);
 
   // Получение индекса выделенной ветки
   QModelIndex index=getCurrentItemIndex();
@@ -721,7 +736,27 @@ void TreeScreen::onCustomContextMenuRequested(const QPoint &pos)
      }
    }
 
-  
+  // Синк ветки — как обычный синк: только при спаренности.
+  // Плюс нужна валидная ветка (не корневой псевдо-элемент "0")
+  bool syncBranchEnabled=false;
+
+  if(index.isValid())
+  {
+    TreeItem *syncItem=knowTreeModel->getItem(index);
+
+    if(syncItem!=nullptr)
+    {
+      const QString syncId=syncItem->getField(QStringLiteral("id"));
+
+      if(!syncId.isEmpty()
+         && syncId!=QStringLiteral("0")
+         && AppContext::instance().appConfig()->hasSyncPairing())
+        syncBranchEnabled=true;
+    }
+  }
+
+  actionList["syncBranch"]->setEnabled(syncBranchEnabled);
+
   // Включение отображения меню на экране
   // menu.exec(event->globalPos());
   menu.exec(knowTreeView->viewport()->mapToGlobal(pos));

@@ -11,6 +11,11 @@
 #include <QToolBar>
 #include <QLineEdit>
 #include <QInputDialog>
+#include <QDialog>
+#include <QDialogButtonBox>
+#include <QLabel>
+#include <QRadioButton>
+#include <QButtonGroup>
 
 #include "TreeScreen.h"
 #include "KnowTreeView.h"
@@ -22,6 +27,8 @@
 #include "libraries/GlobalParameters.h"
 #include "libraries/helpers/ObjectHelper.h"
 #include "libraries/helpers/UniqueIdHelper.h"
+#include "libraries/AppContext.h"
+#include "libraries/sync/SyncIdentity.h"
 
 #include "models/appConfig/AppConfigUi.h"
 
@@ -474,4 +481,158 @@ void TreeScreen::delBranch(QString mode)
 
  treeEmptyControl();
  treeCryptControl();
+}
+
+
+// Синхронизация ветки со всем поддеревом: тот же раннер и то же окно
+// предпросмотра, что у обычного синка (MainWindow::runSyncToHeadless),
+// но SyncSession режет план по scope ветки. Цель — как у обычного
+// синка: взаимно спаренное устройство с известным адресом
+void TreeScreen::syncBranch(void)
+{
+    QModelIndex index=getCurrentItemIndex();
+
+    if(!index.isValid())
+        return;
+
+    TreeItem *item=knowTreeModel->getItem(index);
+
+    if(item==nullptr)
+        return;
+
+    const QString branchId=item->getField(QStringLiteral("id"));
+
+    if(branchId.isEmpty() || branchId==QStringLiteral("0"))
+        return;
+
+    AppConfig *config=AppContext::instance().appConfig();
+
+    if(!config->hasSyncPairing())
+    {
+        QMessageBox::information(this, tr("Sync"),
+                                 tr("Not paired: pair with the one-time code first."));
+        return;
+    }
+
+    // Кандидаты — условия кнопки Sync из окна устройств: спаренность
+    // (секрет именно под этот пир), взаимность и известный адрес
+    struct SyncTarget
+    {
+        QString id;
+        QString name;
+        QString host;
+        quint16 port;
+        bool canServe=true;
+    };
+
+    QList<SyncTarget> targets;
+
+    for(const AppConfig::SyncDeviceInfo &info : config->get_syncDevices())
+    {
+        if(info.lastIp.isEmpty() || info.lastMutual<=0)
+            continue;
+
+        if(SyncIdentity::secretForPeer(config, info.id).isEmpty())
+            continue;
+
+        SyncTarget target;
+        target.id=info.id;
+        target.name=info.name.isEmpty() ? info.id : info.name;
+        target.host=info.lastIp;
+        target.port=static_cast<quint16>(info.port);
+        target.canServe=info.canServe;
+        targets << target;
+    }
+
+    if(targets.isEmpty())
+    {
+        QMessageBox::information(this, tr("Sync"),
+                                 tr("No paired device that accepts incoming sync. "
+                                    "A phone cannot receive a desktop-initiated "
+                                    "sync: start it on the phone."));
+        return;
+    }
+
+    SyncTarget target=targets.first();
+
+    if(targets.size()>1)
+    {
+        // Не QInputDialog::getItem: в тёмной теме его список рисует
+        // мусорный синий квадрат у выбранной строки. Радиокнопки
+        // используют общий QSS и выглядят одинаково в обеих темах.
+        QDialog chooser(this);
+        chooser.setWindowTitle(tr("Sync"));
+        chooser.setMinimumWidth(460);
+
+        QVBoxLayout *layout=new QVBoxLayout(&chooser);
+        layout->addWidget(new QLabel(tr("Sync branch with:"), &chooser));
+
+        QButtonGroup group(&chooser);
+
+        for(int i=0; i<targets.size(); ++i)
+        {
+            const SyncTarget &candidate=targets.at(i);
+            const QString label=candidate.canServe
+                ? candidate.name
+                : tr("%1 (deferred sync to phone)").arg(candidate.name);
+
+            QRadioButton *radio=new QRadioButton(label, &chooser);
+            group.addButton(radio, i);
+            layout->addWidget(radio);
+
+            if(i==0)
+                radio->setChecked(true);
+        }
+
+        QDialogButtonBox *box=new QDialogButtonBox(QDialogButtonBox::Ok
+                                                   | QDialogButtonBox::Cancel,
+                                                   &chooser);
+        box->button(QDialogButtonBox::Ok)->setText(tr("Sync"));
+        box->button(QDialogButtonBox::Cancel)->setText(tr("Cancel"));
+        layout->addWidget(box);
+        connect(box, &QDialogButtonBox::accepted, &chooser, &QDialog::accept);
+        connect(box, &QDialogButtonBox::rejected, &chooser, &QDialog::reject);
+
+        if(chooser.exec()!=QDialog::Accepted)
+            return;
+
+        const int chosenIndex=group.checkedId();
+
+        if(chosenIndex<0 || chosenIndex>=targets.size())
+            return;
+
+        target=targets.at(chosenIndex);
+    }
+
+    // Телефон не слушает порт: не пытаемся достучаться, а оставляем
+    // задание на хабе. Следующий sync с телефона начнётся с этой ветки
+    if(!target.canServe)
+    {
+        config->set_syncDevicePendingScope(target.id, branchId,
+                                           item->getField(QStringLiteral("name")));
+        QMessageBox::information(
+            this, tr("Sync"),
+            tr("Deferred branch sync saved for %1.\n"
+               "It will start automatically on the next sync from that phone.")
+                .arg(target.name));
+        return;
+    }
+
+    MainWindow *win=find_object<MainWindow>("mainwindow");
+
+    if(win==nullptr)
+        return;
+
+    // Тот же путь что ручной Sync now: PIN не передаём, секрет уже есть,
+    // предпросмотр и выполнение — внутри runSyncToHeadless
+    bool syncOk=false;
+    QString errorCode;
+    const QString result=win->runSyncToHeadless(target.host, QString(),
+                                                target.port, syncOk,
+                                                &errorCode, branchId);
+
+    if(syncOk)
+        QMessageBox::information(this, tr("Sync"), result);
+    else
+        QMessageBox::warning(this, tr("Sync"), result);
 }

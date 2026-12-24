@@ -782,9 +782,33 @@ QString applyNote(KnowTreeModel *model, const QString &tetradir,
             if(record==nullptr)
                 return QStringLiteral("record lost");
 
+            // Сырые поля шифрованных ссылок до clear(): старый пир
+            // присылает пустой link/displayName (getField без пароля).
+            // Затерев локальный шифртекст, потеряли бы цель ссылки
+            // навсегда; сохраняем её, если с провода не пришло сырое.
+            struct SavedLinkRaw
+            {
+                QString fileName;
+                QString link;
+                QString crypt;
+            };
+            QMap<QString, SavedLinkRaw> savedRaw;
+
             syncDbg(QStringLiteral("applyNote %1: clear attach table=%2")
                     .arg(id, syncPtr(record->getAttachTablePointer())));
             AttachTableData *attachTable=record->getAttachTablePointer();
+
+            for(int i=0; i<attachTable->size(); ++i)
+            {
+                const QString savedId=attachTable->getIdByRow(i);
+                const Attach old=attachTable->getAttach(savedId);
+                SavedLinkRaw raw;
+                raw.fileName=old.getFieldRaw(QStringLiteral("fileName"));
+                raw.link=old.getFieldRaw(QStringLiteral("link"));
+                raw.crypt=old.getFieldRaw(QStringLiteral("crypt"));
+                savedRaw.insert(savedId, raw);
+            }
+
             attachTable->clear();
             // clear() обнуляет обратный указатель на запись; без него
             // isRecordCrypt() падает на null, а add/delete вложений
@@ -796,10 +820,11 @@ QString applyNote(KnowTreeModel *model, const QString &tetradir,
                 const QJsonObject a=value.toObject();
                 Attach attach(attachTable);
                 const QString attachType=a.value(QStringLiteral("type")).toString();
+                const QString attachId=a.value(QStringLiteral("id")).toString();
                 // setFieldDirect: сырые значения с провода. setField для
                 // ссылки показывает модальный «файл не найден» и теряет
                 // поле, а для crypt=1 — шифрует повторно/роняет процесс.
-                attach.setFieldDirect(QStringLiteral("id"), a.value(QStringLiteral("id")).toString());
+                attach.setFieldDirect(QStringLiteral("id"), attachId);
                 attach.setFieldDirect(QStringLiteral("type"), attachType);
 
                 // Новые пиры шлют сырое имя/ссылку и crypt=1 (шифрованный
@@ -810,7 +835,7 @@ QString applyNote(KnowTreeModel *model, const QString &tetradir,
                 if(fileName.isEmpty())
                     fileName=a.value(QStringLiteral("file")).toString();
 
-                attach.setFieldDirect(QStringLiteral("fileName"), fileName);
+                bool keepRawCrypt=false;
 
                 if(attachType==QStringLiteral("link"))
                 {
@@ -820,13 +845,38 @@ QString applyNote(KnowTreeModel *model, const QString &tetradir,
                        && a.contains(QStringLiteral("linkRaw")))
                         link=a.value(QStringLiteral("linkRaw")).toString();
 
+                    const bool hasSaved=savedRaw.contains(attachId);
+
+                    if(hasSaved)
+                    {
+                        const SavedLinkRaw old=savedRaw.value(attachId);
+
+                        if(old.crypt==QStringLiteral("1"))
+                        {
+                            if(fileName.isEmpty() && !old.fileName.isEmpty())
+                            {
+                                fileName=old.fileName;
+                                keepRawCrypt=true;
+                            }
+
+                            if(link.isEmpty() && !old.link.isEmpty())
+                            {
+                                link=old.link;
+                                keepRawCrypt=true;
+                            }
+                        }
+                    }
+
                     if(!link.isEmpty())
                         attach.setFieldDirect(QStringLiteral("link"), link);
                 }
                 else if(!a.value(QStringLiteral("link")).toString().isEmpty())
                     attach.setFieldDirect(QStringLiteral("link"), a.value(QStringLiteral("link")).toString());
 
-                if(a.value(QStringLiteral("crypt")).toString()==QStringLiteral("1"))
+                attach.setFieldDirect(QStringLiteral("fileName"), fileName);
+
+                if(a.value(QStringLiteral("crypt")).toString()==QStringLiteral("1")
+                   || keepRawCrypt)
                     attach.setFieldDirect(QStringLiteral("crypt"), QStringLiteral("1"));
 
                 attachTable->addAttach(attach);

@@ -576,6 +576,9 @@ int RecordTableData::insertNewRecord(int mode,
             AppContext::instance().ftsTextIndex()->remove(newId);
         else
             AppContext::instance().ftsTextIndex()->upsert(newId, getText(insertPos));
+
+        // Синк-сайдкар: новая запись, контента на диске может еще не быть
+        SyncSidecar::touchFields(newId);
     }
 
     // Возвращается номера строки, на которую должна быть установлена засветка после выхода из данного метода
@@ -608,6 +611,9 @@ void RecordTableData::editRecordFields(int pos,
         data["recordName"]=CryptService::encryptString(AppContext::instance().globalParameters()->getCryptKey(), getField("name", pos));
         AppContext::instance().actionLogger()->addAction("editCryptRecord", data);
     }
+
+    // Синк-сайдкар: поля поменялись, текст тот же
+    SyncSidecar::touchFields(getField("id", pos));
 
     // changePersistentIndex(QModelIndex(), QModelIndex());
 }
@@ -647,6 +653,7 @@ bool RecordTableData::renameRecordDir(int pos,
     if(!QDir(oldFullName).exists())
     {
         setField("dir", newDirName, pos);
+        SyncSidecar::touchFields(getField("id", pos));
         return true;
     }
 
@@ -665,6 +672,7 @@ bool RecordTableData::renameRecordDir(int pos,
     }
 
     setField("dir", newDirName, pos);
+    SyncSidecar::touchFields(getField("id", pos));
 
     return true;
 }
@@ -729,7 +737,12 @@ void RecordTableData::deleteRecord(int i)
 
     // FTS-индекс чистится от удаленной записи
     if(!removedId.isEmpty())
+    {
         AppContext::instance().ftsTextIndex()->remove(removedId);
+
+        // Синк-сайдкар: tombstone вместо записи
+        SyncSidecar::forgetNote(removedId);
+    }
 
     // Удаление записи закончено
     // endRemoveRows();
@@ -765,6 +778,9 @@ bool RecordTableData::moveRecordTo(QString id, RecordTableData *target)
 
     if(target->treeItem!=nullptr)
         target->treeItem->addSubtreeDelta(1);
+
+    // Синк-сайдкар: запись переехала в другую ветку (fhash изменился)
+    SyncSidecar::touchFields(id);
 
     return true;
 }

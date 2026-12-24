@@ -32,10 +32,28 @@
 #include "libraries/helpers/UniqueIdHelper.h"
 #include "libraries/helpers/SortHelper.h"
 #include "libraries/BacklinkIndex.h"
+#include "libraries/sync/SyncSidecar.h"
 #include "libraries/wyedit/EditorShowTextDispatcher.h"
 #include "libraries/AppContext.h"
 #include "models/appConfig/AppConfigStorage.h"
 #include "models/recordTable/RecordTableModel.h"
+
+// Рекурсивный сбор id ветки и всех подветок для tombstone.
+// Только чтение полей, дерево не меняется
+static void collectSubtreeBranchIds(TreeItem *item, QStringList &ids)
+{
+    if(item==nullptr)
+        return;
+
+    const QString id=item->getField(QStringLiteral("id"));
+
+    if(!id.isEmpty() && !ids.contains(id))
+        ids << id;
+
+    for(int i=0; i<item->childCount(); ++i)
+        collectSubtreeBranchIds(item->child(i), ids);
+}
+
 
 // Проверка имени файла или директории, взятого из импортируемых данных.
 // Импортируемый XML считается недоверенным, поэтому имя обязано быть
@@ -117,6 +135,10 @@ void KnowTreeModel::initFromXML(QString fileName)
 
   // Хорошая копия: ротация бэкапов только после успешной загрузки
   rotateBackups(fileName);
+
+  // Синк-сайдкар привязывается к открытой базе. Нет файла —
+  // состояние пустое, построится по мере сейвов
+  SyncSidecar::init(m_xmlFileName);
 }
 
 
@@ -1353,6 +1375,14 @@ void KnowTreeModel::addNewBranch(TreeItem *parent, QMap<QString, QString> branch
     newBranch->switchToEncrypt();
   }
 
+  // Синк-сайдкар: новая ветка (после всех преобразований, хеш финальный).
+  // parentId в формате провода: "" для корневого уровня
+  const QString newParentId=parent->getField(QStringLiteral("id"));
+  SyncSidecar::touchBranch(newBranch->getField(QStringLiteral("id")),
+                           newBranch->getAllFieldsDirect(),
+                           (newParentId==QStringLiteral("0"))
+                           ? QString() : newParentId);
+
   // Новая ветка: id-индекс в пересборку
   m_idIndexDirty=true;
 }
@@ -1526,6 +1556,15 @@ bool KnowTreeModel::moveBranch(const QString &sourceId, const QString &targetId,
 
         // Пути веток сменились: id-индекс в пересборку
         m_idIndexDirty=true;
+
+        // Синк-сайдкар: parentId входит в хеш ветки — переезд должен
+        // ехать с актуальным mtime, иначе старый пир перебьёт перенос
+        const QString newParentId=(newParent==rootItem || newParent==nullptr)
+            ? QString()
+            : newParent->getField(QStringLiteral("id"));
+        SyncSidecar::touchBranch(sourceId, source->getAllFieldsDirect(),
+                                 (newParentId==QStringLiteral("0"))
+                                 ? QString() : newParentId);
     }
 
     return moveok;
@@ -2314,6 +2353,22 @@ void KnowTreeModel::getAllRecordsIdListRecurse(TreeItem *item, QSet<QString> *id
 
 void KnowTreeModel::deleteItemsByModelIndexList(QModelIndexList &selectItems)
 {
+    // Сайдкар пишет файл на каждый forget/drop: на 50k удалений пачка
+    // сейвится один раз в конце (вложенность — счётчиком, синглы не тронуты)
+    const SyncSidecar::BulkGuard bulkGuard;
+    Q_UNUSED(bulkGuard);
+
+    // Синк-сайдкар: собрать id веток под удаление заранее (после
+    // удаления элементы недоступны). Рекурсивно: сама ветка и все подветки
+    QStringList deleteBranchIds;
+    for(int i = 0; i < selectItems.size(); ++i)
+    {
+        TreeItem *topItem=this->getItem(selectItems.at(i));
+
+        if(topItem!=nullptr)
+            collectSubtreeBranchIds(topItem, deleteBranchIds);
+    }
+
     // Сортировка списка индексов по вложенности методом пузырька
     // Индексы с длинным путем перемещаются в начало списка.
     // При равной глубине сиблинги идут по убыванию row (fix/542):
@@ -2342,15 +2397,24 @@ void KnowTreeModel::deleteItemsByModelIndexList(QModelIndexList &selectItems)
 
     QSet< QString > deleteResordsId;
 
+    // Список удаляемых записей собирается ДО любых удалений (иначе
+    // указатели элементов протухнут), чтобы закрыть открепляемые окна
+    for(int i = 0; i < selectItems.size(); ++i)
+        deleteResordsId.unite(
+            *(this->getRecordsIdList(this->getItem(selectItems.at(i))).data()) );
+
     // Вызов удаления веток
     for(int i = 0; i < selectItems.size(); ++i)
-    {
-        // Собирается список удаляемых записей, чтобы закрыть открепляемые окна
-        // у записей, которые были удалены
-        deleteResordsId.unite( *(this->getRecordsIdList(this->getItem(selectItems.at(i))).data()) );
-
         this->deleteOneBranch(selectItems.at(i));
-    }
+
+    // Синк-сайдкар: tombstone на каждую удаленную ветку.
+    // Записи поддерева покрыты tombstone'ами веток: их локальные entry
+    // выкидываем молча, иначе повиснут мусором (deleteResordsId собран выше)
+    for(const QString &branchId : deleteBranchIds)
+        SyncSidecar::forgetBranch(branchId);
+
+    for(const QString &recordId : deleteResordsId.values())
+        SyncSidecar::dropEntry(recordId);
 
     // Закрываются открепляемые окна для удаленных записей
     emit doCloseDetachedWindowByIdSet( deleteResordsId );

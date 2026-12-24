@@ -7398,6 +7398,10 @@ MyTetra перечитает дерево для продолжения рабо
 <context>
     <name>QObject</name>
     <message>
+        <source>(зашифровано)</source>
+        <translation>(зашифровано)</translation>
+    </message>
+    <message>
         <source>Close</source>
         <translation type="vanished">Закрыть</translation>
     </message>

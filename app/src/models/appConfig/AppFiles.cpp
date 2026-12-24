@@ -1,6 +1,7 @@
 #include <QFile>
 #include <QDebug>
 #include <QDir>
+#include <QRandomGenerator>
 
 #include "AppFiles.h"
 #include "libraries/GlobalParameters.h"
@@ -67,12 +68,69 @@ void AppFiles::createFirstAppFiles(QString dirName,
         }
     }
 
+    // Идентификаторы стартовых ветки/заметки/каталога раньше были
+    // забиты в шаблоне фиксированными (1300000000aaaaaaaaa1/a2/a3):
+    // они совпадали на всех установках, а после переименования,
+    // переноса и правки на разных устройствах один id оказывался у
+    // двух разных объектов — синк не мог отличить их от одной ветки
+    // с расхождением (перезапись/слияние чужих данных).
+    // Гибрид: цифры (таймштамп 1300000000 и хвостовые 1/2/3) остаются
+    // как в шаблоне, буквенный блок aaaaaaaaa заменяется случайными
+    // буквами на этой установке. Три стартовых id остаются разными,
+    // но не совпадают между устройствами (телефон и так генерирует
+    // стартовую ветку уникальным id — CreateNodeUseCase)
+    QString firstBlock;
+    if ( flags & CreateFirstAppFilesFlags::DB )
+    {
+        const QString letters=QStringLiteral("abcdefghijklmnopqrstuvwxyz");
+        for(int i=0; i<9; ++i)
+            firstBlock+=letters.mid(
+                QRandomGenerator::global()->bounded(letters.length()), 1);
+    }
+    const QString templateBranchId=QStringLiteral("1300000000aaaaaaaaa1");
+    const QString templateDirId=QStringLiteral("1300000000aaaaaaaaa2");
+    const QString templateRecordId=QStringLiteral("1300000000aaaaaaaaa3");
+    const QString firstBranchId=firstBlock.isEmpty()
+        ? QString() : QStringLiteral("1300000000")+firstBlock+QStringLiteral("1");
+    const QString firstDirId=firstBlock.isEmpty()
+        ? QString() : QStringLiteral("1300000000")+firstBlock+QStringLiteral("2");
+    const QString firstRecordId=firstBlock.isEmpty()
+        ? QString() : QStringLiteral("1300000000")+firstBlock+QStringLiteral("3");
+
     // Создаются основные файлы конфигурации
     if ( flags & CreateFirstAppFilesFlags::APP_CONFIG )
     {
         QString targetOs=AppContext::instance().globalParameters()->getTargetOs(); // "any" или "meego" или "android"
 
-        QFile::copy(":/resource/standartconfig/"+targetOs+"/conf.ini", dirName+"/conf.ini");
+        // conf.ini стандартной сборки открывает стартовую ветку по ее
+        // template-id; при создании вместе с новой БД подменяем на
+        // сгенерированный id (иначе после старта дерево открывается
+        // на корне вместо первой ветки; само отсутствие id безопасно).
+        // Шаблон читаем из ресурса и пишем сразу с заменой: копия+
+        // перезапись на месте не всегда проходит на ресурсном файле
+        {
+            QFile src(":/resource/standartconfig/"+targetOs+"/conf.ini");
+            if (src.open(QIODevice::ReadOnly))
+            {
+                QByteArray data=src.readAll();
+                src.close();
+
+                if(!firstBranchId.isEmpty())
+                    data.replace(templateBranchId.toUtf8(),
+                                 firstBranchId.toUtf8());
+
+                QFile dst(dirName+"/conf.ini");
+                if (dst.open(QIODevice::WriteOnly | QIODevice::Truncate))
+                {
+                    dst.write(data);
+                    dst.close();
+                }
+                else
+                    qWarning() << "Failed to write" << dirName+"/conf.ini";
+            }
+            else
+                qWarning() << "Failed to open template conf.ini";
+        }
         QFile::setPermissions(dirName+"/conf.ini", QFile::ReadUser | QFile::WriteUser);
 
         QFile::copy(":/resource/standartconfig/"+targetOs+"/editorconf.ini", dirName+"/editorconf.ini");
@@ -85,15 +143,39 @@ void AppFiles::createFirstAppFiles(QString dirName,
     if ( flags & CreateFirstAppFilesFlags::DB )
     {
         // Создается дерево директорий в указанной директории
-        dir.mkpath("data/base/1300000000aaaaaaaaa2");
+        dir.mkpath("data/base/"+firstDirId);
 
-        // Создается файл базы данных
-        QFile::copy(":/resource/standartdata/mytetra.xml", dirName+"/data/mytetra.xml");
+        // Создается файл базы данных: шаблон из ресурсов с заменой
+        // фиксированных стартовых id на уникальные этой установки
+        {
+            QFile src(":/resource/standartdata/mytetra.xml");
+            if (src.open(QIODevice::ReadOnly))
+            {
+                QByteArray data=src.readAll();
+                src.close();
+                data.replace(templateBranchId.toUtf8(), firstBranchId.toUtf8());
+                data.replace(templateDirId.toUtf8(), firstDirId.toUtf8());
+                data.replace(templateRecordId.toUtf8(), firstRecordId.toUtf8());
+
+                QFile dst(dirName+"/data/mytetra.xml");
+                if (dst.open(QIODevice::WriteOnly | QIODevice::Truncate))
+                {
+                    dst.write(data);
+                    dst.close();
+                }
+                else
+                    qWarning() << "Failed to write" << dirName+"/data/mytetra.xml";
+            }
+            else
+                qWarning() << "Failed to open template mytetra.xml";
+        }
         QFile::setPermissions(dirName+"/data/mytetra.xml", QFile::ReadUser | QFile::WriteUser);
 
-        // Создается файл первой записи
-        QFile::copy(":/resource/standartdata/base/1300000000aaaaaaaaa2/text.html", dirName+"/data/base/1300000000aaaaaaaaa2/text.html");
-        QFile::setPermissions(dirName+"/data/base/1300000000aaaaaaaaa2/text.html", QFile::ReadUser | QFile::WriteUser);
+        // Создается файл первой записи в сгенерированном каталоге
+        QFile::copy(":/resource/standartdata/base/"+templateDirId+"/text.html",
+                    dirName+"/data/base/"+firstDirId+"/text.html");
+        QFile::setPermissions(dirName+"/data/base/"+firstDirId+"/text.html",
+                              QFile::ReadUser | QFile::WriteUser);
 
         // Настройки базы данных должны создаваться вместе с начальными данными
         QFile::copy(":/resource/standartdata/database.ini", dirName+"/data/database.ini");

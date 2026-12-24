@@ -5,6 +5,7 @@
 #include <QDateTime>
 #include <QFile>
 #include <QFileInfo>
+#include <QRegularExpression>
 
 #include "main.h"
 
@@ -506,6 +507,95 @@ private slots:
                  "journal must compact at threshold");
         QVERIFY2(QFile::exists(sidecarPath), "compaction must write base");
         QVERIFY2(touches>0, "compaction test must do some touches");
+    }
+
+    void firstStartUniqueIds(void)
+    {
+        // Стартовые ветка/заметка/каталог раньше получали фиксированные
+        // id шаблона (1300000000aaaaaaaaa1/a2/a3) — на двух установках
+        // это давало коллизию id после переименования/переноса/правки.
+        // Теперь гибрид: цифры шаблона на месте, буквенный блок случаен
+        const QString dirA=m_tmp.path()+QStringLiteral("/firstA");
+        const QString dirB=m_tmp.path()+QStringLiteral("/firstB");
+        QVERIFY(QDir().mkpath(dirA));
+        QVERIFY(QDir().mkpath(dirB));
+
+        AppFiles files;
+        files.createFirstAppFiles(dirA,
+                                  AppFiles::DB | AppFiles::APP_CONFIG);
+        files.createFirstAppFiles(dirB,
+                                  AppFiles::DB | AppFiles::APP_CONFIG);
+
+        auto readFile=[&](const QString &path) -> QByteArray {
+            QFile f(path);
+            if(!f.open(QIODevice::ReadOnly))
+                return QByteArray();
+            return f.readAll();
+        };
+
+        const QByteArray xmlA=readFile(dirA+"/data/mytetra.xml");
+        const QByteArray xmlB=readFile(dirB+"/data/mytetra.xml");
+        QVERIFY2(!xmlA.isEmpty() && !xmlB.isEmpty(),
+                 "first-start XML must be created");
+        QVERIFY2(!xmlA.contains("aaaaaaaaa") && !xmlB.contains("aaaaaaaaa"),
+                 "template letter block must be replaced");
+
+        const QRegularExpression idRe(QStringLiteral(
+            "id=\"(1300000000[a-z]{9}[123])\""));
+        const QRegularExpression dirRe(QStringLiteral(
+            "dir=\"(1300000000[a-z]{9}2)\""));
+
+        QStringList idsA, idsB;
+        {
+            auto it=idRe.globalMatch(QString::fromLatin1(xmlA));
+            while(it.hasNext())
+                idsA << it.next().captured(1);
+        }
+        {
+            auto it=idRe.globalMatch(QString::fromLatin1(xmlB));
+            while(it.hasNext())
+                idsB << it.next().captured(1);
+        }
+        QCOMPARE(idsA.size(), 2); // ветка + запись
+        QCOMPARE(idsB.size(), 2);
+        QVERIFY2(idsA.at(0)!=idsA.at(1) && idsA.at(0).endsWith('1')
+                     && idsA.at(1).endsWith('3'),
+                 "branch/record must keep 1/3 distinction");
+
+        const QRegularExpressionMatch dirMatchA=
+            dirRe.match(QString::fromLatin1(xmlA));
+        const QRegularExpressionMatch dirMatchB=
+            dirRe.match(QString::fromLatin1(xmlB));
+        QVERIFY2(dirMatchA.hasMatch() && dirMatchB.hasMatch(),
+                 "record dir must be hybrid too");
+        const QString dirIdA=dirMatchA.captured(1);
+        const QString dirIdB=dirMatchB.captured(1);
+        QVERIFY2(dirIdA!=dirIdB, "two installs must not share starter dir");
+        QVERIFY2(!idsA.contains(dirIdA) && dirIdA.endsWith('2'),
+                 "dir id must differ from branch/record");
+
+        // Текстовая заметка лежит в сгенерированном каталоге
+        QVERIFY2(QFile::exists(dirA+"/data/base/"+dirIdA+"/text.html"),
+                 "starter text must live in generated dir");
+        QVERIFY2(QFile::exists(dirB+"/data/base/"+dirIdB+"/text.html"),
+                 "starter text must live in generated dir (B)");
+
+        // Каталог записи из XML совпадает с каталогом на диске
+        const QString dirFieldQName=QStringLiteral("dir=\"")+dirIdA+
+            QStringLiteral("\"");
+        QVERIFY2(QString::fromLatin1(xmlA).contains(dirFieldQName),
+                 "XML dir field must match generated directory");
+
+        // conf.ini открывает стартовую ветку по новому id
+        const QString confPath=dirA+"/conf.ini";
+        const QString conf=QString::fromLatin1(readFile(confPath));
+        QVERIFY2(conf.contains(idsA.at(0)), "tree_position must use new id");
+        QVERIFY2(!conf.contains("1300000000aaaaaaaaa1"),
+                 "template branch id must not remain in conf.ini");
+
+        // Записи разных установок не совпадают (разные случайные блоки)
+        QVERIFY2(idsA.at(0)!=idsB.at(0) && dirIdA!=dirIdB,
+                 "starter ids must differ between installs");
     }
 
     void tombDropJournal(void)

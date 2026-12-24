@@ -29,8 +29,30 @@
 #include "libraries/helpers/UniqueIdHelper.h"
 #include "libraries/AppContext.h"
 #include "libraries/sync/SyncIdentity.h"
+#include "libraries/sync/SyncSidecar.h"
 
 #include "models/appConfig/AppConfigUi.h"
+
+
+namespace
+{
+// parentId в формате провода для хеша ветки: "" для корневого
+// уровня (id корня "0"), иначе id родителя
+QString wireParentId(TreeItem *item)
+{
+    if(item==nullptr)
+        return QString();
+
+    TreeItem *parent=item->parent();
+
+    if(parent==nullptr)
+        return QString();
+
+    const QString pid=parent->getField(QStringLiteral("id"));
+
+    return (pid==QStringLiteral("0")) ? QString() : pid;
+}
+}
 
 
 void TreeScreen::expandAllSubbranch(void)
@@ -292,7 +314,12 @@ void TreeScreen::editBranch(void)
  find_object<MainWindow>("mainwindow")->setDisabled(true);
  
  item->setField("name", newname);
- 
+
+ // Синк-сайдкар: имя ветки поменялось
+ SyncSidecar::touchBranch(item->getField(QStringLiteral("id")),
+                          item->getAllFieldsDirect(),
+                          wireParentId(item));
+
  // Сохранение дерева веток
  find_object<TreeScreen>("treeScreen")->saveKnowTree();
 

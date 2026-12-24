@@ -14,6 +14,7 @@
 #include "libraries/sync/SyncManifest.h"
 #include "libraries/sync/SyncPairQr.h"
 #include "models/attachTable/Attach.h"
+#include "models/tree/KnowTreeModel.h"
 #include "views/sync/SyncPreviewDialog.h"
 #include <QRadioButton>
 #include <QTreeView>
@@ -158,6 +159,136 @@ private slots:
 
         QVERIFY2(SyncPreview::needsPreview(p),
                  "more than 1000 changes must open preview");
+    }
+
+    void sidecarLoadedOnXmlLoad(void)
+    {
+        // initFromXML обязан поднимать mytetra.sync рядом с базой:
+        // иначе tombstone'ы и история правок теряются при каждом старте
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const QString xml=dir.filePath(QStringLiteral("mytetra.xml"));
+        const QString sync=dir.filePath(QStringLiteral("mytetra.sync"));
+
+        QFile xmlFile(xml);
+        QVERIFY(xmlFile.open(QIODevice::WriteOnly));
+        xmlFile.write("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
+                      "<root><format version=\"1\" subversion=\"2\" />"
+                      "<content><node id=\"b1\" name=\"Branch\" crypt=\"\"/>"
+                      "</content></root>\n");
+        xmlFile.close();
+
+        QFile syncFile(sync);
+        QVERIFY(syncFile.open(QIODevice::WriteOnly));
+        syncFile.write("{\"version\":1,"
+                       "\"entries\":{\"e1\":{\"mtime\":1,\"hash\":\"h\",\"kind\":\"note\"}},"
+                       "\"tombstones\":{\"gone\":123}}");
+        syncFile.close();
+
+        KnowTreeModel model(AppContext::instance().backlinkIndex(),
+                            AppContext::instance().dispatcher());
+        model.initFromXML(xml);
+
+        QVERIFY2(SyncSidecar::instance().isLoaded(), "sidecar must load on XML open");
+        QVERIFY2(SyncSidecar::instance().hasEntry(QStringLiteral("e1")),
+                 "sidecar entries must be read");
+        QVERIFY2(SyncSidecar::instance().tombstones().contains(QStringLiteral("gone")),
+                 "sidecar tombstones must be read");
+    }
+
+    void encryptedNamesHidden(void)
+    {
+        // У шифрованных веток/заметок в манифесте сырой шифртекст:
+        // предпросмотр не должен показывать его как имя
+        SyncManifest local, remote;
+        SyncBranchInfo lb, rb;
+        lb.id=QStringLiteral("b1");
+        lb.fields.insert(QStringLiteral("crypt"), QStringLiteral("1"));
+        lb.fields.insert(QStringLiteral("name"),
+                         QStringLiteral("UkM1U0lNUAMz//KDSXuE91BmcOi2qOLN"));
+        rb=lb;
+        rb.fields.insert(QStringLiteral("name"),
+                         QStringLiteral("UkM1U0lNUANyRjy1LVCz2OK7kwJKh"));
+        local.branches.insert(lb.id, lb);
+        remote.branches.insert(rb.id, rb);
+
+        SyncNoteInfo ln, rn;
+        ln.id=QStringLiteral("n1");
+        ln.branchId=QStringLiteral("b1");
+        ln.crypt=true;
+        ln.fields.insert(QStringLiteral("crypt"), QStringLiteral("1"));
+        ln.fields.insert(QStringLiteral("name"),
+                         QStringLiteral("UkM1U0lNUAPliAaJe+bXnG9vbE/O/J"));
+        ln.hash=QStringLiteral("h");
+        ln.fhash=QStringLiteral("f");
+        ln.mtime=100;
+        local.notes.insert(ln.id, ln);
+        remote.notes.insert(ln.id, ln);
+
+        SyncPlan plan;
+        plan.uploadNotes << QStringLiteral("n1");
+        plan.uploadBranches << QStringLiteral("b1");
+
+        const SyncPreview::Preview preview=
+            SyncPreview::classify(plan, local, remote);
+        QCOMPARE(preview.items.size(), 2);
+
+        for(const SyncPreview::Item &item : preview.items)
+        {
+            QVERIFY2(!item.name.startsWith(QStringLiteral("UkM1")),
+                     "ciphertext must not leak into preview name");
+            QCOMPARE(item.name, QStringLiteral("(зашифровано)"));
+        }
+
+        const SyncPreview::Item &branchItem=preview.items.at(1);
+        QVERIFY2(!branchItem.ownName.startsWith(QStringLiteral("UkM1")),
+                 "own ciphertext must not leak");
+        QVERIFY2(!branchItem.otherName.startsWith(QStringLiteral("UkM1")),
+                 "other ciphertext must not leak");
+    }
+
+    void encryptedLinkNoPhantom(void)
+    {
+        // Шифрованный link-аттач: старый пир отдаёт пустую ссылку,
+        // новый — сырой шифртекст. Это не причина вечного Rename
+        SyncManifest local, remote;
+        SyncNoteInfo ln, rn;
+        ln.id=QStringLiteral("n1");
+        ln.branchId=QStringLiteral("b1");
+        ln.crypt=true;
+        ln.hash=QStringLiteral("same");
+        ln.fhash=QStringLiteral("same");
+        ln.mtime=123;
+        ln.fields.insert(QStringLiteral("crypt"), QStringLiteral("1"));
+
+        SyncAttachInfo la, ra;
+        la.id=QStringLiteral("a1");
+        la.type=QStringLiteral("link");
+        la.fileName=QStringLiteral("UkM1fileName");
+        la.link=QStringLiteral("UkM1link");
+        la.hash=SyncManifestBuilder::sha256Bytes(la.link.toUtf8());
+
+        ra.id=la.id;
+        ra.type=QStringLiteral("link");
+        ra.link=QString();
+        ra.hash=SyncManifestBuilder::sha256Bytes(QByteArray());
+
+        ln.attaches << la;
+        rn=ln;
+        rn.attaches.clear();
+        rn.attaches << ra;
+        local.notes.insert(ln.id, ln);
+        remote.notes.insert(rn.id, rn);
+
+        const SyncPlan plan=SyncManifestBuilder::compare(local, remote, false);
+        QVERIFY2(plan.empty(),
+                 "encrypted link ciphertext vs empty old-peer link must not plan");
+
+        // Обратная сторона: локально ссылка потеряна, у пира шифртекст —
+        // тянем и чиним, а не считаем равным
+        const SyncPlan repair=SyncManifestBuilder::compare(remote, local, false);
+        QCOMPARE(repair.downloadNotes.size(), 1);
+        QCOMPARE(repair.downloadNotes.first(), QStringLiteral("n1"));
     }
 
     void findAttachFileWithoutName(void)

@@ -29,9 +29,31 @@
 #include "libraries/helpers/ObjectHelper.h"
 #include "libraries/helpers/MessageHelper.h"
 #include "libraries/InternalClipboard.h"
+#include "libraries/sync/SyncSidecar.h"
 
 #include "models/appConfig/AppConfigUi.h"
 #include "models/appConfig/AppConfigStorage.h"
+
+
+namespace
+{
+// parentId в формате провода для хеша ветки: "" для корневого
+// уровня (id корня "0"), иначе id родителя
+QString wireParentId(TreeItem *item)
+{
+    if(item==nullptr)
+        return QString();
+
+    TreeItem *parent=item->parent();
+
+    if(parent==nullptr)
+        return QString();
+
+    const QString pid=parent->getField(QStringLiteral("id"));
+
+    return (pid==QStringLiteral("0")) ? QString() : pid;
+}
+}
 
 
 void TreeScreen::cutBranch(void)
@@ -497,6 +519,11 @@ void TreeScreen::setIcon(void)
 
     currentItem->setField("icon", relatedFileName);
 
+    // Синк-сайдкар: иконка ветки поменялась
+    SyncSidecar::touchBranch(currentItem->getField(QStringLiteral("id")),
+                             currentItem->getAllFieldsDirect(),
+                             wireParentId(currentItem));
+
     // Обновляеются на экране ветка и ее подветки
     updateBranchOnScreen( getCurrentItemIndex() );
 
@@ -507,6 +534,11 @@ void TreeScreen::setIcon(void)
   {
     TreeItem *currentItem=knowTreeModel->getItem( getCurrentItemIndex() );
     currentItem->setField("icon", "");
+
+    // Синк-сайдкар: иконка ветки убрана
+    SyncSidecar::touchBranch(currentItem->getField(QStringLiteral("id")),
+                             currentItem->getAllFieldsDirect(),
+                             wireParentId(currentItem));
 
     // Обновляеются на экране ветка и ее подветки
     updateBranchOnScreen( getCurrentItemIndex() );

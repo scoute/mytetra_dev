@@ -860,25 +860,40 @@ bool SyncPlan::empty(void) const
 
 
 // Наборы аттачей равны: совпадают id с хешами. Имена файлов и размеры
-// не сравниваем: хеш контента решает, остальное косметика
+// не сравниваем: хеш контента решает, остальное косметика.
+// У шифрованной записи link-аттач без пароля: старый пир отдаёт в
+// манифесте пустую ссылку (getField без ключа), новый — сырой шифртекст.
+// Это не смена аттача: иначе вечный «Rename» и перезапись ссылки пустой
+// строкой. Считать такое равным безопаснее, чем терять цель ссылки.
 static bool attachSetsEqual(const QList<SyncAttachInfo> &a,
-                            const QList<SyncAttachInfo> &b)
+                            const QList<SyncAttachInfo> &b,
+                            bool encryptedNote)
 {
     if(a.size()!=b.size())
         return false;
 
-    QMap<QString, QString> aHashes;
+    QMap<QString, SyncAttachInfo> aById;
 
     for(const SyncAttachInfo &att : a)
-        aHashes.insert(att.id, att.hash);
+        aById.insert(att.id, att);
 
     for(const SyncAttachInfo &att : b)
     {
-        if(!aHashes.contains(att.id))
+        if(!aById.contains(att.id))
             return false;
 
-        if(aHashes.value(att.id)!=att.hash)
-            return false;
+        const SyncAttachInfo &ours=aById.value(att.id);
+
+        if(ours.hash==att.hash)
+            continue;
+
+        if(encryptedNote
+           && ours.type==QStringLiteral("link")
+           && att.type==QStringLiteral("link")
+           && !ours.link.isEmpty() && att.link.isEmpty())
+            continue;
+
+        return false;
     }
 
     return true;
@@ -1043,7 +1058,8 @@ SyncPlan SyncManifestBuilder::compare(const SyncManifest &local,
         const SyncNoteInfo &theirs=it.value();
 
         if(ours.hash==theirs.hash && ours.fhash==theirs.fhash
-           && attachSetsEqual(ours.attaches, theirs.attaches))
+           && attachSetsEqual(ours.attaches, theirs.attaches,
+                              ours.crypt || theirs.crypt))
             continue;
 
         if(ours.mtime>theirs.mtime)

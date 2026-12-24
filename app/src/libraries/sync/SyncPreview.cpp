@@ -1,8 +1,12 @@
 #include <QRegularExpression>
 #include <QSet>
 #include <algorithm>
+#include <QObject>
 
 #include "SyncPreview.h"
+#include "libraries/AppContext.h"
+#include "libraries/GlobalParameters.h"
+#include "libraries/crypt/CryptService.h"
 
 namespace SyncPreview
 {
@@ -10,9 +14,49 @@ namespace SyncPreview
 namespace
 {
 
+// Имя для предпросмотра: у зашифрованной ветки/заметки в полях лежит
+// шифртекст (укороченный base64 вида "UkM1..."). Без пароля его
+// показывать нельзя — это не имя, а мусор; с введённым паролем
+// расшифровываем. Манифест/синк по-прежнему используют сырые поля.
+QString displayName(const QMap<QString, QString> &fields)
+{
+    const QString raw=fields.value(QStringLiteral("name"));
+
+    if(fields.value(QStringLiteral("crypt"))!=QStringLiteral("1"))
+        return raw;
+
+    if(!raw.isEmpty())
+    {
+        AppContext &ctx=AppContext::instance();
+
+        if(ctx.isInitialized())
+        {
+            GlobalParameters *gp=ctx.globalParameters();
+
+            if(gp!=nullptr)
+            {
+                const QByteArray key=gp->getCryptKey();
+
+                if(!key.isEmpty())
+                {
+                    const QString dec=CryptService::decryptString(key, raw);
+
+                    if(!dec.isEmpty() && dec!=raw
+                       && !dec.contains(QChar(0xFFFD))
+                       && CryptService::isValidUtf8(dec.toUtf8()))
+                        return dec;
+                }
+            }
+        }
+    }
+
+    return QObject::tr("(зашифровано)");
+}
+
+
 QString noteName(const SyncManifest &manifest, const QString &id)
 {
-    return manifest.notes.value(id).fields.value(QStringLiteral("name"));
+    return displayName(manifest.notes.value(id).fields);
 }
 
 
@@ -57,10 +101,10 @@ QString anyBranchName(const SyncManifest &local, const SyncManifest &remote,
     if(id.isEmpty())
         return QString();
 
-    QString name=local.branches.value(id).fields.value(QStringLiteral("name"));
+    QString name=displayName(local.branches.value(id).fields);
 
     if(name.isEmpty())
-        name=remote.branches.value(id).fields.value(QStringLiteral("name"));
+        name=displayName(remote.branches.value(id).fields);
 
     return name;
 }
@@ -96,8 +140,8 @@ Item makeItem(const SyncManifest &local, const SyncManifest &remote,
 
     if(isBranch)
     {
-        item.ownName=local.branches.value(id).fields.value(QStringLiteral("name"));
-        item.otherName=remote.branches.value(id).fields.value(QStringLiteral("name"));
+        item.ownName=displayName(local.branches.value(id).fields);
+        item.otherName=displayName(remote.branches.value(id).fields);
     }
     else
     {

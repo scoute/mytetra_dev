@@ -66,7 +66,9 @@ void AppConfigPage_Misc::setupUi(void)
   autosaveEnable->setChecked(AppContext::instance().appConfig()->syncSection()->get_autosaveEnable());
   autosaveInterval=new QSpinBox(this);
   autosaveInterval->setValue(AppContext::instance().appConfig()->syncSection()->get_autosaveInterval());
-  autosaveInterval->setRange(1, 999);
+  // Минимум 2 минуты: чаще — бессмысленный диск-шторм, реже двух минут
+  // автосейва никто не просил (fix/327)
+  autosaveInterval->setRange(2, 999);
   autosaveInterval->setEnabled(AppContext::instance().appConfig()->syncSection()->get_autosaveEnable());
 
   // Сетевые загрузки: ослабление проверки TLS только по явному согласию.

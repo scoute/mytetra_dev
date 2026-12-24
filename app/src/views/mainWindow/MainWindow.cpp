@@ -932,13 +932,17 @@ void MainWindow::restartAutosaveTimer(void)
     if(autosaveTimer==nullptr)
         return;
 
-    const int minutes=AppContext::instance().appConfig()->syncSection()->get_autosaveInterval();
+    const int configured=AppContext::instance().appConfig()->syncSection()->get_autosaveInterval();
 
-    if(!AppContext::instance().appConfig()->syncSection()->get_autosaveEnable() || minutes<1)
+    if(!AppContext::instance().appConfig()->syncSection()->get_autosaveEnable())
     {
         autosaveTimer->stop();
         return;
     }
+
+    // Минимум 120 секунд (fix/327): старые конфиги со значением 1
+    // работают как 2, чаще автосейв не имеет смысла
+    const int minutes=qMax(2, configured);
 
     autosaveTimer->start(minutes*60*1000);
 }

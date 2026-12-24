@@ -134,6 +134,33 @@ public:
     // Забыть ветку целиком (tombstone). Пишет сразу
     static void forgetBranch(const QString &id);
 
+    // Кеш хешей файлов вложений: путь -> {hash, size, mtime}. Локальная
+    // оптимизация манифеста (feat/325): без него каждый обход перечитывал
+    // и sha256-ил все вложения базы (гигабайты на тяжелой базе, фриз GUI
+    // на секунды). Протухание — по size+mtime файла: не совпали —
+    // пересчет вызывающим. По сети кеш не едет, старые версии его
+    // в файле игнорируют (неизвестный ключ JSON)
+    struct AttachHash
+    {
+        QString hash;
+        qint64 size=0;
+        qint64 mtime=0;
+    };
+
+    // Пусто = промах (файла нет / менялся / кеш пуст). Вызывающий
+    // считает сам и запоминает через setAttachHash
+    QString cachedAttachHash(const QString &path,
+                             qint64 size, qint64 mtime) const;
+
+    // Запомнить хеш. Грязный флаг поднимается только на новое/измененное
+    // значение: идемпотентные обходы не перезаписывают файл
+    void setAttachHash(const QString &path, const QString &hash,
+                       qint64 size, qint64 mtime);
+
+    // true, если с прошлого сброса кеш учил что-то новое (для сейва
+    // по факту, а не на каждый обход). Сбрасывает флаг
+    bool takeAttachHashesDirty(void);
+
 private:
 
     QString m_xmlFileName;
@@ -141,6 +168,8 @@ private:
     bool m_loaded=false;
     QMap<QString, Entry> m_entries;
     QMap<QString, qint64> m_tombstones;
+    QMap<QString, AttachHash> m_attachHashes;
+    bool m_attachHashesDirty=false;
 };
 
 #endif // SYNCSIDECAR_H

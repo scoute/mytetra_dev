@@ -362,6 +362,60 @@ private slots:
         QCOMPARE(e2.features, QStringList() << QStringLiteral("secret"));
     }
 
+    void attachHashCache(void)
+    {
+        // Кеш хешей вложений (feat/325): манифест не должен перечитывать
+        // неизменённые файлы. Попадание — только при точном совпадении
+        // size+mtime, любое расхождение — промах и пересчет вызывающим
+        const QString xmlPath=m_tmp.filePath(QStringLiteral("attach.sync.xml"));
+        SyncSidecar::init(xmlPath);
+
+        // Пустой кеш: промах
+        QCOMPARE(SyncSidecar::instance().cachedAttachHash(
+                     QStringLiteral("x://a.bin"), 100, 12345), QString());
+
+        // Первое запоминание поднимает грязный флаг (обход выучил новое)
+        SyncSidecar::instance().setAttachHash(QStringLiteral("x://a.bin"),
+                                             QStringLiteral("h1"),
+                                             100, 12345);
+        QCOMPARE(SyncSidecar::instance().takeAttachHashesDirty(), true);
+
+        // Точное совпадение — попадание
+        QCOMPARE(SyncSidecar::instance().cachedAttachHash(
+                     QStringLiteral("x://a.bin"), 100, 12345),
+                 QStringLiteral("h1"));
+
+        // Идемпотентный обход: флаг не поднимается, файл не перезаписывается
+        SyncSidecar::instance().setAttachHash(QStringLiteral("x://a.bin"),
+                                             QStringLiteral("h1"),
+                                             100, 12345);
+        QCOMPARE(SyncSidecar::instance().takeAttachHashesDirty(), false);
+
+        // Другой размер — перезаписан, пересчет
+        QCOMPARE(SyncSidecar::instance().cachedAttachHash(
+                     QStringLiteral("x://a.bin"), 101, 12345), QString());
+
+        // Другое mtime — пересчет
+        QCOMPARE(SyncSidecar::instance().cachedAttachHash(
+                     QStringLiteral("x://a.bin"), 100, 12346), QString());
+
+        // Перезаписанный файл: новый хеш запоминается и отдается
+        SyncSidecar::instance().setAttachHash(QStringLiteral("x://a.bin"),
+                                             QStringLiteral("h2"),
+                                             101, 12346);
+        QCOMPARE(SyncSidecar::instance().cachedAttachHash(
+                     QStringLiteral("x://a.bin"), 101, 12346),
+                 QStringLiteral("h2"));
+
+        // Секция переживает сейв/лоад сайдкара
+        QVERIFY2(SyncSidecar::instance().save(), "sidecar must save");
+        QVERIFY2(SyncSidecar::instance().load(xmlPath), "sidecar must reload");
+        QCOMPARE(SyncSidecar::instance().cachedAttachHash(
+                     QStringLiteral("x://a.bin"), 101, 12346),
+                 QStringLiteral("h2"));
+        QCOMPARE(SyncSidecar::instance().takeAttachHashesDirty(), false);
+    }
+
     void classifyWarnsDownload(void)
     {
         // Чужой манифест: заметка с секретом. У меня базовый набор

@@ -384,7 +384,32 @@ static void collectNotesForBranch(TreeItem *branchItem,
                     // находиться (иначе пустой хеш и отказ serializeNote)
                     att.fileName=rowAttach.getExistingInnerFileFullName();
                     att.size=attachTable.getFileSize(i);
-                    att.hash=SyncManifestBuilder::sha256File(att.fileName);
+
+                    // Хеш вложения — из кеша сайдкара при совпадении
+                    // size+mtime (feat/325): раньше каждый обход читал
+                    // и хешировал все файлы базы — на тяжелой базе
+                    // это были секунды фриза GUI на каждый тик.
+                    // Свежесть проверяем по реальному файлу, а не по
+                    // полю размера: расхождение = перезапись, пересчет
+                    const QFileInfo attachInfo(att.fileName);
+                    const qint64 attachMtime=
+                        attachInfo.lastModified().toMSecsSinceEpoch();
+                    att.hash=sidecar.cachedAttachHash(att.fileName,
+                                                      attachInfo.size(),
+                                                      attachMtime);
+
+                    if(att.hash.isEmpty())
+                    {
+                        att.hash=SyncManifestBuilder::sha256File(att.fileName);
+
+                        // Пустой хеш (файла нет) не запоминаем: иначе
+                        // кеш мог бы отвечать пустотой на запрос
+                        if(!att.hash.isEmpty())
+                            sidecar.setAttachHash(att.fileName, att.hash,
+                                                  attachInfo.size(),
+                                                  attachMtime);
+                    }
+
                     att.link=QString();
                 }
 
@@ -667,6 +692,14 @@ SyncManifest SyncManifestBuilder::build(KnowTreeModel *model,
                                     QStringLiteral("mytetra-tombstones-v1"),
                                     tombParts)});
     }
+
+    // Обход мог выучить новые хеши вложений (первый запуск, замена
+    // файла): без сброса здесь они доехали бы на диск только со
+    // следующей правкой заметки — и после каждого старта приложения
+    // кеш строился бы заново. Сейв только по факту нового: чистый
+    // обход не перезаписывает файл (feat/325)
+    if(sidecar.takeAttachHashesDirty())
+        sidecar.save();
 
     // Сколько чего собрали и за сколько: вис манифеста раньше ловили
     // только гаданием (был criticalError на вычислимых полях)

@@ -1697,6 +1697,34 @@ On by default.</source>
         <source>The first background &lt;b&gt;checking base&lt;/b&gt; starting.&lt;br/&gt;Maybe a slight delay or freezing window...</source>
         <translation>Первый фоновый запуск &lt;b&gt;проверки базы на изменение сторонней программой&lt;/b&gt;.&lt;br/&gt;Возможна небольшая задержка или &quot;замерзание&quot; окна программы...</translation>
     </message>
+    <message>
+        <source>Toolbar sync button</source>
+        <translation>Кнопка синхронизации на панели</translation>
+    </message>
+    <message>
+        <source>Built-in Wi-Fi sync (native)</source>
+        <translation>Встроенная Wi-Fi-синхронизация (нативная)</translation>
+    </message>
+    <message>
+        <source>External command (as before)</source>
+        <translation>Внешняя команда (как раньше)</translation>
+    </message>
+    <message>
+        <source>Native mode uses the built-in Wi-Fi sync: startup/exit/background run it without a command. The command below is used only in external mode.</source>
+        <translation>Нативный режим использует встроенную Wi-Fi-синхронизацию: при старте, выходе и в фоне она работает без внешней команды. Команда ниже используется только во внешнем режиме.</translation>
+    </message>
+    <message>
+        <source>Background sync: upload mine</source>
+        <translation>Фоновая синхронизация: отправлять моё</translation>
+    </message>
+    <message>
+        <source>Background sync: download theirs</source>
+        <translation>Фоновая синхронизация: скачивать их</translation>
+    </message>
+    <message>
+        <source>Native background sync: safe additions only, at most once per 15 min</source>
+        <translation>Нативная фоновая синхронизация: только безопасные добавления, не чаще раза в 15 минут</translation>
+    </message>
 </context>
 <context>
     <name>AppConfigPage_Theme</name>
@@ -6151,6 +6179,38 @@ Usable backups (date, branches, records, size):
         <source>Show HTML source</source>
         <translation>Показывать исходник HTML</translation>
     </message>
+    <message>
+        <source>&amp;Sync</source>
+        <translation>&amp;Синхронизация</translation>
+    </message>
+    <message>
+        <source>&amp;Synchronize now...</source>
+        <translation>&amp;Синхронизировать сейчас…</translation>
+    </message>
+    <message>
+        <source>No sync yet</source>
+        <translation>Синхронизаций ещё не было</translation>
+    </message>
+    <message>
+        <source>Sync server</source>
+        <translation>Сервер синхронизации</translation>
+    </message>
+    <message>
+        <source>Block new pairings</source>
+        <translation>Запретить новые пары</translation>
+    </message>
+    <message>
+        <source>Refuse new devices. Existing pairs keep syncing. Turning it on cancels pairing in progress.</source>
+        <translation>Не принимать новые устройства. Существующие пары продолжают синхронизироваться. Включение отменяет незавершённое спаривание.</translation>
+    </message>
+    <message>
+        <source>Sync &amp;devices...</source>
+        <translation>Устройства &amp;синхронизации…</translation>
+    </message>
+    <message>
+        <source>Sync pairing info...</source>
+        <translation>Информация о паре…</translation>
+    </message>
 </context>
 <context>
     <name>McpGuiBridge</name>
@@ -6651,6 +6711,300 @@ The auto-count threshold can be changed in settings.</source>
 %1</source>
         <translation>Пропущенные элементы:
 %1</translation>
+    </message>
+    <message>
+        <source>Handshake failed: %1</source>
+        <translation>Рукопожатие не удалось: %1</translation>
+    </message>
+    <message>
+        <source> (theirs: ask peer for --sync-status)</source>
+        <translation> (у другой стороны: попросите --sync-status)</translation>
+    </message>
+    <message>
+        <source> (skew %1 ms — compare `date +%%s` on both sides)</source>
+        <translation> (расхождение часов %1 мс — сравните `date +%%s` на обеих сторонах)</translation>
+    </message>
+    <message>
+        <source> (is sync server running on the other side? Sync now needs a listener there: Sync menu checkbox or --sync-server. For the reverse direction press Sync now on that device instead)</source>
+        <translation> (запущен ли сервер синхронизации на другой стороне? Для «Синхронизировать сейчас» там нужен слушатель: галочка в меню «Синхронизация» или --sync-server. Для обратного направления нажмите «Синхронизировать сейчас» на том устройстве)</translation>
+    </message>
+    <message>
+        <source>Paired with %1 by the one-time code. Run sync again to transfer data.</source>
+        <translation>Пара с %1 установлена по одноразовому коду. Запустите синхронизацию ещё раз, чтобы передать данные.</translation>
+    </message>
+    <message>
+        <source>Pair established with %1, run sync again to transfer data.</source>
+        <translation>Пара с %1 установлена. Запустите синхронизацию ещё раз, чтобы передать данные.</translation>
+    </message>
+    <message>
+        <source>Pair request sent to %1, waiting for Accept on that device. Run sync again after accept.</source>
+        <translation>Запрос на пару отправлен на %1, ждём подтверждения на том устройстве. После подтверждения запустите синхронизацию ещё раз.</translation>
+    </message>
+    <message>
+        <source>Sync</source>
+        <translation>Синхронизация</translation>
+    </message>
+    <message>
+        <source>This sync will DELETE data:
+%1 item(s) on the other side, %2 on this device.
+Deleted items go to trash.
+
+What to do?</source>
+        <translation>Эта синхронизация УДАЛИТ данные:
+%1 элемент(ов) на другой стороне, %2 на этом устройстве.
+Удаленные элементы уйдут в корзину.
+
+Что делать?</translation>
+    </message>
+    <message>
+        <source>Continue delete</source>
+        <translation>Продолжить удаление</translation>
+    </message>
+    <message>
+        <source>Restore from the server instead (my data goes to trash)</source>
+        <translation>Вместо этого восстановить с сервера (мои данные уйдут в корзину)</translation>
+    </message>
+    <message>
+        <source>↑ notes %1, branches %2; ↓ notes %3, branches %4; deletes %5</source>
+        <translation>↑ заметок %1, веток %2; ↓ заметок %3, веток %4; удалений %5</translation>
+    </message>
+    <message>
+        <source>Sync failed: %1</source>
+        <translation>Синхронизация не удалась: %1</translation>
+    </message>
+    <message>
+        <source>
+
+Skipped items:
+%1</source>
+        <translation>
+
+Пропущенные элементы:
+%1</translation>
+    </message>
+    <message>
+        <source>В этой ветке расхождений нет.</source>
+        <translation>В этой ветке расхождений нет.</translation>
+    </message>
+    <message>
+        <source>Copy details</source>
+        <translation>Копировать подробности</translation>
+    </message>
+    <message>
+        <source>Details</source>
+        <translation>Подробнее</translation>
+    </message>
+    <message>
+        <source>Synchronization complete.</source>
+        <translation>Синхронизация завершена.</translation>
+    </message>
+    <message>
+        <source>Synchronization complete with %1.</source>
+        <translation>Синхронизация с %1 завершена.</translation>
+    </message>
+    <message>
+        <source>Received: %1 branches, %2 notes.
+Sent: %3 branches, %4 notes.
+Deleted: %5.</source>
+        <translation>Получено: веток %1, заметок %2.
+Отправлено: веток %3, заметок %4.
+Удалено: %5.</translation>
+    </message>
+    <message>
+        <source>
+
+Conflicts (kept this side, other side in backup):
+%1</source>
+        <translation>
+
+Конфликты (оставлена эта версия, другая — в резервной копии):
+%1</translation>
+    </message>
+    <message>
+        <source>Both devices already have data.
+This device: %1 item(s), the other side: %2 item(s).
+
+How to sync?</source>
+        <translation>На обоих устройствах уже есть данные.
+Это устройство: %1 элемент(ов), вторая сторона: %2 элемент(ов).
+
+Как синхронизировать?</translation>
+    </message>
+    <message>
+        <source>Merge both trees</source>
+        <translation>Слить оба дерева</translation>
+    </message>
+    <message>
+        <source>Both trees stay as they are. If the same structure was recreated by hand, duplicates are possible.</source>
+        <translation>Оба дерева остаются как есть. Если одна и та же структура создавалась вручную на обоих устройствах, возможны дубли.</translation>
+    </message>
+    <message>
+        <source>Merge same-named branches on the server</source>
+        <translation>Объединить одинаковые ветки на сервере</translation>
+    </message>
+    <message>
+        <source>Branches with equal names are merged into the server's branches (server ids win), same-named notes stay duplicated, then my base becomes the merged result.</source>
+        <translation>Ветки с одинаковыми именами вливаются в ветки сервера (id сервера побеждает), одноимённые записи остаются дублями, затем моя база становится результатом слияния.</translation>
+    </message>
+    <message>
+        <source>Take from the server</source>
+        <translation>Взять с сервера</translation>
+    </message>
+    <message>
+        <source>My data goes to trash, the server's base is downloaded in full.</source>
+        <translation>Мои данные уходят в корзину, база сервера скачивается целиком.</translation>
+    </message>
+    <message>
+        <source>Replace the server's with mine</source>
+        <translation>Заменить серверные моими</translation>
+    </message>
+    <message>
+        <source>The server's data goes to trash, my base is uploaded in full.</source>
+        <translation>Данные сервера уходят в корзину, моя база заливается целиком.</translation>
+    </message>
+    <message>
+        <source>No mutually paired device that accepts incoming sync.
+A phone must start the sync itself; a desktop hub can be started here first.</source>
+        <translation>Нет взаимно спаренного устройства, принимающего входящий синк.
+Телефон должен запустить синхронизацию сам; на компьютере-хабе её можно запустить здесь.</translation>
+    </message>
+    <message>
+        <source>Sync complete</source>
+        <translation>Синхронизация завершена</translation>
+    </message>
+    <message>
+        <source>Background sync failed: %1</source>
+        <translation>Фоновая синхронизация не удалась: %1</translation>
+    </message>
+    <message>
+        <source>No sync yet</source>
+        <translation>Синхронизаций ещё не было</translation>
+    </message>
+    <message>
+        <source>MyTetra</source>
+        <translation>MyTetra</translation>
+    </message>
+    <message>
+        <source>Last sync: %1 · %2 · %3</source>
+        <translation>Последняя синхронизация: %1 · %2 · %3</translation>
+    </message>
+    <message>
+        <source>ok</source>
+        <translation>успешно</translation>
+    </message>
+    <message>
+        <source>error</source>
+        <translation>ошибка</translation>
+    </message>
+    <message>
+        <source>MyTetra — %1</source>
+        <translation>MyTetra — %1</translation>
+    </message>
+    <message>
+        <source>Sync: hub data received, view updated</source>
+        <translation>Синхронизация: данные с хаба получены, вид обновлён</translation>
+    </message>
+    <message>
+        <source>Cannot listen on port %1: it may be busy.</source>
+        <translation>Не удалось занять порт %1: возможно, он уже используется.</translation>
+    </message>
+    <message>
+        <source>Cannot start sync server.</source>
+        <translation>Не удалось запустить сервер синхронизации.</translation>
+    </message>
+    <message>
+        <source>Listening on port %1</source>
+        <translation>Прослушивается порт %1</translation>
+    </message>
+    <message>
+        <source>Sync server started</source>
+        <translation>Сервер синхронизации запущен</translation>
+    </message>
+    <message>
+        <source>Not running</source>
+        <translation>Не запущен</translation>
+    </message>
+    <message>
+        <source>Sync server stopped</source>
+        <translation>Сервер синхронизации остановлен</translation>
+    </message>
+    <message>
+        <source>This device:
+%1
+Fingerprint:
+%2
+Group: %3</source>
+        <translation>Это устройство:
+%1
+Отпечаток:
+%2
+Группа: %3</translation>
+    </message>
+    <message>
+        <source>mutual</source>
+        <translation>взаимная пара</translation>
+    </message>
+    <message>
+        <source>paired, waiting for accept</source>
+        <translation>пара есть, ждём подтверждения</translation>
+    </message>
+    <message>
+        <source>pair requested</source>
+        <translation>запрошена пара</translation>
+    </message>
+    <message>
+        <source>
+
+Paired devices: none</source>
+        <translation>
+
+Спаренные устройства: нет</translation>
+    </message>
+    <message>
+        <source>
+
+Paired devices (%1):
+%2</source>
+        <translation>
+
+Спаренные устройства (%1):
+%2</translation>
+    </message>
+    <message>
+        <source>Sync pairing info</source>
+        <translation>Информация о спаривании</translation>
+    </message>
+    <message>
+        <source>Block new pairings?
+
+Existing devices keep syncing. Any pairing in progress will be cancelled (codes and pending secrets).</source>
+        <translation>Запретить новые пары?
+
+Существующие устройства продолжат синхронизироваться. Незавершённое спаривание будет отменено (коды и ожидающие секреты).</translation>
+    </message>
+    <message>
+        <source>Pair request from %1 rejected</source>
+        <translation>Запрос пары от %1 отклонён</translation>
+    </message>
+    <message>
+        <source>Code shown for %1; enter it on that device</source>
+        <translation>Код для %1 показан; введите его на том устройстве</translation>
+    </message>
+    <message>
+        <source>Sync server</source>
+        <translation>Сервер синхронизации</translation>
+    </message>
+    <message>
+        <source>%1
+Autostart is disabled.</source>
+        <translation>%1
+Автозапуск отключён.</translation>
+    </message>
+    <message>
+        <source>Cannot start the sync server on port %1.
+Another sync server may be running.</source>
+        <translation>Не удалось запустить сервер синхронизации на порту %1.
+Возможно, уже работает другой сервер синхронизации.</translation>
     </message>
 </context>
 <context>
@@ -7762,6 +8116,114 @@ Please report about this problem to the developers.</source>
     <message>
         <source>Settings were imported. Please restart the program.</source>
         <translation>Настройки импортированы. Перезапустите программу.</translation>
+    </message>
+    <message>
+        <source>Новое уедет на сервер</source>
+        <translation>Новое уедет на сервер</translation>
+    </message>
+    <message>
+        <source>Новое приедет с сервера</source>
+        <translation>Новое приедет с сервера</translation>
+    </message>
+    <message>
+        <source>Моя правка уедет на сервер</source>
+        <translation>Моя правка уедет на сервер</translation>
+    </message>
+    <message>
+        <source>Их правка приедет ко мне</source>
+        <translation>Их правка приедет ко мне</translation>
+    </message>
+    <message>
+        <source>Переименование этого устройства уедет наверх</source>
+        <translation>Переименование этого устройства уедет наверх</translation>
+    </message>
+    <message>
+        <source>Их переименование приедет ко мне</source>
+        <translation>Их переименование приедет ко мне</translation>
+    </message>
+    <message>
+        <source>Удаление уедет на сервер</source>
+        <translation>Удаление уедет на сервер</translation>
+    </message>
+    <message>
+        <source>Удалится и у меня тоже</source>
+        <translation>Удалится и у меня тоже</translation>
+    </message>
+    <message>
+        <source>секреты</source>
+        <translation>секреты</translation>
+    </message>
+    <message>
+        <source>заголовки</source>
+        <translation>заголовки</translation>
+    </message>
+    <message>
+        <source>голосовые заметки</source>
+        <translation>голосовые заметки</translation>
+    </message>
+    <message>
+        <source>аудио</source>
+        <translation>аудио</translation>
+    </message>
+    <message>
+        <source>Не отправлять с этого устройства (останется только здесь)</source>
+        <translation>Не отправлять с этого устройства (останется только здесь)</translation>
+    </message>
+    <message>
+        <source>Взять полную версию с сервера (здешняя почти пустая)</source>
+        <translation>Взять полную версию с сервера (здешняя почти пустая)</translation>
+    </message>
+    <message>
+        <source>Отменить правку этого устройства, взять версию с сервера</source>
+        <translation>Отменить правку этого устройства, взять версию с сервера</translation>
+    </message>
+    <message>
+        <source>Отменить переименование этого устройства</source>
+        <translation>Отменить переименование этого устройства</translation>
+    </message>
+    <message>
+        <source>Отменить удаление на этом устройстве (воскресить с сервера)</source>
+        <translation>Отменить удаление на этом устройстве (воскресить с сервера)</translation>
+    </message>
+    <message>
+        <source>Восстановить с сервера</source>
+        <translation>Восстановить с сервера</translation>
+    </message>
+    <message>
+        <source>Не скачивать (останется только на сервере)</source>
+        <translation>Не скачивать (останется только на сервере)</translation>
+    </message>
+    <message>
+        <source>Оставить полную версию этого устройства (на сервере почти пустая)</source>
+        <translation>Оставить полную версию этого устройства (на сервере почти пустая)</translation>
+    </message>
+    <message>
+        <source>Оставить версию этого устройства, с сервера не брать</source>
+        <translation>Оставить версию этого устройства, с сервера не брать</translation>
+    </message>
+    <message>
+        <source>Отменить переименование на сервере</source>
+        <translation>Отменить переименование на сервере</translation>
+    </message>
+    <message>
+        <source>Не удалять на этом устройстве (воскресить здешнюю копию наверх)</source>
+        <translation>Не удалять на этом устройстве (воскресить здешнюю копию наверх)</translation>
+    </message>
+    <message>
+        <source>Настоять на версии этого устройства</source>
+        <translation>Настоять на версии этого устройства</translation>
+    </message>
+    <message>
+        <source> Без лишних вопросов.</source>
+        <translation> Без лишних вопросов.</translation>
+    </message>
+    <message>
+        <source> — подтверждаю вручную.</source>
+        <translation> — подтверждаю вручную.</translation>
+    </message>
+    <message>
+        <source>Ничего не делать, напомнить при следующем синке.</source>
+        <translation>Ничего не делать, напомнить при следующем синке.</translation>
     </message>
 </context>
 <context>
@@ -11447,6 +11909,1047 @@ This cannot be undone.</source>
 %1</source>
         <translation>Пропущенные элементы:
 %1</translation>
+    </message>
+    <message>
+        <source>Sync devices</source>
+        <translation>Устройства синхронизации</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>Имя</translation>
+    </message>
+    <message>
+        <source>Last address</source>
+        <translation>Последний адрес</translation>
+    </message>
+    <message>
+        <source>Last seen</source>
+        <translation>Последняя активность</translation>
+    </message>
+    <message>
+        <source>Paired</source>
+        <translation>Спарено</translation>
+    </message>
+    <message>
+        <source>Last sync</source>
+        <translation>Последняя синхронизация</translation>
+    </message>
+    <message>
+        <source>Device ID</source>
+        <translation>ID устройства</translation>
+    </message>
+    <message>
+        <source>Чтобы синхронизироваться с другим устройством:
+1) включите «Sync server» на нём (меню Sync);
+2) нажмите Scan — хаб появится в списке;
+3) выберите его и нажмите Sync selected (код покажет компьютер).</source>
+        <translation>Чтобы синхронизироваться с другим устройством:
+1) включите «Sync server» на нём (меню Sync);
+2) нажмите Scan — хаб появится в списке;
+3) выберите его и нажмите Sync selected (код покажет компьютер).</translation>
+    </message>
+    <message>
+        <source>Block new pairings</source>
+        <translation>Запретить новые пары</translation>
+    </message>
+    <message>
+        <source>Refuse new devices. Existing pairs keep syncing. Turning it on cancels pairing in progress (codes and pending secrets).</source>
+        <translation>Не принимать новые устройства. Существующие пары продолжают синхронизироваться. Включение отменяет незавершённое спаривание (коды и ожидающие секреты).</translation>
+    </message>
+    <message>
+        <source>Bind code to client IP</source>
+        <translation>Привязать код к IP клиента</translation>
+    </message>
+    <message>
+        <source>The one-time code works only from the IP that requested it. Useful on a LAN where each device has its own IP. Do NOT enable behind NAT/reverse proxy (shared IP) or if the client's IP can change between requesting the code and pair-begin.</source>
+        <translation>Одноразовый код работает только с того IP, который его запросил. Полезно в локальной сети, где у каждого устройства свой IP. НЕ включайте за NAT/обратным прокси (общий IP) и если IP клиента может измениться между запросом кода и pair-begin.</translation>
+    </message>
+    <message>
+        <source>Block — сервер не принимает новые устройства; старые пары синкаются, незавершённая пара отменяется.
+Bind IP — код работает только с того IP, который его запросил (LAN с уникальными IP; не включайте за NAT/прокси и при смене IP).</source>
+        <translation>Block — сервер не принимает новые устройства; старые пары синкаются, незавершённая пара отменяется.
+Bind IP — код работает только с того IP, который его запросил (LAN с уникальными IP; не включайте за NAT/прокси и при смене IP).</translation>
+    </message>
+    <message>
+        <source>TLS / advertised address</source>
+        <translation>TLS / адрес для QR</translation>
+    </message>
+    <message>
+        <source>Use TLS (HTTPS) for sync server</source>
+        <translation>Использовать TLS (HTTPS) для сервера синхронизации</translation>
+    </message>
+    <message>
+        <source>The port speaks TLS only. For a public server use a trusted certificate (Let's Encrypt fullchain.pem/privkey.pem). For LAN you can generate a self-signed one and confirm its fingerprint on the client.</source>
+        <translation>Порт работает только по TLS. Для публичного сервера используйте доверенный сертификат (Let's Encrypt fullchain.pem/privkey.pem). Для локальной сети можно создать самоподписанный и подтвердить его отпечаток на клиенте.</translation>
+    </message>
+    <message>
+        <source>Advertised host (QR/TLS):</source>
+        <translation>Рекламируемый адрес (QR/TLS):</translation>
+    </message>
+    <message>
+        <source>empty = primary IPv4; public server: domain from the cert</source>
+        <translation>пусто = основной IPv4; публичный сервер: домен из сертификата</translation>
+    </message>
+    <message>
+        <source>Certificate...</source>
+        <translation>Сертификат…</translation>
+    </message>
+    <message>
+        <source>Private key...</source>
+        <translation>Закрытый ключ…</translation>
+    </message>
+    <message>
+        <source>Generate self-signed...</source>
+        <translation>Создать самоподписанный…</translation>
+    </message>
+    <message>
+        <source>Outgoing sync:</source>
+        <translation>Исходящая синхронизация:</translation>
+    </message>
+    <message>
+        <source>HTTP</source>
+        <translation>HTTP</translation>
+    </message>
+    <message>
+        <source>HTTPS (prefer)</source>
+        <translation>HTTPS (предпочтительно)</translation>
+    </message>
+    <message>
+        <source>HTTPS only</source>
+        <translation>Только HTTPS</translation>
+    </message>
+    <message>
+        <source>For a public server choose «HTTPS only». A paired device overrides this with its own transport.</source>
+        <translation>Для публичного сервера выберите «Только HTTPS». Для спаренного устройства используется его собственный транспорт.</translation>
+    </message>
+    <message>
+        <source>Restart the Sync server to apply TLS changes.</source>
+        <translation>Перезапустите сервер синхронизации, чтобы применить изменения TLS.</translation>
+    </message>
+    <message>
+        <source>TLS certificate</source>
+        <translation>Сертификат TLS</translation>
+    </message>
+    <message>
+        <source>PEM certificates (*.pem *.crt);;All files (*)</source>
+        <translation>Сертификаты PEM (*.pem *.crt);;Все файлы (*)</translation>
+    </message>
+    <message>
+        <source>TLS private key</source>
+        <translation>Закрытый ключ TLS</translation>
+    </message>
+    <message>
+        <source>PEM keys (*.pem *.key);;All files (*)</source>
+        <translation>Ключи PEM (*.pem *.key);;Все файлы (*)</translation>
+    </message>
+    <message>
+        <source>192.168.1.2</source>
+        <translation>192.168.1.2</translation>
+    </message>
+    <message>
+        <source>Scan</source>
+        <translation>Сканировать</translation>
+    </message>
+    <message>
+        <source>Find sync hubs in the local network and refresh their addresses</source>
+        <translation>Найти хабы синхронизации в локальной сети и обновить их адреса</translation>
+    </message>
+    <message>
+        <source>Sync selected</source>
+        <translation>Синхронизировать выбранное</translation>
+    </message>
+    <message>
+        <source>Sync with the selected device</source>
+        <translation>Синхронизироваться с выбранным устройством</translation>
+    </message>
+    <message>
+        <source>Connect by address...</source>
+        <translation>Подключиться по адресу…</translation>
+    </message>
+    <message>
+        <source>Connect to a hub by IP/port (also sends the pair request)</source>
+        <translation>Подключиться к хабу по IP/порту (также отправляет запрос на пару)</translation>
+    </message>
+    <message>
+        <source>Pair as client...</source>
+        <translation>Спариться как клиент…</translation>
+    </message>
+    <message>
+        <source>Connect to a device that runs a sync server (normally a desktop). For a phone that cannot accept connections use Show code.</source>
+        <translation>Подключиться к устройству с запущенным сервером синхронизации (обычно к компьютеру). Для телефона, который не принимает подключения, используйте «Показать код…».</translation>
+    </message>
+    <message>
+        <source>Accept</source>
+        <translation>Принять</translation>
+    </message>
+    <message>
+        <source>Accept the incoming pair request from the selected device</source>
+        <translation>Принять входящий запрос на пару от выбранного устройства</translation>
+    </message>
+    <message>
+        <source>Show code...</source>
+        <translation>Показать QR / код…</translation>
+    </message>
+    <message>
+        <source>Generate a one-time code/QR for the selected device (for a phone that cannot accept incoming connections).</source>
+        <translation>Создать одноразовый код/QR для выбранного устройства (для телефона, который не принимает входящие подключения).</translation>
+    </message>
+    <message>
+        <source>Unpair</source>
+        <translation>Разорвать пару</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Убрать</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Закрыть</translation>
+    </message>
+    <message>
+        <source>Reset all</source>
+        <translation>Сбросить всё</translation>
+    </message>
+    <message>
+        <source>Forget everything: pairing secret, group, paired device and the whole list. Same as --sync-forget plus list cleanup.</source>
+        <translation>Забыть всё: секрет пары, группу, спаренное устройство и весь список. То же, что --sync-forget, плюс очистка списка.</translation>
+    </message>
+    <message>
+        <source>(unknown device)</source>
+        <translation>(неизвестное устройство)</translation>
+    </message>
+    <message>
+        <source>Paired peer, never seen on network. Unpair or Remove to break pairing selectively.</source>
+        <translation>Спаренное устройство, ни разу не виденное в сети. Разорвите пару или уберите его, чтобы разорвать пару только с ним.</translation>
+    </message>
+    <message>
+        <source>(unknown address)</source>
+        <translation>(неизвестный адрес)</translation>
+    </message>
+    <message>
+        <source>no</source>
+        <translation>нет</translation>
+    </message>
+    <message>
+        <source>error</source>
+        <translation>ошибка</translation>
+    </message>
+    <message>
+        <source>Broken pairing: paired with self. Reset all and pair again.</source>
+        <translation>Пара сломана: устройство спарено само с собой. Сбросьте всё и спарьтесь заново.</translation>
+    </message>
+    <message>
+        <source>unknown</source>
+        <translation>неизвестно</translation>
+    </message>
+    <message>
+        <source>Paired with unknown device (legacy state, no peer binding). Re-pair via Pair or Reset all.</source>
+        <translation>Пара с неизвестным устройством (старое состояние без привязки к пиру). Спарьтесь заново или сбросьте всё.</translation>
+    </message>
+    <message>
+        <source>yes</source>
+        <translation>да</translation>
+    </message>
+    <message>
+        <source>pair-request</source>
+        <translation>запрос пары</translation>
+    </message>
+    <message>
+        <source>Pair request sent. If that device shows a one-time code, enter it there (legacy PIN path: press Accept on that side). Press Pair again to re-check whether it was accepted.</source>
+        <translation>Запрос на пару отправлен. Если на том устройстве показан одноразовый код, введите его там (старый путь с PIN: нажмите «Принять» на той стороне). Нажмите «Спариться» ещё раз, чтобы проверить, приняли ли запрос.</translation>
+    </message>
+    <message>
+        <source>wait-accept</source>
+        <translation>ждём подтверждения</translation>
+    </message>
+    <message>
+        <source>Incoming pair request from this device. Press Accept to show the one-time code, then enter it on that device.</source>
+        <translation>Входящий запрос на пару от этого устройства. Нажмите «Принять», чтобы показать одноразовый код, затем введите его на том устройстве.</translation>
+    </message>
+    <message>
+        <source>Certificate: not set</source>
+        <translation>Сертификат: не задан</translation>
+    </message>
+    <message>
+        <source>Certificate: %1</source>
+        <translation>Сертификат: %1</translation>
+    </message>
+    <message>
+        <source>Private key: not set</source>
+        <translation>Закрытый ключ: не задан</translation>
+    </message>
+    <message>
+        <source>Private key: %1</source>
+        <translation>Закрытый ключ: %1</translation>
+    </message>
+    <message>
+        <source>Fingerprint: not available</source>
+        <translation>Отпечаток: недоступен</translation>
+    </message>
+    <message>
+        <source>Fingerprint: %1</source>
+        <translation>Отпечаток: %1</translation>
+    </message>
+    <message>
+        <source>ERROR: paired with self!</source>
+        <translation>ОШИБКА: пара с самим собой!</translation>
+    </message>
+    <message>
+        <source> (not in list!)</source>
+        <translation> (нет в списке!)</translation>
+    </message>
+    <message>
+        <source>%1 (pair requested, waiting for accept)</source>
+        <translation>%1 (запрошена пара, ждём подтверждения)</translation>
+    </message>
+    <message>
+        <source>yes, with %1</source>
+        <translation>да, с %1</translation>
+    </message>
+    <message>
+        <source>This device: %1
+Paired: %2
+Group: %3</source>
+        <translation>Это устройство: %1
+Спарено: %2
+Группа: %3</translation>
+    </message>
+    <message>
+        <source>(none)</source>
+        <translation>(нет)</translation>
+    </message>
+    <message>
+        <source>Select a device to see its fingerprint.</source>
+        <translation>Выберите устройство, чтобы увидеть его отпечаток.</translation>
+    </message>
+    <message>
+        <source>Fingerprint:
+%1</source>
+        <translation>Отпечаток:
+%1</translation>
+    </message>
+    <message>
+        <source>This device does not accept incoming sync (a phone). Start the sync on that device.</source>
+        <translation>Это устройство не принимает входящий синк (телефон). Запустите синхронизацию на нём.</translation>
+    </message>
+    <message>
+        <source>Address unknown: this device never synced to it. Sync from the other side first (it records our address).</source>
+        <translation>Адрес неизвестен: это устройство ещё не синхронизировалось с ним. Сначала запустите синхронизацию с другой стороны (она запомнит наш адрес).</translation>
+    </message>
+    <message>
+        <source>Not mutually paired: send a Pair request first (or Accept the incoming one), sync unlocks after Accept.</source>
+        <translation>Взаимной пары нет: сначала отправьте запрос на пару (или примите входящий), синхронизация разблокируется после подтверждения.</translation>
+    </message>
+    <message>
+        <source>This device asks to pair: use Accept, not Pair.</source>
+        <translation>Это устройство просит пару: используйте «Принять», а не «Спариться».</translation>
+    </message>
+    <message>
+        <source>Sync</source>
+        <translation>Синхронизация</translation>
+    </message>
+    <message>
+        <source>This device does not accept incoming sync (a phone). Start the sync on it.</source>
+        <translation>Это устройство не принимает входящий синк (телефон). Запустите синхронизацию на нём.</translation>
+    </message>
+    <message>
+        <source>Not mutually paired with this device. Send a Pair request first (or Accept the incoming one); sync unlocks after Accept on that side.</source>
+        <translation>Взаимной пары с этим устройством нет. Сначала отправьте запрос на пару (или примите входящий); синхронизация разблокируется после подтверждения на той стороне.</translation>
+    </message>
+    <message>
+        <source>This sync will DELETE data:
+%1 item(s) on the other side, %2 on this device.
+Deleted items go to trash.
+
+What to do?</source>
+        <translation>Эта синхронизация УДАЛИТ данные:
+%1 элемент(ов) на другой стороне, %2 на этом устройстве.
+Удаленные элементы уйдут в корзину.
+
+Что делать?</translation>
+    </message>
+    <message>
+        <source>Continue delete</source>
+        <translation>Продолжить удаление</translation>
+    </message>
+    <message>
+        <source>Restore from the server instead (my data goes to trash)</source>
+        <translation>Вместо этого восстановить с сервера (мои данные уйдут в корзину)</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Отмена</translation>
+    </message>
+    <message>
+        <source>↑ notes %1, branches %2; ↓ notes %3, branches %4; deletes %5</source>
+        <translation>↑ заметок %1, веток %2; ↓ заметок %3, веток %4; удалений %5</translation>
+    </message>
+    <message>
+        <source>Handshake failed: %1</source>
+        <translation>Рукопожатие не удалось: %1</translation>
+    </message>
+    <message>
+        <source>Sync pairing</source>
+        <translation>Спаривание</translation>
+    </message>
+    <message>
+        <source>The other device does not support one-time code pairing. Update MyTetra on it and try again.</source>
+        <translation>Другое устройство не поддерживает спаривание по одноразовому коду. Обновите MyTetra на нём и повторите.</translation>
+    </message>
+    <message>
+        <source>Sync failed: %1</source>
+        <translation>Синхронизация не удалась: %1</translation>
+    </message>
+    <message>
+        <source>
+
+Skipped items:
+%1</source>
+        <translation>
+
+Пропущенные элементы:
+%1</translation>
+    </message>
+    <message>
+        <source>Sync complete</source>
+        <translation>Синхронизация завершена</translation>
+    </message>
+    <message>
+        <source>No devices found. Check that the sync server is running in the same network on port %1.</source>
+        <translation>Устройства не найдены. Проверьте, что сервер синхронизации запущен в той же сети на порту %1.</translation>
+    </message>
+    <message>
+        <source>Found %1 device(s) in the local network.</source>
+        <translation>В локальной сети найдено устройств: %1.</translation>
+    </message>
+    <message>
+        <source>Connect by address</source>
+        <translation>Подключение по адресу</translation>
+    </message>
+    <message>
+        <source>Hub address (IP):</source>
+        <translation>Адрес хаба (IP):</translation>
+    </message>
+    <message>
+        <source>Port:</source>
+        <translation>Порт:</translation>
+    </message>
+    <message>
+        <source>Use TLS (HTTPS)</source>
+        <translation>Использовать TLS (HTTPS)</translation>
+    </message>
+    <message>
+        <source>For a public server use HTTPS with a trusted certificate (Let's Encrypt) or confirm the self-signed fingerprint.</source>
+        <translation>Для публичного сервера используйте HTTPS с доверенным сертификатом (Let's Encrypt) или подтвердите отпечаток самоподписанного.</translation>
+    </message>
+    <message>
+        <source>Enter the server address (IP).</source>
+        <translation>Введите адрес сервера (IP).</translation>
+    </message>
+    <message>
+        <source>This server is in another sync network.
+Join it? Local pairing (secret, group) will be forgotten, then you will need its one-time pairing code.</source>
+        <translation>Этот сервер находится в другой сети синхронизации.
+Войти в неё? Локальная пара (секрет, группа) будет забыта, после чего потребуется одноразовый код сервера.</translation>
+    </message>
+    <message>
+        <source>
+
+Server: %1</source>
+        <translation>
+
+Сервер: %1</translation>
+    </message>
+    <message>
+        <source>
+Its group: %1</source>
+        <translation>
+Его группа: %1</translation>
+    </message>
+    <message>
+        <source>Address unknown: cannot reach this device. Use «Connect by address...» and enter its IP (it sends the pair request too).</source>
+        <translation>Адрес неизвестен: устройство недоступно. Используйте «Подключиться по адресу…» и введите его IP (запрос на пару тоже будет отправлен).</translation>
+    </message>
+    <message>
+        <source>Accepted on that side, sync unlocked.</source>
+        <translation>На той стороне пару подтвердили, синхронизация разблокирована.</translation>
+    </message>
+    <message>
+        <source>Still waiting for Accept on that device.</source>
+        <translation>Всё ещё ждём подтверждения на том устройстве.</translation>
+    </message>
+    <message>
+        <source>Cannot reach %1: %2</source>
+        <translation>Не удалось связаться с %1: %2</translation>
+    </message>
+    <message>
+        <source>Break pairing with this device? %1Next sync will require pairing again.</source>
+        <translation>Разорвать пару с этим устройством? %1Следующая синхронизация потребует нового спаривания.</translation>
+    </message>
+    <message>
+        <source>You will leave the sync network as well. </source>
+        <translation>Вы также выйдете из сети синхронизации. </translation>
+    </message>
+    <message>
+        <source>Other pairings stay intact. </source>
+        <translation>Остальные пары останутся. </translation>
+    </message>
+    <message>
+        <source>Forget this device (remove from list)?</source>
+        <translation>Забыть это устройство (убрать из списка)?</translation>
+    </message>
+    <message>
+        <source>TLS</source>
+        <translation>TLS</translation>
+    </message>
+    <message>
+        <source>A self-signed certificate already exists. Regenerate it? Existing clients will need to trust the new fingerprint.</source>
+        <translation>Самоподписанный сертификат уже существует. Создать новый? Клиентам придётся доверять новому отпечатку.</translation>
+    </message>
+    <message>
+        <source>Self-signed certificate created.
+
+Fingerprint:
+%1
+
+Restart the Sync server. Clients will be asked to trust this fingerprint (or scan the QR).</source>
+        <translation>Самоподписанный сертификат создан.
+
+Отпечаток:
+%1
+
+Перезапустите сервер синхронизации. Клиенты попросят подтвердить этот отпечаток (или отсканируют QR).</translation>
+    </message>
+    <message>
+        <source>Block new pairings?
+
+Existing devices keep syncing. Any pairing in progress will be cancelled (codes and pending secrets).</source>
+        <translation>Запретить новые пары?
+
+Существующие устройства продолжат синхронизироваться. Незавершённое спаривание будет отменено (коды и ожидающие секреты).</translation>
+    </message>
+    <message>
+        <source>Forget everything? Pairing secret, sync group, paired device and the whole device list will be cleared. This cannot be undone.</source>
+        <translation>Забыть всё? Секрет пары, группа синхронизации, спаренное устройство и весь список устройств будут очищены. Это нельзя отменить.</translation>
+    </message>
+</context>
+<context>
+    <name>SyncProgressWindow</name>
+    <message>
+        <source>Синхронизация…</source>
+        <translation>Синхронизация…</translation>
+    </message>
+    <message>
+        <source>Sync</source>
+        <translation>Синхронизация</translation>
+    </message>
+    <message>
+        <source>%1: %2 из %3</source>
+        <translation>%1: %2 из %3</translation>
+    </message>
+</context>
+<context>
+    <name>SyncMeldRing</name>
+    <message>
+        <source>К первому нерешенному</source>
+        <translation>К первому нерешенному</translation>
+    </message>
+</context>
+<context>
+    <name>SyncMeldDelegate</name>
+    <message>
+        <source>— удалится</source>
+        <translation>— удалится</translation>
+    </message>
+</context>
+<context>
+    <name>SyncMeldModel</name>
+    <message>
+        <source>Я · это устройство</source>
+        <translation>Я · это устройство</translation>
+    </message>
+    <message>
+        <source>решение</source>
+        <translation>решение</translation>
+    </message>
+    <message>
+        <source>Сервер</source>
+        <translation>Сервер</translation>
+    </message>
+</context>
+<context>
+    <name>SyncPreviewDialog</name>
+    <message>
+        <source>Дерево изменений синхронизации</source>
+        <translation>Дерево изменений синхронизации</translation>
+    </message>
+    <message>
+        <source>Проверены первые %1 изменений из %2. Для остальных откройте diff и решите вручную.</source>
+        <translation>Проверены первые %1 изменений из %2. Для остальных откройте diff и решите вручную.</translation>
+    </message>
+    <message>
+        <source>⚠ %1: почти-пустой текст затирает содержательный — дефолт «полная версия»</source>
+        <translation>⚠ %1: почти-пустой текст затирает содержательный — дефолт «полная версия»</translation>
+    </message>
+    <message>
+        <source>Действия по умолчанию ▾</source>
+        <translation>Действия по умолчанию ▾</translation>
+    </message>
+    <message>
+        <source>Развернуть всё</source>
+        <translation>Развернуть всё</translation>
+    </message>
+    <message>
+        <source>Развернуть все ветки дерева</source>
+        <translation>Развернуть все ветки дерева</translation>
+    </message>
+    <message>
+        <source>Свернуть всё</source>
+        <translation>Свернуть всё</translation>
+    </message>
+    <message>
+        <source>Свернуть все ветки дерева</source>
+        <translation>Свернуть все ветки дерева</translation>
+    </message>
+    <message>
+        <source>Дерево</source>
+        <translation>Дерево</translation>
+    </message>
+    <message>
+        <source>Обычное дерево изменений</source>
+        <translation>Обычное дерево изменений</translation>
+    </message>
+    <message>
+        <source>Сравнение</source>
+        <translation>Сравнение</translation>
+    </message>
+    <message>
+        <source>Сравнение сторон стрелками →/←: слева это устройство, справа сервер</source>
+        <translation>Сравнение сторон стрелками →/←: слева это устройство, справа сервер</translation>
+    </message>
+    <message>
+        <source>→ все</source>
+        <translation>→ все</translation>
+    </message>
+    <message>
+        <source>Поставить → всем видимым строкам</source>
+        <translation>Поставить → всем видимым строкам</translation>
+    </message>
+    <message>
+        <source>← все</source>
+        <translation>← все</translation>
+    </message>
+    <message>
+        <source>Поставить ← всем видимым строкам</source>
+        <translation>Поставить ← всем видимым строкам</translation>
+    </message>
+    <message>
+        <source>↓ 0</source>
+        <translation>↓ 0</translation>
+    </message>
+    <message>
+        <source>К первому неразобранному</source>
+        <translation>К первому неразобранному</translation>
+    </message>
+    <message>
+        <source>Обозначения и вкладки</source>
+        <translation>Обозначения и вкладки</translation>
+    </message>
+    <message>
+        <source>Элемент</source>
+        <translation>Элемент</translation>
+    </message>
+    <message>
+        <source>Действие</source>
+        <translation>Действие</translation>
+    </message>
+    <message>
+        <source>Инфо</source>
+        <translation>Инфо</translation>
+    </message>
+    <message>
+        <source>↑ Это устройство</source>
+        <translation>↑ Это устройство</translation>
+    </message>
+    <message>
+        <source>↓ Сервер</source>
+        <translation>↓ Сервер</translation>
+    </message>
+    <message>
+        <source>Это устройство</source>
+        <translation>Это устройство</translation>
+    </message>
+    <message>
+        <source>Сервер</source>
+        <translation>Сервер</translation>
+    </message>
+    <message>
+        <source>Diff</source>
+        <translation>Различия</translation>
+    </message>
+    <message>
+        <source>Выберите измененную запись, чтобы увидеть diff.</source>
+        <translation>Выберите измененную запись, чтобы увидеть diff.</translation>
+    </message>
+    <message>
+        <source>Применить</source>
+        <translation>Применить</translation>
+    </message>
+    <message>
+        <source>Отмена</source>
+        <translation>Отмена</translation>
+    </message>
+    <message>
+        <source>↑ Безопасно туда</source>
+        <translation>↑ Безопасно туда</translation>
+    </message>
+    <message>
+        <source>↓ Безопасно назад</source>
+        <translation>↓ Безопасно назад</translation>
+    </message>
+    <message>
+        <source>⇅ Требует выбора</source>
+        <translation>⇅ Требует выбора</translation>
+    </message>
+    <message>
+        <source>Сохранить как умолчание</source>
+        <translation>Сохранить как умолчание</translation>
+    </message>
+    <message>
+        <source>Применять эти действия по категориям в будущих синках (можно сбросить здесь же)</source>
+        <translation>Применять эти действия по категориям в будущих синках (можно сбросить здесь же)</translation>
+    </message>
+    <message>
+        <source>↑ это устройство</source>
+        <translation>↑ это устройство</translation>
+    </message>
+    <message>
+        <source>↓ с сервера</source>
+        <translation>↓ с сервера</translation>
+    </message>
+    <message>
+        <source>(без имени)</source>
+        <translation>(без имени)</translation>
+    </message>
+    <message>
+        <source>На принимающей стороне это покажется упрощённо (%1) — правка там может повредить содержимое. Проверьте diff перед применением.</source>
+        <translation>На принимающей стороне это покажется упрощённо (%1) — правка там может повредить содержимое. Проверьте diff перед применением.</translation>
+    </message>
+    <message>
+        <source>diff</source>
+        <translation>различия</translation>
+    </message>
+    <message>
+        <source>Показать diff</source>
+        <translation>Показать diff</translation>
+    </message>
+    <message>
+        <source>(ветка)</source>
+        <translation>(ветка)</translation>
+    </message>
+    <message>
+        <source>ветка</source>
+        <translation>ветка</translation>
+    </message>
+    <message>
+        <source>запись</source>
+        <translation>запись</translation>
+    </message>
+    <message>
+        <source>✓ Применить всё поддерево (%1)</source>
+        <translation>✓ Применить всё поддерево (%1)</translation>
+    </message>
+    <message>
+        <source>✕ Отклонить всё поддерево (%1)</source>
+        <translation>✕ Отклонить всё поддерево (%1)</translation>
+    </message>
+    <message>
+        <source>✓ Всё разобрано (%1/%2)</source>
+        <translation>✓ Всё разобрано (%1/%2)</translation>
+    </message>
+    <message>
+        <source>Разобрано (%1/%2)</source>
+        <translation>Разобрано (%1/%2)</translation>
+    </message>
+    <message>
+        <source>Применить решённое (%1)</source>
+        <translation>Применить решённое (%1)</translation>
+    </message>
+    <message>
+        <source>%1: удаления в плане — стрелка туда/сюда решает судьбу</source>
+        <translation>%1: удаления в плане — стрелка туда/сюда решает судьбу</translation>
+    </message>
+    <message>
+        <source>↓ %1</source>
+        <translation>↓ %1</translation>
+    </message>
+    <message>
+        <source>Частичная синхронизация</source>
+        <translation>Частичная синхронизация</translation>
+    </message>
+    <message>
+        <source>Синхронизировать только %1 из %2? Оставшиеся элементы можно синхронизировать позже в этом же окне.</source>
+        <translation>Синхронизировать только %1 из %2? Оставшиеся элементы можно синхронизировать позже в этом же окне.</translation>
+    </message>
+    <message>
+        <source>Не вышло — попробуйте позже.</source>
+        <translation>Не вышло — попробуйте позже.</translation>
+    </message>
+    <message>
+        <source>Готово: %1, осталось: %2.</source>
+        <translation>Готово: %1, осталось: %2.</translation>
+    </message>
+    <message>
+        <source>Сравнение сторон синхронизации</source>
+        <translation>Сравнение сторон синхронизации</translation>
+    </message>
+    <message>
+        <source>Залить на сервер (останется с обеих сторон)</source>
+        <translation>Залить на сервер (останется с обеих сторон)</translation>
+    </message>
+    <message>
+        <source>Не скачивать (останется только на сервере)</source>
+        <translation>Не скачивать (останется только на сервере)</translation>
+    </message>
+    <message>
+        <source>Не отправлять (останется только у меня)</source>
+        <translation>Не отправлять (останется только у меня)</translation>
+    </message>
+    <message>
+        <source>Скачать с сервера (останется с обеих сторон)</source>
+        <translation>Скачать с сервера (останется с обеих сторон)</translation>
+    </message>
+    <message>
+        <source>Оставить полную версию этого устройства (на сервере почти пустая)</source>
+        <translation>Оставить полную версию этого устройства (на сервере почти пустая)</translation>
+    </message>
+    <message>
+        <source>Оставить версию этого устройства (серверная заменится)</source>
+        <translation>Оставить версию этого устройства (серверная заменится)</translation>
+    </message>
+    <message>
+        <source>Взять полную версию с сервера (здешняя почти пустая)</source>
+        <translation>Взять полную версию с сервера (здешняя почти пустая)</translation>
+    </message>
+    <message>
+        <source>Взять версию с сервера (здешняя заменится)</source>
+        <translation>Взять версию с сервера (здешняя заменится)</translation>
+    </message>
+    <message>
+        <source>Имя этого устройства побеждает (станет общим)</source>
+        <translation>Имя этого устройства побеждает (станет общим)</translation>
+    </message>
+    <message>
+        <source>Отменить переименование на сервере (имя этого устройства останется с обеих сторон)</source>
+        <translation>Отменить переименование на сервере (имя этого устройства останется с обеих сторон)</translation>
+    </message>
+    <message>
+        <source>Отменить переименование этого устройства (имя станет серверным с обеих сторон)</source>
+        <translation>Отменить переименование этого устройства (имя станет серверным с обеих сторон)</translation>
+    </message>
+    <message>
+        <source>Принять переименование с сервера (имя станет серверным с обеих сторон)</source>
+        <translation>Принять переименование с сервера (имя станет серверным с обеих сторон)</translation>
+    </message>
+    <message>
+        <source>Настоять на удалении на этом устройстве (не воскрешать — удалится и на сервере)</source>
+        <translation>Настоять на удалении на этом устройстве (не воскрешать — удалится и на сервере)</translation>
+    </message>
+    <message>
+        <source>Воскресить с сервера (вернётся и ко мне)</source>
+        <translation>Воскресить с сервера (вернётся и ко мне)</translation>
+    </message>
+    <message>
+        <source>Не удалять на этом устройстве (здешняя копия воскресит серверную сторону)</source>
+        <translation>Не удалять на этом устройстве (здешняя копия воскресит серверную сторону)</translation>
+    </message>
+    <message>
+        <source>Принять удаление с сервера (удалится и здесь тоже)</source>
+        <translation>Принять удаление с сервера (удалится и здесь тоже)</translation>
+    </message>
+    <message>
+        <source>→ Всё поддерево (%1)</source>
+        <translation>→ Всё поддерево (%1)</translation>
+    </message>
+    <message>
+        <source>← Всё поддерево (%1)</source>
+        <translation>← Всё поддерево (%1)</translation>
+    </message>
+    <message>
+        <source>Верхний уровень</source>
+        <translation>Верхний уровень</translation>
+    </message>
+    <message>
+        <source>Запись «%1» · %2</source>
+        <translation>Запись «%1» · %2</translation>
+    </message>
+    <message>
+        <source>Ветка «%1» · %2 · %3</source>
+        <translation>Ветка «%1» · %2 · %3</translation>
+    </message>
+    <message>
+        <source>оставляем как на этом устройстве</source>
+        <translation>оставляем как на этом устройстве</translation>
+    </message>
+    <message>
+        <source>перетираем с сервера</source>
+        <translation>перетираем с сервера</translation>
+    </message>
+    <message>
+        <source>предложение: %1 — подтвердите</source>
+        <translation>предложение: %1 — подтвердите</translation>
+    </message>
+    <message>
+        <source>здешняя</source>
+        <translation>здешняя</translation>
+    </message>
+    <message>
+        <source>серверная</source>
+        <translation>серверная</translation>
+    </message>
+    <message>
+        <source>Элемент удалён, показывать нечего.</source>
+        <translation>Элемент удалён, показывать нечего.</translation>
+    </message>
+    <message>
+        <source>Имени нет ни с одной стороны.</source>
+        <translation>Имени нет ни с одной стороны.</translation>
+    </message>
+    <message>
+        <source>(на другой стороне такой ветки нет)</source>
+        <translation>(на другой стороне такой ветки нет)</translation>
+    </message>
+    <message>
+        <source>(у меня такой ветки нет)</source>
+        <translation>(у меня такой ветки нет)</translation>
+    </message>
+    <message>
+        <source>Не удалось получить текст одной из сторон (сеть или хаб). Diff недоступен — попробуйте выбрать запись позже.</source>
+        <translation>Не удалось получить текст одной из сторон (сеть или хаб). Diff недоступен — попробуйте выбрать запись позже.</translation>
+    </message>
+    <message>
+        <source>Защита от бития: с одной стороны почти пустой текст, дефолт — оставить полную.</source>
+        <translation>Защита от бития: с одной стороны почти пустой текст, дефолт — оставить полную.</translation>
+    </message>
+    <message>
+        <source>Вложения: здесь %1, на сервере %2</source>
+        <translation>Вложения: здесь %1, на сервере %2</translation>
+    </message>
+    <message>
+        <source>=== → : серверная версия станет как здешняя ===</source>
+        <translation>=== → : серверная версия станет как здешняя ===</translation>
+    </message>
+    <message>
+        <source>=== ← : здешняя версия станет как серверная ===</source>
+        <translation>=== ← : здешняя версия станет как серверная ===</translation>
+    </message>
+    <message>
+        <source>=== %1 (другая сторона) -&gt; %2 (это устройство) ===</source>
+        <translation>=== %1 (другая сторона) -&gt; %2 (это устройство) ===</translation>
+    </message>
+    <message>
+        <source>старое</source>
+        <translation>старое</translation>
+    </message>
+    <message>
+        <source>новое</source>
+        <translation>новое</translation>
+    </message>
+    <message>
+        <source>Видимый текст совпадает — различаются вложения, картинки или форматирование.</source>
+        <translation>Видимый текст совпадает — различаются вложения, картинки или форматирование.</translation>
+    </message>
+    <message>
+        <source>Обозначения</source>
+        <translation>Обозначения</translation>
+    </message>
+    <message>
+        <source>создано: новая запись или ветка</source>
+        <translation>создано: новая запись или ветка</translation>
+    </message>
+    <message>
+        <source>переименовано: изменилось имя или свойства</source>
+        <translation>переименовано: изменилось имя или свойства</translation>
+    </message>
+    <message>
+        <source>правка текста</source>
+        <translation>правка текста</translation>
+    </message>
+    <message>
+        <source>удалено</source>
+        <translation>удалено</translation>
+    </message>
+    <message>
+        <source>с этого устройства едет на сервер</source>
+        <translation>с этого устройства едет на сервер</translation>
+    </message>
+    <message>
+        <source>с сервера приезжает к нам</source>
+        <translation>с сервера приезжает к нам</translation>
+    </message>
+    <message>
+        <source>почти-пустая заметка затирает содержательную: по умолчанию остается полная версия</source>
+        <translation>почти-пустая заметка затирает содержательную: по умолчанию остается полная версия</translation>
+    </message>
+    <message>
+        <source>решено: выбрано действие; ветка подсвечена целиком, когда разобрана</source>
+        <translation>решено: выбрано действие; ветка подсвечена целиком, когда разобрана</translation>
+    </message>
+    <message>
+        <source>Действия по умолчанию</source>
+        <translation>Действия по умолчанию</translation>
+    </message>
+    <message>
+        <source>Применить — выполнить запланированное молча</source>
+        <translation>Применить — выполнить запланированное молча</translation>
+    </message>
+    <message>
+        <source>Предоставить решать мне — то же, но только после моего взгляда</source>
+        <translation>Предоставить решать мне — то же, но только после моего взгляда</translation>
+    </message>
+    <message>
+        <source>Красное с ⚠ в списке — данные будут удалены или затёрты: удаление здесь/на сервере, затирание полной версии пустой</source>
+        <translation>Красное с ⚠ в списке — данные будут удалены или затёрты: удаление здесь/на сервере, затирание полной версии пустой</translation>
+    </message>
+    <message>
+        <source>Восстановить с сервера — отменить здешнее, взять версию с сервера (здешнее удаление — воскресить)</source>
+        <translation>Восстановить с сервера — отменить здешнее, взять версию с сервера (здешнее удаление — воскресить)</translation>
+    </message>
+    <message>
+        <source>Настоять на этом устройстве — отменить серверное, оставить здешнюю версию (удаление на сервере — воскресить здешнюю копию наверх)</source>
+        <translation>Настоять на этом устройстве — отменить серверное, оставить здешнюю версию (удаление на сервере — воскресить здешнюю копию наверх)</translation>
+    </message>
+    <message>
+        <source>Вкладки</source>
+        <translation>Вкладки</translation>
+    </message>
+    <message>
+        <source>Безопасно туда: новые записи и ветки этого устройства уедут на сервер</source>
+        <translation>Безопасно туда: новые записи и ветки этого устройства уедут на сервер</translation>
+    </message>
+    <message>
+        <source>Безопасно назад: новые записи и ветки приедут с сервера</source>
+        <translation>Безопасно назад: новые записи и ветки приедут с сервера</translation>
+    </message>
+    <message>
+        <source>Требует выбора: правки, переименования и удаления. Кнопками «Это устройство»/«Сервер» выбираете, чья версия победит. Эвристика предлагает более новую, но решаете вы</source>
+        <translation>Требует выбора: правки, переименования и удаления. Кнопками «Это устройство»/«Сервер» выбираете, чья версия победит. Эвристика предлагает более новую, но решаете вы</translation>
+    </message>
+    <message>
+        <source>Кнопки и галочки</source>
+        <translation>Кнопки и галочки</translation>
+    </message>
+    <message>
+        <source>«Действия по умолчанию ▾» — действия по умолчанию для целых категорий</source>
+        <translation>«Действия по умолчанию ▾» — действия по умолчанию для целых категорий</translation>
+    </message>
+    <message>
+        <source>Галка у строки — решение принято (безопасные предзаполнены); «Применить» активно при хоть одном решении: всё разобрано — закроет окно, иначе синкнет решённое, а дерево сузится до остатка</source>
+        <translation>Галка у строки — решение принято (безопасные предзаполнены); «Применить» активно при хоть одном решении: всё разобрано — закроет окно, иначе синкнет решённое, а дерево сузится до остатка</translation>
+    </message>
+    <message>
+        <source>«Применить» — выполнить, «Отмена» — прервать</source>
+        <translation>«Применить» — выполнить, «Отмена» — прервать</translation>
     </message>
 </context>
 </TS>

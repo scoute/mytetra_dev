@@ -53,6 +53,12 @@ private:
 
     QSettings *m_conf=nullptr;
     AppConfig *m_host=nullptr;
+
+    // Кеш колонок таблицы записей: читается на каждую ячейку при отрисовке
+    // и на каждое сравнение при сортировке, а парсится из ini-строки
+    // (split + фильтр). Инвалидируется только set-ом
+    bool m_showFieldsCacheValid=false;
+    QStringList m_showFieldsCache;
 };
 
 #endif // __APPCONFIGRECORDTABLE_H__

@@ -209,6 +209,13 @@ bool Preview::needsAttention(void) const
 }
 
 
+bool needsPreview(const Preview &preview)
+{
+    return preview.needsAttention()
+        || preview.items.size()>BULK_PREVIEW_THRESHOLD;
+}
+
+
 /** Фичи заметки, которых нет у принимающей стороны.
  *  Пустой receiverRender = базовый набор (старый пир без маркера):
  *  любая фича — уже предупреждение. Дубли давятся. */

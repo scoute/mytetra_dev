@@ -1054,6 +1054,18 @@ void SyncDevicesDialog::onSyncNow(void)
     if(!report.ok)
     {
         QString fail=tr("Sync failed: %1").arg(report.error);
+
+        if(!report.errors.isEmpty())
+        {
+            const int shownCount=qMin(20, report.errors.size());
+            QStringList shown=report.errors.mid(0, shownCount);
+
+            if(report.errors.size()>shownCount)
+                shown << tr("... and %1 more").arg(report.errors.size()-shownCount);
+
+            fail+=tr("\n\nSkipped items:\n%1").arg(shown.join(QStringLiteral("\n")));
+        }
+
         const QString steps=session.log().join(QStringLiteral("\n"));
 
         if(!steps.isEmpty())

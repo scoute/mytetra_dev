@@ -46,6 +46,10 @@ enum class Action
     Skip,
 };
 
+// Большая пачка изменений: даже если формально всё «безопасные создания»,
+// диалог предпросмотра обязателен (порог как у мобильного bulk-режима)
+constexpr int BULK_PREVIEW_THRESHOLD=1000;
+
 // Элемент предпросмотра: одна запись/ветка в одной категории
 struct Item
 {
@@ -86,6 +90,10 @@ struct Preview
     bool hasDestructive(void) const;  // есть удаления
     bool needsAttention(void) const;  // есть не-создания (Confirm-кандидаты)
 };
+
+// Показывать ли окно предпросмотра: есть спорное (needsAttention)
+// или изменений больше порога bulk-режима
+bool needsPreview(const Preview &preview);
 
 // Классифицировать план по категориям.
 // Правила: есть только там -> Create; хеши равны, fhash/поля разные ->

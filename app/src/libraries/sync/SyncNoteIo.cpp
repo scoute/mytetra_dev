@@ -301,11 +301,22 @@ QJsonObject serializeNote(KnowTreeModel *model, const QString &tetradir,
     for(int i=0; i<attachTable.size(); ++i)
     {
         const Attach rowAttach=attachTable.getAttach(attachTable.getIdByRow(i));
-        const QString attachType=rowAttach.getField(QStringLiteral("type"));
+        const QString attachType=rowAttach.getFieldRaw(QStringLiteral("type"));
+        const QString rawCrypt=rowAttach.getFieldRaw(QStringLiteral("crypt"));
+        const QString rawName=rowAttach.getFieldRaw(QStringLiteral("fileName"));
 
         QJsonObject a;
         a[QStringLiteral("id")]=attachTable.getIdByRow(i);
         a[QStringLiteral("type")]=attachType;
+
+        // Сырые поля для нового пира: шифрованный аттач без введённого
+        // пароля едет как есть, с crypt=1 и шифртекстом имени/ссылки.
+        // Старые ключи file/link остаются для совместимости
+        if(!rawName.isEmpty())
+            a[QStringLiteral("displayName")]=rawName;
+
+        if(rawCrypt==QStringLiteral("1"))
+            a[QStringLiteral("crypt")]=rawCrypt;
 
         // Ссылка — не файл: контента нет, цель может вообще не существовать
         // (внешний путь, URL). Хеш — по строке цели, иначе любая ссылка
@@ -315,6 +326,7 @@ QJsonObject serializeNote(KnowTreeModel *model, const QString &tetradir,
             const QString link=rowAttach.getField(QStringLiteral("link"));
             a[QStringLiteral("file")]=rowAttach.getField(QStringLiteral("fileName"));
             a[QStringLiteral("link")]=link;
+            a[QStringLiteral("linkRaw")]=rowAttach.getFieldRaw(QStringLiteral("link"));
             a[QStringLiteral("size")]=attachTable.getFileSize(i);
             a[QStringLiteral("data")]=QString();
             attaches.append(a);
@@ -330,10 +342,13 @@ QJsonObject serializeNote(KnowTreeModel *model, const QString &tetradir,
             return answer;
         }
 
-        const QString absPath=attachTable.getAbsoluteInnerFileName(i);
+        // Файл ищем по id/всем схемам: у шифрованной записи без пароля
+        // getField("fileName") пуст, а getAbsoluteInnerFileName дал бы
+        // несуществующий путь без расширения
+        const QString absPath=rowAttach.getExistingInnerFileFullName();
         const QByteArray data=readBytes(absPath, ok);
 
-        if(!ok)
+        if(absPath.isEmpty() || !ok)
         {
             answer[QStringLiteral("error")]=QStringLiteral("no attach file");
             return answer;
@@ -780,15 +795,39 @@ QString applyNote(KnowTreeModel *model, const QString &tetradir,
             {
                 const QJsonObject a=value.toObject();
                 Attach attach(attachTable);
+                const QString attachType=a.value(QStringLiteral("type")).toString();
                 // setFieldDirect: сырые значения с провода. setField для
                 // ссылки показывает модальный «файл не найден» и теряет
                 // поле, а для crypt=1 — шифрует повторно/роняет процесс.
                 attach.setFieldDirect(QStringLiteral("id"), a.value(QStringLiteral("id")).toString());
-                attach.setFieldDirect(QStringLiteral("type"), a.value(QStringLiteral("type")).toString());
-                attach.setFieldDirect(QStringLiteral("fileName"), a.value(QStringLiteral("file")).toString());
+                attach.setFieldDirect(QStringLiteral("type"), attachType);
 
-                if(!a.value(QStringLiteral("link")).toString().isEmpty())
+                // Новые пиры шлют сырое имя/ссылку и crypt=1 (шифрованный
+                // аттач без пароля едет шифртекстом); старые — только
+                // file/link, для них прежнее поведение
+                QString fileName=a.value(QStringLiteral("displayName")).toString();
+
+                if(fileName.isEmpty())
+                    fileName=a.value(QStringLiteral("file")).toString();
+
+                attach.setFieldDirect(QStringLiteral("fileName"), fileName);
+
+                if(attachType==QStringLiteral("link"))
+                {
+                    QString link=a.value(QStringLiteral("link")).toString();
+
+                    if(a.value(QStringLiteral("crypt")).toString()==QStringLiteral("1")
+                       && a.contains(QStringLiteral("linkRaw")))
+                        link=a.value(QStringLiteral("linkRaw")).toString();
+
+                    if(!link.isEmpty())
+                        attach.setFieldDirect(QStringLiteral("link"), link);
+                }
+                else if(!a.value(QStringLiteral("link")).toString().isEmpty())
                     attach.setFieldDirect(QStringLiteral("link"), a.value(QStringLiteral("link")).toString());
+
+                if(a.value(QStringLiteral("crypt")).toString()==QStringLiteral("1"))
+                    attach.setFieldDirect(QStringLiteral("crypt"), QStringLiteral("1"));
 
                 attachTable->addAttach(attach);
             }
@@ -825,12 +864,33 @@ QString applyNote(KnowTreeModel *model, const QString &tetradir,
         {
             const QJsonObject a=value.toObject();
             Attach attach(attachTable);
+            const QString attachType=a.value(QStringLiteral("type")).toString();
             attach.setFieldDirect(QStringLiteral("id"), a.value(QStringLiteral("id")).toString());
-            attach.setFieldDirect(QStringLiteral("type"), a.value(QStringLiteral("type")).toString());
-            attach.setFieldDirect(QStringLiteral("fileName"), a.value(QStringLiteral("file")).toString());
+            attach.setFieldDirect(QStringLiteral("type"), attachType);
 
-            if(!a.value(QStringLiteral("link")).toString().isEmpty())
+            QString fileName=a.value(QStringLiteral("displayName")).toString();
+
+            if(fileName.isEmpty())
+                fileName=a.value(QStringLiteral("file")).toString();
+
+            attach.setFieldDirect(QStringLiteral("fileName"), fileName);
+
+            if(attachType==QStringLiteral("link"))
+            {
+                QString link=a.value(QStringLiteral("link")).toString();
+
+                if(a.value(QStringLiteral("crypt")).toString()==QStringLiteral("1")
+                   && a.contains(QStringLiteral("linkRaw")))
+                    link=a.value(QStringLiteral("linkRaw")).toString();
+
+                if(!link.isEmpty())
+                    attach.setFieldDirect(QStringLiteral("link"), link);
+            }
+            else if(!a.value(QStringLiteral("link")).toString().isEmpty())
                 attach.setFieldDirect(QStringLiteral("link"), a.value(QStringLiteral("link")).toString());
+
+            if(a.value(QStringLiteral("crypt")).toString()==QStringLiteral("1"))
+                attach.setFieldDirect(QStringLiteral("crypt"), QStringLiteral("1"));
 
             attachTable->addAttach(attach);
         }

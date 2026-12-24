@@ -55,8 +55,11 @@ void MainWindow::runToolbarNativeSync(bool interactive)
     };
     const BusyReset busyReset{this};
     Q_UNUSED(busyReset);
-    // Только взаимные пары с известным адресом (как кнопка Sync now
-    // в окне устройств: секрет в кольце + lastMutual)
+    // Все взаимные пары с известным адресом (как кнопка Sync now
+    // в окне устройств: секрет в кольце + lastMutual). Телефоны тоже
+    // попадают в список, чтобы меню выбора показывало все устройства,
+    // но выбрать их нельзя: входящий синк инициирует телефон
+    QList<AppConfig::SyncDeviceInfo> paired;
     QList<AppConfig::SyncDeviceInfo> peers;
 
     for(const AppConfig::SyncDeviceInfo &info : mytetraConfig.get_syncDevices())
@@ -70,14 +73,13 @@ void MainWindow::runToolbarNativeSync(bool interactive)
         if(info.lastIp.isEmpty())
             continue;
 
-        // Телефон не принимает входящие: обратный синк инициирует он
-        if(!info.canServe)
-            continue;
+        paired << info;
 
-        peers << info;
+        if(info.canServe)
+            peers << info;
     }
 
-    if(peers.isEmpty())
+    if(paired.isEmpty() || peers.isEmpty())
     {
         // Таймер молча пропускает: окно устройств из фона не открываем
         if(!interactive)
@@ -98,7 +100,7 @@ void MainWindow::runToolbarNativeSync(bool interactive)
     AppConfig::SyncDeviceInfo target;
     bool haveTarget=false;
 
-    if(peers.size()==1)
+    if(paired.size()==1)
     {
         // Пара единственная — окно синка сразу, без лишних кликов
         target=peers.first();
@@ -107,21 +109,41 @@ void MainWindow::runToolbarNativeSync(bool interactive)
     else if(!interactive)
     {
         // Таймер: выбирать некому, меню из фона не показываем
-        qDebug() << QStringLiteral("Toolbar native sync: %1 pairs, skip (timer)").arg(peers.size());
-        return;
+        if(peers.size()==1)
+        {
+            target=peers.first();
+            haveTarget=true;
+        }
+        else
+        {
+            qDebug() << QStringLiteral("Toolbar native sync: %1 pairs, skip (timer)").arg(paired.size());
+            return;
+        }
     }
     else
     {
-        // Пар несколько — выбираем, с кем синкаться
+        // Пар несколько — выбираем, с кем синкаться. Рабочие цели
+        // (desktop/сервер) сверху, телефоны ниже и погашены: им входящий
+        // синк не отправить, но список устройств пользователь видит весь
         QMenu menu(this);
 
-        for(const AppConfig::SyncDeviceInfo &info : peers)
-        {
-            const QString label=QStringLiteral("%1 (%2)").arg(
-                info.name.isEmpty() ? info.id : info.name, info.lastIp);
-            QAction *act=menu.addAction(label);
-            act->setData(info.id);
-        }
+        for(int pass=0; pass<2; ++pass)
+            for(const AppConfig::SyncDeviceInfo &info : paired)
+            {
+                const bool canServe=info.canServe;
+
+                if((pass==0)!=canServe)
+                    continue;
+
+                const QString name=info.name.isEmpty() ? info.id : info.name;
+                const QString label=canServe
+                    ? QStringLiteral("%1 (%2)").arg(name, info.lastIp)
+                    : tr("%1 (%2) — phone, start sync there")
+                          .arg(name, info.lastIp);
+                QAction *act=menu.addAction(label);
+                act->setData(info.id);
+                act->setEnabled(canServe);
+            }
 
         QAction *picked=menu.exec(QCursor::pos());
 

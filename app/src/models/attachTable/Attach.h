@@ -29,6 +29,9 @@ public:
   void exportDataToStreamWriter(QXmlStreamWriter *xmlWriter) const;
 
   QString getField(QString name) const;
+  // Сырое значение поля без расшифровки (синк шифрованных записей
+  // без пароля: шифртекст имени/ссылки едет как есть)
+  QString getFieldRaw(QString name) const;
   void setField(QString name, QString value);
 
   // Сырая установка поля без проверок/диалогов/шифрования (синк:

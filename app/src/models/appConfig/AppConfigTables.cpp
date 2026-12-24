@@ -859,7 +859,10 @@ QStringList AppConfig::get_parameter_table_33(bool withEndSignature)
     table << get_parameter_table_32(false);
 
     table << "enablePeriodicSyncro" << "bool" << "false";
-    table << "periodicSyncroPeriod" << "int" << "300";
+    // 120 сек, не 300: в нативном режиме тик — это полный Wi-Fi-синк
+    // (на тяжелой базе секунды на манифест), слишком частые тики
+    // замораживают интерфейс. Кнопка синка от периодики не зависит
+    table << "periodicSyncroPeriod" << "int" << "120";
 
     if (withEndSignature)
         table << "0" << "0" << "0";

@@ -367,6 +367,8 @@ bool SyncSidecar::load(const QString &xmlFileName)
     m_sidecarPath=sidecarPathForXml(xmlFileName);
     m_entries.clear();
     m_tombstones.clear();
+    m_attachHashes.clear();
+    m_attachHashesDirty=false;
     m_loaded=false;
 
     QFile file(m_sidecarPath);
@@ -434,9 +436,30 @@ bool SyncSidecar::load(const QString &xmlFileName)
     for(auto it=tombs.constBegin(); it!=tombs.constEnd(); ++it)
         m_tombstones.insert(it.key(), it.value().toVariant().toLongLong());
 
+    // Кеш хешей вложений (feat/325): в старых журналах секции нет —
+    // пустой кеш, первый обход манифеста его наполнит и запишет
+    const QJsonObject attachHashes=
+        root.value(QStringLiteral("attachHashes")).toObject();
+
+    for(auto it=attachHashes.constBegin();
+        it!=attachHashes.constEnd(); ++it)
+    {
+        const QJsonObject a=it.value().toObject();
+        AttachHash cached;
+        cached.hash=a.value(QStringLiteral("hash")).toString();
+        cached.size=a.value(QStringLiteral("size")).toVariant().toLongLong();
+        cached.mtime=a.value(QStringLiteral("mtime")).toVariant()
+                        .toLongLong();
+
+        if(!cached.hash.isEmpty())
+            m_attachHashes.insert(it.key(), cached);
+    }
+
     m_loaded=true;
     syncDbg("sidecar loaded: "+QString::number(m_entries.size())
-            +" entries, "+QString::number(m_tombstones.size())+" tombstones");
+            +" entries, "+QString::number(m_tombstones.size())
+            +" tombstones, "+QString::number(m_attachHashes.size())
+            +" attach hashes");
     return true;
 }
 
@@ -491,6 +514,25 @@ bool SyncSidecar::save(void) const
     root[QStringLiteral("version")]=1;
     root[QStringLiteral("entries")]=entries;
     root[QStringLiteral("tombstones")]=tombs;
+
+    // Кеш хешей вложений: пишем только непустой — файлы без вложений
+    // остаются в прежнем формате байт в байт
+    if(!m_attachHashes.isEmpty())
+    {
+        QJsonObject attachHashes;
+
+        for(auto it=m_attachHashes.constBegin();
+            it!=m_attachHashes.constEnd(); ++it)
+        {
+            QJsonObject a;
+            a[QStringLiteral("hash")]=it.value().hash;
+            a[QStringLiteral("size")]=it.value().size;
+            a[QStringLiteral("mtime")]=it.value().mtime;
+            attachHashes.insert(it.key(), a);
+        }
+
+        root[QStringLiteral("attachHashes")]=attachHashes;
+    }
 
     // Атомарно (QSaveFile): обрыв посреди записи раньше оставлял
     // обрезанный JSON, load() его не брал и журнал терялся целиком
@@ -587,6 +629,56 @@ void SyncSidecar::forget(const QString &id, qint64 deletedAt)
 QMap<QString, qint64> SyncSidecar::tombstones(void) const
 {
     return m_tombstones;
+}
+
+
+// Кеш хешей вложений (feat/325): манифест раньше перечитывал все
+// файлы вложений при каждом обходе. Свежесть — точное совпадение
+// size+mtime: расхождение означает перезапись файла и пересчет
+
+QString SyncSidecar::cachedAttachHash(const QString &path,
+                                      qint64 size, qint64 mtime) const
+{    SYNC_TRACE();
+
+    const AttachHash cached=m_attachHashes.value(path);
+
+    if(cached.hash.isEmpty())
+        return QString();
+
+    if(cached.size!=size || cached.mtime!=mtime)
+        return QString();
+
+    return cached.hash;
+}
+
+
+void SyncSidecar::setAttachHash(const QString &path, const QString &hash,
+                                qint64 size, qint64 mtime)
+{    SYNC_TRACE();
+
+    if(path.isEmpty() || hash.isEmpty())
+        return;
+
+    const AttachHash old=m_attachHashes.value(path);
+
+    if(old.hash==hash && old.size==size && old.mtime==mtime)
+        return; // Идемпотентный обход: файл не менялся, перезаписи нет
+
+    AttachHash cached;
+    cached.hash=hash;
+    cached.size=size;
+    cached.mtime=mtime;
+    m_attachHashes.insert(path, cached);
+    m_attachHashesDirty=true;
+}
+
+
+bool SyncSidecar::takeAttachHashesDirty(void)
+{    SYNC_TRACE();
+
+    const bool dirty=m_attachHashesDirty;
+    m_attachHashesDirty=false;
+    return dirty;
 }
 
 

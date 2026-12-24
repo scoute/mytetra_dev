@@ -9897,6 +9897,55 @@ Please select single item for enabling edit operation.</source>
         <source>Rename me</source>
         <translation>Переименуй меня</translation>
     </message>
+    <message>
+        <location filename="../../../src/views/tree/TreeScreenSetup.cpp" line="145"/>
+        <source>Sync branch</source>
+        <translation>Синхронизировать ветку</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/tree/TreeScreenSetup.cpp" line="147"/>
+        <source>Sync branch with all subbranches</source>
+        <translation>Синхронизировать ветку со всем поддеревом</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/tree/TreeScreenEdit.cpp" line="511"/>
+        <location filename="../../../src/views/tree/TreeScreenEdit.cpp" line="550"/>
+        <location filename="../../../src/views/tree/TreeScreenEdit.cpp" line="566"/>
+        <location filename="../../../src/views/tree/TreeScreenEdit.cpp" line="592"/>
+        <location filename="../../../src/views/tree/TreeScreenEdit.cpp" line="595"/>
+        <location filename="../../../src/views/tree/TreeScreenEdit.cpp" line="616"/>
+        <location filename="../../../src/views/tree/TreeScreenEdit.cpp" line="633"/>
+        <location filename="../../../src/views/tree/TreeScreenEdit.cpp" line="635"/>
+        <source>Sync</source>
+        <translation>Синхронизация</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/tree/TreeScreenEdit.cpp" line="513"/>
+        <source>Not paired: pair with the one-time code first.</source>
+        <translation>Пара не установлена: сначала спарьтесь по одноразовому коду.</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/tree/TreeScreenEdit.cpp" line="568"/>
+        <source>Sync branch with:</source>
+        <translation>Синхронизировать ветку с:</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/tree/TreeScreenEdit.cpp" line="550"/>
+        <source>No paired device that accepts incoming sync. A phone cannot receive a desktop-initiated sync: start it on the phone.</source>
+        <translation>Нет спаренного устройства, принимающего входящий синк. Телефон не может принять синхронизацию, запущенную с компьютера: запустите её на телефоне.</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/tree/TreeScreenEdit.cpp" line="577"/>
+        <source>%1 (deferred sync to phone)</source>
+        <translation>%1 (отложенный синк на телефон)</translation>
+    </message>
+    <message>
+        <location filename="../../../src/views/tree/TreeScreenEdit.cpp" line="614"/>
+        <source>Deferred branch sync saved for %1.
+It will start automatically on the next sync from that phone.</source>
+        <translation>Отложенный синк ветки для %1 сохранён.
+Он начнётся автоматически при следующей синхронизации с этого телефона.</translation>
+    </message>
 </context>
 <context>
     <name>TypefaceFormatter</name>

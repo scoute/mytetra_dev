@@ -419,6 +419,19 @@ QString MainWindow::runSyncToHeadless(const QString &host,
         if(errorCode!=nullptr)
             *errorCode=report.errorCode;
 
+        // Поштучные отказы (битый элемент/сервер отверг): без списка
+        // пользователь видит только общее "item errors on upload"
+        if(!report.errors.isEmpty())
+        {
+            const int shownCount=qMin(20, report.errors.size());
+            QStringList shown=report.errors.mid(0, shownCount);
+
+            if(report.errors.size()>shownCount)
+                shown << tr("... and %1 more").arg(report.errors.size()-shownCount);
+
+            fail+=tr("\n\nSkipped items:\n%1").arg(shown.join(QStringLiteral("\n")));
+        }
+
         if(!steps.isEmpty())
             fail+=QStringLiteral("\n-- steps --\n")+steps;
 

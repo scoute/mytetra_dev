@@ -187,6 +187,18 @@ QString Attach::getField(QString name) const
     return CryptService::decryptString(AppContext::instance().globalParameters()->getCryptKey(), fields[name]); // Поле расшифровывается
 }
 
+// Сырое значение поля из XML/памяти без проверок и расшифровки.
+// Нужно синку: шифрованная запись без введённого пароля всё равно
+// должна доехать до пира байт-в-байт (имя/ссылку не теряем)
+QString Attach::getFieldRaw(QString name) const
+{
+  if(fieldAvailableList().contains(name)==false)
+    return QString();
+
+  return fields.value(name);
+}
+
+
 // Установка значения поля
 // Метод принимает незашифрованные данные, и шфирует их если запись является зашифрованой
 void Attach::setField(QString name, QString value)
@@ -721,18 +733,14 @@ QString Attach::fileNameForMode(int mode, const QString type, const QString id, 
 // через getInnerFileName()
 QString Attach::getExistingInnerFileName() const
 {
-    QString current=getInnerFileName();
-    QString dirName=getFullInnerDirName();
+    const QString dirName=getFullInnerDirName();
+    const QString found=findExistingFile(dirName, getField("type"),
+                                         getField("id"), getField("fileName"));
 
-    if(QFile::exists(dirName+"/"+current))
-        return current;
+    if(!found.isEmpty())
+        return QFileInfo(found).fileName();
 
-    QStringList candidates=candidateFileNames(getField("type"), getField("id"), getField("fileName"));
-    foreach(QString candidate, candidates)
-        if(candidate!=current && QFile::exists(dirName+"/"+candidate))
-            return candidate;
-
-    return current;
+    return getInnerFileName();
 }
 
 
@@ -748,6 +756,25 @@ QString Attach::findExistingFile(const QString &dirName,
     foreach(QString candidate, candidates)
         if(QFile::exists(dirName+QStringLiteral("/")+candidate))
             return dirName+QStringLiteral("/")+candidate;
+
+    // Имя недоступно (шифрованный аттач без пароля) или файл лежит
+    // под нестандартной схемой: ищем по уникальному id с разделителем.
+    // Синк и чтение шифрованных записей не должны зависеть от ключа
+    if(type==QStringLiteral("file") && !id.isEmpty()
+       && QFileInfo(dirName).isDir())
+    {
+        const QStringList entries=
+            QDir(dirName).entryList(QDir::Files | QDir::Hidden, QDir::Name);
+
+        for(const QString &name : entries)
+            if(name==id
+               || name==QStringLiteral(".")+id
+               || name.startsWith(id+QStringLiteral("."))
+               || name.startsWith(id+QStringLiteral("_"))
+               || name.startsWith(QStringLiteral(".")+id+QStringLiteral("."))
+               || name.startsWith(QStringLiteral(".")+id+QStringLiteral("_")))
+                return dirName+QStringLiteral("/")+name;
+    }
 
     return QString();
 }

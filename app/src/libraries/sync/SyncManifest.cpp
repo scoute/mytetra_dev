@@ -363,21 +363,26 @@ static void collectNotesForBranch(TreeItem *branchItem,
                 att.id=attachTable.getIdByRow(i);
 
                 const Attach rowAttach=attachTable.getAttach(att.id);
-                att.type=rowAttach.getField(QStringLiteral("type"));
+                att.type=rowAttach.getFieldRaw(QStringLiteral("type"));
 
                 // Ссылка: контента нет, хеш — по строке цели.
                 // Иначе sha256File по отсутствующей цели давал бы пустоту
-                // с обеих сторон (ложное равенство) или рвало бы сессию
+                // с обеих сторон (ложное равенство) или рвало бы сессию.
+                // Хешируем сырое поле: у шифрованной записи без пароля
+                // getField("link") пуст, а ехать должен шифртекст как есть
                 if(att.type==QStringLiteral("link"))
                 {
-                    att.link=rowAttach.getField(QStringLiteral("link"));
-                    att.fileName=rowAttach.getField(QStringLiteral("fileName"));
+                    att.link=rowAttach.getFieldRaw(QStringLiteral("link"));
+                    att.fileName=rowAttach.getFieldRaw(QStringLiteral("fileName"));
                     att.size=attachTable.getFileSize(i);
                     att.hash=SyncManifestBuilder::sha256Bytes(att.link.toUtf8());
                 }
                 else
                 {
-                    att.fileName=attachTable.getAbsoluteInnerFileName(i);
+                    // Реальный файл ищем по всем схемам/id: у шифрованного
+                    // аттача без пароля имя поля недоступно, а путь обязан
+                    // находиться (иначе пустой хеш и отказ serializeNote)
+                    att.fileName=rowAttach.getExistingInnerFileFullName();
                     att.size=attachTable.getFileSize(i);
                     att.hash=SyncManifestBuilder::sha256File(att.fileName);
                     att.link=QString();

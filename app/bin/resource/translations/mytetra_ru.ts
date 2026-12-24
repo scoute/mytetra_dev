@@ -6638,6 +6638,20 @@ The auto-count threshold can be changed in settings.</source>
         <source>Playlists</source>
         <translation>Плейлисты</translation>
     </message>
+    <message>
+        <source>%1 (%2) — phone, start sync there</source>
+        <translation>%1 (%2) — телефон, синхронизацию запустите на нём</translation>
+    </message>
+    <message>
+        <source>... and %1 more</source>
+        <translation>... и ещё %1</translation>
+    </message>
+    <message>
+        <source>Skipped items:
+%1</source>
+        <translation>Пропущенные элементы:
+%1</translation>
+    </message>
 </context>
 <context>
     <name>MathExpressionFormatter</name>
@@ -11420,6 +11434,19 @@ This cannot be undone.</source>
     <message>
         <source>Embeddings returned %1 embeddings for %2 texts</source>
         <translation>Векторизация вернула %1 векторов на %2 текстов</translation>
+    </message>
+</context>
+<context>
+    <name>SyncDevicesDialog</name>
+    <message>
+        <source>... and %1 more</source>
+        <translation>... и ещё %1</translation>
+    </message>
+    <message>
+        <source>Skipped items:
+%1</source>
+        <translation>Пропущенные элементы:
+%1</translation>
     </message>
 </context>
 </TS>

@@ -404,7 +404,16 @@ SyncReport SyncSession::run(const QString &host, quint16 port,
             {
                 addLog(QStringLiteral("strategy: merge by branch names "
                                       "on hub (server ids win)"));
-                return mergeByNameSession(host, port, local, remote, client);
+
+                const SyncReport merged=
+                    mergeByNameSession(host, port, local, remote, client);
+
+                // Сбой до перетирания локали: следующий запуск снова
+                // спросит стратегию, а не молча уйдёт в обычный merge
+                if(!merged.ok)
+                    config->set_syncAskStrategy(true);
+
+                return merged;
             }
 
             if(strategy==SyncStrategy::PullFromHub)
@@ -525,7 +534,7 @@ SyncReport SyncSession::run(const QString &host, quint16 port,
             SyncPreview::classify(plan, local, remote,
                                   hello.render, syncRenderFeatures());
 
-        if(preview.needsAttention())
+        if(SyncPreview::needsPreview(preview))
         {
             SyncPreview::Decisions decisions=
                 SyncPreview::Decisions::defaults();

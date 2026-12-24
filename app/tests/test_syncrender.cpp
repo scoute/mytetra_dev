@@ -3,6 +3,8 @@
 #include <QTemporaryDir>
 #include <QJsonObject>
 #include <QDateTime>
+#include <QFile>
+#include <QFileInfo>
 
 #include "main.h"
 
@@ -10,6 +12,7 @@
 #include "libraries/sync/SyncHandshake.h"
 #include "libraries/sync/SyncPreview.h"
 #include "libraries/sync/SyncManifest.h"
+#include "models/attachTable/Attach.h"
 #include "libraries/AppContext.h"
 #include "libraries/GlobalParameters.h"
 #include "libraries/FixedParameters.h"
@@ -61,6 +64,51 @@ private slots:
     void cleanupTestCase(void)
     {
         mytetraConfig.m_conf=nullptr;
+    }
+
+    void previewBulkThreshold(void)
+    {
+        SyncPreview::Preview p;
+
+        for(int i=0; i<SyncPreview::BULK_PREVIEW_THRESHOLD; ++i)
+        {
+            SyncPreview::Item item;
+            item.id=QStringLiteral("n%1").arg(i);
+            item.category=SyncPreview::Category::Create;
+            item.fromLocal=true;
+            p.items << item;
+        }
+
+        QVERIFY2(!p.needsAttention(), "pure creates are not attention");
+        QVERIFY2(!SyncPreview::needsPreview(p),
+                 "at threshold preview stays silent");
+
+        SyncPreview::Item extra;
+        extra.id=QStringLiteral("extra");
+        extra.category=SyncPreview::Category::Create;
+        extra.fromLocal=true;
+        p.items << extra;
+
+        QVERIFY2(SyncPreview::needsPreview(p),
+                 "more than 1000 changes must open preview");
+    }
+
+    void findAttachFileWithoutName(void)
+    {
+        // Шифрованный аттач без пароля: поле fileName недоступно,
+        // но файл на диске должен находиться по id (id.ext)
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        QFile f(dir.filePath(QStringLiteral("att123.pdf")));
+        QVERIFY(f.open(QIODevice::WriteOnly));
+        f.write("x");
+        f.close();
+
+        const QString found=Attach::findExistingFile(
+            dir.path(), QStringLiteral("file"), QStringLiteral("att123"),
+            QString());
+
+        QCOMPARE(QFileInfo(found).fileName(), QStringLiteral("att123.pdf"));
     }
 
     void detectSecret(void)

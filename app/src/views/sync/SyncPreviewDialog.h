@@ -233,6 +233,9 @@ private:
     // Обоюдные — только правки текста (как на мобиле)
     int sectionOf(const SyncPreview::Item &item) const;
     bool itemVisibleOnTab(const SyncPreview::Item &item, int tab) const;
+    // Есть ли в разделе несинкнутые элементы (для стартовой вкладки
+    // и входа в «Сравнение», где вкладки фильтруют список)
+    bool hasItemsOnTab(int tab) const;
     QString tabName(int tab) const;
     QList<QPair<QString, QColor>> tabStatSpans(int tab) const;
     QPixmap tabStatsIcon(int tab) const;

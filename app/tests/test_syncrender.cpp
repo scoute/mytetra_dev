@@ -508,6 +508,62 @@ private slots:
         QVERIFY2(touches>0, "compaction test must do some touches");
     }
 
+    void tombDropJournal(void)
+    {
+        // Журнальные строки надгробий и выкидываний (fix/330): массовое
+        // удаление ветки раньше переписывало весь сайдкар на каждый id
+        const QString dir=m_tmp.path()+QStringLiteral("/tdir");
+        QVERIFY2(QDir().mkpath(dir), "tomb test dir must be created");
+        const QString xmlPath=dir+QStringLiteral("/tomb.sync.xml");
+        SyncSidecar::init(xmlPath);
+        const QString journalPath=SyncSidecar::journalPathForXml(xmlPath);
+        const QString sidecarPath=SyncSidecar::sidecarPathForXml(xmlPath);
+
+        // Живые записи + удаление: надгробие ветки, запись без надгробия
+        SyncSidecar::touchNote(QStringLiteral("r1"),
+            QStringLiteral("<p>a</p>").toUtf8());
+        SyncSidecar::touchNote(QStringLiteral("r2"),
+            QStringLiteral("<p>b</p>").toUtf8());
+        SyncSidecar::adoptTombstone(QStringLiteral("br1"), 111000);
+        SyncSidecar::dropEntry(QStringLiteral("r2"));
+
+        // Ни одной полной записи: сайдкара нет, только журнал
+        QVERIFY2(!QFile::exists(sidecarPath),
+                 "tomb/drop must not rewrite the full sidecar");
+        QVERIFY2(QFile::exists(journalPath), "journal must hold the lines");
+
+        // Реплей: r2 выкинута без надгробия, br1 удалена со временем
+        QVERIFY2(SyncSidecar::instance().load(xmlPath), "sidecar must reload");
+        QVERIFY2(SyncSidecar::instance().hasEntry(QStringLiteral("r1")),
+                 "live entry must survive replay");
+        QVERIFY2(!SyncSidecar::instance().hasEntry(QStringLiteral("r2")),
+                 "dropped entry must stay gone");
+        QVERIFY2(SyncSidecar::instance().tombstones()
+                     .value(QStringLiteral("r2"), 0)==0,
+                 "drop must not create a tombstone");
+        QVERIFY2(SyncSidecar::instance().tombstones()
+                     .value(QStringLiteral("br1"), 0)==111000,
+                 "adopted tombstone must replay with its time");
+
+        // Воскрешение записью: журнал снимает надгробие
+        SyncSidecar::touchNote(QStringLiteral("br1"),
+            QStringLiteral("<p>new life</p>").toUtf8());
+        QVERIFY2(SyncSidecar::instance().load(xmlPath), "sidecar must reload");
+        QVERIFY2(SyncSidecar::instance().hasEntry(QStringLiteral("br1")),
+                 "resurrected entry must exist");
+        QVERIFY2(SyncSidecar::instance().tombstones()
+                     .value(QStringLiteral("br1"), 0)==0,
+                 "resurrection must remove the tombstone");
+
+        // Полная запись поглощает журнал, состояние то же
+        QVERIFY2(SyncSidecar::instance().save(), "sidecar must save");
+        QVERIFY2(!QFile::exists(journalPath), "full save must truncate journal");
+        QVERIFY2(SyncSidecar::instance().load(xmlPath), "sidecar must reload");
+        QVERIFY2(SyncSidecar::instance().tombstones()
+                     .value(QStringLiteral("br1"), 0)==0,
+                 "state must survive compaction");
+    }
+
     void classifyWarnsDownload(void)
     {
         // Чужой манифест: заметка с секретом. У меня базовый набор

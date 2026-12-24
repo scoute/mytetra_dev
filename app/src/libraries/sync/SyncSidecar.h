@@ -174,6 +174,15 @@ private:
     // компакция: полная перезапись с очисткой журнала
     void appendJournal(const QString &id);
 
+    // Надгробие/выкидывание entry — тоже журнальной строкой: массовое
+    // удаление ветки раньше переписывало весь сайдкар на каждый id
+    // поддерева (десятки гигабайт записи на SSD, fix/330)
+    void appendTombJournal(const QString &id, qint64 deletedAt);
+    void appendDropJournal(const QString &id);
+
+    // Общий писатель строк + порог компакции
+    void appendJournalObject(const QJsonObject &line);
+
     // Проиграть журнал поверх базового состояния (при load).
     // Оборванный хвост после краша отбрасывается молча
     void replayJournal(void);

@@ -201,17 +201,18 @@ void SyncSidecar::touchFields(const QString &id)
                          old.hash, QStringLiteral("note"));
     // Одна правка полей — одна строка в журнал, не полная перезапись
     g_instance->appendJournal(id);
-}
-
-
-void SyncSidecar::forgetNote(const QString &id)
+}void SyncSidecar::forgetNote(const QString &id)
 {    SYNC_TRACE();
 
     if(g_instance==nullptr || !g_instance->isLoaded() || id.isEmpty())
         return;
 
-    g_instance->forget(id, QDateTime::currentMSecsSinceEpoch());
-    g_instance->save();
+    const qint64 deletedAt=QDateTime::currentMSecsSinceEpoch();
+    g_instance->forget(id, deletedAt);
+    // Надгробие — строкой в журнал: GUI-удаление большой ветки зовет
+    // это на каждый id поддерева, полный сейв каждый раз жал SSD
+    // гигабайтами (fix/330)
+    g_instance->appendTombJournal(id, deletedAt);
 }
 
 
@@ -224,7 +225,11 @@ void SyncSidecar::adopt(const QString &id, qint64 mtime,
         return;
 
     g_instance->setEntry(id, mtime, hash, kind, QString(), features);
-    g_instance->save();
+
+    // Приём пуша с хаба: в bulk-пачке журнал дешевле полного сейва на
+    // каждый id, конец пачки все равно компактирует. Вне гварда
+    // (хабовый /push-note) — O(1) вместо перезаписи всего файла
+    g_instance->appendJournal(id);
 }
 
 
@@ -235,7 +240,8 @@ void SyncSidecar::adoptTombstone(const QString &id, qint64 deletedAt)
         return;
 
     g_instance->forget(id, deletedAt);
-    g_instance->save();
+    // Массовый прием удалений: строка в журнал, не полный сейв
+    g_instance->appendTombJournal(id, deletedAt);
 }
 
 
@@ -282,10 +288,11 @@ void SyncSidecar::dropEntry(const QString &id)
     // удалённой ветки. Если оставить её надгробие (его успел создать
     // deleteRecord), оно уедет пиру как отдельное удаление — на 50k
     // записей это десятки тысяч мусорных tombstone'ов и O(n^2) в
-    // подсчёте ущерба. Чистим заодно.
+    // подсчёте ущерба. Чистим заодно. Строка в журнал: каскад удаления
+    // ветки зовет это на каждую запись поддерева (fix/330)
     g_instance->m_entries.remove(id);
     g_instance->m_tombstones.remove(id);
-    g_instance->save();
+    g_instance->appendDropJournal(id);
 }
 
 
@@ -353,8 +360,9 @@ void SyncSidecar::forgetBranch(const QString &id)
     if(g_instance==nullptr || !g_instance->isLoaded() || id.isEmpty())
         return;
 
-    g_instance->forget(id, QDateTime::currentMSecsSinceEpoch());
-    g_instance->save();
+    const qint64 deletedAt=QDateTime::currentMSecsSinceEpoch();
+    g_instance->forget(id, deletedAt);
+    g_instance->appendTombJournal(id, deletedAt);
 }
 
 
@@ -635,6 +643,44 @@ void SyncSidecar::appendJournal(const QString &id)
         line[QStringLiteral("features")]=
             QJsonArray::fromStringList(entry.features);
 
+    appendJournalObject(line);
+}
+
+
+// Надгробие журнальной строкой (fix/330): массовое удаление ветки
+// раньше переписывало весь сайдкар на каждый id поддерева —
+// десятки гигабайт записи на SSD
+
+void SyncSidecar::appendTombJournal(const QString &id, qint64 deletedAt)
+{    SYNC_TRACE();
+
+    if(id.isEmpty())
+        return;
+
+    QJsonObject line;
+    line[QStringLiteral("tomb")]=id;
+    line[QStringLiteral("at")]=deletedAt;
+    appendJournalObject(line);
+}
+
+
+// Выкидывание entry без надгробия — журнальной строкой (fix/330)
+
+void SyncSidecar::appendDropJournal(const QString &id)
+{    SYNC_TRACE();
+
+    if(id.isEmpty())
+        return;
+
+    QJsonObject line;
+    line[QStringLiteral("drop")]=id;
+    appendJournalObject(line);
+}
+
+
+void SyncSidecar::appendJournalObject(const QJsonObject &line)
+{    SYNC_TRACE();
+
     QFile journal(m_journalPath);
 
     if(!journal.open(QIODevice::WriteOnly | QIODevice::Append
@@ -729,6 +775,33 @@ void SyncSidecar::replayJournal(void)
         }
 
         const QJsonObject line=doc.object();
+
+        // Надгробие (fix/330): entry стирается, время — удаленное.
+        // Семантика forget()
+        const QString tombId=line.value(QStringLiteral("tomb")).toString();
+
+        if(!tombId.isEmpty())
+        {
+            m_entries.remove(tombId);
+            m_tombstones.insert(
+                tombId,
+                line.value(QStringLiteral("at")).toVariant().toLongLong());
+            ++applied;
+            continue;
+        }
+
+        // Выкидывание entry без надгробия (покрыто tombstone'ом ветки):
+        // семантика dropEntry()
+        const QString dropId=line.value(QStringLiteral("drop")).toString();
+
+        if(!dropId.isEmpty())
+        {
+            m_entries.remove(dropId);
+            m_tombstones.remove(dropId);
+            ++applied;
+            continue;
+        }
+
         const QString id=line.value(QStringLiteral("id")).toString();
 
         if(id.isEmpty())

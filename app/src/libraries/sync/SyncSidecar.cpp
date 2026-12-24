@@ -175,12 +175,15 @@ bool SyncSidecar::isEntryFresh(const QString &id, const QString &filePath)
     if(!g_instance->hasEntry(id))
         return true;
 
+    // Один QFileInfo на оба вопроса (perf-аудит: две конструкции делали
+    // два stat-сисйкола на каждую заметку манифеста, ~15k за обход)
+    const QFileInfo info(filePath);
+
     // Файла нет — пересчитать не из чего, пусть решает вызывающий
-    if(!QFileInfo(filePath).isFile())
+    if(!info.isFile())
         return true;
 
-    const qint64 fileMtime=QFileInfo(filePath).lastModified()
-                               .toMSecsSinceEpoch();
+    const qint64 fileMtime=info.lastModified().toMSecsSinceEpoch();
 
     return fileMtime<=g_instance->entry(id).mtime;
 }

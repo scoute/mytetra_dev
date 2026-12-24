@@ -12,6 +12,7 @@
 #include "libraries/sync/SyncHandshake.h"
 #include "libraries/sync/SyncPreview.h"
 #include "libraries/sync/SyncManifest.h"
+#include "libraries/sync/SyncPairQr.h"
 #include "models/attachTable/Attach.h"
 #include "libraries/AppContext.h"
 #include "libraries/GlobalParameters.h"
@@ -64,6 +65,24 @@ private slots:
     void cleanupTestCase(void)
     {
         mytetraConfig.m_conf=nullptr;
+    }
+
+    void qrRenders(void)
+    {
+        // QR спаривания: URI mytetra://pair и непустая картинка
+        const QString uri=SyncPairQr::buildUri(
+            QStringLiteral("192.168.1.2"), 47777,
+            QStringLiteral("ABCD2345EFGH2345"), true,
+            QString(64, QLatin1Char('a')), QStringLiteral("mint-pc"));
+        QVERIFY2(uri.startsWith(QStringLiteral("mytetra://pair?")),
+                 "pair URI scheme must be mytetra://pair");
+        QVERIFY2(uri.contains(QStringLiteral("code=ABCD2345EFGH2345")) ||
+                 uri.contains(QStringLiteral("ABCD2345EFGH2345")),
+                 "code must be in URI");
+
+        const QPixmap qr=SyncPairQr::render(uri);
+        QVERIFY2(!qr.isNull(), "QR must render");
+        QVERIFY2(qr.width()>100 && qr.height()>100, "QR must have size");
     }
 
     void previewBulkThreshold(void)

@@ -41,6 +41,15 @@ void MainWindow::runToolbarNativeSync(bool interactive)
     if(m_nativeSyncBusy)
     {
         qDebug() << "Toolbar native sync: busy, skip";
+
+        // Молчаливый выход здесь выглядел как «кнопка не работает»:
+        // периодический тик держит синк минутами, а нажатие уходило
+        // только в невидимый qDebug. Единственный собеседник — статусбар
+        if(statusBar!=nullptr)
+            statusBar->showMessage(
+                tr("Background sync is already running, "
+                   "the button will work when it finishes"), 10000);
+
         return;
     }
 
@@ -261,17 +270,38 @@ void MainWindow::backgroundSyncTick(void)
     m_nativeSyncBusy=true;
     m_bgLastTickMs=now;
 
+    // Флаг снимает только деструктор: ранний return между стартом
+    // и концом сессии не оставит кнопку мертвой навсегда
+    struct BusyReset
+    {
+        MainWindow *w;
+        ~BusyReset(void) { w->m_nativeSyncBusy=false; }
+    };
+    const BusyReset busyReset{this};
+    Q_UNUSED(busyReset);
+
+    // Тихий тик занимает минуты на тяжелой базе и раньше не показывался
+    // никак: в это время кнопка молча отбивала нажатия. Сообщаем в
+    // статусбар о старте (без таймаута — до замены итоговым текстом)
+    if(statusBar!=nullptr)
+        statusBar->showMessage(
+            tr("Background sync with %1...")
+                .arg(target.name.isEmpty() ? target.lastIp : target.name));
+
     bool ok=false;
     const QString result=runSyncToHeadless(
         target.lastIp, QString(), static_cast<quint16>(target.port), ok,
         nullptr, QString(), &silent, bgPush, bgPull);
 
-    m_nativeSyncBusy=false;
-
     // Итог — только в лог/строку статуса, модалок из фона нет.
     // Ошибку видно в строке состояния и в меню Sync (last sync).
     if(ok)
+    {
         qDebug() << "Background sync ok:" << result.left(200);
+
+        if(statusBar!=nullptr)
+            statusBar->showMessage(tr("Background sync finished"), 5000);
+    }
     else
     {
         qDebug() << "Background sync failed:" << result.left(500);

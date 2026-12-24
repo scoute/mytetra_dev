@@ -133,7 +133,9 @@ void SyncSidecar::touchNote(const QString &id, const QByteArray &contentBytes)
     g_instance->setEntry(id, QDateTime::currentMSecsSinceEpoch(),
                          hash, QStringLiteral("note"), QString(),
                          noteContentFeatures(QString::fromUtf8(contentBytes)));
-    g_instance->save();
+    // Правка одной заметки не должна стоить O(размер базы): раньше
+    // здесь был полный save() всего mytetra.sync (feat/326)
+    g_instance->appendJournal(id);
 }
 
 
@@ -194,7 +196,8 @@ void SyncSidecar::touchFields(const QString &id)
 
     g_instance->setEntry(id, QDateTime::currentMSecsSinceEpoch(),
                          old.hash, QStringLiteral("note"));
-    g_instance->save();
+    // Одна правка полей — одна строка в журнал, не полная перезапись
+    g_instance->appendJournal(id);
 }
 
 
@@ -336,7 +339,8 @@ void SyncSidecar::touchBranch(const QString &id,
     g_instance->setEntry(id, QDateTime::currentMSecsSinceEpoch(),
                          hashBranchFields(fields, parentId),
                          QStringLiteral("branch"));
-    g_instance->save();
+    // Переименование/иконка ветки — строка в журнал, без полной записи
+    g_instance->appendJournal(id);
 }
 
 
@@ -360,15 +364,26 @@ QString SyncSidecar::sidecarPathForXml(const QString &xmlFileName)
 }
 
 
+QString SyncSidecar::journalPathForXml(const QString &xmlFileName)
+{
+    // Рядом с сайдкаром: отдельное имя, старые версии его не знают
+    // и не трогают (как и сайдкар — это локальное состояние движка)
+    return sidecarPathForXml(xmlFileName)+QStringLiteral(".journal");
+}
+
+
 bool SyncSidecar::load(const QString &xmlFileName)
 {    SYNC_TRACE();
 
     m_xmlFileName=xmlFileName;
     m_sidecarPath=sidecarPathForXml(xmlFileName);
+    m_journalPath=journalPathForXml(xmlFileName);
     m_entries.clear();
     m_tombstones.clear();
     m_attachHashes.clear();
     m_attachHashesDirty=false;
+    m_journalBytes=0;
+    m_baseBytes=0;
     m_loaded=false;
 
     QFile file(m_sidecarPath);
@@ -390,8 +405,11 @@ bool SyncSidecar::load(const QString &xmlFileName)
         if(!file.exists())
         {
             // Сайдкара нет — первое знакомство движка с базой.
-            // Не ошибка: состояние строится с нуля при сейвах
+            // Не ошибка: состояние строится с нуля при сейвах.
+            // Журнал при этом мог остаться (базу потеряли, тачи
+            // успели уехать): проигрываем его и на пустое состояние
             m_loaded=true;
+            replayJournal();
             return true;
         }
     }
@@ -405,12 +423,20 @@ bool SyncSidecar::load(const QString &xmlFileName)
     file.close();
 
     if(parseError.error!=QJsonParseError::NoError || !doc.isObject())
+    {
+        // Битая база сбрасывается в пустое состояние — приложенный
+        // журнал описывал старое и поднимать его на пустоту нельзя
+        QFile::remove(m_journalPath);
         return false;
+    }
 
     const QJsonObject root=doc.object();
 
     if(root.value(QStringLiteral("version")).toInt(0)!=1)
+    {
+        QFile::remove(m_journalPath);
         return false;
+    }
 
     const QJsonObject entries=root.value(QStringLiteral("entries")).toObject();
 
@@ -455,11 +481,17 @@ bool SyncSidecar::load(const QString &xmlFileName)
             m_attachHashes.insert(it.key(), cached);
     }
 
+    // Компакция меряет журнал против размера базового файла
+    m_baseBytes=QFileInfo(m_sidecarPath).size();
+
     m_loaded=true;
+    replayJournal();
+
     syncDbg("sidecar loaded: "+QString::number(m_entries.size())
             +" entries, "+QString::number(m_tombstones.size())
             +" tombstones, "+QString::number(m_attachHashes.size())
-            +" attach hashes");
+            +" attach hashes, journal "
+            +QString::number(m_journalBytes)+" bytes");
     return true;
 }
 
@@ -563,7 +595,162 @@ bool SyncSidecar::save(void) const
         return false;
     }
 
+    // Полная запись поглотила журнал: все его строки уже в базе.
+    // Хвост журнала после нее — только мусор (idempotent, но незачем)
+    QFile::remove(m_journalPath);
+    m_journalBytes=0;
+    m_baseBytes=static_cast<qint64>(QFileInfo(m_sidecarPath).size());
+
     return true;
+}
+
+
+// Дописать одну запись в append-журнал (feat/326): правка заметки
+// стоит O(1) вместо полной перезаписи mytetra.sync. Компакция —
+// по порогу от размера базы, чтобы журнал не рос бесконечно
+
+void SyncSidecar::appendJournal(const QString &id)
+{    SYNC_TRACE();
+
+    if(id.isEmpty())
+        return;
+
+    const Entry entry=m_entries.value(id);
+
+    // Одна строка = один JSON: реплей читает построчно, оборванный
+    // хвост после краша отбрасывается как неполная строка
+    QJsonObject line;
+    line[QStringLiteral("id")]=id;
+    line[QStringLiteral("mtime")]=entry.mtime;
+    line[QStringLiteral("hash")]=entry.hash;
+    line[QStringLiteral("kind")]=entry.kind;
+
+    if(!entry.treeHash.isEmpty())
+        line[QStringLiteral("treeHash")]=entry.treeHash;
+
+    if(!entry.features.isEmpty())
+        line[QStringLiteral("features")]=
+            QJsonArray::fromStringList(entry.features);
+
+    QFile journal(m_journalPath);
+
+    if(!journal.open(QIODevice::WriteOnly | QIODevice::Append
+                     | QIODevice::Text))
+    {
+        // Журнал недоступен — честный откат к старой семантике:
+        // состояние обязано попасть на диск, пусть и полной записью
+        save();
+        return;
+    }
+
+    const QByteArray payload=
+        QJsonDocument(line).toJson(QJsonDocument::Compact)+QByteArray(1, '\n');
+
+    if(journal.write(payload)!=payload.size())
+    {
+        qWarning() << "SyncSidecar: journal short write" << m_journalPath;
+        journal.close();
+        save();
+        return;
+    }
+
+    journal.close();
+    m_journalBytes+=payload.size();
+
+    // Компакция: журнал не должен расти бесконечно. Порог — четверть
+    // базового файла (но не меньше мегабайта): частые правки на большой
+    // базе копятся и раз в N тысяч правок сходятся в полную запись
+    const qint64 threshold=qMax<qint64>(1024*1024, m_baseBytes/4);
+
+    if(m_journalBytes>threshold)
+    {
+        syncDbg("sidecar: journal compact at "
+                +QString::number(m_journalBytes)+" bytes");
+        save();
+    }
+}
+
+
+// Проиграть append-журнал поверх базового состояния (вызывается из
+// load). Строка = setEntry: entry обновляется, tombstone снимается.
+// Оборванный хвост (краш посреди записи) отбрасывается молча,
+// битая строка в середине останавливает реплей: остальное честно
+// потеряно и пересчитается через isEntryFresh при первом манифесте
+
+void SyncSidecar::replayJournal(void)
+{    SYNC_TRACE();
+
+    QFile journal(m_journalPath);
+
+    if(!journal.exists())
+        return;
+
+    if(!journal.open(QIODevice::ReadOnly))
+    {
+        qWarning() << "SyncSidecar: cannot open journal" << m_journalPath;
+        return;
+    }
+
+    const QByteArray data=journal.readAll();
+    journal.close();
+
+    m_journalBytes=data.size();
+
+    int pos=0;
+    int applied=0;
+
+    while(pos<data.size())
+    {
+        const int lineEnd=data.indexOf('\n', pos);
+
+        // Хвост без перевода строки — оборванная запись после краха
+        if(lineEnd<0)
+        {
+            syncDbg("sidecar: journal torn tail "
+                    +QString::number(data.size()-pos)+" bytes, dropped");
+            break;
+        }
+
+        const QByteArray raw=data.mid(pos, lineEnd-pos);
+        pos=lineEnd+1;
+
+        QJsonParseError parseError;
+        const QJsonDocument doc=QJsonDocument::fromJson(raw, &parseError);
+
+        if(parseError.error!=QJsonParseError::NoError || !doc.isObject())
+        {
+            qWarning() << "SyncSidecar: journal corrupt line at offset"
+                       << pos << "in" << m_journalPath
+                       << ", replay stopped";
+            break;
+        }
+
+        const QJsonObject line=doc.object();
+        const QString id=line.value(QStringLiteral("id")).toString();
+
+        if(id.isEmpty())
+            continue;
+
+        Entry entry;
+        entry.mtime=line.value(QStringLiteral("mtime")).toVariant()
+                      .toLongLong();
+        entry.hash=line.value(QStringLiteral("hash")).toString();
+        entry.kind=line.value(QStringLiteral("kind")).toString();
+        entry.treeHash=line.value(QStringLiteral("treeHash")).toString();
+
+        for(const QJsonValue &v : line.value(QStringLiteral("features")).toArray())
+            if(v.isString() && !v.toString().isEmpty())
+                entry.features << v.toString();
+
+        // Семантика setEntry: живая запись снимает свое надгробие
+        m_entries.insert(id, entry);
+        m_tombstones.remove(id);
+        ++applied;
+    }
+
+    if(applied>0)
+        syncDbg("sidecar: journal replayed "+QString::number(applied)
+                +" line(s), "+QString::number(m_journalBytes)+" bytes");
 }
 
 

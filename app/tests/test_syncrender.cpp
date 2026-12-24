@@ -416,6 +416,98 @@ private slots:
         QCOMPARE(SyncSidecar::instance().takeAttachHashesDirty(), false);
     }
 
+    void touchJournal(void)
+    {
+        // Append-журнал (feat/326): правка заметки не переписывает весь
+        // сайдкар; состояние восстанавливается реплеем при загрузке,
+        // оборванный после краша хвост отбрасывается.
+        // Сайдкар зовется mytetra.sync по каталогу XML: у каждого теста
+        // свой подкаталог, иначе сосед оставит "чужой" сайдкар
+        const QString dir=m_tmp.path()+QStringLiteral("/jdir");
+        QVERIFY2(QDir().mkpath(dir), "journal test dir must be created");
+        const QString xmlPath=dir+QStringLiteral("/journal.sync.xml");
+        SyncSidecar::init(xmlPath);
+        const QString journalPath=SyncSidecar::journalPathForXml(xmlPath);
+        const QString sidecarPath=SyncSidecar::sidecarPathForXml(xmlPath);
+
+        // Первая правка: журнальная строка, полного файла еще нет
+        SyncSidecar::touchNote(QStringLiteral("r1"),
+            QStringLiteral("<p>hello</p>").toUtf8());
+        QVERIFY2(QFile::exists(journalPath),
+                 "journal must appear after touch");
+        QVERIFY2(!QFile::exists(sidecarPath),
+                 "single touch must not rewrite the full sidecar");
+
+        // Правка той же записи: в журнале обе, реплей берет последнюю
+        SyncSidecar::touchNote(QStringLiteral("r1"),
+            QStringLiteral("<p>world</p>").toUtf8());
+
+        QVERIFY2(SyncSidecar::instance().load(xmlPath),
+                 "sidecar must reload");
+        const SyncSidecar::Entry e=SyncSidecar::instance().entry(
+            QStringLiteral("r1"));
+        QCOMPARE(e.kind, QStringLiteral("note"));
+        QCOMPARE(e.hash, SyncManifestBuilder::sha256Bytes(
+                     QStringLiteral("<p>world</p>").toUtf8()));
+        QVERIFY2(e.mtime>0, "replay must restore mtime");
+
+        // Обрыв хвоста (краш посреди записи): недописанная строка
+        // отбрасывается, ранние строки выживают
+        {
+            QFile journal(journalPath);
+            QVERIFY2(journal.open(QIODevice::Append),
+                     "journal must open for torn tail");
+            journal.write("{\"id\":\"r2\",\"mti"); // без перевода строки
+            journal.close();
+        }
+        QVERIFY2(SyncSidecar::instance().load(xmlPath),
+                 "sidecar must reload after torn tail");
+        QVERIFY2(SyncSidecar::instance().hasEntry(QStringLiteral("r1")),
+                 "good lines must survive torn tail");
+        QVERIFY2(!SyncSidecar::instance().hasEntry(QStringLiteral("r2")),
+                 "torn line must be dropped");
+
+        // Полная запись поглощает журнал
+        QVERIFY2(SyncSidecar::instance().save(), "sidecar must save");
+        QVERIFY2(!QFile::exists(journalPath),
+                 "full save must truncate journal");
+        QVERIFY2(QFile::exists(sidecarPath), "full save must write base");
+        QVERIFY2(SyncSidecar::instance().load(xmlPath),
+                 "sidecar must reload after compaction");
+        QVERIFY2(SyncSidecar::instance().hasEntry(QStringLiteral("r1")),
+                 "entry must survive compaction");
+    }
+
+    void touchJournalCompaction(void)
+    {
+        // Пороговый размер журнала включает компакцию: полная запись
+        // и очистка. Порог не хардкодим - ждем исчезновения файла.
+        // Отдельный подкаталог: сайдкар зовется mytetra.sync по каталогу
+        const QString dir=m_tmp.path()+QStringLiteral("/cdir");
+        QVERIFY2(QDir().mkpath(dir), "compaction test dir must be created");
+        const QString xmlPath=dir+QStringLiteral("/compact.sync.xml");
+        SyncSidecar::init(xmlPath);
+        const QString journalPath=SyncSidecar::journalPathForXml(xmlPath);
+        const QString sidecarPath=SyncSidecar::sidecarPathForXml(xmlPath);
+
+        int touches=0;
+
+        // Журнал создается первым же touch, поэтому do-while:
+        // крутим, пока компакция не уберет файл (или лимит итераций)
+        do
+        {
+            SyncSidecar::touchNote(QStringLiteral("compact-r%1").arg(touches),
+                QByteArray("x"));
+            ++touches;
+        }
+        while(QFile::exists(journalPath) && touches<20000);
+
+        QVERIFY2(!QFile::exists(journalPath),
+                 "journal must compact at threshold");
+        QVERIFY2(QFile::exists(sidecarPath), "compaction must write base");
+        QVERIFY2(touches>0, "compaction test must do some touches");
+    }
+
     void classifyWarnsDownload(void)
     {
         // Чужой манифест: заметка с секретом. У меня базовый набор

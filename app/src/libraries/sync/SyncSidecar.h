@@ -161,15 +161,35 @@ public:
     // по факту, а не на каждый обход). Сбрасывает флаг
     bool takeAttachHashesDirty(void);
 
+    // Путь append-журнала для данного mytetra.xml (feat/326):
+    // touch* раньше переписывали весь mytetra.sync (O(размер базы)
+    // на каждую правку заметки, на 100k+ это секунды фриза).
+    // Теперь одно дописывание строки сюда, полная перезапись —
+    // только при массовых операциях/конце сессии/компакции
+    static QString journalPathForXml(const QString &xmlFileName);
+
 private:
+
+    // Дописать запись в append-журнал (O(1)). Порог превышен —
+    // компакция: полная перезапись с очисткой журнала
+    void appendJournal(const QString &id);
+
+    // Проиграть журнал поверх базового состояния (при load).
+    // Оборванный хвост после краша отбрасывается молча
+    void replayJournal(void);
 
     QString m_xmlFileName;
     QString m_sidecarPath;
+    QString m_journalPath;
     bool m_loaded=false;
     QMap<QString, Entry> m_entries;
     QMap<QString, qint64> m_tombstones;
     QMap<QString, AttachHash> m_attachHashes;
     bool m_attachHashesDirty=false;
+
+    // Бухгалтерия компакции (меняется из const save)
+    mutable qint64 m_journalBytes=0; // оценка: журнал с последней полной записи
+    mutable qint64 m_baseBytes=0;    // размер базового файла после неё
 };
 
 #endif // SYNCSIDECAR_H

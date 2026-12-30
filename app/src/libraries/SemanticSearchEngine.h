@@ -68,6 +68,23 @@ public:
     static QString defaultServerUrl(void);
     static QString defaultProbeDir(void);
 
+    // Запуск llama-server (Kasya) отдельным процессом: на Windows
+    // дочерняя консольная программа получает собственное окно
+    // терминала (родитель — GUI без консоли), на Linux висит
+    // detached без терминала. Аргументы — те же, что в
+    // start-embed.bat/.sh портабла. Бинарь и модель ищутся
+    // в defaultProbeDir() (упакованный ai/embed рядом с бинарником
+    // или env SEMSIDE_PROBE): kasya.gguf / kasya-q4.gguf / kasya-q8_0.gguf
+    static bool embedServerLaunchable(QString *binaryPath=nullptr,
+                                      QString *modelPath=nullptr,
+                                      QString *dirPath=nullptr);
+    static bool startEmbedServer(const QString &serverUrl,
+                                 QString *error=nullptr);
+
+    // Автостарт сервера векторизации при запуске программы
+    // (feat/333): env SEMSIDE_AUTOSTART=0 отключает, иначе включен
+    static bool embedAutostartEnabled(void);
+
     // Чистая математика для QTest: Dense + норма отдельно от сети
     static QVector<float> applyDense(const QVector<float> &raw,
                                      const QVector<float> &matW,

@@ -4,6 +4,10 @@
 #include <QHostInfo>
 #include <QMenu>
 #include <QMessageBox>
+#include <QNetworkAccessManager>
+#include <QNetworkReply>
+#include <QNetworkRequest>
+#include <QUrl>
 
 #include "MainWindow.h"
 #include "MenuBuilder.h"
@@ -23,6 +27,7 @@
 #include "libraries/sync/SyncNoteIo.h"
 #include "libraries/sync/SyncSidecar.h"
 #include "libraries/sync/SyncDebug.h"
+#include "libraries/SemanticSearchEngine.h"
 #include "libraries/wyedit/EditorShowTextDispatcher.h"
 #include "views/sync/SyncPairDialogs.h"
 #include "views/sync/SyncDevicesDialog.h"
@@ -723,5 +728,38 @@ void MainWindow::onSyncPairRequest(const QString &deviceId, const QString &devic
         }
 
         syncPairPopupActive=false;
+    });
+}
+
+
+// Автостарт llama-server векторизации (feat/333): асинхронная
+// проверка /health; сервер поднят вручную (или остался от
+// прошлого запуска) — ничего не делаем, пак на месте и сервер
+// мертв — стартуем detached (Windows: отдельное окно терминала,
+// где виден лог llama.cpp). Тихо пропускаем все «нельзя»:
+// нет пака — семантика просто недоступна, как до этой фичи
+void MainWindow::maybeStartEmbedServer(void)
+{
+    if(!SemanticSearchEngine::embedAutostartEnabled())
+        return;
+    if(!SemanticSearchEngine::embedServerLaunchable())
+        return;
+
+    const QString url=SemanticSearchEngine::defaultServerUrl();
+    QNetworkAccessManager *net=new QNetworkAccessManager(this);
+    QNetworkReply *reply=net->get(QNetworkRequest(QUrl(url+QStringLiteral("/health"))));
+    connect(reply, &QNetworkReply::finished, this, [this, net, reply, url]() {
+        const bool online=(reply->error()==QNetworkReply::NoError);
+        reply->deleteLater();
+        net->deleteLater();
+        if(online)
+            return;
+
+        QString error;
+        if(SemanticSearchEngine::startEmbedServer(url, &error))
+            qDebug() << "embed autostart: llama-server launching from"
+                     << SemanticSearchEngine::defaultProbeDir();
+        else
+            qDebug() << "embed autostart failed:" << error;
     });
 }

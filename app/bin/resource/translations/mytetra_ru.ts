@@ -11597,6 +11597,14 @@ This cannot be undone.</source>
         <source>Index query failed: %1</source>
         <translation>Запрос к индексу не удался: %1</translation>
     </message>
+    <message>
+        <source>Embeddings server not found in %1 (need llama-server and kasya GGUF)</source>
+        <translation>Сервер векторизации не найден в %1 (нужны llama-server и Kasya GGUF)</translation>
+    </message>
+    <message>
+        <source>Cannot start embeddings server: %1</source>
+        <translation>Не удалось запустить сервер векторизации: %1</translation>
+    </message>
 </context>
 <context>
     <name>MenuBuilder</name>
@@ -11706,6 +11714,26 @@ This cannot be undone.</source>
     <message>
         <source>ETA %1</source>
         <translation>Осталось %1</translation>
+    </message>
+    <message>
+        <source>&amp;Start server</source>
+        <translation>&amp;Запустить сервер</translation>
+    </message>
+    <message>
+        <source>Cannot start embeddings server: %1</source>
+        <translation>Не удалось запустить сервер векторизации: %1</translation>
+    </message>
+    <message>
+        <source>Embeddings server started, waiting for it to come online...</source>
+        <translation>Сервер векторизации запущен, ждем его готовности...</translation>
+    </message>
+    <message>
+        <source>Embeddings server online.</source>
+        <translation>Сервер векторизации в сети.</translation>
+    </message>
+    <message>
+        <source>Embeddings server did not come online; see its terminal window for errors.</source>
+        <translation>Сервер векторизации не вышел в сеть; ошибки смотрите в его окне терминала.</translation>
     </message>
 </context>
 <context>

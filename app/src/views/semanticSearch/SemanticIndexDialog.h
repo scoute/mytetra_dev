@@ -36,6 +36,8 @@ public:
 private slots:
 
     void onCheck(void);
+    void onStartServer(void);
+    void onStartPoll(void);
     void onRebuild(void);
     void onCancelBuild(void);
 
@@ -73,9 +75,14 @@ private:
     QPlainTextEdit *m_log=nullptr;
 
     QPushButton *m_checkButton=nullptr;
+    QPushButton *m_startServerButton=nullptr;
     QPushButton *m_rebuildButton=nullptr;
     QPushButton *m_cancelButton=nullptr;
     QPushButton *m_closeButton=nullptr;
+
+    QTimer *m_startPollTimer=nullptr;
+    int m_startPollTries=0;
+    bool m_sidecarOnline=false;
 
     QNetworkAccessManager *m_net=nullptr;
 

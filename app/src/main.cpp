@@ -581,6 +581,12 @@ int main(int argc, char ** argv)
     // (подробности в MainWindow::checkBacklinksOffer)
     win.checkBacklinksOffer();
 
+    // Автостарт llama-server векторизации (feat/333): отдельный
+    // процесс/терминал, только если сервер еще не поднят и пак
+    // ai/embed на месте; в headless sync-режиме не нужен
+    if(!syncMode)
+        win.maybeStartEmbedServer();
+
 
     // Если в конфиге настроено, что нужно синхронизироваться при старте.
     // В native-режиме команда не нужна: раньше из-за проверки команды галка

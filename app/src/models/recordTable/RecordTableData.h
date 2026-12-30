@@ -48,6 +48,17 @@ public:
     // Получение списка идентификаторов всех записей в таблице
     QSet<QString> getRecordsIdList();
 
+    // Поколение членства всех таблиц записей (fix/334): +1 на каждое
+    // добавление/изъятие записи в любой таблице (insertNewRecord,
+    // appendSyncedRecord, deleteRecord/deleteSyncedRecord,
+    // takeRecordForMove, moveRecordTo, empty). KnowTreeModel сверяет
+    // его в ensureIdIndex: записи создаются в обход модели (диалог,
+    // клиппер, MCP, синк), и без этого кэш id->ветка замирает
+    // навсегда после первого запроса — новые записи «не находятся»
+    // (семантические хиты молча отбрасывались как протухшие)
+    static int membershipGeneration(void);
+    static void bumpMembershipGeneration(void);
+
 
     // Первичное заполнение таблицы конечных записей
     void init(TreeItem *item, QDomElement domModel);

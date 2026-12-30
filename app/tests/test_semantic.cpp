@@ -177,6 +177,56 @@ private slots:
                  QStringLiteral("/media/user/m2data/kasya-probe"));
     }
 
+    // Автостарт векторизации (feat/333): гейт env и поиск пака
+    // (бинарь + модель) в SEMSIDE_PROBE. Реальный старт detached-
+    // процесса в тест не ходит — проверяем только разрешение
+    void embedAutostartGateAndPack(void)
+    {
+        qunsetenv("SEMSIDE_AUTOSTART");
+        QVERIFY(SemanticSearchEngine::embedAutostartEnabled());
+        qputenv("SEMSIDE_AUTOSTART", QByteArray("0"));
+        QVERIFY(!SemanticSearchEngine::embedAutostartEnabled());
+        qputenv("SEMSIDE_AUTOSTART", QByteArray("1"));
+        QVERIFY(SemanticSearchEngine::embedAutostartEnabled());
+        qunsetenv("SEMSIDE_AUTOSTART");
+
+        QTemporaryDir tmp;
+        QVERIFY(tmp.isValid());
+        qputenv("SEMSIDE_PROBE", tmp.path().toUtf8());
+
+        QString binary, model, dir;
+        QVERIFY(!SemanticSearchEngine::embedServerLaunchable(&binary, &model, &dir));
+        QCOMPARE(dir, tmp.path());
+
+        // Старт без пака — честный отказ с ошибкой, не краш
+        QString error;
+        QVERIFY(!SemanticSearchEngine::startEmbedServer(
+                    QStringLiteral("http://127.0.0.1:8090"), &error));
+        QVERIFY(!error.isEmpty());
+
+        auto touch=[&](const QString &name) {
+            QFile f(tmp.path()+"/"+name);
+            return f.open(QIODevice::WriteOnly);
+        };
+#ifdef Q_OS_WIN
+        QVERIFY(touch(QStringLiteral("llama-server.exe")));
+#else
+        QVERIFY(touch(QStringLiteral("llama-server")));
+#endif
+        QVERIFY(touch(QStringLiteral("kasya.gguf")));
+        QVERIFY(SemanticSearchEngine::embedServerLaunchable(&binary, &model, &dir));
+        QVERIFY(binary.endsWith(
+#ifdef Q_OS_WIN
+            QStringLiteral("llama-server.exe")
+#else
+            QStringLiteral("llama-server")
+#endif
+            ));
+        QVERIFY(model.endsWith(QStringLiteral("kasya.gguf")));
+
+        qunsetenv("SEMSIDE_PROBE");
+    }
+
     // Регрессия (Windows-портабл 1.258.16): gigaam-сайдкаров в паке
     // нет (дефолт — только tinyasr), VoiceTranscriptRunner::start()
     // эмитит failed синхронно ДО loop.exec() в runTranscribe, quit()

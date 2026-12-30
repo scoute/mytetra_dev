@@ -305,6 +305,14 @@ public slots:
     // Долгое построение индекса с прогрессом и кнопкой отмены
     void buildBacklinksWithProgress(void);
 
+    // Автостарт llama-server векторизации (feat/333): если сервер
+    // не отвечает на /health, а упакованный ai/embed на месте —
+    // поднимаем отдельным процессом (на Windows — свое окно
+    // терминала). Отключается env SEMSIDE_AUTOSTART=0.
+    // Вызывается из main после win.show(), рядом с
+    // checkFullStatsOffer()
+    void maybeStartEmbedServer(void);
+
     // Стартовый диалог на время фаз до show(). Мелочь прячется сама
     // по minimumDuration, большая база видит движение
     QProgressDialog *startupProgressDialog(void);

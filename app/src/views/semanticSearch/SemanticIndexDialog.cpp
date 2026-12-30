@@ -47,6 +47,9 @@ SemanticIndexDialog::SemanticIndexDialog(QWidget *parent) : QDialog(parent)
 
 SemanticIndexDialog::~SemanticIndexDialog(void)
 {
+    if(m_startPollTimer!=nullptr)
+        m_startPollTimer->stop();
+
     // Прогон останавливается и нить гасится: finished worker-а
     // в полуразобранный диалог прилететь не должен
     if(m_indexer!=nullptr)
@@ -102,11 +105,13 @@ void SemanticIndexDialog::setupUI(void)
 
     QHBoxLayout *buttons=new QHBoxLayout();
     m_checkButton=new QPushButton(tr("&Check"), this);
+    m_startServerButton=new QPushButton(tr("&Start server"), this);
     m_rebuildButton=new QPushButton(tr("&Rebuild index"), this);
     m_cancelButton=new QPushButton(tr("&Cancel build"), this);
     m_cancelButton->setEnabled(false);
     m_closeButton=new QPushButton(tr("Close"), this);
     buttons->addWidget(m_checkButton);
+    buttons->addWidget(m_startServerButton);
     buttons->addWidget(m_rebuildButton);
     buttons->addWidget(m_cancelButton);
     buttons->addStretch();
@@ -136,6 +141,7 @@ void SemanticIndexDialog::setupUI(void)
 void SemanticIndexDialog::setupSignals(void)
 {
     connect(m_checkButton, &QPushButton::clicked, this, &SemanticIndexDialog::onCheck);
+    connect(m_startServerButton, &QPushButton::clicked, this, &SemanticIndexDialog::onStartServer);
     connect(m_rebuildButton, &QPushButton::clicked, this, &SemanticIndexDialog::onRebuild);
     connect(m_cancelButton, &QPushButton::clicked, this, &SemanticIndexDialog::onCancelBuild);
     connect(m_closeButton, &QPushButton::clicked, this, &SemanticIndexDialog::accept);
@@ -173,10 +179,67 @@ void SemanticIndexDialog::checkSidecar(void)
     timer.stop();
     reply->deleteLater();
 
+    m_sidecarOnline=ok;
     if(ok)
         m_sidecarLabel->setText(tr("Embeddings: online"));
     else
         m_sidecarLabel->setText(tr("Embeddings: unreachable (start llama-server first)"));
+}
+
+
+// Запуск llama-server кнопкой (feat/333): раньше сервер стартовал
+// только вручную через start-embed.bat/.sh. После старта опрашиваем
+// /health поллером, пока модель грузится (секунды), в лог — итог
+void SemanticIndexDialog::onStartServer(void)
+{
+    if(m_sidecarOnline)
+    {
+        refreshStatus();
+        return;
+    }
+
+    QString error;
+    if(!SemanticSearchEngine::startEmbedServer(m_serverEdit->text().trimmed(),
+                                               &error))
+    {
+        appendLog(tr("Cannot start embeddings server: %1").arg(error));
+        return;
+    }
+
+    appendLog(tr("Embeddings server started, waiting for it to come online..."));
+    m_startServerButton->setEnabled(false);
+
+    if(m_startPollTimer==nullptr)
+    {
+        m_startPollTimer=new QTimer(this);
+        m_startPollTimer->setInterval(700);
+        connect(m_startPollTimer, &QTimer::timeout,
+                this, &SemanticIndexDialog::onStartPoll);
+    }
+    m_startPollTries=0;
+    m_startPollTimer->start();
+}
+
+
+void SemanticIndexDialog::onStartPoll(void)
+{
+    refreshStatus();
+    if(m_sidecarOnline)
+    {
+        m_startPollTimer->stop();
+        m_startServerButton->setEnabled(true);
+        appendLog(tr("Embeddings server online."));
+        return;
+    }
+
+    // ~20 с с запасом на медленную загрузку модели
+    if(++m_startPollTries>=30)
+    {
+        m_startPollTimer->stop();
+        m_startServerButton->setEnabled(true);
+        appendLog(tr("Embeddings server did not come online; "
+                     "see its terminal window for errors."));
+    }
 }
 
 
@@ -386,6 +449,7 @@ void SemanticIndexDialog::setBuilding(bool active)
 {
     m_rebuildButton->setEnabled(!active);
     m_checkButton->setEnabled(!active);
+    m_startServerButton->setEnabled(!active);
     m_cancelButton->setEnabled(active);
     if(!active)
     {

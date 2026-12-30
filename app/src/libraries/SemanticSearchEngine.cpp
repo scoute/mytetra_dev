@@ -16,7 +16,9 @@
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
 #include <QNetworkRequest>
+#include <QProcess>
 #include <QSet>
+#include <QUrl>
 #include <QSqlDatabase>
 #include <QSqlError>
 #include <QSqlQuery>
@@ -77,6 +79,101 @@ QString SemanticSearchEngine::defaultProbeDir(void)
     if(QFileInfo::exists(packed))
         return packed;
     return QStringLiteral("/media/user/m2data/kasya-probe");
+}
+
+
+// Есть ли в probe-каталоге бинарь llama-server и модель Каси.
+// Имена те же, что кладет портабл (kasya.gguf унифицировано
+// в build_portable_windows_native.sh), плюс квантованные
+// имена dev-стенда
+bool SemanticSearchEngine::embedServerLaunchable(QString *binaryPath,
+                                                  QString *modelPath,
+                                                  QString *dirPath)
+{
+    const QString dir=defaultProbeDir();
+
+    QString binary;
+#ifdef Q_OS_WIN
+    const QStringList binaries=QStringList()
+        << QStringLiteral("llama-server.exe")
+        << QStringLiteral("llama-server");
+#else
+    const QStringList binaries=QStringList()
+        << QStringLiteral("llama-server");
+#endif
+    for(const QString &name : binaries)
+    {
+        const QString candidate=QDir(dir).filePath(name);
+        if(QFileInfo::exists(candidate))
+        {
+            binary=candidate;
+            break;
+        }
+    }
+
+    QString model;
+    const QStringList models=QStringList()
+        << QStringLiteral("kasya.gguf")
+        << QStringLiteral("kasya-q4.gguf")
+        << QStringLiteral("kasya-q8_0.gguf")
+        << QStringLiteral("kasya-f16.gguf");
+    for(const QString &name : models)
+    {
+        const QString candidate=QDir(dir).filePath(name);
+        if(QFileInfo::exists(candidate))
+        {
+            model=candidate;
+            break;
+        }
+    }
+
+    if(binaryPath!=nullptr)
+        *binaryPath=binary;
+    if(modelPath!=nullptr)
+        *modelPath=model;
+    if(dirPath!=nullptr)
+        *dirPath=dir;
+
+    return !binary.isEmpty() && !model.isEmpty();
+}
+
+
+// Запуск сервера векторизации detached-процессом (feat/333).
+// Порт — из serverUrl (defaultServerUrl), аргументы как в
+// start-embed.bat портабла. Ошибка — только про отсутствующий
+// пак: занятый порт проявится сам (health так и не ответит)
+bool SemanticSearchEngine::startEmbedServer(const QString &serverUrl,
+                                            QString *error)
+{
+    QString binary, model, dir;
+    if(!embedServerLaunchable(&binary, &model, &dir))
+    {
+        if(error!=nullptr)
+            *error=tr("Embeddings server not found in %1 "
+                      "(need llama-server and kasya GGUF)").arg(dir);
+        return false;
+    }
+
+    const int port=QUrl(serverUrl).port(8090);
+
+    QStringList args;
+    args << QStringLiteral("-m") << model
+         << QStringLiteral("--embeddings")
+         << QStringLiteral("--pooling") << QStringLiteral("mean")
+         << QStringLiteral("-c") << QStringLiteral("2048")
+         << QStringLiteral("-ub") << QStringLiteral("2048")
+         << QStringLiteral("--port") << QString::number(port);
+
+    const bool started=QProcess::startDetached(binary, args, dir);
+    if(!started && error!=nullptr)
+        *error=tr("Cannot start embeddings server: %1").arg(binary);
+    return started;
+}
+
+
+bool SemanticSearchEngine::embedAutostartEnabled(void)
+{
+    return qEnvironmentVariable("SEMSIDE_AUTOSTART", "1")!=QStringLiteral("0");
 }
 
 

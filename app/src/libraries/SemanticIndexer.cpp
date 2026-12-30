@@ -534,7 +534,15 @@ bool SemanticIndexer::runTranscribe(void)
                          { if(m_cancel) loop.quit(); });
         ticker.start();
         runner.start(job.absPath);
-        loop.exec();
+        // Гонка: start() при отсутствующих сайдкарах (gigaam-пак не
+        // установлен, напр. дефолтный Windows-портабл с одним tinyasr)
+        // эмитит failed СИНХРОННО, до loop.exec(). quit() тогда тонет,
+        // и exec() висит вечно (выход — только cancel по тикеру):
+        // окно «висит на 0%», до chunk/embed дело не доходит.
+        // На dev-стенде файлы gigaam-probe есть — путь асинхронен
+        // и бага не видно. Не крутим цикл, если уже финишировали
+        if(!finished)
+            loop.exec();
         ticker.stop();
 
         if(m_cancel)

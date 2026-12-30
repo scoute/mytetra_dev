@@ -6,6 +6,11 @@
 #include <QtTest>
 #include <QApplication>
 #include <QtMath>
+#include <QDir>
+#include <QFile>
+#include <QSignalSpy>
+#include <QTemporaryDir>
+#include <QThread>
 
 #include "libraries/SemanticSearchEngine.h"
 #include "libraries/SemanticIndexer.h"
@@ -170,6 +175,81 @@ private slots:
         qunsetenv("SEMSIDE_PROBE");
         QCOMPARE(SemanticSearchEngine::defaultProbeDir(),
                  QStringLiteral("/media/user/m2data/kasya-probe"));
+    }
+
+    // Регрессия (Windows-портабл 1.258.16): gigaam-сайдкаров в паке
+    // нет (дефолт — только tinyasr), VoiceTranscriptRunner::start()
+    // эмитит failed синхронно ДО loop.exec() в runTranscribe, quit()
+    // тонул — сборка висела вечно на 0%, до chunk/embed не доходила.
+    // Здесь env указывает в никуда: лог обязан показать
+    // «Transcription failed, skipped» без cancel и без зависания
+    void transcribeMissingSidecarsNoHang(void)
+    {
+        qputenv("GIGAAM_CHUNKER", QByteArray("/nonexistent/chunk_audio.sh"));
+        qputenv("GIGAAM_BIN", QByteArray("/nonexistent/sherpa-onnx-offline"));
+        qputenv("GIGAAM_MODEL", QByteArray("/nonexistent/model.int8.onnx"));
+        qputenv("GIGAAM_TOKENS", QByteArray("/nonexistent/tokens.txt"));
+
+        QTemporaryDir tmp;
+        QVERIFY(tmp.isValid());
+        const QString noteDir=QStringLiteral("notedir1");
+        QVERIFY(QDir().mkpath(tmp.path()+"/base/"+noteDir));
+
+        auto writeFile=[&](const QString &path, const QByteArray &data) {
+            QFile f(path);
+            if(!f.open(QIODevice::WriteOnly))
+                return false;
+            f.write(data);
+            f.close();
+            return true;
+        };
+        QVERIFY(writeFile(tmp.path()+"/mytetra.xml",
+            "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
+            "<!DOCTYPE mytetradoc>\n<root><format version=\"1\" subversion=\"2\"/>"
+            "<content><node crypt=\"\" id=\"n1\" name=\"B\">"
+            "<recordtable><record id=\"r1\" name=\"Rec\" dir=\""+noteDir.toUtf8()+
+            "\" file=\"text.html\"/></recordtable></node></content></root>\n"));
+        QVERIFY(writeFile(tmp.path()+"/base/"+noteDir+"/text.html",
+                          "<html><body>text</body></html>"));
+        QVERIFY(writeFile(tmp.path()+"/base/"+noteDir+"/test.wav",
+                          QByteArray("RIFFxxxxWAVEfmt ")));
+
+        SemanticIndexer *indexer=new SemanticIndexer();
+        indexer->configure(tmp.path(), tmp.path()+"/chunks.sqlite",
+                           QStringLiteral("http://127.0.0.1:1"));
+        QThread thread;
+        indexer->moveToThread(&thread);
+        QSignalSpy logSpy(indexer, &SemanticIndexer::logLine);
+        QSignalSpy finSpy(indexer, &SemanticIndexer::finished);
+        thread.start();
+        QVERIFY(QMetaObject::invokeMethod(indexer, "run", Qt::QueuedConnection));
+
+        // Ждем строку пропуска транскрипции (без cancel!)
+        bool sawSkip=false;
+        QElapsedTimer wait;
+        wait.start();
+        while(wait.elapsed()<20000 && !sawSkip)
+        {
+            QCoreApplication::processEvents(QEventLoop::AllEvents, 100);
+            for(const QList<QVariant> &args : logSpy)
+                if(args.at(0).toString().contains(
+                        QStringLiteral("Transcription failed")))
+                    sawSkip=true;
+        }
+        QVERIFY2(sawSkip, "transcribe must skip missing sidecars, not hang");
+
+        indexer->cancel();
+        wait.restart();
+        while(wait.elapsed()<20000 && finSpy.isEmpty())
+            QCoreApplication::processEvents(QEventLoop::AllEvents, 100);
+        thread.quit();
+        QVERIFY(thread.wait(5000));
+        delete indexer;
+
+        qunsetenv("GIGAAM_CHUNKER");
+        qunsetenv("GIGAAM_BIN");
+        qunsetenv("GIGAAM_MODEL");
+        qunsetenv("GIGAAM_TOKENS");
     }
 };
 

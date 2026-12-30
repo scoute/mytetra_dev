@@ -1,3 +1,5 @@
+#include <atomic>
+
 #include <QDomElement>
 #include <QObject>
 #include <QMap>
@@ -15,6 +17,21 @@
 #include "libraries/FtsTextIndex.h"
 #include "models/tree/TreeItem.h"
 #include "libraries/WalkHistory.h"
+
+
+// Поколение членства таблиц записей (fix/334, см. RecordTableData.h)
+static std::atomic<int> s_membershipGeneration{0};
+
+int RecordTableData::membershipGeneration(void)
+{
+    return s_membershipGeneration.load(std::memory_order_relaxed);
+}
+
+
+void RecordTableData::bumpMembershipGeneration(void)
+{
+    s_membershipGeneration.fetch_add(1, std::memory_order_relaxed);
+}
 #include "models/tree/KnowTreeModel.h"
 #include "views/tree/KnowTreeView.h"
 #include "libraries/crypt/CryptService.h"
@@ -541,6 +558,9 @@ int RecordTableData::insertNewRecord(int mode,
         insertPos=tableData.size()-1;
     }
 
+    if(insertPos>=0)
+        bumpMembershipGeneration();
+
     qDebug() << "RecordTableData::insert_new_record() : New record pos" << QString::number(insertPos);
 
     // Запись в лог о добавлении записи
@@ -723,6 +743,8 @@ void RecordTableData::deleteRecord(int i)
     if(id.length()>0)
         AppContext::instance().walkHistory()->removeHistoryData(id);
 
+    bumpMembershipGeneration();
+
     // Начинается удаление записи
     // beginRemoveRows(QModelIndex(),i,i);
 
@@ -770,6 +792,7 @@ bool RecordTableData::moveRecordTo(QString id, RecordTableData *target)
     Record moving=tableData.at(pos);
     tableData.removeAt(pos);
     target->tableData.append(moving);
+    bumpMembershipGeneration();
 
     // Рекурсивные итоги обеих веток. Внутри одной таблицы метод
     // не вызывается (guard выше), так что двойного счета нет
@@ -801,6 +824,7 @@ void RecordTableData::empty(void)
 {
     tableData.clear();
     treeItem=nullptr;
+    bumpMembershipGeneration();
 }
 
 bool RecordTableData::isRecordExists(QString id)

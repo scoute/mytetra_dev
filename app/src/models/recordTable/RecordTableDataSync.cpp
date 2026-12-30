@@ -79,6 +79,7 @@ bool RecordTableData::deleteSyncedRecord(int i)
     if(!removedId.isEmpty())
         AppContext::instance().ftsTextIndex()->remove(removedId);
 
+    bumpMembershipGeneration();
     return true;
 }
 
@@ -103,6 +104,7 @@ bool RecordTableData::takeRecordForMove(int pos, Record &out)
     if(treeItem!=nullptr)
         treeItem->addSubtreeDelta(-1);
 
+    bumpMembershipGeneration();
     return true;
 }
 
@@ -114,6 +116,7 @@ bool RecordTableData::takeRecordForMove(int pos, Record &out)
 int RecordTableData::appendSyncedRecord(const Record &record)
 {
     tableData << record;
+    bumpMembershipGeneration();
 
     // Рекурсивный итог ветки: +1 себе и всем родителям
     if(treeItem!=nullptr)

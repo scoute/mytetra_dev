@@ -16,6 +16,9 @@
 #include "libraries/sync/SyncPairQr.h"
 #include "models/attachTable/Attach.h"
 #include "models/tree/KnowTreeModel.h"
+#include "models/recordTable/Record.h"
+#include "models/recordTable/RecordTableData.h"
+#include "models/tree/TreeItem.h"
 #include "views/sync/SyncPreviewDialog.h"
 #include <QRadioButton>
 #include <QTreeView>
@@ -160,6 +163,60 @@ private slots:
 
         QVERIFY2(SyncPreview::needsPreview(p),
                  "more than 1000 changes must open preview");
+    }
+
+    // Регрессия fix/334: кэш id-индекса дерева не инвалидировался
+    // при создании записи в обход модели (insertNewRecord и др.)
+    // после первого ensureIdIndex: getRecordPath новой записи
+    // возвращал пусто, и семантический поиск молча выбрасывал
+    // такие хиты как «протухшие», хотя запись в индексе векторов есть
+    void idIndexSeesSessionCreatedRecord(void)
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const QString xml=dir.filePath(QStringLiteral("mytetra.xml"));
+        QFile xmlFile(xml);
+        QVERIFY(xmlFile.open(QIODevice::WriteOnly));
+        xmlFile.write("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
+                      "<root><format version=\"1\" subversion=\"2\" />"
+                      "<content><node id=\"b1\" name=\"Branch\" crypt=\"\">"
+                      "<recordtable>"
+                      "<record id=\"r1\" name=\"Old\" dir=\"r1\" file=\"text.html\"/>"
+                      "</recordtable></node></content></root>\n");
+        xmlFile.close();
+
+        KnowTreeModel model(AppContext::instance().backlinkIndex(),
+                            AppContext::instance().dispatcher());
+        model.initFromXML(xml);
+
+        // Первый запрос строит кэш индекса (старая запись видна)
+        QVERIFY2(!model.getRecordPath(QStringLiteral("r1")).isEmpty(),
+                 "loaded record must resolve its path");
+
+        // Новая запись — напрямую в таблицу ветки, как со всех
+        // мест создания (диалог, клиппер, MCP, синк)
+        TreeItem *branch=model.getItemById(QStringLiteral("b1"));
+        QVERIFY(branch!=nullptr);
+        RecordTableData *table=branch->recordtableGetTableData();
+        QVERIFY(table!=nullptr);
+
+        Record rec;
+        rec.setField(QStringLiteral("id"), QStringLiteral("r2"));
+        rec.setField(QStringLiteral("name"), QStringLiteral("New"));
+        rec.setField(QStringLiteral("dir"), QStringLiteral("r2"));
+        rec.setField(QStringLiteral("file"), QStringLiteral("text.html"));
+        table->appendSyncedRecord(rec);
+
+        // Кэш обязан перестроиться по поколению членства
+        QVERIFY2(!model.getRecordPath(QStringLiteral("r2")).isEmpty(),
+                 "session-created record must resolve its path");
+        QVERIFY2(model.getRecord(QStringLiteral("r2"))!=nullptr,
+                 "session-created record must be found by id");
+
+        // И удаление тоже видно без перезапуска
+        table->deleteRecordById(QStringLiteral("r2"));
+        QVERIFY2(model.getRecord(QStringLiteral("r2"))==nullptr,
+                 "deleted record must disappear from id index");
     }
 
     void sidecarLoadedOnXmlLoad(void)

@@ -419,6 +419,10 @@ private:
     // стабильные адреса) и строки. Сброс в invalidateStats() и
     // в мутаторах модели: висячие указатели недопустимы
     mutable bool m_idIndexDirty=true;
+    // Поколение членства таблиц записей на момент перестройки
+    // индекса (fix/334): записи создаются в обход модели, dirty
+    // там не ставится — сверка поколения ловит такие вставки
+    mutable int m_idIndexGeneration=-1;
     mutable QHash<QString, TreeItem *> m_branchItems;
     mutable QHash<QString, QString> m_recordBranch;
 

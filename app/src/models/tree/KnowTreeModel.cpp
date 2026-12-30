@@ -2643,7 +2643,8 @@ void KnowTreeModel::reEncrypt(QString previousPassword, QString currentPassword)
 // Дальше все поиски O(1) (ветка) + O(ветка) вместо O(база)
 void KnowTreeModel::ensureIdIndex(void) const
 {
-  if(!m_idIndexDirty)
+  const int generation=RecordTableData::membershipGeneration();
+  if(!m_idIndexDirty && generation==m_idIndexGeneration)
     return;
 
   m_branchItems.clear();
@@ -2682,6 +2683,7 @@ void KnowTreeModel::ensureIdIndex(void) const
   }
 
   m_idIndexDirty=false;
+  m_idIndexGeneration=generation;
 }
 
 // Функция ищет ветку с указанным ID и возвращает ссылку не неё в виде TreeItem *

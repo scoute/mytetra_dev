@@ -443,6 +443,17 @@ SyncHelloResult SyncHandshake::checkHello(const QJsonObject &hello,
     // новый секрет, а сервер ещё не повысил его (ответ потерялся/не доехал).
     // Секретов нет — устройство девственно чистое, впускаем к спариванию.
     const QString deviceId=hello.value(QStringLiteral("deviceId")).toString();
+
+    // id с разделителями/гигантский не годится ни паре, ни хранилищу
+    // (fix/410): режем на входе, до любых QSettings-групп
+    if(deviceId.size()>128 || deviceId.contains(QLatin1Char('/'))
+       || deviceId.contains(QLatin1Char('\\')))
+    {
+        result.errorCode=QStringLiteral("bad-request");
+        result.errorText=QStringLiteral("Malformed device id in hello");
+        return result;
+    }
+
     const QString proof=hello.value(QStringLiteral("proof")).toString();
     const QString proof2=hello.value(QStringLiteral("proof2")).toString();
     const QString session=hello.value(QStringLiteral("session")).toString();

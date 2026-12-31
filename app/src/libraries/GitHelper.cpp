@@ -38,6 +38,15 @@ static QProcessEnvironment gitEnvironment(void)
     env.insert(QStringLiteral("GIT_CONFIG_NOSYSTEM"), QStringLiteral("1"));
     env.insert(QStringLiteral("GIT_TERMINAL_PROMPT"), QStringLiteral("0"));
 
+    // Глобальный ~/.gitconfig пользователя тоже изолируем (fix/407):
+    // в нем могут жить diff.external/alias/core.fsmonitor, а история
+    // заметок — внутренний механизм, чужой конфиг ей не нужен.
+    // Файла по этому пути нет — git читает пустой конфиг
+    const QString emptyConfig=QCoreApplication::applicationDirPath()
+        +QStringLiteral("/.mytetra-no-global-gitconfig");
+    env.insert(QStringLiteral("GIT_CONFIG_GLOBAL"), emptyConfig);
+    env.insert(QStringLiteral("GIT_CONFIG_SYSTEM"), emptyConfig);
+
     return env;
 }
 
@@ -108,8 +117,25 @@ int GitHelper::run(const QString &workDir, const QStringList &args,
     QStringList fullArgs;
     fullArgs << QStringLiteral("-c") << QStringLiteral("core.quotePath=false")
              << QStringLiteral("-c") << QStringLiteral("core.hooksPath=")+emptyHooksPath()
-             << QStringLiteral("-c") << QStringLiteral("core.fsmonitor=false");
-    fullArgs+=args;
+             << QStringLiteral("-c") << QStringLiteral("core.fsmonitor=false")
+             // Repo-local конфиг чужой базы (diff.external/textconv)
+             // не должен исполнять команды при чтении истории (fix/407)
+             << QStringLiteral("-c") << QStringLiteral("diff.external=")
+             << QStringLiteral("-c") << QStringLiteral("credential.helper=")
+             << QStringLiteral("-c") << QStringLiteral("core.pager=cat");
+
+    QStringList effectiveArgs=args;
+
+    if(!effectiveArgs.isEmpty()
+       && (effectiveArgs.first()==QStringLiteral("diff")
+           || effectiveArgs.first()==QStringLiteral("log")
+           || effectiveArgs.first()==QStringLiteral("show")))
+    {
+        effectiveArgs.insert(1, QStringLiteral("--no-ext-diff"));
+        effectiveArgs.insert(2, QStringLiteral("--no-textconv"));
+    }
+
+    fullArgs+=effectiveArgs;
 
     QProcess git;
     git.setProcessEnvironment(gitEnvironment());

@@ -305,7 +305,37 @@ bool SyncHandshake::checkDataAuth(AppConfig *config, const QString &route,
 
         if(SyncPairCrypto::constantTimeEquals(proof.toLatin1(),
                                                  expected.toLatin1()))
+        {
+            // Anti-replay для plain-маршрутов (fix/419), как в enc-пути:
+            // тот же proof (ts+маршрут+тело) второй раз в окне часов —
+            // повтор перехваченного запроса, не новая работа клиента
+            // (клиент каждый вызов строит свежий ts)
+            static QMap<QString, qint64> seenProofs;
+            const QString replayKey=deviceId+QLatin1Char('|')+proof;
+
+            if(seenProofs.contains(replayKey))
+            {
+                detail=QStringLiteral("replayed request");
+                return false;
+            }
+
+            seenProofs.insert(replayKey, ts);
+
+            if(seenProofs.size()>4096)
+            {
+                auto it=seenProofs.begin();
+
+                while(it!=seenProofs.end())
+                {
+                    if(now-it.value()>maxDataTsSkewMs)
+                        it=seenProofs.erase(it);
+                    else
+                        ++it;
+                }
+            }
+
             return true;
+        }
     }
 
     detail=QStringLiteral("bad proof");

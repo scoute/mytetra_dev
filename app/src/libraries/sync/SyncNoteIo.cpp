@@ -486,9 +486,9 @@ QString applyNote(KnowTreeModel *model, const QString &tetradir,
     if(table==nullptr)
         return QStringLiteral("no table");
 
-    const QJsonObject fields=request.value(QStringLiteral("fields")).toObject();
-    const QString dir=fields.value(QStringLiteral("dir")).toString();
-    const QString file=fields.value(QStringLiteral("file")).toString();
+    QJsonObject fields=request.value(QStringLiteral("fields")).toObject();
+    QString dir=fields.value(QStringLiteral("dir")).toString();
+    QString file=fields.value(QStringLiteral("file")).toString();
 
     if(dir.isEmpty() || file.isEmpty())
         return QStringLiteral("bad record dir");
@@ -627,6 +627,31 @@ QString applyNote(KnowTreeModel *model, const QString &tetradir,
     const QByteArray textBytes=
         QByteArray::fromBase64(request.value(QStringLiteral("text"))
                                .toString().toLatin1());
+
+    // Привязка каталога к записи (fix/360): существующей записи пир
+    // не диктует dir/file — файлы лежат по локальным полям, а чужим
+    // "зеркалом" каталога можно было снести чужую заметку. Новой
+    // записи каталог обязан начинаться с её id (legacy=id, hybrid=id_*)
+    {
+        const int existingPos=table->getPosById(id);
+
+        if(existingPos>=0)
+        {
+            Record *existing=table->getRecord(existingPos);
+
+            if(existing!=nullptr)
+            {
+                dir=existing->getNaturalFieldSource(QStringLiteral("dir"));
+                file=existing->getNaturalFieldSource(QStringLiteral("file"));
+                fields.insert(QStringLiteral("dir"), dir);
+                fields.insert(QStringLiteral("file"), file);
+            }
+        }
+        else if(dir!=id && !dir.startsWith(id+QStringLiteral("_")))
+        {
+            return QStringLiteral("dir not bound to record id");
+        }
+    }
 
     const QString baseDir=QDir::cleanPath(tetradir+QStringLiteral("/base"));
     const QString basePath=QDir::cleanPath(

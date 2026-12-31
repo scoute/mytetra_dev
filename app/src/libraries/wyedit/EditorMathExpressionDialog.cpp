@@ -1,4 +1,5 @@
 #include <QFile>
+#include <QTemporaryFile>
 #include "libraries/helpers/IconHelper.h"
 #include <QScrollBar>
 #include <QWidget>
@@ -389,17 +390,35 @@ void EditorMathExpressionDialog::onRedo()
 // Обновление картинки формулы
 void EditorMathExpressionDialog::updateFormulaPicture()
 {
-    QString tempGifFileName = QDir::tempPath()+"/"+getUniqueId()+".gif";
+    // Временный файл через QTemporaryFile (fix/417), как в самом
+    // форматтере: имя с O_EXCL вместо предсказуемого
+    // tempPath()+getUniqueId() (симлинк-race в /tmp). Пустой файл-
+    // заглушка остается на месте; mimetex усекает его при записи.
+    // Объект уничтожается сразу (на Windows живой держит файл)
+    QString tempGifFileName;
+    {
+        QTemporaryFile tempGifFile(QDir::tempPath()+"/mytetra_formula_preview_XXXXXX.gif");
+        tempGifFile.setAutoRemove(false);
+
+        if (!tempGifFile.open())
+            return;
+
+        tempGifFileName=tempGifFile.fileName();
+        tempGifFile.close();
+    }
+
     mathExpressionFormatter->createGifFromMathExpression( textArea->toPlainText(),
                                                           tempGifFileName, false );
 
     QPixmap currentPixmap(tempGifFileName);
 
+    // Временный файл убирается при любом исходе (fix/417): раньше
+    // при неудаче он оставался в /tmp навсегда
+    if (QFile::exists(tempGifFileName)) {
+        QFile::remove(tempGifFileName);
+    }
+
     if (!currentPixmap.isNull()) {
-        // Удаление временного Gif файла картинки
-        if (QFile::exists(tempGifFileName)) {
-            QFile::remove(tempGifFileName);
-        }
 
         // Замена картинки на новую
         if (imageLabel!=nullptr) {

@@ -1429,6 +1429,22 @@ claude mcp add --transport stdio mytetra -- BINARY --mcp-ro</translation>
         <source>Customize toolbar...</source>
         <translation>Настроить панель...</translation>
     </message>
+    <message>
+        <source>Copy branch reference</source>
+        <translation>Копировать ссылку на ветку</translation>
+    </message>
+    <message>
+        <source>Copy branch reference to clipboard</source>
+        <translation>Скопировать ссылку на ветку в буфер обмена</translation>
+    </message>
+    <message>
+        <source>Copy link with title</source>
+        <translation>Копировать ссылку с заголовком</translation>
+    </message>
+    <message>
+        <source>Copy titled branch link to clipboard for pasting into a note</source>
+        <translation>Скопировать ссылку на ветку с заголовком для вставки в заметку</translation>
+    </message>
 </context>
 <context>
     <name>AppConfigPage_RecordTable</name>
@@ -8780,6 +8796,10 @@ Enable it in Settings on the History page.</source>
         <location filename="../../../src/libraries/wyedit/formatters/ReferenceFormatter.cpp" line="117"/>
         <source>Reference or URL (record not found)</source>
         <translation>Ссылка или URL (запись не найдена)</translation>
+    </message>
+    <message>
+        <source>Reference or URL (branch not found)</source>
+        <translation>Ссылка или URL (ветка не найдена)</translation>
     </message>
     <message>
         <location filename="../../../src/libraries/wyedit/formatters/ReferenceFormatter.cpp" line="136"/>

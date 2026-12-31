@@ -30,6 +30,7 @@
 #include "models/dataBaseConfig/DataBaseConfig.h"
 #include "models/appConfig/AppConfig.h"
 #include "libraries/helpers/UniqueIdHelper.h"
+#include "libraries/helpers/LinkHelper.h"
 
 extern ShortcutManager shortcutManager;
 
@@ -64,6 +65,7 @@ private slots:
     void statsTextsSetAtConstruction(void);
     void uniqueIdsDiffer(void);
     void danglingSingleshotSurvived(void);
+    void branchLinkParsing();
 
 private:
 
@@ -151,6 +153,24 @@ void TestMisc::danglingSingleshotSurvived(void)
     QApplication::processEvents();
     QApplication::processEvents();
     QVERIFY2(true, "dialogs deleted before singleshot must not crash");
+}
+
+void TestMisc::branchLinkParsing()
+{
+    QVERIFY2(LinkHelper::isHrefBranch(QStringLiteral("mytetra://branch/1581359971346odjzphj")),
+             "mytetra://branch/<id> must be recognized");
+    QCOMPARE(LinkHelper::getIdFromBranchHref(QStringLiteral("mytetra://branch/1581359971346odjzphj")),
+             QStringLiteral("1581359971346odjzphj"));
+    QVERIFY2(!LinkHelper::isHrefBranch(QStringLiteral("mytetra://note/1581359971346odjzphj")),
+             "note link must not be a branch link");
+    QVERIFY2(!LinkHelper::isHrefInternal(QStringLiteral("mytetra://branch/1581359971346odjzphj")),
+             "branch link must not be a note link");
+    QVERIFY2(LinkHelper::isHrefInternal(QStringLiteral("mytetra://note/1581359971346odjzphj")),
+             "note link must remain internal");
+    QVERIFY2(!LinkHelper::isHrefBranch(QStringLiteral("mytetra://branch/")),
+             "empty branch id must be rejected");
+    QVERIFY2(!LinkHelper::isHrefBranch(QStringLiteral("mytetra://branch/a/b")),
+             "trailing path must be rejected");
 }
 
 QTEST_MAIN(TestMisc)

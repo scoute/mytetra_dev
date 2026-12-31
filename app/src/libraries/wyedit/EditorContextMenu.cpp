@@ -211,7 +211,8 @@ void EditorContextMenu::update(void)
     }
 
     // Если в буфере внутренняя ссылка на заметку, доступен пункт ее вставки
-    setPasteNoteReference( LinkHelper::isHrefInternal( QGuiApplication::clipboard()->text().trimmed() ) );
+    setPasteNoteReference( LinkHelper::isHrefInternal( QGuiApplication::clipboard()->text().trimmed() ) ||
+                           LinkHelper::isHrefBranch( QGuiApplication::clipboard()->text().trimmed() ) );
 
     // Курсор в секрете: доступны копирование содержимого и смена цвета
     setCopySecret(static_cast<Editor*>(this->parent())->cursorPositionDetector->isCursorOnSecret());

@@ -122,9 +122,9 @@ private:
     // Возвращает true если подвинула
     bool moveCursorToWordEnd(void);
 
-    // Имя записи по внутренней ссылке mytetra://note/<id>.
-    // Пусто если запись не найдена (удалена, шифр, опечатка)
-    QString targetRecordName(const QString &internalHref) const;
+    // Имя цели по внутренней ссылке: заметка mytetra://note/<id>
+    // или ветка mytetra://branch/<id>. Пусто если цель не найдена
+    QString targetLinkName(const QString &internalHref) const;
 
     // Глобальный выбор заметки в поля диалога ссылки.
     // Имя не затирается если уже введено вручную

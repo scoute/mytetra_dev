@@ -137,6 +137,8 @@ private slots:
  void cutBranch(void);
  void cancelCutBranch(void);
  bool copyBranch(void);
+ void copyBranchReference(void);
+ void copyBranchLink(void);
  void pasteBranch(void);
  void pasteSubbranch(void);
 

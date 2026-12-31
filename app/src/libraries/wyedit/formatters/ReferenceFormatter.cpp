@@ -23,6 +23,7 @@
 #include "views/mainWindow/MainWindow.h"
 #include "views/tree/KnowTreeView.h"
 #include "models/tree/KnowTreeModel.h"
+#include "models/tree/TreeItem.h"
 #include "models/recordTable/Record.h"
 #include "models/attachTable/AttachTableData.h"
 #include "controllers/attachTable/AttachTableController.h"
@@ -114,7 +115,7 @@ void ReferenceFormatter::onReferenceClicked(void)
     if(!startedOnReference)
     {
         const QString clipText=QApplication::clipboard()->text().trimmed();
-        if(LinkHelper::isHrefInternal(clipText))
+        if(LinkHelper::isHrefInternal(clipText) || LinkHelper::isHrefBranch(clipText))
             href=clipText;
     }
 
@@ -128,11 +129,16 @@ void ReferenceFormatter::onReferenceClicked(void)
         selected.replace(QChar(0x2029), QStringLiteral(" "));
         nameEdit->setText(selected);
     }
-    else if(LinkHelper::isHrefInternal(href))
+    else if(LinkHelper::isHrefInternal(href) || LinkHelper::isHrefBranch(href))
     {
-        const QString targetName=targetRecordName(href);
+        const QString targetName=targetLinkName(href);
         if(targetName.isEmpty())
-            urlLabel->setText(tr("Reference or URL (record not found)"));
+        {
+            if(LinkHelper::isHrefBranch(href))
+                urlLabel->setText(tr("Reference or URL (branch not found)"));
+            else
+                urlLabel->setText(tr("Reference or URL (record not found)"));
+        }
         else
             nameEdit->setText(targetName);
     }
@@ -187,9 +193,9 @@ void ReferenceFormatter::onReferenceClicked(void)
     // Старый путь (ссылка на выделение, снятие ссылки) ниже без изменений
     if(!startedOnReference &&
        !textArea->textCursor().hasSelection() &&
-       LinkHelper::isHrefInternal(refereceUrl))
+       (LinkHelper::isHrefInternal(refereceUrl) || LinkHelper::isHrefBranch(refereceUrl)))
     {
-        QString display=targetRecordName(refereceUrl);
+        QString display=targetLinkName(refereceUrl);
         if(display.isEmpty())
             display=refereceUrl;
 
@@ -328,17 +334,32 @@ bool ReferenceFormatter::moveCursorToWordEnd(void)
 }
 
 
-QString ReferenceFormatter::targetRecordName(const QString &internalHref) const
+QString ReferenceFormatter::targetLinkName(const QString &internalHref) const
 {
-    const QString id=LinkHelper::getIdFromInternalHref(internalHref);
-    if(id.isEmpty())
-        return QString();
-
     KnowTreeView *treeView=find_object<KnowTreeView>("knowTreeView");
     if(treeView==nullptr)
         return QString();
 
-    Record *record=static_cast<KnowTreeModel *>(treeView->model())->getRecord(id);
+    KnowTreeModel *treeModel=static_cast<KnowTreeModel *>(treeView->model());
+
+    if(LinkHelper::isHrefBranch(internalHref))
+    {
+        const QString branchId=LinkHelper::getIdFromBranchHref(internalHref);
+        if(branchId.isEmpty())
+            return QString();
+
+        TreeItem *branchItem=treeModel->getItemById(branchId);
+        if(branchItem==nullptr)
+            return QString();
+
+        return branchItem->getField(QStringLiteral("name"));
+    }
+
+    const QString id=LinkHelper::getIdFromInternalHref(internalHref);
+    if(id.isEmpty())
+        return QString();
+
+    Record *record=treeModel->getRecord(id);
     if(record==nullptr)
         return QString();
 

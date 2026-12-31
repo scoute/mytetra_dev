@@ -192,18 +192,14 @@ bool SyncServer::start(quint16 port)
         udpSocket=nullptr;
     }
 
-    // Встроенный маршрут живости: версия приложения и протокола sync/1.
-    // Клиент по нему же проверяет что говорит с MyTetra, а не с чем-то еще
+    // Встроенный маршрут живости: только служба и протокол sync/1.
+    // Версия приложения неаутентифицированному пиру не нужна (fix/369),
+    // совместимость по-прежнему объявляется в аутентифицированном hello
     addRoute(QStringLiteral("GET /ping"),
              [](const QJsonObject &) -> QJsonObject {
         QJsonObject answer;
         answer[QStringLiteral("service")]=QStringLiteral("mytetrasync");
         answer[QStringLiteral("proto")]=QStringLiteral("sync/1");
-        // Версия из main.h, не константа: раньше была захардкожена "1.44"
-        // и врала клиенту после каждого бампа версии
-        answer[QStringLiteral("app")]=QStringLiteral("%1.%2")
-            .arg(APPLICATION_RELEASE_VERSION)
-            .arg(APPLICATION_RELEASE_SUBVERSION);
         return answer;
     });
 

@@ -365,7 +365,7 @@ void EditorConfig::set_linkColorTocGo(QString color)
 // упадут в ветку внешних. Вызывающий код их отфильтровывает сам
 QColor EditorConfig::linkColorForHref(const QString &href)
 {
-    if(LinkHelper::isHrefInternal(href))
+    if(LinkHelper::isHrefInternal(href) || LinkHelper::isHrefBranch(href))
         return QColor(get_linkColorInternal());
 
     if(LinkHelper::isHrefTocGo(href))

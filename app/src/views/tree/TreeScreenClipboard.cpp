@@ -11,6 +11,9 @@
 #include <QToolBar>
 #include <QLineEdit>
 #include <QInputDialog>
+#include <QApplication>
+#include <QClipboard>
+#include <QMimeData>
 
 #include "TreeScreen.h"
 #include "KnowTreeView.h"
@@ -213,7 +216,62 @@ void TreeScreen::addBranchToClipboard(ClipboardBranch *branch_clipboard_data, QS
   }
 }
 
-// Вставка ветки из буфера на том же уровне, что и выбранная
+// Копирование ссылки на ветку в формате mytetra://branch/<id>
+void TreeScreen::copyBranchReference(void)
+{
+  QModelIndex index=getCurrentItemIndex();
+
+  if(!index.isValid())
+    return;
+
+  TreeItem *item=knowTreeModel->getItem(index);
+
+  if(item==nullptr)
+    return;
+
+  const QString branchId=item->getField(QStringLiteral("id"));
+
+  if(branchId.isEmpty())
+    return;
+
+  const QString reference=FixedParameters::appTextId+QStringLiteral("://branch/")+branchId;
+
+  QApplication::clipboard()->setText(reference);
+}
+
+
+// Ссылка на ветку с заголовком: HTML-якорь и голый href как обычный текст
+void TreeScreen::copyBranchLink(void)
+{
+  QModelIndex index=getCurrentItemIndex();
+
+  if(!index.isValid())
+    return;
+
+  TreeItem *item=knowTreeModel->getItem(index);
+
+  if(item==nullptr)
+    return;
+
+  const QString branchId=item->getField(QStringLiteral("id"));
+
+  if(branchId.isEmpty())
+    return;
+
+  const QString reference=FixedParameters::appTextId+QStringLiteral("://branch/")+branchId;
+  QString title=item->getField(QStringLiteral("name"));
+
+  if(title.isEmpty())
+    title=reference;
+
+  QMimeData *mime=new QMimeData();
+  mime->setHtml(QStringLiteral("<a href=\"")+reference+
+                QStringLiteral("\">")+title.toHtmlEscaped()+
+                QStringLiteral("</a>"));
+  mime->setText(reference);
+
+  QApplication::clipboard()->setMimeData(mime);
+}
 
 
 // Вставка ветки из буфера на том же уровне, что и выбранная

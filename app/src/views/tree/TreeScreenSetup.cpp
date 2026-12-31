@@ -108,6 +108,17 @@ void TreeScreen::setupActions(void)
  connect(ac, &QAction::triggered, this, &TreeScreen::copyBranch);
  actionList["copyBranch"]=ac;
 
+ // Копирование ссылки на ветку и ссылки с заголовком
+ ac=new QAction(this);
+ ac->setIcon(IconHelper::icon(":/resource/pic/note_reference.svg"));
+ connect(ac, &QAction::triggered, this, &TreeScreen::copyBranchReference);
+ actionList["copyBranchReference"]=ac;
+
+ ac = new QAction(this);
+ ac->setIcon(IconHelper::icon(":/resource/pic/note_reference.svg"));
+ connect(ac, &QAction::triggered, this, &TreeScreen::copyBranchLink);
+ actionList["copyBranchLink"]=ac;
+
  // Вставка ветки из буфера обмена
  ac = new QAction(this);
  ac->setIcon(IconHelper::icon(":/resource/pic/branch_paste.svg"));
@@ -189,6 +200,11 @@ void TreeScreen::setupShortcuts(void)
     // поэтому освежается здесь же вместе со всеми
     actionList["findInBase"]->setText(tr("Find in base"));
     actionList["findInBase"]->setStatusTip(tr("Find in base"));
+
+    actionList["copyBranchReference"]->setText(tr("Copy branch reference"));
+    actionList["copyBranchReference"]->setStatusTip(tr("Copy branch reference to clipboard"));
+    actionList["copyBranchLink"]->setText(tr("Copy link with title"));
+    actionList["copyBranchLink"]->setStatusTip(tr("Copy titled branch link to clipboard for pasting into a note"));
 
     AppContext::instance().shortcutManager()->initAction("tree-expandAllSubbranch", actionList["expandAllSubbranch"] );
     AppContext::instance().shortcutManager()->initAction("tree-collapseAllSubbranch", actionList["collapseAllSubbranch"] );
@@ -662,6 +678,8 @@ void TreeScreen::onCustomContextMenuRequested(const QPoint &pos)
   menu.addSeparator();
   menu.addAction(actionList["cutBranch"]);
   menu.addAction(actionList["copyBranch"]);
+  menu.addAction(actionList["copyBranchReference"]);
+  menu.addAction(actionList["copyBranchLink"]);
   menu.addAction(actionList["pasteBranch"]);
   menu.addAction(actionList["pasteSubbranch"]);
   menu.addSeparator();

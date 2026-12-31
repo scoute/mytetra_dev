@@ -10,6 +10,8 @@
 
 #include "views/mainWindow/MainWindow.h"
 #include "views/tree/KnowTreeView.h"
+#include "views/tree/TreeScreen.h"
+#include "models/tree/TreeItem.h"
 #include "models/tree/KnowTreeModel.h"
 #include "libraries/FixedParameters.h"
 #include "libraries/helpers/ObjectHelper.h"
@@ -25,6 +27,31 @@ void LinkHelper::gotoReference(QString href)
 {
     if(href.length()==0)
         return;
+
+    // Ссылка на ветку: переход к ветке дерева
+    if(isHrefBranch(href))
+    {
+        const QString branchId=getIdFromBranchHref(href);
+        KnowTreeView *treeView=find_object<KnowTreeView>("knowTreeView");
+        MainWindow *mainWindow=find_object<MainWindow>("mainwindow");
+
+        if(treeView==nullptr || mainWindow==nullptr)
+            return;
+
+        KnowTreeModel *treeModel=static_cast<KnowTreeModel*>(treeView->model());
+        TreeItem *branchItem=treeModel->getItemById(branchId);
+
+        if(branchItem==nullptr)
+            return;
+
+        const QStringList pathToBranch=branchItem->getPathAsField(QStringLiteral("id"));
+
+        if(TreeScreen *treeScreen=find_object<TreeScreen>("treeScreen"))
+            treeScreen->ensurePathVisible(pathToBranch);
+
+        mainWindow->setTreePosition(pathToBranch);
+        return;
+    }
 
     // Если клик по обычной ссылке
     if(!isHrefInternal(href))
@@ -148,6 +175,26 @@ QString LinkHelper::getIdFromInternalHref(QString href)
 
     return href;
 
+}
+
+
+bool LinkHelper::isHrefBranch(QString href)
+{
+    if(href.contains(QRegExp("^"+FixedParameters::appTextId+":\\/\\/branch\\/\\w+$")))
+        return true;
+    else
+        return false;
+}
+
+
+QString LinkHelper::getIdFromBranchHref(QString href)
+{
+    if(!isHrefBranch(href))
+        return "";
+
+    href.replace(QRegExp("^"+FixedParameters::appTextId+":\\/\\/branch\\/"), "");
+
+    return href;
 }
 
 

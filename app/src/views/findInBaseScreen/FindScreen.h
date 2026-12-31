@@ -19,6 +19,7 @@ class QHBoxLayout;
 class QVBoxLayout;
 class QGridLayout;
 class QLabel;
+class QFrame;
 class QCheckBox;
 class QProgressDialog;
 

@@ -46,6 +46,14 @@ QJsonObject SemanticSidecarClient::postJson(const QString &path, const QJsonObje
 
     QNetworkReply *reply=net.post(req, QJsonDocument(body).toJson(QJsonDocument::Compact));
 
+    // Кап ответа сайдкара в момент загрузки (fix/420): локальный
+    // сервер может вернуть что угодно, readAll() без капа ел память
+    QObject::connect(reply, &QNetworkReply::downloadProgress,
+                     reply, [reply](qint64 bytesReceived, qint64) {
+        if(bytesReceived>64*1024*1024)
+            reply->abort();
+    });
+
     QEventLoop loop;
     QTimer timer;
     timer.setSingleShot(true);

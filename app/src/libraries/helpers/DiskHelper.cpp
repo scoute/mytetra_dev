@@ -620,12 +620,9 @@ bool DiskHelper::copyQrcToDirectoryRecurse(const QString &resourcePath,
             // Файл копируется из ресурсов на диск
             if (srcFile.copy(dstPath))
             {
-                // Если копирование было удачным, файлу выставляются права на чтение и запись
-                // для всех, так как файлы ресурсов не содержат никакой приватной информации
-                // (В Qt по-умолчанию ставятся права только на чтение, что неудобно)
-                QFile::setPermissions(dstPath, QFile::ReadUser | QFile::WriteUser |
-                                               QFile::ReadGroup | QFile::WriteGroup |
-                                               QFile::ReadOther | QFile::WriteOther);
+                // Права только владельца (fix/350): тема — исполнимый QSS,
+                // другой локальный пользователь не должен её подменять
+                QFile::setPermissions(dstPath, QFile::ReadUser | QFile::WriteUser);
             }
             else
             {

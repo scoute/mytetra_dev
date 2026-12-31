@@ -204,13 +204,15 @@ void AppFiles::createThemesFiles(const QString &dirName, const QString &themeNam
     {
         // Распаковываются все темы
         QString qrcFromPath = QString(":/resource/standartconfig/")+targetOs+QString("/themes");
-        DiskHelper::copyQrcToDirectory(qrcFromPath, dirName);
+        if(!DiskHelper::copyQrcToDirectory(qrcFromPath, dirName))
+            qWarning() << "AppFiles: cannot unpack themes to" << dirName;
     }
     else
     {
         // Распаковывается только каталог с указанной темой
         QString qrcFromPath = QString(":/resource/standartconfig/")+targetOs+QString("/themes/")+themeName;
-        DiskHelper::copyQrcToDirectory(qrcFromPath, dirName+"/"+themeName);
+        if(!DiskHelper::copyQrcToDirectory(qrcFromPath, dirName+"/"+themeName))
+            qWarning() << "AppFiles: cannot unpack theme" << themeName << "to" << dirName;
     }
 }
 

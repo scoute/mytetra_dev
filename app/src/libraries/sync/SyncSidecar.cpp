@@ -268,6 +268,12 @@ void SyncSidecar::adopt(const QString &id, qint64 mtime,
     if(g_instance==nullptr || !g_instance->isLoaded() || id.isEmpty())
         return;
 
+    // mtime с провода не должен уходить в будущее (fix/424): пир с
+    // «2046 годом» навсегда выигрывал LWW у всех локальных правок,
+    // и они молча затирались. Клампим к now+1мин, как deletedAt
+    const qint64 now=QDateTime::currentMSecsSinceEpoch();
+    mtime=qBound<qint64>(0, mtime, now+60*1000);
+
     g_instance->setEntry(id, mtime, hash, kind, QString(), features);
 
     // Приём пуша с хаба: в bulk-пачке журнал дешевле полного сейва на
@@ -282,6 +288,9 @@ void SyncSidecar::adoptTombstone(const QString &id, qint64 deletedAt)
 
     if(g_instance==nullptr || !g_instance->isLoaded() || id.isEmpty())
         return;
+
+    const qint64 now=QDateTime::currentMSecsSinceEpoch();
+    deletedAt=qBound<qint64>(0, deletedAt, now+60*1000);
 
     g_instance->forget(id, deletedAt);
     // Массовый прием удалений: строка в журнал, не полный сейв

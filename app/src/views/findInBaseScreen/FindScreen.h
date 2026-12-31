@@ -199,6 +199,7 @@ private:
     QCheckBox *findInText;
     QCheckBox *findInNameItem;
     QCheckBox *findInAttach;
+    QFrame *jumpSeparator;
     QCheckBox *jumpToNote;
     QCheckBox *jumpFirstWord;
 

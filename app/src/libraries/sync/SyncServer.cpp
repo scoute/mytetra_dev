@@ -397,6 +397,15 @@ void SyncServer::onNewConnection(void)
         idleTimer->start();
         socket->setProperty("syncIdleTimer", QVariant::fromValue<QTimer *>(idleTimer));
 
+        // Абсолютный дедлайн одного запроса (fix/411): idle-таймер
+        // продлевается каждым байтом, и медленная подача тела
+        // держала соединение и буфер вечно
+        QTimer *deadlineTimer=new QTimer(socket);
+        deadlineTimer->setSingleShot(true);
+        deadlineTimer->setInterval(120000);
+        connect(deadlineTimer, &QTimer::timeout, socket, &QTcpSocket::disconnectFromHost);
+        socket->setProperty("syncDeadlineTimer", QVariant::fromValue<QTimer *>(deadlineTimer));
+
         if(QSslSocket *ssl=qobject_cast<QSslSocket *>(socket))
             connect(ssl, &QSslSocket::encrypted, this, [ssl]() {
                 syncDbg("server: TLS established from "
@@ -522,6 +531,23 @@ bool SyncServer::tryParseRequest(QTcpSocket *socket, QString &methodPath,
     // и тело могут прийти разными TCP-сегментами
     pendingRequests[socket]+=socket->readAll();
     setQuickAck(socket);
+
+    // Суммарный бюджет всех недочитанных тел (fix/411): 32 подготовленных
+    // соединения по Content-Length 256МБ иначе съедали память до аутентификации
+    {
+        qint64 total=0;
+
+        for(auto it=pendingRequests.constBegin(); it!=pendingRequests.constEnd(); ++it)
+            total+=it.value().size();
+
+        if(total>512*1024*1024)
+        {
+            pendingRequests.remove(socket);
+            broken=true;
+            return false;
+        }
+    }
+
     const QByteArray raw=pendingRequests.value(socket);
 
     if(raw.isEmpty())
@@ -531,6 +557,12 @@ bool SyncServer::tryParseRequest(QTcpSocket *socket, QString &methodPath,
 
     if(parsed.status==SyncHttp::Status::NeedMore)
     {
+        // Дедлайн взводится на первом неполном запросе и не продлевается
+        // приходящими байтами (fix/411)
+        if(QTimer *deadlineTimer=socket->property("syncDeadlineTimer").value<QTimer *>())
+            if(!deadlineTimer->isActive())
+                deadlineTimer->start();
+
         // Клиент ждёт 100-continue, иначе тело не отправит
         if(parsed.sendContinue)
         {
@@ -548,6 +580,9 @@ bool SyncServer::tryParseRequest(QTcpSocket *socket, QString &methodPath,
         broken=true;
         return false;
     }
+
+    if(QTimer *deadlineTimer=socket->property("syncDeadlineTimer").value<QTimer *>())
+        deadlineTimer->stop();
 
     // Запрос целый. Соединение живёт дальше: в буфере может остаться
     // начало/целиком следующий запрос (HTTP/1.1 keep-alive)

@@ -48,6 +48,14 @@ ParseResult parse(const QByteArray &raw)
         return result;
     }
 
+    // Заголовок целиком поместившийся, но больше лимита, — тоже
+    // отказ (fix/411): раньше проверялся только ещё не завершённый
+    if(headEnd>maxHeaderBytes)
+    {
+        result.status=Status::Broken;
+        return result;
+    }
+
     int contentLength=0;
     const QString head=QString::fromLatin1(raw.constData(), headEnd);
 

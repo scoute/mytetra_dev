@@ -21,6 +21,7 @@
 #include <QKeySequence>
 #include <QMimeData>
 #include <QNetworkAccessManager>
+#include <QHostAddress>
 #include <QNetworkReply>
 #include <QNetworkRequest>
 #include <QSslError>
@@ -681,99 +682,166 @@ QByteArray Clipper::fetchUrl(const QString &url, bool *ok)
         return data;
     }
 
-    if(!url.startsWith("http://") && !url.startsWith("https://"))
+    // Авто извлекаемые из чужого HTML картинки не ходят на
+    // loopback/RFC1918/link-local адреса (fix/409): иначе страница
+    // в буфере делала бы слепой SSRF в локальные сервисы. Редиректы
+    // проверяются так же на каждом шаге вручную
+    const auto publicHttpUrl=[](const QUrl &candidate) {
+        if(candidate.scheme()!=QStringLiteral("http")
+           && candidate.scheme()!=QStringLiteral("https"))
+            return false;
+
+        const QString host=candidate.host().toLower();
+
+        if(host.isEmpty() || host==QStringLiteral("localhost"))
+            return false;
+
+        const QHostAddress addr(host);
+
+        if(!addr.isNull())
+        {
+            if(addr.isLoopback() || addr.isLinkLocal())
+                return false;
+
+            if(addr.protocol()==QAbstractSocket::IPv4Protocol)
+            {
+                const quint32 v=addr.toIPv4Address();
+                const quint32 a=(v>>24)&0xFF;
+                const quint32 b=(v>>16)&0xFF;
+
+                if(a==10 || (a==172 && b>=16 && b<=31)
+                   || (a==192 && b==168) || (a==100 && b>=64 && b<=127))
+                    return false;
+            }
+        }
+
+        return true;
+    };
+
+    QUrl currentUrl(url);
+
+    if(!publicHttpUrl(currentUrl))
+    {
+        qDebug() << "Clipper: image URL refused (not a public http(s) host):" << url;
         return QByteArray();
+    }
 
     QNetworkAccessManager manager;
-    QNetworkRequest request((QUrl(url)));
-    request.setAttribute(QNetworkRequest::RedirectPolicyAttribute,
-                         QNetworkRequest::NoLessSafeRedirectPolicy);
 
-    QNetworkReply *reply=manager.get(request);
+    for(int hop=0; hop<=5; ++hop)
+    {
+        QNetworkRequest request(currentUrl);
+        request.setAttribute(QNetworkRequest::RedirectPolicyAttribute,
+                             QNetworkRequest::ManualRedirectPolicy);
 
-    // Кап качается в момент прогресса, а не после readAll целиком
-    // в память (fix/366)
-    QObject::connect(reply, &QNetworkReply::downloadProgress,
-                     reply, [reply](qint64 bytesReceived, qint64) {
-        if(bytesReceived>clipMaxImageBytes)
-            reply->abort();
-    });
+        QNetworkReply *reply=manager.get(request);
 
-    // NoPeerCertificate при возобновлении TLS-сессии — не ошибка цепочки:
-    // сертификат уже проверялся в полном handshake. Остальные ошибки
-    // фатальны, отключать проверку целиком нельзя
-    QObject::connect(&manager, &QNetworkAccessManager::sslErrors,
-                     [](QNetworkReply *r, const QList<QSslError> &errors)
-                     {
-                         // Явно разрешенный небезопасный режим из настроек
-                         if(AppContext::instance().appConfig()->servicesSection()->get_tlsIgnoreInvalidCertificates())
+        // Кап качается в момент прогресса, а не после readAll целиком
+        // в память (fix/366)
+        QObject::connect(reply, &QNetworkReply::downloadProgress,
+                         reply, [reply](qint64 bytesReceived, qint64) {
+            if(bytesReceived>clipMaxImageBytes)
+                reply->abort();
+        });
+
+        // NoPeerCertificate при возобновлении TLS-сессии — не ошибка цепочки:
+        // сертификат уже проверялся в полном handshake. Остальные ошибки
+        // фатальны, отключать проверку целиком нельзя
+        QObject::connect(&manager, &QNetworkAccessManager::sslErrors,
+                         [](QNetworkReply *r, const QList<QSslError> &errors)
                          {
+                             // Явно разрешенный небезопасный режим из настроек
+                             if(AppContext::instance().appConfig()->servicesSection()->get_tlsIgnoreInvalidCertificates())
+                             {
+                                 QStringList details;
+
+                                 foreach(const QSslError &error, errors)
+                                     details.append(error.errorString());
+
+                                 qWarning() << "Clipper: TLS errors ignored by setting:"
+                                            << details.join("; ");
+
+                                 r->ignoreSslErrors();
+                                 return;
+                             }
+
+                             bool onlyMissing=true;
+
+                             foreach(const QSslError &error, errors)
+                                 if(error.error()!=QSslError::NoPeerCertificate)
+                                     onlyMissing=false;
+
+                             if(onlyMissing)
+                             {
+                                 r->ignoreSslErrors(errors);
+                                 return;
+                             }
+
                              QStringList details;
 
                              foreach(const QSslError &error, errors)
                                  details.append(error.errorString());
 
-                             qWarning() << "Clipper: TLS errors ignored by setting:"
+                             qWarning() << "Clipper: TLS certificate verification failed:"
                                         << details.join("; ");
 
-                             r->ignoreSslErrors();
-                             return;
-                         }
+                             r->abort();
+                         });
 
-                         bool onlyMissing=true;
+        QEventLoop loop;
+        QTimer timer;
+        timer.setSingleShot(true);
+        connect(&timer, &QTimer::timeout, &loop, &QEventLoop::quit);
+        connect(reply, &QNetworkReply::finished, &loop, &QEventLoop::quit);
+        timer.start(15000);
+        loop.exec();
 
-                         foreach(const QSslError &error, errors)
-                             if(error.error()!=QSslError::NoPeerCertificate)
-                                 onlyMissing=false;
+        const QVariant redirect=reply->attribute(QNetworkRequest::RedirectionTargetAttribute);
 
-                         if(onlyMissing)
-                         {
-                             r->ignoreSslErrors(errors);
-                             return;
-                         }
-
-                         QStringList details;
-
-                         foreach(const QSslError &error, errors)
-                             details.append(error.errorString());
-
-                         qWarning() << "Clipper: TLS certificate verification failed:"
-                                    << details.join("; ");
-
-                         r->abort();
-                     });
-
-    QEventLoop loop;
-    QTimer timer;
-    timer.setSingleShot(true);
-    connect(&timer, &QTimer::timeout, &loop, &QEventLoop::quit);
-    connect(reply, &QNetworkReply::finished, &loop, &QEventLoop::quit);
-    timer.start(15000);
-    loop.exec();
-
-    const qint64 contentLength=reply->header(QNetworkRequest::ContentLengthHeader).toLongLong();
-
-    QByteArray data;
-    if(timer.isActive() && reply->error()==QNetworkReply::NoError
-       && (contentLength<0 || contentLength<=clipMaxImageBytes))
-    {
-        data=reply->readAll();
-
-        if(data.size()>clipMaxImageBytes)
+        if(timer.isActive() && reply->error()==QNetworkReply::NoError
+           && !redirect.toUrl().isEmpty())
         {
-            qDebug() << "Clipper: image exceeds size limit:" << url;
-            data.clear();
-            if(ok)
-                *ok=false;
-        }
-        else if(ok)
-            *ok=!data.isEmpty();
-    }
-    else
-        qDebug() << "Clipper: download failed:" << url << reply->errorString();
+            const QUrl next=currentUrl.resolved(redirect.toUrl());
 
-    reply->deleteLater();
-    return data;
+            reply->deleteLater();
+
+            if(hop>=5 || !publicHttpUrl(next))
+            {
+                qDebug() << "Clipper: redirect refused:"
+                         << url << "->" << next.toString();
+                return QByteArray();
+            }
+
+            currentUrl=next;
+            continue;
+        }
+
+        const qint64 contentLength=reply->header(QNetworkRequest::ContentLengthHeader).toLongLong();
+
+        QByteArray data;
+        if(timer.isActive() && reply->error()==QNetworkReply::NoError
+           && (contentLength<0 || contentLength<=clipMaxImageBytes))
+        {
+            data=reply->readAll();
+
+            if(data.size()>clipMaxImageBytes)
+            {
+                qDebug() << "Clipper: image exceeds size limit:" << url;
+                data.clear();
+                if(ok)
+                    *ok=false;
+            }
+            else if(ok)
+                *ok=!data.isEmpty();
+        }
+        else
+            qDebug() << "Clipper: download failed:" << url << reply->errorString();
+
+        reply->deleteLater();
+        return data;
+    }
+
+    return QByteArray();
 }
 
 // Ветка unsorted_notes: по запомненному id, иначе по имени среди корневых,

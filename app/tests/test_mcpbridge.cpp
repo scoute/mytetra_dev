@@ -18,6 +18,7 @@ private slots:
     void helloAndHistory(void);
     void byeAndUnknown(void);
     void gates(void);
+    void peerModesAndCmdline(void);
     void tickCleansDeadPeers(void);
 
 private:
@@ -102,6 +103,75 @@ void TestMcpBridge::gates(void)
     QVERIFY2(r.value("error").toString().contains("read-only"),
              "error must mention read-only");
     QVERIFY2(!cleared, "editor must not be cleared");
+}
+
+void TestMcpBridge::peerModesAndCmdline(void)
+{
+    McpGuiBridge bridge(nullptr);
+    bridge.isReadOnly=[]() { return false; };
+    bridge.mcpAllowed=[]() { return true; };
+
+    const QString pid=QString::number(QCoreApplication::applicationPid());
+
+    // Незарегистрированный живой pid: команда отклоняется гейтом fix/372
+    QJsonObject r=parse(bridge.handleMcpMessage(
+        "mcpCreateBranch {\"pid\": \""+pid
+        +"\", \"parent_id\": \"\", \"id\": \"x\", \"name\": \"n\"}"));
+    QCOMPARE(r.value("ok").toBool(), false);
+    QVERIFY2(r.value("error").toString().contains("not registered"),
+             qPrintable(r.value("error").toString()));
+
+    // fix/415: заявленный режим сверяется с cmdline процесса пира.
+    // У тестового бинаря MCP-флага нет — подмена режима отклоняется
+    r=parse(bridge.handleMcpMessage(
+        "mcpHello {\"pid\": \""+pid+"\", \"mode\": \"--mcp-rw\"}"));
+    QCOMPARE(r.value("ok").toBool(), false);
+    QVERIFY2(r.value("error").toString().contains("does not match"),
+             qPrintable(r.value("error").toString()));
+
+    // Регистрируем пир напрямую (как это делает checkPeers после hello)
+    bridge.m_mcpPeers[pid]=QDateTime::currentMSecsSinceEpoch();
+
+    // ro: запись и удаление запрещены
+    bridge.m_mcpPeerModes[pid]=QStringLiteral("--mcp-ro");
+    r=parse(bridge.handleMcpMessage(
+        "mcpCreateBranch {\"pid\": \""+pid
+        +"\", \"parent_id\": \"\", \"id\": \"x\", \"name\": \"n\"}"));
+    QCOMPARE(r.value("ok").toBool(), false);
+    QVERIFY2(r.value("error").toString().contains("Write requires"),
+             qPrintable(r.value("error").toString()));
+
+    r=parse(bridge.handleMcpMessage(
+        "mcpDeleteBranch {\"pid\": \""+pid+"\", \"branch_id\": \"x\"}"));
+    QCOMPARE(r.value("ok").toBool(), false);
+    QVERIFY2(r.value("error").toString().contains("Delete requires"),
+             qPrintable(r.value("error").toString()));
+
+    // rw: запись доходит до обработчика (read-only там), удаление — нет
+    bridge.m_mcpPeerModes[pid]=QStringLiteral("--mcp-rw");
+    bridge.isReadOnly=[]() { return true; };
+
+    r=parse(bridge.handleMcpMessage(
+        "mcpCreateBranch {\"pid\": \""+pid
+        +"\", \"parent_id\": \"\", \"id\": \"x\", \"name\": \"n\"}"));
+    QCOMPARE(r.value("ok").toBool(), false);
+    QVERIFY2(r.value("error").toString().contains("read-only"),
+             qPrintable(r.value("error").toString()));
+
+    r=parse(bridge.handleMcpMessage(
+        "mcpDeleteBranch {\"pid\": \""+pid+"\", \"branch_id\": \"x\"}"));
+    QCOMPARE(r.value("ok").toBool(), false);
+    QVERIFY2(r.value("error").toString().contains("Delete requires"),
+             qPrintable(r.value("error").toString()));
+
+    // Batch с delete_* под rw тоже отклоняется гейтом
+    r=parse(bridge.handleMcpMessage(
+        "mcpApplyBatch {\"pid\": \""+pid
+        +"\", \"operations\": [{\"tool\": \"delete_note\", "
+         "\"arguments\": {\"note_id\": \"n1\"}}]}"));
+    QCOMPARE(r.value("ok").toBool(), false);
+    QVERIFY2(r.value("error").toString().contains("Delete requires"),
+             qPrintable(r.value("error").toString()));
 }
 
 void TestMcpBridge::tickCleansDeadPeers(void)

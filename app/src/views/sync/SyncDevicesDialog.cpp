@@ -793,8 +793,8 @@ void SyncDevicesDialog::onSyncNow(void)
     }
 
     // Транспорт выбираем по устройству: спарено по TLS — только HTTPS,
-    // известно как plain — HTTP. Ручной адрес задаёт режим в диалоге
-    config->set_syncTlsClientMode(target.tls ? 2 : 0);
+    // иначе Prefer (fix/370): сначала HTTPS, откат на HTTP с логом
+    config->set_syncTlsClientMode(target.tls ? 2 : 1);
 
     if(target.tls && !target.tlsFingerprint.isEmpty())
         config->set_syncTlsPin(target.lastIp, target.port,
@@ -1517,7 +1517,7 @@ void SyncDevicesDialog::onPair(void)
     if(code.isEmpty())
         return;
 
-    config->set_syncTlsClientMode(target.tls ? 2 : 0);
+    config->set_syncTlsClientMode(target.tls ? 2 : 1);
     config->set_syncTlsPin(target.lastIp, port,
                            config->get_syncTlsPin(target.lastIp, port));
 

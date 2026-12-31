@@ -3,6 +3,9 @@
 #include <QHostAddress>
 #include <QHostInfo>
 #include <QJsonArray>
+#include <QCryptographicHash>
+#include <algorithm>
+#include <QJsonDocument>
 #include <QNetworkInterface>
 #include <QStringList>
 
@@ -152,6 +155,75 @@ static QString syncFormatVersion(void)
 
 
 
+
+// Каноническая сериализация JSON тела для body-MAC (fix/370): ключи
+// объектов сортируются рекурсивно, чтобы отправитель и приёмник
+// считали один и тот же хеш независимо от порядка вставки на проводе
+QByteArray canonicalJsonValue(const QJsonValue &value)
+{
+    if(value.isNull())
+        return QByteArrayLiteral("null");
+
+    if(value.isBool())
+        return value.toBool() ? QByteArrayLiteral("true") : QByteArrayLiteral("false");
+
+    if(value.isDouble() || value.isString())
+    {
+        const QString json=QString::fromUtf8(
+            QJsonDocument(QJsonArray{value}).toJson(QJsonDocument::Compact));
+        return json.mid(1, json.size()-2).toUtf8();
+    }
+
+    if(value.isArray())
+    {
+        QByteArray out="[";
+
+        for(const QJsonValue &item : value.toArray())
+        {
+            if(out.size()>1)
+                out+=",";
+
+            out+=canonicalJsonValue(item);
+        }
+
+        return out+"]";
+    }
+
+    const QJsonObject object=value.toObject();
+    QStringList keys=object.keys();
+    std::sort(keys.begin(), keys.end());
+
+    QByteArray out="{";
+    bool first=true;
+
+    foreach(const QString &key, keys)
+    {
+        if(!first)
+            out+=",";
+
+        first=false;
+        out+=canonicalJsonValue(QJsonValue(key));
+        out+=":";
+        out+=canonicalJsonValue(object.value(key));
+    }
+
+    return out+"}";
+}
+
+
+// SHA-256 канонического тела без служебных полей аутентификации
+QString bodyAuthHash(const QJsonObject &body)
+{
+    QJsonObject stripped=body;
+    stripped.remove(QStringLiteral("_dev"));
+    stripped.remove(QStringLiteral("_ts"));
+    stripped.remove(QStringLiteral("_proof"));
+    stripped.remove(QStringLiteral("_enc"));
+
+    return QString::fromLatin1(QCryptographicHash::hash(
+        canonicalJsonValue(stripped), QCryptographicHash::Sha256).toHex());
+}
+
 QJsonObject SyncHandshake::buildDataAuth(AppConfig *config,
                                          const QString &route,
                                          const QJsonObject &body,
@@ -172,10 +244,13 @@ QJsonObject SyncHandshake::buildDataAuth(AppConfig *config,
 
     answer[QStringLiteral("_dev")]=deviceId;
     answer[QStringLiteral("_ts")]=ts;
+    // Proof покрывает и тело (fix/370): MITM в LAN не подменит
+    // запрос, не зная секрета пары
     answer[QStringLiteral("_proof")]=
         SyncIdentity::hmacProof(secret,
                                 QByteArray::number(ts)
-                                +deviceId.toLatin1()+route.toLatin1());
+                                +deviceId.toLatin1()+route.toLatin1()
+                                +bodyAuthHash(body).toLatin1());
     return answer;
 }
 
@@ -218,12 +293,15 @@ bool SyncHandshake::checkDataAuth(AppConfig *config, const QString &route,
         return false;
     }
 
+    const QString authHash=bodyAuthHash(body);
+
     for(const QString &secret : candidates)
     {
         const QString expected=
             SyncIdentity::hmacProof(secret,
                                     QByteArray::number(ts)
-                                    +deviceId.toLatin1()+route.toLatin1());
+                                    +deviceId.toLatin1()+route.toLatin1()
+                                    +authHash.toLatin1());
 
         if(SyncPairCrypto::constantTimeEquals(proof.toLatin1(),
                                                  expected.toLatin1()))

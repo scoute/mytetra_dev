@@ -369,7 +369,7 @@ void AppConfig::set_syncTlsFingerprint(const QString &fingerprint)
 
 int AppConfig::get_syncTlsClientMode(void)
 {
-    return m_conf->value("syncTlsClientMode", 0).toInt();
+    return m_conf->value("syncTlsClientMode", 1).toInt(); // Prefer по умолчанию (fix/370)
 }
 
 

@@ -173,7 +173,7 @@ private:
     QString lastErrorText;
     bool lastTransportOkFlag=true;
 
-    int tlsModeValue=0;
+    int tlsModeValue=1; // Prefer по умолчанию (fix/370)
     QString tlsPinText;
     TlsTrustCallback tlsTrustCallback;
     bool lastUsedTlsFlag=false;

@@ -1,6 +1,7 @@
 #include <QDebug>
 #include <QObject>
 #include <QMessageBox>
+#include <QGuiApplication>
 #include <QString>
 #include <QDomNode>
 #include <QTime>
@@ -53,7 +54,9 @@ void criticalError(QString message)
 {
   QMap<QString, QString> data;
   data["errorMessage"]=message;
-  AppContext::instance().actionLogger()->addAction("criticalError", data);
+
+  if(AppContext::instance().actionLogger()!=nullptr)
+    AppContext::instance().actionLogger()->addAction("criticalError", data);
 
   qDebug() << " ";
   qDebug() << "---------------";
@@ -62,6 +65,22 @@ void criticalError(QString message)
   qDebug() << message;
   qDebug() << "---------------";
   qDebug() << " ";
+
+  // Headless-режимы (sync-CLI, MCP, offscreen, нет главного окна):
+  // модалка с parent=nullptr вешает процесс навсегда. Пишем в stderr
+  // и завершаемся сразу (fix/355)
+  const bool headless=AppContext::instance().globalParameters()!=nullptr
+      && AppContext::instance().globalParameters()->getSyncHeadlessMode();
+  const bool offscreen=qApp!=nullptr
+      && QGuiApplication::platformName()==QStringLiteral("offscreen");
+  const bool noWindow=AppContext::instance().mainWindow()==nullptr;
+
+  if(headless || offscreen || noWindow)
+  {
+    fprintf(stderr, "Critical error! %s\nProgram was closed.\n", qPrintable(message));
+    fflush(stderr);
+    exit(1);
+  }
 
   QMessageBox::critical(AppContext::instance().mainWindow(), "Critical error",
                         message+"\n\nProgramm was closed.",

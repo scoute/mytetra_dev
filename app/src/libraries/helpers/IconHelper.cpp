@@ -4,6 +4,7 @@
 #include <QFileInfo>
 #include <QHash>
 #include <QMap>
+#include <QSet>
 
 #include "IconHelper.h"
 
@@ -230,25 +231,29 @@ void IconHelper::refreshIcons(void)
         return;
 
     QHash<qint64, QString> &sources=iconSourceByKey();
+    QSet<QAction *> seenActions;
 
-    // Действия (меню, тулбары)
-    const QList<QAction *> actions=qApp->findChildren<QAction *>();
-    for(QAction *action : actions)
-    {
-        if(action==nullptr)
-            continue;
-
-        const auto it=sources.constFind(action->icon().cacheKey());
-        if(it!=sources.constEnd())
-            action->setIcon(icon(it.value()));
-    }
-
-    // Кнопки без QAction и обычные виджеты с иконкой
+    // Действия живут внутри окон/меню/тулбаров, а не под qApp:
+    // обходим все виджеты и их действия
     const QWidgetList widgets=QApplication::allWidgets();
     for(QWidget *widget : widgets)
     {
         if(widget==nullptr)
             continue;
+
+        QList<QAction *> actions=widget->findChildren<QAction *>();
+        actions+=widget->actions();
+        for(QAction *action : actions)
+        {
+            if(action==nullptr || seenActions.contains(action))
+                continue;
+
+            seenActions.insert(action);
+
+            const auto it=sources.constFind(action->icon().cacheKey());
+            if(it!=sources.constEnd())
+                action->setIcon(icon(it.value()));
+        }
 
         if(QAbstractButton *button=qobject_cast<QAbstractButton *>(widget))
         {

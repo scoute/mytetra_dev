@@ -1690,10 +1690,11 @@ QModelIndex KnowTreeModel::getIndexByItem(TreeItem *item)
 // Возвращает общее количество записей, хранимых в дереве
 int KnowTreeModel::getAllRecordCount(void)
 {
-  // Обнуление счетчика
-  getAllRecordCountRecurse(rootItem, 0);
+  int count=0;
 
-  return getAllRecordCountRecurse(rootItem, 1);
+  getAllRecordCountRecurse(rootItem, count);
+
+  return count;
 }
 
 // Все записи одним нерекурсивным обходом: тот же порядок что
@@ -2148,31 +2149,19 @@ BaseStatRow KnowTreeModel::computeStatsRow(Record *record, const QString &branch
 // Возвращает количество записей в ветке и всех подветках
 int KnowTreeModel::getRecordCountForItem(TreeItem const *item)
 {
-  // Обнуление счетчика
-  getAllRecordCountRecurse(rootItem, 0);
+  int count=0;
 
-  return getAllRecordCountRecurse(item, 1);
+  getAllRecordCountRecurse(item, count);
+
+  return count;
 }
 
-int KnowTreeModel::getAllRecordCountRecurse(TreeItem const *item, int mode) const
+void KnowTreeModel::getAllRecordCountRecurse(TreeItem const *item, int &count) const
 {
-  static int n=0;
+  count+=item->recordtableGetRowCount();
 
-  if(mode==0)
-  {
-    n=0;
-    return 0;
-  }
-
-  n=n+item->recordtableGetRowCount();
-
-  // При вызове getAllRecordCountRecurse() добавляется константность,
-  // первому аргументу, поэтому контроль над данными не теряется,
-  // а только усиливается
   for(int i=0; i < item->childCount(); i++)
-    this->getAllRecordCountRecurse(const_cast<const TreeItem *>(item->child(i)), 1);
-
-  return n;
+    getAllRecordCountRecurse(item->child(i), count);
 }
 
 // Проверка наличия идентификатора ветки во всем дереве
@@ -2485,40 +2474,32 @@ void KnowTreeModel::deleteOneBranch(QModelIndex index)
 // Проверка наличия имени директории записи во всем дереве
 bool KnowTreeModel::isRecordDirExists(QString findDir) const
 {
-  // Обнуление счетчика
-  isRecordDirExistsRecurse(rootItem, findDir, 0);
+  bool found=false;
 
-  return isRecordDirExistsRecurse(rootItem, findDir, 1);
+  return isRecordDirExistsRecurse(rootItem, findDir, found);
 }
 
-bool KnowTreeModel::isRecordDirExistsRecurse(TreeItem *item, QString findDir, int mode) const
+bool KnowTreeModel::isRecordDirExistsRecurse(TreeItem *item, const QString &findDir, bool &found) const
 {
-  static bool isExists=false;
-
-  // Инициализация
-  if(mode==0)
-  {
-    isExists=false;
-    return false;
-  }
-
-  // Если запись найдена, дальше проверять не имеет смысла. Это условие ускоряет возврат из рекурсии.
-  if(isExists)
+  if(found)
     return true;
 
-  // Если в какой-нибудь записи текущей ветки содержится искомое имя директории
   for(unsigned int i=0; i<item->recordtableGetTableData()->size(); ++i)
     if( item->recordtableGetTableData()->getRecord( static_cast<int>(i) )->getField("dir")==findDir )
     {
-      isExists=true;
+      found=true;
       return true;
     }
 
-  // Перебираются подветки
   for(int i=0; i < item->childCount(); i++)
-    isRecordDirExistsRecurse(item->child(i), findDir, 1);
+  {
+    isRecordDirExistsRecurse(item->child(i), findDir, found);
 
-  return isExists;
+    if(found)
+      return true;
+  }
+
+  return found;
 }
 
 // Добавление подветки из буфера обмена относительно указанного элемента
@@ -2758,70 +2739,69 @@ QStringList KnowTreeModel::getRecordPath(const QString &recordId)
 // Метод определяющий есть ли в дереве зашифрованные ветки
 bool KnowTreeModel::isContainsCryptBranches(void)
 {
-  isContainsCryptBranchesRecurse(rootItem, 0);
+  bool found=false;
 
-  return isContainsCryptBranchesRecurse(rootItem, 1);
+  return isContainsCryptBranchesRecurse(rootItem, found);
 }
 
 // Метод определяющий есть ли в элементе зашифрованные ветки или подветки
 bool KnowTreeModel::isItemContainsCryptBranches(TreeItem *item)
 {
-  isContainsCryptBranchesRecurse(item, 0);
+  bool found=false;
 
-  return isContainsCryptBranchesRecurse(item, 1);
+  return isContainsCryptBranchesRecurse(item, found);
 }
 
-bool KnowTreeModel::isContainsCryptBranchesRecurse(TreeItem *item, int mode)
+bool KnowTreeModel::isContainsCryptBranchesRecurse(TreeItem *item, bool &found)
 {
-  static bool isCrypt=false;
-
-  if(mode==0)
-  {
-    isCrypt=false;
-    return isCrypt;
-  }
+  if(found)
+    return true;
 
   if(item->getField("crypt")=="1")
   {
-    isCrypt=true;
-    return isCrypt;
+    found=true;
+    return true;
   }
 
   for(int i=0; i < item->childCount(); i++)
-    isContainsCryptBranchesRecurse(item->child(i), 1);
+  {
+    isContainsCryptBranchesRecurse(item->child(i), found);
 
-  return isCrypt;
+    if(found)
+      return true;
+  }
+
+  return found;
 }
 
 // Метод определяющий есть ли в элементе и подэлементах заблокированные записи
 bool KnowTreeModel::isItemContainsBlockRecords(TreeItem *item)
 {
-  isContainsBlockRecordsRecurse(item, 0);
+  bool found=false;
 
-  return isContainsBlockRecordsRecurse(item, 1);
+  return isContainsBlockRecordsRecurse(item, found);
 }
 
-bool KnowTreeModel::isContainsBlockRecordsRecurse(TreeItem *item, int mode)
+bool KnowTreeModel::isContainsBlockRecordsRecurse(TreeItem *item, bool &found)
 {
-  static bool isBlock=false;
+  if(found)
+    return true;
 
-  if(mode==0)
-  {
-    isBlock=false;
-    return isBlock;
-  }
-
-  // Если таблица записей текущей ветки содержит заблокированную запись
   if(item->recordtableGetTableData()->isBlockRecordExists())
   {
-    isBlock=true;
-    return isBlock;
+    found=true;
+    return true;
   }
 
   for(int i=0; i < item->childCount(); i++)
-    isContainsBlockRecordsRecurse(item->child(i), 1);
+  {
+    isContainsBlockRecordsRecurse(item->child(i), found);
 
-  return isBlock;
+    if(found)
+      return true;
+  }
+
+  return found;
 }
 
 QString KnowTreeModel::getXmlFileName() const

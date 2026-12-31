@@ -391,7 +391,7 @@ private:
     //! Перемещение ветки вверх или вниз
     QModelIndex moveUpDownBranch(const QModelIndex &index,int direction);
 
-    int getAllRecordCountRecurse(const TreeItem *item, int mode) const;
+    void getAllRecordCountRecurse(const TreeItem *item, int &count) const;
 
     int getBranchCountRecurse(const TreeItem *item) const;
 
@@ -449,9 +449,9 @@ private:
                                   QString startBranchId,
                                   ClipboardBranch *subbranch);
 
-    bool isContainsCryptBranchesRecurse(TreeItem *item, int mode);
+    bool isContainsCryptBranchesRecurse(TreeItem *item, bool &found);
 
-    bool isContainsBlockRecordsRecurse(TreeItem *item, int mode);
+    bool isContainsBlockRecordsRecurse(TreeItem *item, bool &found);
 
     //! Добавление подветки из буфера обмена относительно указанного элемента
     QString pasteSubbranch(TreeItem *item, ClipboardBranch *subbranch);
@@ -462,7 +462,7 @@ private:
     void deleteOneBranch(QModelIndex index);
 
     bool isRecordDirExists(QString findDir) const;
-    bool isRecordDirExistsRecurse(TreeItem *item, QString findDir, int mode) const;
+    bool isRecordDirExistsRecurse(TreeItem *item, const QString &findDir, bool &found) const;
 
     bool checkFormat(QDomElement elementFormat);
 

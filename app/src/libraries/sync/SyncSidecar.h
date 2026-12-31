@@ -33,6 +33,7 @@ public:
     // решает (карантин/клонирование), молча не продолжаем
     bool load(const QString &xmlFileName);
     bool save(void) const;
+    bool saveUnlocked(void) const; // тело save() под уже взятым локом (fix/385)
 
     // Состояние
     bool isLoaded(void) const;

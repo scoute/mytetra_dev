@@ -325,12 +325,25 @@ void SyncServer::onDiscoveryDatagram(void)
         if(theirId.isEmpty() || theirId==selfId)
             continue;
 
+        // Не чаще раза в секунду с одного отправителя (fix/421):
+        // без этого хаб был UDP-рефлектором на спуфнутые пробы
+        static QMap<QString, qint64> lastReplyBySender;
+        const QString senderKey=datagram.senderAddress().toString()
+            +QLatin1Char(':')+QString::number(datagram.senderPort());
+        const qint64 nowMs=QDateTime::currentMSecsSinceEpoch();
+
+        if(lastReplyBySender.value(senderKey, 0)>nowMs-1000)
+            continue;
+
+        lastReplyBySender[senderKey]=nowMs;
+
         const QByteArray reply=SyncDiscovery::buildReply(
             selfId,
             identity.value(QStringLiteral("deviceName")).toString(),
             listenPort,
             discoveryTls,
-            discoveryTlsFingerprint);
+            discoveryTlsFingerprint,
+            probe.value(QStringLiteral("nonce")).toString());
         udpSocket->writeDatagram(reply, datagram.senderAddress(),
                                  datagram.senderPort());
 

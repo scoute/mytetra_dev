@@ -38,11 +38,14 @@ public:
                                  const QString &deviceName,
                                  quint16 tcpPort,
                                  bool tls=false,
-                                 const QString &tlsFingerprint=QString());
+                                 const QString &tlsFingerprint=QString(),
+                                 const QString &nonce=QString());
 
-    // Разбор ответа; пустой объект — не наш/битый пакет
+    // Разбор ответа; пустой объект — не наш/битый пакет.
+    // С заданным expectedNonce ответ обязан эхоить именно его (fix/421)
     static SyncDiscoveredDevice parseReply(const QByteArray &datagram,
-                                           const QHostAddress &from);
+                                           const QHostAddress &from,
+                                           const QString &expectedNonce=QString());
 
     // Скан: проба в broadcast и loopback (стенд "два экземпляра на одной
     // машине"), сбор ответов timeoutMs. Свои ответы игнорируются

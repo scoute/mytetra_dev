@@ -12,6 +12,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QTextStream>
+#include <QTimer>
 
 #include "TranscribeServer.h"
 
@@ -45,7 +46,25 @@ void TranscribeServer::onNewConnection(void)
     while(m_server.hasPendingConnections())
     {
         QTcpSocket *socket=m_server.nextPendingConnection();
+
+        // Кап соединений и idle-таймер (fix/367): недочитанное тело
+        // не висит вечно, флуд сокетами не забивает сервер
+        if(m_jobs.size()>=8)
+        {
+            socket->disconnectFromHost();
+            socket->deleteLater();
+            continue;
+        }
+
         socket->setParent(this);
+
+        QTimer *idleTimer=new QTimer(socket);
+        idleTimer->setSingleShot(true);
+        idleTimer->setInterval(60000);
+        connect(idleTimer, &QTimer::timeout,
+                socket, &QTcpSocket::disconnectFromHost);
+        idleTimer->start();
+        socket->setProperty("idleTimer", QVariant::fromValue<QTimer *>(idleTimer));
 
         Job *job=new Job;
         job->socket=socket;
@@ -70,6 +89,9 @@ void TranscribeServer::onReadyRead(void)
 
     if(job->replied)
         return;
+
+    if(QTimer *idleTimer=socket->property("idleTimer").value<QTimer *>())
+        idleTimer->start();
 
     job->buffer+=socket->readAll();
     readRequest(job);
@@ -218,6 +240,10 @@ bool TranscribeServer::parseHeaders(Job *job)
 
     job->contentLength=-1;
 
+    QString hostHeader;
+    bool hasOrigin=false;
+    QString tokenHeader;
+
     for(int i=1; i<lines.size(); ++i)
     {
         const int colon=lines.at(i).indexOf(QLatin1Char(':'));
@@ -225,9 +251,45 @@ bool TranscribeServer::parseHeaders(Job *job)
         if(colon<0)
             continue;
 
-        if(lines.at(i).left(colon).trimmed().compare(
-           QStringLiteral("Content-Length"), Qt::CaseInsensitive)==0)
-            job->contentLength=lines.at(i).mid(colon+1).trimmed().toInt();
+        const QString name=lines.at(i).left(colon).trimmed();
+        const QString value=lines.at(i).mid(colon+1).trimmed();
+
+        if(name.compare(QStringLiteral("Content-Length"), Qt::CaseInsensitive)==0)
+            job->contentLength=value.toInt();
+        else if(name.compare(QStringLiteral("Host"), Qt::CaseInsensitive)==0)
+            hostHeader=value;
+        else if(name.compare(QStringLiteral("Origin"), Qt::CaseInsensitive)==0)
+            hasOrigin=true;
+        else if(name.compare(QStringLiteral("X-MyTetra-Token"), Qt::CaseInsensitive)==0)
+            tokenHeader=value;
+    }
+
+    // Анти-CSRF для localhost (fix/367): браузерный POST всегда несет
+    // Origin, клиент Qt — никогда; Host обязан быть петлевым
+    if(hasOrigin)
+    {
+        replyJson(job, 403, "Forbidden", "{\"error\":\"origin not allowed\"}");
+        return false;
+    }
+
+    const QString hostOnly=hostHeader.section(QLatin1Char(':'), 0, 0).trimmed().toLower();
+
+    if(hostHeader.isEmpty()
+       || (hostOnly!=QStringLiteral("127.0.0.1")
+           && hostOnly!=QStringLiteral("localhost")
+           && hostOnly!=QStringLiteral("[::1]")))
+    {
+        replyJson(job, 403, "Forbidden", "{\"error\":\"bad host\"}");
+        return false;
+    }
+
+    // Опциональный общий секрет лаунчера: задан только через env
+    const QString expectedToken=qEnvironmentVariable("MYTETRA_TRANSCRIBE_TOKEN");
+
+    if(!expectedToken.isEmpty() && tokenHeader!=expectedToken)
+    {
+        replyJson(job, 403, "Forbidden", "{\"error\":\"bad token\"}");
+        return false;
     }
 
     if(job->method==QStringLiteral("POST") && job->contentLength>MAX_BODY)
@@ -286,6 +348,9 @@ void TranscribeServer::routeJob(Job *job)
             return;
         }
         file.close();
+
+        if(QTimer *idleTimer=job->socket->property("idleTimer").value<QTimer *>())
+            idleTimer->stop();
 
         job->runner=new VoiceTranscriptRunner(this);
         m_byRunner.insert(job->runner, job);

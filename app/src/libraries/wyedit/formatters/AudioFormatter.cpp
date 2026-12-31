@@ -1695,6 +1695,12 @@ void AudioFormatter::transcribeViaHttp(const QString &serverUrl,
   req.setHeader(QNetworkRequest::ContentTypeHeader,
                 QStringLiteral("application/octet-stream"));
 
+  // Общий секрет с transcribe-server, если задан лаунчером (fix/367)
+  const QString transcribeToken=qEnvironmentVariable("MYTETRA_TRANSCRIBE_TOKEN");
+
+  if(!transcribeToken.isEmpty())
+    req.setRawHeader("X-MyTetra-Token", transcribeToken.toUtf8());
+
   transcribeNet=new QNetworkAccessManager(this);
   transcribeReply=transcribeNet->post(req, audio);
   connect(transcribeReply, &QNetworkReply::finished,

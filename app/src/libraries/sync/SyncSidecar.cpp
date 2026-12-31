@@ -682,7 +682,7 @@ bool SyncSidecar::saveUnlocked(void) const
         QJsonObject attachHashes;
 
         for(auto it=mergedAttachHashes.constBegin();
-            it!=m_attachHashes.constEnd(); ++it)
+            it!=mergedAttachHashes.constEnd(); ++it)
         {
             QJsonObject a;
             a[QStringLiteral("hash")]=it.value().hash;

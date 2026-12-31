@@ -57,6 +57,12 @@ public:
     // Кандидаты для проверки proof: текущий секрет, затем pending
     // (выданный по коду, но ещё не подтверждённый первым hello).
     // Без дублей; пусто — пары нет
+    // Секреты для data-маршрутов: только текущий, без pending (fix/426).
+    // Pending выдается по коду /pair-begin и еще не подтвержден hello-
+    // proof: с ним можно было читать/писать всю базу и звать /reset
+    static QStringList candidateDataSecrets(const AppConfig *config,
+                                            const QString &peerId);
+
     static QStringList candidateSecrets(const AppConfig *config,
                                         const QString &peerId);
 

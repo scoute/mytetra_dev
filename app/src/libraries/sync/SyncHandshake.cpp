@@ -285,7 +285,7 @@ bool SyncHandshake::checkDataAuth(AppConfig *config, const QString &route,
     // Неизвестный пир — тоже отказ, но внятным текстом: сервер видит
     // кто стучался (строка пишется) и ждет Pair/Accept
     const QStringList candidates=
-        SyncIdentity::candidateSecrets(config, deviceId);
+        SyncIdentity::candidateDataSecrets(config, deviceId);
 
     if(candidates.isEmpty())
     {

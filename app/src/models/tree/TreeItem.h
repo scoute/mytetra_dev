@@ -144,7 +144,7 @@ private:
 
     void empty(void);
 
-    QList<QStringList> getAllChildrenPathAsFieldRecurse(TreeItem *item, QString fieldName, int mode);
+    void getAllChildrenPathAsFieldRecurse(TreeItem *item, QString fieldName, QList<QStringList> &out);
 
     QList<TreeItem*> childItems; // Список ссылок на потомков
     TreeItem *parentItem;      // Ссылка на родителя

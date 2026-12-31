@@ -61,7 +61,7 @@ public:
 
 private:
 
-    QModelIndex getIndexRecurse(QModelIndex modelIndex, TreeItem *item, int mode);
+    bool getIndexRecurse(QModelIndex modelIndex, TreeItem *item, QModelIndex &result);
 
     // Элемент, над которым проносят курсор. Используется при Drag And Drop.
     // Индекс сделан как постоянный, так как во время переноса может измениться модель

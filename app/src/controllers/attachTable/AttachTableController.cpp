@@ -197,6 +197,12 @@ void AttachTableController::onAddAttachFromUrl(void)
     QFile(fullFileName).remove();
   }
 
+  // Список файлов вложений в редакторе обновляется сразу (fix/400):
+  // без этого следующее сохранение текста считало скачанную
+  // картинку «лишней» и уносило ее в корзину
+  if(sucessLoadCount>0)
+    updateAttachListInEditor();
+
   // Дерево записей сохраняется
   saveState();
 }
@@ -840,6 +846,7 @@ bool AttachTableController::deleteAttachById(const QString &rowId)
 
   attachTableData->deleteAttach(rowId);
 
+  updateAttachListInEditor();
   saveState();
 
   return true;
@@ -865,6 +872,7 @@ bool AttachTableController::removeAttachByInnerName(const QString &innerName)
 
     attachTableData->deleteAttach(attachTableData->getIdByRow(row));
 
+    updateAttachListInEditor();
     saveState();
 
     return true;
@@ -1466,6 +1474,10 @@ void AttachTableController::onSwitchToEditor(void)
 
 void AttachTableController::updateAttachListInEditor(void)
 {
+    // Без редактора/таблицы список обновлять некуда и не из чего
+    if(metaEditor==nullptr || getAttachTableData()==nullptr)
+        return;
+
     // В редакторе обновляется информация о приаттаченных к записи файлах
     metaEditor->setMiscField("attachFileNameList", getAttachTableData()->getInnerFileNameOnDiskList().join(","));
     qDebug() << "Set attach file name list to editor: " << metaEditor->getMiscField("attachFileNameList");

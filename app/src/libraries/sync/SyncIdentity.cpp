@@ -159,6 +159,23 @@ bool SyncIdentity::adoptPairingSecret(AppConfig *config, const QString &peerId,
 }
 
 
+QStringList SyncIdentity::candidateDataSecrets(const AppConfig *config,
+                                               const QString &peerId)
+{
+    QStringList out;
+
+    if(config==nullptr || peerId.isEmpty())
+        return out;
+
+    const QString current=secretForPeer(config, peerId);
+
+    if(!current.isEmpty())
+        out << current;
+
+    return out;
+}
+
+
 QStringList SyncIdentity::candidateSecrets(const AppConfig *config,
                                            const QString &peerId)
 {

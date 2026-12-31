@@ -99,7 +99,10 @@ QString secretForDevice(AppConfig *config, const QString &deviceId,
     if(config==nullptr || deviceId.isEmpty())
         return QString();
 
-    const QStringList candidates=SyncIdentity::candidateSecrets(config, deviceId);
+    // Только текущий секрет (fix/426): pending до подтверждения hello
+    // не должен открывать data-маршруты
+    const QStringList candidates=
+        SyncIdentity::candidateDataSecrets(config, deviceId);
 
     if(all!=nullptr)
         *all=candidates;

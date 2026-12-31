@@ -268,22 +268,44 @@ void Downloader::reconnectSignalsNetworkReply(QNetworkReply *networkReply)
 // Запуск загрузки очередной ссылки
 void Downloader::startNextDownload()
 {
-  // Определяется, какую ссылку надо загружать
-  currentReferenceNum++;
-  QString currentReference=referencesList.at( currentReferenceNum );
+  while(true)
+  {
+    // Определяется, какую ссылку надо загружать
+    currentReferenceNum++;
 
-  // Состояние редиректов сбрасывается для каждой новой ссылки,
-  // иначе редирект одной ссылки влиял бы на обработку следующей
-  lastRedirectUrl.clear();
-  redirectCount=0;
+    if(currentReferenceNum>=referencesList.size())
+        return;
 
-  // Запуск загрузки
-  qDebug() << "Start download" << currentReference;
-  QNetworkRequest request(currentReference);
+    QString currentReference=referencesList.at( currentReferenceNum );
 
-  // В конце загрузки автоматически будет вызван слот onFileDownloadFinished() ( см. связывание сингнал-слот в setupSignals() )
-  networkReply=webManager.get(request);
-  reconnectSignalsNetworkReply(networkReply);
+    // Состояние редиректов сбрасывается для каждой новой ссылки,
+    // иначе редирект одной ссылки влиял бы на обработку следующей
+    lastRedirectUrl.clear();
+    redirectCount=0;
+
+    // Исходный URL проверяем до запроса так же строго, как редиректы
+    // (fix/408): QNAM иначе ходил бы в file:// и читал локальные файлы
+    const QUrl url(currentReference);
+
+    if(!url.isValid() || url.host().isEmpty()
+       || (url.scheme()!=QStringLiteral("http") && url.scheme()!=QStringLiteral("https")))
+    {
+        addErrorLog(tr("Unsupported or invalid URL skipped: %1").arg(currentReference));
+        isSuccessFlag=false;
+        downloadHasErrors=true;
+        continue;
+    }
+
+    // Запуск загрузки
+    qDebug() << "Start download" << currentReference;
+    QNetworkRequest request(url);
+
+    // В конце загрузки автоматически будет вызван слот onFileDownloadFinished() ( см. связывание сингнал-слот в setupSignals() )
+    networkReply=webManager.get(request);
+    reconnectSignalsNetworkReply(networkReply);
+
+    return;
+  }
 }
 
 // Слот, вызываемый в конце загрузки очередного файла

@@ -1,4 +1,8 @@
 #include <QFile>
+
+#ifdef Q_OS_UNIX
+#include <unistd.h>
+#endif
 #include <QFileInfo>
 #include <QDir>
 #include <QDateTime>
@@ -702,6 +706,15 @@ void SyncSidecar::appendJournalObject(const QJsonObject &line)
         save();
         return;
     }
+
+    // fsync перед close (fix/375): без него потеря питания оставляла
+    // append в буферах ОС, и tombstone удаленной записи воскресал
+    journal.flush();
+
+#ifdef Q_OS_UNIX
+    if(::fsync(static_cast<int>(journal.handle()))!=0)
+        qWarning() << "SyncSidecar: journal fsync failed" << m_journalPath;
+#endif
 
     journal.close();
     m_journalBytes+=payload.size();

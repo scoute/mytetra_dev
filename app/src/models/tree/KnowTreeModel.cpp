@@ -2571,6 +2571,14 @@ QString KnowTreeModel::pasteSubbranchRecurse(TreeItem *item,
   // Выясняется указатель на эту добавленную ветку
   TreeItem *newitem=getItemById(id);
 
+  // Вставка не состоялась (getItemById честно возвращает nullptr):
+  // рекурсия дальше бессмысленна, а разыменование роняет процесс
+  if(newitem==nullptr)
+  {
+    qWarning() << "KnowTreeModel::pasteSubbranchRecurse: cannot find pasted branch" << id;
+    return QString();
+  }
+
   qDebug() << "KnowTreeModel::paste_subbranch_recurse() : create tree item with field" << newitem->getAllFields();
 
   // -----------------------------------------------

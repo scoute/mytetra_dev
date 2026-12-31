@@ -691,6 +691,14 @@ QByteArray Clipper::fetchUrl(const QString &url, bool *ok)
 
     QNetworkReply *reply=manager.get(request);
 
+    // Кап качается в момент прогресса, а не после readAll целиком
+    // в память (fix/366)
+    QObject::connect(reply, &QNetworkReply::downloadProgress,
+                     reply, [reply](qint64 bytesReceived, qint64) {
+        if(bytesReceived>clipMaxImageBytes)
+            reply->abort();
+    });
+
     // NoPeerCertificate при возобновлении TLS-сессии — не ошибка цепочки:
     // сертификат уже проверялся в полном handshake. Остальные ошибки
     // фатальны, отключать проверку целиком нельзя
@@ -743,8 +751,11 @@ QByteArray Clipper::fetchUrl(const QString &url, bool *ok)
     timer.start(15000);
     loop.exec();
 
+    const qint64 contentLength=reply->header(QNetworkRequest::ContentLengthHeader).toLongLong();
+
     QByteArray data;
-    if(timer.isActive() && reply->error()==QNetworkReply::NoError)
+    if(timer.isActive() && reply->error()==QNetworkReply::NoError
+       && (contentLength<0 || contentLength<=clipMaxImageBytes))
     {
         data=reply->readAll();
 

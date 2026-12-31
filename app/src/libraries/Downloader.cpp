@@ -1,4 +1,5 @@
 #include <QString>
+#include <QTimer>
 #include <QStringList>
 #include <QByteArray>
 #include <QPushButton>
@@ -252,6 +253,15 @@ void Downloader::reconnectSignalsNetworkReply(QNetworkReply *networkReply)
 
   disconnect(this, &Downloader::cancelDownload, 0, 0 );
   connect(   this, &Downloader::cancelDownload, networkReply, &QNetworkReply::abort);
+
+  // Сторожевой таймер загрузки: зависший сервер не держит диалог
+  // и соединение вечно (fix/366)
+  QTimer *watchdog=new QTimer(networkReply);
+  watchdog->setSingleShot(true);
+  watchdog->setInterval(120000);
+  connect(watchdog, &QTimer::timeout, networkReply, &QNetworkReply::abort);
+  connect(networkReply, &QNetworkReply::finished, watchdog, &QTimer::stop);
+  watchdog->start();
 }
 
 // Запуск загрузки очередной ссылки
@@ -380,6 +390,14 @@ void Downloader::onFileDownloadFinished(QNetworkReply *reply)
 
 void Downloader::onDownloadProgress(qint64 read, qint64 total)
 {
+  // Кап размера аттача по URL (fix/366): дальше диалог покажет ошибку
+  if(read>512*1024*1024)
+  {
+    if(QNetworkReply *reply=qobject_cast<QNetworkReply *>(sender()))
+        reply->abort();
+    return;
+  }
+
   qint64 percent=0;
 
   if(total>0) // На 0 делить нельзя, а -1 означает что размер данных не известен

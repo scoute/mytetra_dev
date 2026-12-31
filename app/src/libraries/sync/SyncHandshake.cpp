@@ -477,7 +477,10 @@ SyncHelloResult SyncHandshake::checkHello(const QJsonObject &hello,
     // id с разделителями/гигантский не годится ни паре, ни хранилищу
     // (fix/410): режем на входе, до любых QSettings-групп
     if(deviceId.size()>128 || deviceId.contains(QLatin1Char('/'))
-       || deviceId.contains(QLatin1Char('\\')))
+       || deviceId.contains(QLatin1Char('\\'))
+       || deviceId.contains(QLatin1Char('%'))
+       || deviceId.contains(QLatin1Char('['))
+       || deviceId.contains(QLatin1Char(']')))
     {
         result.errorCode=QStringLiteral("bad-request");
         result.errorText=QStringLiteral("Malformed device id in hello");
@@ -929,6 +932,7 @@ void SyncHandshake::registerRoutes(SyncServer *server, AppConfig *config,
             !SyncIdentity::secretForPeer(config, theirId).isEmpty();
 
         if(pairReq && !theirId.isEmpty() && !alreadyPaired
+           && r.errorCode!=QStringLiteral("bad-request")
            && theirId!=config->get_syncDeviceId() && !(r.ok && r.paired))
         {
             // Запрет новых пар: не генерируем код и не показываем попап.

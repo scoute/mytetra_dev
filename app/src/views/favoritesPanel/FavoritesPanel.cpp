@@ -1,4 +1,5 @@
 #include <QListWidget>
+#include "libraries/helpers/IconHelper.h"
 #include <QLabel>
 #include <QMenu>
 #include <QIcon>
@@ -72,7 +73,7 @@ void FavoritesPanel::setupUi(void)
 {
     // Шапка чтобы панель не висела одиноко: звездочка и слово
     headerIcon=new QLabel(this);
-    headerIcon->setPixmap(QIcon(QStringLiteral(":/resource/pic/note_favorite.svg")).pixmap(16, 16));
+    headerIcon->setPixmap(IconHelper::icon(QStringLiteral(":/resource/pic/note_favorite.svg")).pixmap(16, 16));
 
     headerLabel=new QLabel(this);
     QFont headerFont=headerLabel->font();

@@ -205,7 +205,8 @@ void ChangeHistoryDialog::updateDiff(void)
         const QString theme=AppContext::instance().appConfig()->uiSection()->getInterfaceTheme();
         const bool darkTheme=(theme==QStringLiteral("dark") ||
                               theme==QStringLiteral("midnight") ||
-                              theme==QStringLiteral("studio"));
+                              theme==QStringLiteral("studio") ||
+                              theme==QStringLiteral("juicy_dark"));
 
         diffView->setHtml(UnifiedDiff::toColoredHtml(diff, darkTheme));
     }

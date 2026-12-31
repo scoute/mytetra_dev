@@ -178,6 +178,7 @@ HEADERS = src/main.h \
     src/libraries/helpers/ActionHelper.h \
     src/libraries/helpers/ConfigEditorHelper.h \
     src/libraries/helpers/CssHelper.h \
+    src/libraries/helpers/IconHelper.h \
     src/libraries/helpers/DebugHelper.h \
     src/libraries/helpers/DiskHelper.h \
     src/libraries/helpers/GestureHelper.h \
@@ -465,6 +466,7 @@ SOURCES = src/main.cpp \
     src/libraries/helpers/ActionHelper.cpp \
     src/libraries/helpers/ConfigEditorHelper.cpp \
     src/libraries/helpers/CssHelper.cpp \
+    src/libraries/helpers/IconHelper.cpp \
     src/libraries/helpers/DebugHelper.cpp \
     src/libraries/helpers/DiskHelper.cpp \
     src/libraries/helpers/GestureHelper.cpp \

@@ -1,4 +1,5 @@
 #include <QColor>
+#include "libraries/helpers/IconHelper.h"
 #include <QMessageBox>
 #include <QTextTable>
 #include <QTextTableFormat>
@@ -275,7 +276,7 @@ void EditorToolBarAssistant::onChangeFontcolor(const QColor &color)
 
         if(lastColor.isValid())
         {
-            fontColor->setIcon( drawIconOverColor(lastColor, QIcon(":/resource/pic/edit_fontcolor.svg")) );
+            fontColor->setIcon( drawIconOverColor(lastColor, IconHelper::icon(":/resource/pic/edit_fontcolor.svg")) );
             return;
         }
     }
@@ -299,7 +300,7 @@ void EditorToolBarAssistant::onChangeFontcolor(const QColor &color)
         fillColor=m_textArea->palette().windowText().color();
     }
 
-    fontColor->setIcon( drawIconOverColor(fillColor, QIcon(":/resource/pic/edit_fontcolor.svg")) );
+    fontColor->setIcon( drawIconOverColor(fillColor, IconHelper::icon(":/resource/pic/edit_fontcolor.svg")) );
 }
 
 
@@ -444,7 +445,7 @@ void EditorToolBarAssistant::onChangeBackgroundColor(const QColor &color)
         }
     }
 
-    backgroundColor->setIcon( this->drawIconOverColor(fillColor, QIcon(":/resource/pic/edit_fontbackgroundcolor.svg")) );
+    backgroundColor->setIcon( this->drawIconOverColor(fillColor, IconHelper::icon(":/resource/pic/edit_fontbackgroundcolor.svg")) );
 }
 
 

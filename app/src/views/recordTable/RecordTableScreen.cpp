@@ -1,4 +1,5 @@
 #include <QObject>
+#include "libraries/helpers/IconHelper.h"
 #include <QMimeData>
 #include <QHBoxLayout>
 #include <QVBoxLayout>
@@ -61,7 +62,7 @@ void RecordTableScreen::setupActions(void)
 {
  // Добавление записи
  actionAddNewToEnd = new QAction(this);
- actionAddNewToEnd->setIcon(QIcon(":/resource/pic/note_add.svg"));
+ actionAddNewToEnd->setIcon(IconHelper::icon(":/resource/pic/note_add.svg"));
 
  // Добавление записи до
  actionAddNewBefore = new QAction(this);
@@ -71,105 +72,105 @@ void RecordTableScreen::setupActions(void)
 
  // Редактирование свойств записи
  actionEditField = new QAction(this);
- actionEditField->setIcon(QIcon(":/resource/pic/note_edit.svg"));
+ actionEditField->setIcon(IconHelper::icon(":/resource/pic/note_edit.svg"));
 
  // Блокировка записи
  actionBlock = new QAction(this);
- actionBlock->setIcon(QIcon(":/resource/pic/note_block.svg"));
+ actionBlock->setIcon(IconHelper::icon(":/resource/pic/note_block.svg"));
 
  // Звездочка избранного
  actionFavorite = new QAction(this);
- actionFavorite->setIcon(QIcon(":/resource/pic/note_favorite.svg"));
+ actionFavorite->setIcon(IconHelper::icon(":/resource/pic/note_favorite.svg"));
 
  // Удаление записи
  actionDelete = new QAction(this);
- actionDelete->setIcon(QIcon(":/resource/pic/note_delete.svg"));
+ actionDelete->setIcon(IconHelper::icon(":/resource/pic/note_delete.svg"));
 
  // Удаление записи с копированием в буфер обмена
  actionCut = new QAction(this);
- actionCut->setIcon(QIcon(":/resource/pic/cb_cut.svg"));
+ actionCut->setIcon(IconHelper::icon(":/resource/pic/cb_cut.svg"));
 
  // Копирование записи (записей) в буфер обмена
  actionCopy = new QAction(this);
- actionCopy->setIcon(QIcon(":/resource/pic/cb_copy.svg"));
+ actionCopy->setIcon(IconHelper::icon(":/resource/pic/cb_copy.svg"));
 
  // Вставка записи из буфера обмена
  actionPaste = new QAction(this);
- actionPaste->setIcon(QIcon(":/resource/pic/cb_paste.svg"));
+ actionPaste->setIcon(IconHelper::icon(":/resource/pic/cb_paste.svg"));
 
  // Настройка внешнего вида таблицы конечных записей (горячая кнопка не требуется)
  actionSettings = new QAction(tr("View settings"), this);
  actionSettings->setStatusTip(tr("Setup table view settins"));
- actionSettings->setIcon(QIcon(":/resource/pic/edit_settings.svg"));
+ actionSettings->setIcon(IconHelper::icon(":/resource/pic/edit_settings.svg"));
 
  // Перемещение записи вверх
  actionMoveUp = new QAction(this);
- actionMoveUp->setIcon(QIcon(":/resource/pic/move_up.svg"));
+ actionMoveUp->setIcon(IconHelper::icon(":/resource/pic/move_up.svg"));
 
  // Перемещение записи вниз
  actionMoveDn=new QAction(this);
- actionMoveDn->setIcon(QIcon(":/resource/pic/move_dn.svg"));
+ actionMoveDn->setIcon(IconHelper::icon(":/resource/pic/move_dn.svg"));
 
  // Поиск по базе (клик связывается с действием в MainWindow)
  actionFindInBase=new QAction(AppContext::instance().shortcutManager()->getDescription("misc-findInBase"), this);
- actionFindInBase->setIcon(QIcon(":/resource/pic/find_in_base.svg"));
+ actionFindInBase->setIcon(IconHelper::icon(":/resource/pic/find_in_base.svg"));
 
  // Перемещение по истории посещаемых записей назад
  actionWalkHistoryPrevious=new QAction(tr("Previous viewing note"), this);
- actionWalkHistoryPrevious->setIcon(QIcon(":/resource/pic/walk_history_previous.svg"));
+ actionWalkHistoryPrevious->setIcon(IconHelper::icon(":/resource/pic/walk_history_previous.svg"));
 
  // Перемещение по истории посещаемых записей вперед
  actionWalkHistoryNext=new QAction(tr("Next viewing note"), this);
- actionWalkHistoryNext->setIcon(QIcon(":/resource/pic/walk_history_next.svg"));
+ actionWalkHistoryNext->setIcon(IconHelper::icon(":/resource/pic/walk_history_next.svg"));
 
  // Кнопка Назад (Back) в мобильном интерфейсе
  actionBack=new QAction(tr("Back to item tree"), this);
  actionBack->setStatusTip(tr("Back to item tree"));
- actionBack->setIcon(QIcon(":/resource/pic/mobile_back.svg"));
+ actionBack->setIcon(IconHelper::icon(":/resource/pic/mobile_back.svg"));
 
  // Действия по сортировке (горячая кнопка не требуется)
  actionSort = new QAction(tr("Toggle sorting"), this);
  actionSort->setStatusTip(tr("Enable/disable sorting by column"));
- actionSort->setIcon(QIcon(":/resource/pic/sort.svg"));
+ actionSort->setIcon(IconHelper::icon(":/resource/pic/sort.svg"));
 
  // Кнопка вызова печати таблицы конечных записей
  actionPrint = new QAction(tr("Print table"), this);
  actionPrint->setStatusTip(tr("Print current notes table"));
- actionPrint->setIcon(QIcon(":/resource/pic/print_table.svg"));
+ actionPrint->setIcon(IconHelper::icon(":/resource/pic/print_table.svg"));
 
  // Кнопка предпросмотра печати текущей записи (клик связывается
  // с действием в MainWindow). Своя иконка-принтер: глаз предпросмотра
  // вложений здесь смотрелся неуместно
  actionPrintPreview = new QAction(tr("Print preview"), this);
  actionPrintPreview->setStatusTip(tr("Preview current note before printing"));
- actionPrintPreview->setIcon(QIcon(":/resource/pic/print_preview.svg"));
+ actionPrintPreview->setIcon(IconHelper::icon(":/resource/pic/print_preview.svg"));
 
  // Синхронизация базы. Операция уровня всей базы, поэтому стоит
  // в конце первой линии тулбара записей, сразу после предпросмотра
  actionSyncro = new QAction(tr("Synchronization"), this);
  actionSyncro->setStatusTip(tr("Run synchronization"));
- actionSyncro->setIcon(QIcon(":/resource/pic/synchronization.svg"));
+ actionSyncro->setIcon(IconHelper::icon(":/resource/pic/synchronization.svg"));
 
  // Кнопка копирования ссылки на запись
  actionCopyRecordReference = new QAction(tr("Copy note reference"), this);
  actionCopyRecordReference->setStatusTip(tr("Copy note reference to clipboard"));
- actionCopyRecordReference->setIcon(QIcon(":/resource/pic/note_reference.svg"));
+ actionCopyRecordReference->setIcon(IconHelper::icon(":/resource/pic/note_reference.svg"));
 
  // Кнопка копирования готовой ссылки с заголовком: в буфер кладётся
  // HTML-якорь, вставка в другую запись даёт сразу именованную ссылку
  actionCopyRecordLink = new QAction(tr("Copy link with title"), this);
  actionCopyRecordLink->setStatusTip(tr("Copy titled link to clipboard for pasting into another note"));
- actionCopyRecordLink->setIcon(QIcon(":/resource/pic/note_reference.svg"));
+ actionCopyRecordLink->setIcon(IconHelper::icon(":/resource/pic/note_reference.svg"));
 
  // Кнопка истории изменений записи
  actionChangeHistory = new QAction(tr("Change history"), this);
  actionChangeHistory->setStatusTip(tr("Show change history with diff and rollback"));
- actionChangeHistory->setIcon(QIcon(":/resource/pic/history.svg"));
+ actionChangeHistory->setIcon(IconHelper::icon(":/resource/pic/history.svg"));
 
  // Кнопка переключения режима одинарного выбора и мультивыбора (горячая кнопка не требуется)
  actionSwitchSelectionMode = new QAction(tr("Switch select/multiselect"), this);
  actionSwitchSelectionMode->setStatusTip(tr("Switch note selection mode (Notice: if multiselect is on, drag-and-drop is disabled)"));
- actionSwitchSelectionMode->setIcon(QIcon(":/resource/pic/switch_note_selection_mode.svg"));
+ actionSwitchSelectionMode->setIcon(IconHelper::icon(":/resource/pic/switch_note_selection_mode.svg"));
 
  // Сразу после создания все действия запрещены
  disableAllActions();

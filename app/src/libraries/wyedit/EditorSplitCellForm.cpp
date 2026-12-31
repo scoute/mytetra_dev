@@ -3,6 +3,7 @@
 #include <QVBoxLayout>
 
 #include <QLabel>
+#include "libraries/helpers/IconHelper.h"
 #include <QSpinBox>
 #include <QDialogButtonBox>
 #include <QCheckBox>
@@ -33,10 +34,10 @@ EditorSplitCellForm::EditorSplitCellForm(int fixHorisontalSplit, int fixVertical
 
 
  labelPictogramH=new QLabel();
- labelPictogramH->setPixmap(QPixmap(":/resource/pic/edit_table_split_h.svg"));
+ labelPictogramH->setPixmap(IconHelper::pixmap(":/resource/pic/edit_table_split_h.svg"));
 
  labelPictogramV=new QLabel();
- labelPictogramV->setPixmap(QPixmap(":/resource/pic/edit_table_split_v.svg"));
+ labelPictogramV->setPixmap(IconHelper::pixmap(":/resource/pic/edit_table_split_v.svg"));
 
 
  labelH=new QLabel(tr("Split horizontally by: "));

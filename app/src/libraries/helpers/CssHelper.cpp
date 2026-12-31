@@ -22,6 +22,7 @@
 #include "models/appConfig/AppFiles.h"
 #include "libraries/helpers/DiskHelper.h"
 #include "libraries/helpers/PaletteHelper.h"
+#include "libraries/helpers/IconHelper.h"
 #include "libraries/AppContext.h"
 #include "models/appConfig/AppConfigUi.h"
 
@@ -257,6 +258,9 @@ void CssHelper::loadCurrentTheme()
     }
 
     applyTheme( themeName );
+
+    // Набор иконок темы (Juicy Duotone подменяет иконки resource/pic)
+    IconHelper::setIconTheme((themeName=="juicy" || themeName=="juicy_dark") ? "juicy" : "");
 
     // Свои цвета и размеры поверх свежей темы (тема сносит
     // per-widget stylesheets, поэтому после, а не до)

@@ -226,9 +226,11 @@ void AppConfigPage_Theme::setupUi(void)
   baseThemeComboBox->addItem(tr("Studio Dark"));
   baseThemeComboBox->addItem(tr("Soft Mica"));
   baseThemeComboBox->addItem(tr("Crisp Neutral"));
+  baseThemeComboBox->addItem(tr("Juicy Duotone"));
+  baseThemeComboBox->addItem(tr("Juicy Duotone Dark"));
 
   const QStringList baseThemes=QStringList() << "default" << "dark" << "modern" << "midnight"
-    << "breeze" << "warm" << "studio" << "mica" << "crisp";
+    << "breeze" << "warm" << "studio" << "mica" << "crisp" << "juicy" << "juicy_dark";
   const int baseIndex=baseThemes.indexOf(AppContext::instance().appConfig()->uiSection()->get_themeCustomBaseTheme());
   baseThemeComboBox->setCurrentIndex(baseIndex>=0 ? baseIndex : 0);
 
@@ -763,6 +765,8 @@ void AppConfigPage_Theme::retranslateUi(void)
   baseThemeComboBox->setItemText(6, tr("Studio Dark"));
   baseThemeComboBox->setItemText(7, tr("Soft Mica"));
   baseThemeComboBox->setItemText(8, tr("Crisp Neutral"));
+  baseThemeComboBox->setItemText(9, tr("Juicy Duotone"));
+  baseThemeComboBox->setItemText(10, tr("Juicy Duotone Dark"));
 
   iconSizeLabel->setText(tr("Icon size"));
   iconSizeComboBox->setItemText(0, tr("System"));
@@ -818,7 +822,7 @@ int AppConfigPage_Theme::applyChanges(void)
 
   // Основа Custom: одна из четырёх базовых тем
   const QStringList baseThemes=QStringList() << "default" << "dark" << "modern" << "midnight"
-    << "breeze" << "warm" << "studio" << "mica" << "crisp";
+    << "breeze" << "warm" << "studio" << "mica" << "crisp" << "juicy" << "juicy_dark";
   const QString baseName=baseThemes.value(baseThemeComboBox->currentIndex(), "default");
 
   if(AppContext::instance().appConfig()->uiSection()->get_themeCustomBaseTheme()!=baseName)

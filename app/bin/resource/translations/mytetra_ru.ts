@@ -1800,6 +1800,14 @@ On by default.</source>
         <translation>Чёткая нейтральная</translation>
     </message>
     <message>
+        <source>Juicy Duotone</source>
+        <translation>Сочный дуотон</translation>
+    </message>
+    <message>
+        <source>Juicy Duotone Dark</source>
+        <translation>Сочный дуотон (тёмная)</translation>
+    </message>
+    <message>
         <source>Custom</source>
         <translation type="vanished">Настраиваемая тема</translation>
     </message>
@@ -6169,6 +6177,14 @@ Usable backups (date, branches, records, size):
     <message>
         <source>Crisp Neutral</source>
         <translation>Чёткая нейтральная</translation>
+    </message>
+    <message>
+        <source>Juicy Duotone</source>
+        <translation>Сочный дуотон</translation>
+    </message>
+    <message>
+        <source>Juicy Duotone Dark</source>
+        <translation>Сочный дуотон (тёмная)</translation>
     </message>
     <message>
         <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>

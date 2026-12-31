@@ -1,4 +1,5 @@
 #include <QApplication>
+#include "libraries/helpers/IconHelper.h"
 #include <QColor>
 #include <QXmlStreamWriter>
 
@@ -113,9 +114,9 @@ QVariant TreeModel::data(const QModelIndex &index, int role) const
       {
         // Если пароль не введен, доступа к ветке нет
         if(AppContext::instance().globalParameters()->getCryptKey().length()==0)
-         return QIcon(":/resource/pic/branch_closed.svg");
+         return IconHelper::icon(":/resource/pic/branch_closed.svg");
         else
-         return QIcon(":/resource/pic/branch_opened.svg");
+         return IconHelper::icon(":/resource/pic/branch_opened.svg");
       }
     }
 

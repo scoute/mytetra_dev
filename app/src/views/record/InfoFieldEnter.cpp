@@ -1,4 +1,5 @@
 #include <QLabel>
+#include "libraries/helpers/IconHelper.h"
 #include <QLineEdit>
 #include <QPushButton>
 #include <QGridLayout>
@@ -104,12 +105,12 @@ void InfoFieldEnter::setup_ui(void)
     expandInfo->resize(x,x);
     if (AppContext::instance().appConfig()->generalSection()->get_addnewrecord_expand_info()=="0")
     {
-        expandInfo->setIcon(QIcon(":/resource/pic/triangl_dn.svg"));
+        expandInfo->setIcon(IconHelper::icon(":/resource/pic/triangl_dn.svg"));
         // expandInfo->setIcon(this->style()->standardIcon(QStyle::SP_ArrowDown));
     }
     else
     {
-        expandInfo->setIcon(QIcon(":/resource/pic/triangl_up.svg"));
+        expandInfo->setIcon(IconHelper::icon(":/resource/pic/triangl_up.svg"));
         // expandInfo->setIcon(this->style()->standardIcon(QStyle::SP_ArrowUp));
     }
 }
@@ -403,7 +404,7 @@ void InfoFieldEnter::expandInfoClick(void)
 
         AppContext::instance().appConfig()->generalSection()->set_addnewrecord_expand_info("1");
 
-        expandInfo->setIcon(QIcon(":/resource/pic/triangl_up.svg"));
+        expandInfo->setIcon(IconHelper::icon(":/resource/pic/triangl_up.svg"));
     }
     else
     {
@@ -412,7 +413,7 @@ void InfoFieldEnter::expandInfoClick(void)
 
         AppContext::instance().appConfig()->generalSection()->set_addnewrecord_expand_info("0");
 
-        expandInfo->setIcon(QIcon(":/resource/pic/triangl_dn.svg"));
+        expandInfo->setIcon(IconHelper::icon(":/resource/pic/triangl_dn.svg"));
     }
 }
 

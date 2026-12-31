@@ -37,6 +37,7 @@
 #include "libraries/AppContext.h"
 #include "models/appConfig/AppConfigStorage.h"
 #include "models/recordTable/RecordTableModel.h"
+#include "controllers/attachTable/AttachTableController.h"
 
 // Рекурсивный сбор id ветки и всех подветок для tombstone.
 // Только чтение полей, дерево не меняется
@@ -2391,6 +2392,34 @@ void KnowTreeModel::deleteItemsByModelIndexList(QModelIndexList &selectItems)
     for(int i = 0; i < selectItems.size(); ++i)
         deleteResordsId.unite(
             *(this->getRecordsIdList(this->getItem(selectItems.at(i))).data()) );
+
+    // Отцепление живых представлений от удаляемых таблиц (fix/401):
+    // RecordTableModel держит сырой RecordTableData* внутрь TreeItem,
+    // а AttachTableController — таблицу вложений открытой записи;
+    // после deleteOneBranch оба указателя висячие, и следующая
+    // перерисовка/клик читает освобожденную память. Отцепляем только
+    // если текущая таблица принадлежит удаляемому поддереву
+    {
+      QObject *root=reinterpret_cast<QObject *>(AppContext::instance().mainWindow());
+
+      if(root!=nullptr)
+      {
+        RecordTableModel *rtm=root->findChild<RecordTableModel *>("recordSourceModel");
+
+        if(rtm!=nullptr && rtm->getTableData()!=nullptr
+           && rtm->getTableData()->getItem()!=nullptr
+           && deleteBranchIds.contains(rtm->getTableData()->getItem()->getId()))
+        {
+          rtm->setTableData(nullptr);
+
+          AttachTableController *atc=
+              root->findChild<AttachTableController *>("attachTableController");
+
+          if(atc!=nullptr)
+            atc->setAttachTableData(nullptr);
+        }
+      }
+    }
 
     // Вызов удаления веток
     for(int i = 0; i < selectItems.size(); ++i)

@@ -127,6 +127,9 @@ QString AppConfig::get_syncDeviceSecret(const QString &id) const
 
 void AppConfig::set_syncDeviceSecret(const QString &id, const QString &secret)
 {
+    if(!isStorableSyncDeviceId(id))
+        return;
+
     if(id.isEmpty() || secret.isEmpty())
         return;
 
@@ -139,6 +142,9 @@ void AppConfig::set_syncDeviceSecret(const QString &id, const QString &secret)
 
 void AppConfig::clear_syncDeviceSecret(const QString &id)
 {
+    if(!isStorableSyncDeviceId(id))
+        return;
+
     if(id.isEmpty())
         return;
 
@@ -167,6 +173,9 @@ QString AppConfig::get_syncDevicePendingSecret(const QString &id) const
 void AppConfig::set_syncDevicePendingSecret(const QString &id,
                                             const QString &secret)
 {
+    if(!isStorableSyncDeviceId(id))
+        return;
+
     if(id.isEmpty() || secret.isEmpty())
         return;
 
@@ -179,6 +188,9 @@ void AppConfig::set_syncDevicePendingSecret(const QString &id,
 
 void AppConfig::clear_syncDevicePendingSecret(const QString &id)
 {
+    if(!isStorableSyncDeviceId(id))
+        return;
+
     if(id.isEmpty())
         return;
 
@@ -628,6 +640,9 @@ bool AppConfig::remove_syncDevice(const QString &id)
 // Флаги живут отдельно от touch (он только факты появления и адрес)
 void AppConfig::set_syncDeviceOffer(const QString &id, bool notify)
 {
+    if(!isStorableSyncDeviceId(id))
+        return;
+
     if(id.isEmpty())
         return;
 
@@ -661,6 +676,9 @@ void AppConfig::set_syncDeviceOffer(const QString &id, bool notify)
 
 void AppConfig::clear_syncDeviceOffer(const QString &id)
 {
+    if(!isStorableSyncDeviceId(id))
+        return;
+
     if(id.isEmpty())
         return;
 
@@ -673,6 +691,9 @@ void AppConfig::clear_syncDeviceOffer(const QString &id)
 
 void AppConfig::set_syncDeviceMutual(const QString &id)
 {
+    if(!isStorableSyncDeviceId(id))
+        return;
+
     if(id.isEmpty())
         return;
 
@@ -710,6 +731,9 @@ void AppConfig::set_syncDeviceLastResult(const QString &id, bool ok,
 
 void AppConfig::clear_syncDeviceMutual(const QString &id)
 {
+    if(!isStorableSyncDeviceId(id))
+        return;
+
     if(id.isEmpty())
         return;
 
@@ -743,6 +767,9 @@ void AppConfig::set_syncDeviceTls(const QString &id, bool tls,
 
 void AppConfig::set_syncDeviceEnc(const QString &id, bool enc)
 {
+    if(!isStorableSyncDeviceId(id))
+        return;
+
     if(id.isEmpty())
         return;
 

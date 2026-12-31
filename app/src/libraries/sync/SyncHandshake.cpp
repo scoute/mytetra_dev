@@ -898,7 +898,16 @@ void SyncHandshake::registerRoutes(SyncServer *server, AppConfig *config,
         const bool pairReq=body.value(QStringLiteral("pairRequest"))
                                .toBool(false);
 
-        if(pairReq && !theirId.isEmpty()
+        // Уже спаренному устройству код по одному лишь pairRequest не
+        // выдаем (fix/427): deviceId публичен (discovery/hello), а
+        // auth-failed у такого пира ошибочно считался «не спарен».
+        // Иначе атакующий перевыпускал код (в headless он в stdout) и
+        // перехватывал пару. Перепарить после сброса клиента можно
+        // явным «Show code» на хабе (showCode сам зовет ensureCode)
+        const bool alreadyPaired=
+            !SyncIdentity::secretForPeer(config, theirId).isEmpty();
+
+        if(pairReq && !theirId.isEmpty() && !alreadyPaired
            && theirId!=config->get_syncDeviceId() && !(r.ok && r.paired))
         {
             // Запрет новых пар: не генерируем код и не показываем попап.

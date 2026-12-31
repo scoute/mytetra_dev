@@ -988,18 +988,11 @@ void Record::replaceInternalReferenceByTranslateTable(QString recordFileName, QM
       isIdReplace=true;
     }
 
-  // Запись в файл, если были заменены идентификаторы во внутренних ссылках
+  // Запись в файл, если были заменены идентификаторы во внутренних ссылках.
+  // Атомарно через тот же хелпер, что и основной сейв (fix/381):
+  // truncate посреди записи от краша портил text.html импортируемой записи
   if(isIdReplace)
-  {
-    if(file.open(QIODevice::WriteOnly | QIODevice::Truncate))
-    {
-      QTextStream writeStream(&file);
-      writeStream.setCodec("UTF-8");
-      writeStream << lines;
-    }
-
-    file.close();
-  }
+    atomicWriteRecordFile(recordFileName, lines.toUtf8(), true);
 }
 
 // Полное имя директории записи

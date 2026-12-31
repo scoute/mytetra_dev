@@ -678,6 +678,54 @@ QString applyNote(KnowTreeModel *model, const QString &tetradir,
               .compare(expectedHash, Qt::CaseInsensitive)!=0)
         return QStringLiteral("text hash mismatch");
 
+    // Превалидация ВСЕХ файлов до записи текста (fix/403): раньше
+    // текст и первые вложения уже лежали на диске, когда второе
+    // вложение не сходилось по хешу, — диск и модель расходились.
+    // Декодируем и сверяем hash/size вложений и dirFiles здесь;
+    // циклы записи ниже сверяют повторно (дешевле, чем откат)
+    for(const QJsonValue &value : attaches)
+    {
+        const QJsonObject a=value.toObject();
+
+        if(a.value(QStringLiteral("type")).toString()==QStringLiteral("link"))
+            continue;
+
+        const QByteArray data=QByteArray::fromBase64(
+            a.value(QStringLiteral("data")).toString().toLatin1());
+        const QString attachHash=a.value(QStringLiteral("hash")).toString();
+
+        if(!attachHash.isEmpty()
+           && SyncManifestBuilder::sha256Bytes(data)
+                  .compare(attachHash, Qt::CaseInsensitive)!=0)
+            return QStringLiteral("attach hash mismatch");
+
+        if(a.contains(QStringLiteral("size"))
+           && data.size()!=a.value(QStringLiteral("size")).toVariant().toLongLong())
+            return QStringLiteral("attach size mismatch");
+    }
+
+    if(request.contains(QStringLiteral("dirFiles")))
+        for(const QJsonValue &value : request.value(QStringLiteral("dirFiles")).toArray())
+        {
+            const QJsonObject dirFile=value.toObject();
+
+            if(dirFile.value(QStringLiteral("file")).toString().isEmpty())
+                continue;
+
+            const QByteArray data=QByteArray::fromBase64(
+                dirFile.value(QStringLiteral("data")).toString().toLatin1());
+            const QString dirHash=dirFile.value(QStringLiteral("hash")).toString();
+
+            if(!dirHash.isEmpty()
+               && SyncManifestBuilder::sha256Bytes(data)
+                      .compare(dirHash, Qt::CaseInsensitive)!=0)
+                return QStringLiteral("dir file hash mismatch");
+
+            if(dirFile.contains(QStringLiteral("size"))
+               && data.size()!=dirFile.value(QStringLiteral("size")).toVariant().toLongLong())
+                return QStringLiteral("dir file size mismatch");
+        }
+
     SYNC_CHECKPOINT(QStringLiteral("before write text ")+basePath);
     if(!writeBytesVerified(basePath, textBytes))
         return QStringLiteral("cannot write text (verify)");

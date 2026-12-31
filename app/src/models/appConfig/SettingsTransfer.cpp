@@ -14,12 +14,40 @@
 // машине их может не быть), секреты шифрования
 QStringList SettingsTransfer::confSkipKeys(void)
 {
+  // Записи с суффиксом "/" — префиксы целых групп (syncDevices/<id>/...):
+  // точное совпадение вложенные ключи не ловит
   return QStringList()
     << QStringLiteral("version")
     << QStringLiteral("tetradir")
     << QStringLiteral("trashdir")
     << QStringLiteral("passwordMiddleHash")
-    << QStringLiteral("passwordSaveFlag");
+    << QStringLiteral("passwordSaveFlag")
+    // Секреты спаривания и пины TLS: переносимый файл их не увозит,
+    // импорт чужие не принимает (аудит fix/340)
+    << QStringLiteral("syncPairingSecret")
+    << QStringLiteral("syncDevices/")
+    << QStringLiteral("syncTlsPins/")
+    // Команда внешней синхронизации выполняется через shell, в том
+    // числе автоматически: ни вывозить её с секретами внутри, ни
+    // принимать из чужого файла нельзя
+    << QStringLiteral("synchrocommand")
+    << QStringLiteral("synchroonstartup")
+    << QStringLiteral("enablePeriodicSyncro")
+    // Крипто-метод новых записей не понижаем чужим файлом
+    << QStringLiteral("cryptMethod");
+}
+
+
+// Пропускается ли ключ по списку: точное имя или префикс группы
+static bool isSkippedKey(const QString &key, const QStringList &skip)
+{
+  foreach(const QString &entry, skip)
+  {
+    if(key==entry || (entry.endsWith(QLatin1Char('/')) && key.startsWith(entry)))
+      return true;
+  }
+
+  return false;
 }
 
 
@@ -50,7 +78,7 @@ void SettingsTransfer::copyGroup(QSettings *src,
 
   foreach(const QString &key, src->allKeys())
   {
-    if(skip.contains(key))
+    if(isSkippedKey(key, skip))
       continue;
 
     dst->setValue(key, src->value(key));
@@ -295,7 +323,7 @@ bool SettingsTransfer::importSettings(QSettings *conf,
 
   foreach(const QString &key, in.allKeys())
   {
-    if(confSkipKeys().contains(key))
+    if(isSkippedKey(key, confSkipKeys()))
       continue;
 
     conf->setValue(key, in.value(key));

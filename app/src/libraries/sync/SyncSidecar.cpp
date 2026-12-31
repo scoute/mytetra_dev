@@ -584,9 +584,72 @@ bool SyncSidecar::saveUnlocked(void) const
         }
     }
 
+    // Слияние с диском перед полной записью (fix/418): другой
+    // процесс (GUI/MCP/CLI) мог уже дописать свои строки в журнал,
+    // а наша память старше. Загружаем актуальное состояние диска
+    // (база + replay журнала) и мёрджим по mtime/времени tombstone:
+    // свежее побеждает, иначе удаление журнала ниже теряло чужие
+    // правки и tombstone'ы безвозвратно
+    QMap<QString, Entry> mergedEntries=m_entries;
+    QMap<QString, qint64> mergedTombs=m_tombstones;
+    QMap<QString, AttachHash> mergedAttachHashes=m_attachHashes;
+
+    {
+        SyncSidecar diskState;
+
+        if(!m_xmlFileName.isEmpty() && diskState.load(m_xmlFileName))
+        {
+            for(auto it=diskState.m_tombstones.constBegin();
+                it!=diskState.m_tombstones.constEnd(); ++it)
+            {
+                const QString id=it.key();
+                const qint64 at=it.value();
+                const auto entryIt=mergedEntries.find(id);
+
+                if(entryIt!=mergedEntries.constEnd() && entryIt->mtime>at)
+                    continue; // наша запись новее чужого надгробия
+
+                if(!mergedTombs.contains(id) || mergedTombs.value(id)<at)
+                    mergedTombs[id]=at;
+
+                mergedEntries.remove(id);
+            }
+
+            for(auto it=diskState.m_entries.constBegin();
+                it!=diskState.m_entries.constEnd(); ++it)
+            {
+                const QString id=it.key();
+                const Entry &diskEntry=it.value();
+
+                if(mergedTombs.contains(id)
+                   && mergedTombs.value(id)>=diskEntry.mtime)
+                    continue; // надгробие не старше записи
+
+                const auto entryIt=mergedEntries.find(id);
+
+                if(entryIt==mergedEntries.constEnd()
+                   || diskEntry.mtime>entryIt->mtime)
+                {
+                    mergedEntries[id]=diskEntry;
+                    mergedTombs.remove(id);
+                }
+            }
+
+            for(auto it=diskState.m_attachHashes.constBegin();
+                it!=diskState.m_attachHashes.constEnd(); ++it)
+            {
+                const auto hashIt=mergedAttachHashes.find(it.key());
+
+                if(hashIt==mergedAttachHashes.constEnd()
+                   || it.value().mtime>hashIt->mtime)
+                    mergedAttachHashes[it.key()]=it.value();
+            }
+        }
+    }
+
     QJsonObject entries;
 
-    for(auto it=m_entries.constBegin(); it!=m_entries.constEnd(); ++it)
+    for(auto it=mergedEntries.constBegin(); it!=mergedEntries.constEnd(); ++it)
     {
         QJsonObject e;
         e[QStringLiteral("mtime")]=it.value().mtime;
@@ -604,7 +667,7 @@ bool SyncSidecar::saveUnlocked(void) const
 
     QJsonObject tombs;
 
-    for(auto it=m_tombstones.constBegin(); it!=m_tombstones.constEnd(); ++it)
+    for(auto it=mergedTombs.constBegin(); it!=mergedTombs.constEnd(); ++it)
         tombs.insert(it.key(), it.value());
 
     QJsonObject root;
@@ -614,11 +677,11 @@ bool SyncSidecar::saveUnlocked(void) const
 
     // Кеш хешей вложений: пишем только непустой — файлы без вложений
     // остаются в прежнем формате байт в байт
-    if(!m_attachHashes.isEmpty())
+    if(!mergedAttachHashes.isEmpty())
     {
         QJsonObject attachHashes;
 
-        for(auto it=m_attachHashes.constBegin();
+        for(auto it=mergedAttachHashes.constBegin();
             it!=m_attachHashes.constEnd(); ++it)
         {
             QJsonObject a;

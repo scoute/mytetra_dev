@@ -3,6 +3,7 @@
 #include "SyncIdentity.h"
 #include "SyncPairing.h"
 #include "SyncPairCrypto.h"
+#include "SyncSidecar.h"
 #include "models/appConfig/AppConfig.h"
 
 
@@ -86,7 +87,39 @@ Result ensurePairing(AppConfig *config, SyncClient &client,
 
         result.pairedNow=true;
     }
-    else if(!input.isEmpty())
+    // Слепок состояния пары до легаси-PIN (fix/396): adoptPairing
+    // необратимо для кольца и (первой парой) чистит tombstone'ы,
+    // а PIN может оказаться просто опечаткой — второй hello ниже
+    // при провале откатывает все четыре вещи обратно
+    const QString prevPeerSecret=SyncIdentity::secretForPeer(config, peerId);
+    const QString prevLegacySecret=config->get_syncPairingSecret();
+    const QString prevPairedId=config->get_syncPairedDeviceId();
+    const bool prevEnc=config->get_syncDeviceEnc(peerId);
+    const bool prevRingEmpty=config->get_syncSecretsRing().isEmpty();
+    const QMap<QString, qint64> prevTombstones=
+        SyncSidecar::instance().tombstones();
+
+    const auto restorePairing=[&]() {
+        if(prevPeerSecret.isEmpty())
+            config->clear_syncDeviceSecret(peerId);
+        else
+            config->set_syncDeviceSecret(peerId, prevPeerSecret);
+
+        config->set_syncPairingSecret(prevLegacySecret);
+        config->set_syncPairedDeviceId(prevPairedId);
+        config->set_syncDeviceEnc(peerId, prevEnc);
+
+        if(prevRingEmpty)
+        {
+            SyncSidecar::clearTombstones();
+
+            for(auto it=prevTombstones.constBegin();
+                it!=prevTombstones.constEnd(); ++it)
+                SyncSidecar::adoptTombstone(it.key(), it.value());
+        }
+    };
+
+    if(!codeMode && !input.isEmpty())
     {
         // Легаси-PIN: headless-стенды и старые клиенты
         if(!SyncIdentity::adoptPairing(config, peerId, input))
@@ -98,7 +131,7 @@ Result ensurePairing(AppConfig *config, SyncClient &client,
 
         result.pairedNow=true;
     }
-    else
+    else if(!codeMode)
     {
         result.errorCode=hello.ok ? QStringLiteral("pair-code-required")
                                   : (hello.errorCode.isEmpty()
@@ -117,6 +150,11 @@ Result ensurePairing(AppConfig *config, SyncClient &client,
 
     if(!hello.ok)
     {
+        // Легаси-PIN не подтвердился: откат слепка (fix/396), иначе
+        // опечатка в PIN навсегда ломала прежнюю пару и tombstone'ы
+        if(!codeMode)
+            restorePairing();
+
         result.errorCode=hello.errorCode;
         result.error=hello.errorText.isEmpty() ? hello.errorCode
                                                : hello.errorText;

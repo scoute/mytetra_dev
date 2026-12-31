@@ -1,4 +1,5 @@
 #include <cstdlib>
+#include "libraries/crypt/XChaChaCipherBackend.h"
 
 #include <QSettings>
 #include <QFile>
@@ -467,6 +468,11 @@ void GlobalParameters::setCryptKey(QByteArray hash)
     // passwordHash удален (fix/544): лишняя копия ключа в памяти
     m_cryptHolder.setKey(hash);
     hash.fill(0);
+
+    // Пустой ключ = блокировка: сессионный KEK XChaCha тоже сбрасывается
+    // (fix/386), иначе ключ жил в кэше бэкенда после блокировки
+    if(hash.isEmpty())
+        XChaChaCipherBackend::resetSessionKek();
 }
 
 QByteArray GlobalParameters::getCryptKey(void)

@@ -29,6 +29,18 @@ static QByteArray sessionKekSalt;
 static unsigned char sessionKekBuf[32];
 static bool sessionKekValid=false;
 
+// Сброс кэша KEK: буфер затирается, а не только помечается невалидным
+void XChaChaCipherBackend::resetSessionKek(void)
+{
+    crypto_wipe(sessionKekBuf, sizeof(sessionKekBuf));
+    sessionKekValid=false;
+    sessionKekKey.fill(0);
+    sessionKekKey.clear();
+    sessionKekSalt.fill(0);
+    sessionKekSalt.clear();
+}
+
+
 static QByteArray randomBytes(int size)
 {
     QByteArray out;

@@ -186,12 +186,15 @@ void TestDiskHelper::removeDirectoryToTrashEndToEnd(void)
     DiskHelper::removeDirectoryToTrash(srcDir);
     QVERIFY2(!QDir(srcDir).exists(), "srcdir must be gone");
 
-    const QStringList trashA=QDir(m_trashDir).entryList(QStringList() << QStringLiteral("*_a.txt"),
-                                                         QDir::Files);
-    const QStringList trashB=QDir(m_trashDir).entryList(QStringList() << QStringLiteral("*_b.txt"),
-                                                         QDir::Files);
-    QCOMPARE(trashA.size(), 1);
-    QCOMPARE(trashB.size(), 1);
+    // fix/384: содержимое каталога уезжает под уникальный подкаталог
+    // <uid>_<имя>/, структура сохраняется; ищем рекурсивно
+    const QStringList trashRoots=QDir(m_trashDir).entryList(
+        QStringList() << QStringLiteral("*_notedir"), QDir::Dirs | QDir::NoDotAndDotDot);
+    QCOMPARE(trashRoots.size(), 1);
+
+    const QString trashRoot=m_trashDir+QStringLiteral("/")+trashRoots.first();
+    QVERIFY2(QFile::exists(trashRoot+QStringLiteral("/a.txt")), "a.txt must be in trash");
+    QVERIFY2(QFile::exists(trashRoot+QStringLiteral("/b.txt")), "b.txt must be in trash");
 }
 
 void TestDiskHelper::missingTrashIsCreatedOnRemoveFile(void)

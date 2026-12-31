@@ -1,5 +1,7 @@
 #include <QWidget>
+#include <QDirIterator>
 #include <QDateTime>
+#include <algorithm>
 #include <QFileInfo>
 #include <QMessageBox>
 
@@ -35,13 +37,30 @@ void TrashMonitoring::init(const QString trashPath)
     // Размер директории
     m_dirSize=0;
 
-    // Получение списка информации о файлах
-    QFileInfoList fileInfoList=m_dir.entryInfoList(QDir::Files, QDir::Time);
+    // Получение списка информации о файлах. Рекурсивно (fix/436):
+    // removeDirectoryToTrash с fix/384 кладет содержимое каталога
+    // в подкаталог <uid>_<имя>/...; верхнеуровневый лист их не видел,
+    // и лимит корзины (update/removeOldesFile) обходился полностью
+    QFileInfoList fileInfoList;
+
+    QDirIterator dirIt(m_path, QDir::Files | QDir::Hidden | QDir::NoDotAndDotDot,
+                       QDirIterator::Subdirectories);
+
+    while(dirIt.hasNext())
+    {
+        dirIt.next();
+        fileInfoList.append(dirIt.fileInfo());
+    }
+
+    std::sort(fileInfoList.begin(), fileInfoList.end(),
+              [](const QFileInfo &a, const QFileInfo &b) {
+        return a.lastModified()>b.lastModified();
+    });
 
     // Перебор всех файлов в полученном списке
     for(int i=0;i<fileInfoList.size();i++)
     {
-        QString      fileName=fileInfoList.at(i).fileName();
+        QString      fileName=m_dir.relativeFilePath(fileInfoList.at(i).absoluteFilePath());
 
         #if (QT_VERSION >= QT_VERSION_CHECK(5, 10, 0))
         unsigned int fileTime=fileInfoList.at(i).birthTime().toTime_t();
@@ -155,6 +174,19 @@ void TrashMonitoring::removeOldesFile(void)
     // путь, которого в списке коротких имен нет, поэтому запись оставалась
     // висеть и мешала повторному учету файла с тем же именем
     m_availableFilesName.remove(m_filesList.last().fileName);
+
+    // Пустые подкаталоги корзины после удаления файла сносим (fix/436):
+    // иначе <uid>_<имя>/ от removeDirectoryToTrash оставался навсегда
+    QString dirPath=QFileInfo(fileName).absolutePath();
+    const QString rootPath=QDir(m_path).absolutePath();
+
+    while(dirPath!=rootPath && dirPath.startsWith(rootPath+QStringLiteral("/")))
+    {
+        if(!QDir().rmdir(dirPath))
+            break;
+
+        dirPath=QFileInfo(dirPath).absolutePath();
+    }
 
     // Файл удаляется из списка
     m_filesList.removeLast();

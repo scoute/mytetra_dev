@@ -172,7 +172,11 @@ int runMcpServer(int argc, char **argv)
   // AppContext::init уже вызван в main() до раннего возврата сюда
   KnowTreeModel model(AppContext::instance().backlinkIndex(),
                       AppContext::instance().dispatcher());
-  model.initFromXML(xmlPath);
+  if(!model.initFromXML(xmlPath))
+  {
+    fprintf(stderr, "mcp: can not load database %s\n", xmlPath.toLocal8Bit().data());
+    return 3;
+  }
 
   McpTools tools(&model, AppContext::instance().backlinkIndex());
   McpSession session(model, xmlPath, tools,

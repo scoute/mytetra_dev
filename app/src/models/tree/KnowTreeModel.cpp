@@ -113,7 +113,7 @@ KnowTreeModel::~KnowTreeModel()
   delete rootItem;
 }
 
-void KnowTreeModel::initFromXML(QString fileName)
+bool KnowTreeModel::initFromXML(QString fileName)
 {
   m_xmlFileName=fileName;
 
@@ -127,7 +127,7 @@ void KnowTreeModel::initFromXML(QString fileName)
       // Восстановлено, загрузка продолжается штатно
     }
     else
-      return;
+      return false;
   }
 
   init(xmlt.getDomModel());
@@ -140,6 +140,8 @@ void KnowTreeModel::initFromXML(QString fileName)
   // Синк-сайдкар привязывается к открытой базе. Нет файла —
   // состояние пустое, построится по мере сейвов
   SyncSidecar::init(m_xmlFileName);
+
+  return true;
 }
 
 

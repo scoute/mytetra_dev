@@ -1,6 +1,7 @@
 #include <QAbstractItemView>
 #include <QEventLoop>
 #include "libraries/helpers/IconHelper.h"
+#include "libraries/helpers/DebugHelper.h"
 #include <QAction>
 #include <QMenu>
 #include <QMessageBox>
@@ -609,7 +610,10 @@ void TreeScreen::setupModels(void)
    });
  }
 
- knowTreeModel->initFromXML( AppContext::instance().appConfig()->storageSection()->get_tetradir()+"/mytetra.xml" );
+ // Битая база без бэкапа: rootItem не создан, продолжать некуда —
+    // seeding/представления ниже разыменовывали nullptr (fix/402)
+ if(!knowTreeModel->initFromXML( AppContext::instance().appConfig()->storageSection()->get_tetradir()+"/mytetra.xml" ))
+    criticalError("Can not load knowledge base file mytetra.xml");
 
  // Посев порядка из gee12-базы: сайдкара еще нет, а в записях стоят
  // числовые favor - порядок забирается оттуда, mytetra.xml не правится.

@@ -33,7 +33,7 @@
 // Версия программы
 #define APPLICATION_RELEASE_VERSION         1
 #define APPLICATION_RELEASE_SUBVERSION     265
-#define APPLICATION_RELEASE_MICROVERSION  60
+#define APPLICATION_RELEASE_MICROVERSION  61
 
 // Поддерживаемая версия формата базы (хранилища)
 #define CURRENT_FORMAT_VERSION    1

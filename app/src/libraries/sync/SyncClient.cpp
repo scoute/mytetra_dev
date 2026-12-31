@@ -253,6 +253,15 @@ QJsonObject SyncClient::requestOnce(const QString &method, const QString &host,
     QNetworkReply *reply=method==QStringLiteral("GET")
         ? network->get(request) : network->post(request, payload);
 
+    // Кап ответа уже в момент прогресса (fix/382): readAll() без лимита
+    // отдавал память клиента вредоносному или битому серверу. 512 МиБ
+    // с запасом: сервер сам режет тела запросов на 256 МиБ
+    QObject::connect(reply, &QNetworkReply::downloadProgress,
+                     reply, [reply](qint64 bytesReceived, qint64) {
+        if(bytesReceived>512*1024*1024)
+            reply->abort();
+    });
+
     QObject::connect(reply,
         QOverload<const QList<QSslError> &>::of(&QNetworkReply::sslErrors),
         reply,
@@ -390,10 +399,22 @@ QJsonObject SyncClient::requestOnce(const QString &method, const QString &host,
         return QJsonObject();
     }
 
-    QJsonParseError parseError;
-    const QJsonDocument doc=QJsonDocument::fromJson(reply->readAll(),
-                                                    &parseError);
+    const QByteArray replyData=reply->readAll();
     reply->deleteLater();
+
+    if(replyData.size()>512*1024*1024)
+    {
+        lastErrorText=QStringLiteral("Sync reply too large.");
+
+        if(syncDebugEnabled())
+            qDebug() << "SyncClient:" << path << lastErrorText;
+
+        return QJsonObject();
+    }
+
+    QJsonParseError parseError;
+    const QJsonDocument doc=QJsonDocument::fromJson(replyData,
+                                                    &parseError);
 
     if(parseError.error!=QJsonParseError::NoError || !doc.isObject())
     {

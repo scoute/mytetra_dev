@@ -5,6 +5,7 @@
 #include <QUdpSocket>
 
 #include "SyncDiscovery.h"
+#include "SyncPairCrypto.h"
 
 namespace
 {
@@ -20,12 +21,18 @@ QByteArray SyncDiscovery::buildProbe(const QString &deviceId)
     obj[QStringLiteral("proto")]=QString::fromLatin1(kProto);
     obj[QStringLiteral("type")]=QString::fromLatin1(kTypeProbe);
     obj[QStringLiteral("deviceId")]=deviceId;
+    // Случайный nonce пробы (fix/421): ответ обязан его эхоить,
+    // иначе любой хост LAN подделывал ответы скана
+    obj[QStringLiteral("nonce")]=SyncPairCrypto::randomSecretHex();
     return QJsonDocument(obj).toJson(QJsonDocument::Compact);
 }
 
 
 QJsonObject SyncDiscovery::parseProbe(const QByteArray &datagram)
 {
+    if(datagram.size()>4096)
+        return QJsonObject();
+
     QJsonParseError error;
     const QJsonDocument doc=QJsonDocument::fromJson(datagram, &error);
 
@@ -46,7 +53,8 @@ QByteArray SyncDiscovery::buildReply(const QString &deviceId,
                                      const QString &deviceName,
                                      quint16 tcpPort,
                                      bool tls,
-                                     const QString &tlsFingerprint)
+                                     const QString &tlsFingerprint,
+                                     const QString &nonce)
 {
     QJsonObject obj;
     obj[QStringLiteral("proto")]=QString::fromLatin1(kProto);
@@ -59,12 +67,16 @@ QByteArray SyncDiscovery::buildReply(const QString &deviceId,
     if(!tlsFingerprint.isEmpty())
         obj[QStringLiteral("tlsFingerprint")]=tlsFingerprint;
 
+    if(!nonce.isEmpty())
+        obj[QStringLiteral("nonce")]=nonce;
+
     return QJsonDocument(obj).toJson(QJsonDocument::Compact);
 }
 
 
 SyncDiscoveredDevice SyncDiscovery::parseReply(const QByteArray &datagram,
-                                               const QHostAddress &from)
+                                               const QHostAddress &from,
+                                               const QString &expectedNonce)
 {
     QJsonParseError error;
     const QJsonDocument doc=QJsonDocument::fromJson(datagram, &error);
@@ -76,6 +88,11 @@ SyncDiscoveredDevice SyncDiscovery::parseReply(const QByteArray &datagram,
 
     if(obj.value(QStringLiteral("proto")).toString()!=QString::fromLatin1(kProto)
        || obj.value(QStringLiteral("type")).toString()!=QString::fromLatin1(kTypeReply))
+        return SyncDiscoveredDevice();
+
+    // Ответ без эха нашего nonce — не ответ на нашу пробу (fix/421)
+    if(!expectedNonce.isEmpty()
+       && obj.value(QStringLiteral("nonce")).toString()!=expectedNonce)
         return SyncDiscoveredDevice();
 
     SyncDiscoveredDevice device;
@@ -107,6 +124,7 @@ QList<SyncDiscoveredDevice> SyncDiscovery::scan(const QString &selfDeviceId,
         return found;
 
     const QByteArray probe=buildProbe(selfDeviceId);
+    const QString probeNonce=parseProbe(probe).value(QStringLiteral("nonce")).toString();
 
     // Broadcast — основной путь; loopback — стенд "два экземпляра
     // на одной машине" (broadcast до loopback не доходит)
@@ -122,7 +140,7 @@ QList<SyncDiscoveredDevice> SyncDiscovery::scan(const QString &selfDeviceId,
         {
             const QNetworkDatagram datagram=socket.receiveDatagram();
             const SyncDiscoveredDevice device=
-                parseReply(datagram.data(), datagram.senderAddress());
+                parseReply(datagram.data(), datagram.senderAddress(), probeNonce);
 
             if(device.deviceId.isEmpty() || device.deviceId==selfDeviceId)
                 continue;

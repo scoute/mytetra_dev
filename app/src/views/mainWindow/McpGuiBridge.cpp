@@ -88,6 +88,7 @@ void McpGuiBridge::clearHistory(void)
 
 static QString mcpOwnAppName(void);
 static bool mcpPeerAlive(const QString &pid);
+static QString mcpPeerVerifiedMode(const QString &pid);
 
 // P3: мост MCP-сервер -> живой GUI. Методы переехали из MainWindow
 // дословно; отличия: m_model, хуки isReadOnly/mcpAllowed/clearEditor,
@@ -867,6 +868,30 @@ bool McpGuiBridge::handleMcpCommand(const QString &command,
       return false;
     }
 
+    // Режим из cmdline процесса пира, а не из сообщения (fix/415),
+    // и без смены режима уже зарегистрированного pid
+    const QString claimedMode=args.value("mode").toString();
+    const QString verifiedMode=mcpPeerVerifiedMode(pid);
+
+    if(!verifiedMode.isEmpty()
+       && verifiedMode!=claimedMode)
+    {
+      error="MCP peer mode does not match its process command line";
+      return false;
+    }
+
+    if(m_mcpPeers.contains(pid))
+    {
+      const QString knownMode=m_mcpPeerModes.value(pid);
+
+      if(!knownMode.isEmpty() && !claimedMode.isEmpty()
+         && knownMode!=claimedMode)
+      {
+        error="MCP peer mode change refused";
+        return false;
+      }
+    }
+
     // Старт сессии с нуля: история чистая, окно появляется само
     const bool sessionStarts=m_mcpPeers.isEmpty();
 
@@ -1038,6 +1063,45 @@ static QString mcpOwnAppName(void)
 {
   return QFileInfo(QCoreApplication::applicationFilePath()).baseName();
 }
+
+// Режим пира из его настоящего cmdline (fix/415), а не из тела
+// сообщения: подмена чужого pid с mode="--mcp-rw-with-delete"
+// иначе проходила гейт fix/372 от лица read-only сервера.
+// Linux: /proc/<pid>/cmdline. Прочее/нечитаемо: пусто (неизвестно)
+static QString mcpPeerVerifiedMode(const QString &pid)
+{
+#if defined(Q_OS_LINUX)
+  const qint64 id=pid.toLongLong();
+
+  if(id<=0)
+    return QString();
+
+  QFile cmdline(QStringLiteral("/proc/%1/cmdline").arg(id));
+
+  if(!cmdline.open(QIODevice::ReadOnly))
+    return QString();
+
+  const QStringList tokens=QString::fromLocal8Bit(cmdline.readAll())
+                               .split(QChar('\0'), Qt::SkipEmptyParts);
+
+  if(tokens.contains(QStringLiteral("--mcp-rw-with-delete")))
+    return QStringLiteral("--mcp-rw-with-delete");
+
+  if(tokens.contains(QStringLiteral("--mcp-rw")))
+    return QStringLiteral("--mcp-rw");
+
+  if(tokens.contains(QStringLiteral("--mcp-ro"))
+     || tokens.contains(QStringLiteral("--mcp")))
+    return QStringLiteral("--mcp-ro");
+
+  // Читаемый cmdline нашего бинаря без MCP-флага — не MCP-сервер
+  return QStringLiteral("none");
+#else
+  Q_UNUSED(pid);
+  return QString();
+#endif
+}
+
 
 // Жив ли пир: процесс с таким pid существует И это наша программа.
 // Имя сверяется чтобы переиспользованный pid чужого процесса не

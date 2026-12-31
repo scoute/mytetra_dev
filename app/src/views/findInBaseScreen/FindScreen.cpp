@@ -324,7 +324,7 @@ void FindScreen::assemblyWhereFindLine(void)
     whereFindLine->addWidget(findInNameItem);
     whereFindLine->addWidget(findInAttach);
 
-    QFrame *jumpSeparator=new QFrame(this);
+    jumpSeparator=new QFrame(this);
     jumpSeparator->setFrameShape(QFrame::VLine);
     jumpSeparator->setFrameShadow(QFrame::Sunken);
     whereFindLine->addWidget(jumpSeparator);
@@ -1921,6 +1921,14 @@ void FindScreen::switchToolsExpand(bool flag)
     findInText->setVisible(flag);
     findInNameItem->setVisible(flag);
     findInAttach->setVisible(flag);
+
+    // Галочки перехода к тексту и разделитель находятся в той же
+    // строке параметров: без них после сворачивания оставалась
+    // видимой пустая полоса с хвостом опций
+    if(jumpSeparator!=nullptr)
+        jumpSeparator->setVisible(flag);
+    jumpToNote->setVisible(flag);
+    jumpFirstWord->setVisible(flag);
 }
 
 // Устаревшая функция, простое обнаружение токенов для поиска

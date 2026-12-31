@@ -278,8 +278,9 @@ QString CssHelper::getCssFileContentForTheme(const QString &themeName, bool from
     {
         cssName=AppContext::instance().appConfig()->uiSection()->get_themeCustomBaseTheme();
 
-        if(cssName!="default" && cssName!="dark" &&
-           cssName!="modern" && cssName!="midnight")
+        const QStringList &themes=AppContext::instance().fixedParameters()->themesAvailableList;
+
+        if(!themes.contains(cssName) || cssName=="custom")
             cssName="default";
     }
 

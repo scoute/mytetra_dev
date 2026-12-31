@@ -249,4 +249,29 @@
     <file>resource/standartconfig/meego/themes/dark/stylesheet.css</file>
   </qresource>
   
+  <qresource prefix="/">
+    <file>resource/standartconfig/any/themes/breeze/stylesheet.css</file>
+    <file>resource/standartconfig/any/themes/breeze/pic/menu_check.svg</file>
+    <file>resource/standartconfig/any/themes/breeze/pic/menu_dot.svg</file>
+  </qresource>
+  <qresource prefix="/">
+    <file>resource/standartconfig/any/themes/warm/stylesheet.css</file>
+    <file>resource/standartconfig/any/themes/warm/pic/menu_check.svg</file>
+    <file>resource/standartconfig/any/themes/warm/pic/menu_dot.svg</file>
+  </qresource>
+  <qresource prefix="/">
+    <file>resource/standartconfig/any/themes/studio/stylesheet.css</file>
+    <file>resource/standartconfig/any/themes/studio/pic/menu_check.svg</file>
+    <file>resource/standartconfig/any/themes/studio/pic/menu_dot.svg</file>
+  </qresource>
+  <qresource prefix="/">
+    <file>resource/standartconfig/any/themes/mica/stylesheet.css</file>
+    <file>resource/standartconfig/any/themes/mica/pic/menu_check.svg</file>
+    <file>resource/standartconfig/any/themes/mica/pic/menu_dot.svg</file>
+  </qresource>
+  <qresource prefix="/">
+    <file>resource/standartconfig/any/themes/crisp/stylesheet.css</file>
+    <file>resource/standartconfig/any/themes/crisp/pic/menu_check.svg</file>
+    <file>resource/standartconfig/any/themes/crisp/pic/menu_dot.svg</file>
+  </qresource>
 </RCC>

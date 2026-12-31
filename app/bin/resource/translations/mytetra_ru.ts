@@ -1780,6 +1780,26 @@ On by default.</source>
         <translation>Полуночная</translation>
     </message>
     <message>
+        <source>Breeze Modern</source>
+        <translation>Бриз</translation>
+    </message>
+    <message>
+        <source>Warm Paper</source>
+        <translation>Тёплая бумага</translation>
+    </message>
+    <message>
+        <source>Studio Dark</source>
+        <translation>Студийная тёмная</translation>
+    </message>
+    <message>
+        <source>Soft Mica</source>
+        <translation>Мягкая слюда</translation>
+    </message>
+    <message>
+        <source>Crisp Neutral</source>
+        <translation>Чёткая нейтральная</translation>
+    </message>
+    <message>
         <source>Custom</source>
         <translation type="vanished">Настраиваемая тема</translation>
     </message>
@@ -6129,6 +6149,26 @@ Usable backups (date, branches, records, size):
         <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>
         <source>Midnight</source>
         <translation>Полуночная</translation>
+    </message>
+    <message>
+        <source>Breeze Modern</source>
+        <translation>Бриз</translation>
+    </message>
+    <message>
+        <source>Warm Paper</source>
+        <translation>Тёплая бумага</translation>
+    </message>
+    <message>
+        <source>Studio Dark</source>
+        <translation>Студийная тёмная</translation>
+    </message>
+    <message>
+        <source>Soft Mica</source>
+        <translation>Мягкая слюда</translation>
+    </message>
+    <message>
+        <source>Crisp Neutral</source>
+        <translation>Чёткая нейтральная</translation>
     </message>
     <message>
         <location filename="../../../src/views/mainWindow/MenuBuilder.cpp" line="1"/>

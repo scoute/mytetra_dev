@@ -102,6 +102,10 @@ void SyncSidecar::init(const QString &xmlFileName)
            && QFile::copy(backup, path)
            && self.load(xmlFileName))
         {
+            // Восстановленный файл — снова только владелец (fix/446):
+            // QFile::copy создает его по umask, минуя права 0600 из save()
+            QFile::setPermissions(path, QFile::ReadUser | QFile::WriteUser);
+
             qWarning() << "SyncSidecar: journal was corrupt, restored from"
                        << backup << "(corrupt copy:" << quarantine << ")";
             return;
@@ -461,8 +465,12 @@ bool SyncSidecar::load(const QString &xmlFileName)
         if(QFile::exists(backup))
         {
             if(QFile::copy(backup, m_sidecarPath))
+            {
+                QFile::setPermissions(m_sidecarPath,
+                                      QFile::ReadUser | QFile::WriteUser);
                 qWarning() << "SyncSidecar: restored missing journal from"
                            << backup;
+            }
             file.setFileName(m_sidecarPath);
         }
 

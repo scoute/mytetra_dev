@@ -540,6 +540,9 @@ SyncHelloResult SyncHandshake::checkHello(const QJsonObject &hello,
             {
                 matched=true;
                 result.matchedPending=!pending.isEmpty() && secret==pending;
+                // Секрет для MAC ответа и в plain-hello (fix/428):
+                // клиент проверит, что ответил владелец секрета
+                result.verifiedSecret=secret;
                 break;
             }
         }
@@ -1064,9 +1067,18 @@ void SyncHandshake::registerRoutes(SyncServer *server, AppConfig *config,
             answer[QStringLiteral("enc")]=1;
             answer[QStringLiteral("session")]=r.session;
             SyncDataCrypto::setActiveSession(theirId, r.session);
+        }
+
+        // MAC ответа hello (fix/428): раньше был только в enc, и в plain
+        // клиент принимал ответ любого хаба за чистую монету — атакующий
+        // в LAN отвечал ok и забирал базу/подсовывал заметки. Теперь
+        // MAC шлется и в plain, клиент с секретом его обязан проверить
+        if(r.ok && !r.verifiedSecret.isEmpty())
+        {
+            const QString session=r.enc ? r.session : QString();
 
             const QByteArray macInput=SyncDataCrypto::helloResponseMacInput(
-                theirId, config->get_syncDeviceId(), r.session,
+                theirId, config->get_syncDeviceId(), session,
                 body.value(QStringLiteral("clientTime")).toVariant().toLongLong(),
                 answer.value(QStringLiteral("serverTime")).toVariant().toLongLong(),
                 answer.value(QStringLiteral("ok")).toBool(),

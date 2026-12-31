@@ -154,9 +154,16 @@ QString MainWindow::runSyncToHeadless(const QString &host,
     if(pair.pairedNow && !hello.warning.isEmpty())
         qDebug() << "SyncPair: server warning:" << hello.warning;
 
-    // Пир ответил — запоминаем для окна Sync devices (с IP для Sync now)
-    if(hello.ok && !hello.remoteDeviceId.isEmpty()
-       && hello.remoteDeviceId!=mytetraConfig.get_syncDeviceId())
+    // Пир ответил — запоминаем для окна Sync devices (с IP для Sync now).
+    // Адрес уже известного спаренного устройства — только после
+    // аутентифицированного hello (fix/428), иначе любой LAN-хост
+    // перезаписывал lastIp подменой ответа
+    const bool touchAllowed=hello.ok && !hello.remoteDeviceId.isEmpty()
+        && hello.remoteDeviceId!=mytetraConfig.get_syncDeviceId()
+        && (hello.serverAuthenticated
+            || !mytetraConfig.get_syncSecretsRing().contains(hello.remoteDeviceId));
+
+    if(touchAllowed)
         mytetraConfig.touch_syncDevice(hello.remoteDeviceId,
                                        hello.remoteDeviceName,
                                        host, port);

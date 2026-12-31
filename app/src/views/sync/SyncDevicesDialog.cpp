@@ -1097,12 +1097,19 @@ void SyncDevicesDialog::onScan(void)
     const QList<SyncDiscoveredDevice> found=
         SyncDiscovery::scan(config->get_syncDeviceId(), port);
 
+    const QMap<QString, QString> pairedRing=config->get_syncSecretsRing();
+
     for(const SyncDiscoveredDevice &device : found)
     {
         // UDP-discovery не аутентифицирован (fix/362): адрес и имя —
         // лишь подсказка для списка. TLS-режим и фингерпринт пина
         // из него не записываем, иначе спуф ответа форсит HTTP
-        // или подменяет доверенный сертификат
+        // или подменяет доверенный сертификат.
+        // Адрес уже спаренного устройства спуфом не перезаписываем
+        // (fix/428): иначе жертву уводят на IP атакующего (DoS/MITM)
+        if(pairedRing.contains(device.deviceId))
+            continue;
+
         config->touch_syncDevice(device.deviceId, device.deviceName,
                                  device.address, device.port);
     }

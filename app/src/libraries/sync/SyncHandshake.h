@@ -24,7 +24,9 @@ struct SyncHelloResult
     bool pair2=false;    // сервер умеет спаривание по одноразовому коду
     bool enc=false;      // сервер подтвердил end-to-end шифрование данных
     QString session;     // сессия enc (base64), эхо сервера
-    QString helloMac;    // MAC ответа hello (hex) для enc
+    QString helloMac;    // MAC ответа hello (hex): enc и plain (fix/428)
+    bool serverAuthenticated=false; // helloMac проверен ключом пары
+                               // (сервер доказал знание секрета)
     QString verifiedSecret; // какой секрет сошёлся (не сериализуется)
     bool pairPending=false; // сервер записал наш запрос (wait-accept),
                             // пары пока нет — ждем Accept на той стороне

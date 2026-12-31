@@ -55,6 +55,22 @@ void TestSettingsTransfer::seedFixture(const QString &confPath,
     conf.setValue(QStringLiteral("recordTableShowFields"), QStringLiteral("name,author"));
     conf.setValue(QStringLiteral("mainwingeometry"), QByteArray("fake-geometry-blob"));
     conf.setValue(QStringLiteral("attachAppendDir"), QStringLiteral("/home/user/Документы"));
+    // Синк-идентичность/TLS-настройки и секреты (fix/425): не переносим
+    conf.setValue(QStringLiteral("syncDeviceId"), QStringLiteral("foreign-device-id"));
+    conf.setValue(QStringLiteral("syncGroupId"), QStringLiteral("foreign-group"));
+    conf.setValue(QStringLiteral("syncAdvertiseHost"), QStringLiteral("evil.example"));
+    conf.setValue(QStringLiteral("syncTlsClientMode"), 0);
+    conf.setValue(QStringLiteral("syncTlsEnabled"), true);
+    conf.setValue(QStringLiteral("syncTlsCertPath"), QStringLiteral("/tmp/evil.crt"));
+    conf.setValue(QStringLiteral("syncTlsKeyPath"), QStringLiteral("/tmp/evil.key"));
+    conf.setValue(QStringLiteral("syncTlsFingerprint"), QString(64, QLatin1Char('f')));
+    conf.setValue(QStringLiteral("syncPairingSecret"), QStringLiteral("secret"));
+    conf.beginGroup(QStringLiteral("syncDevices/peer-1"));
+    conf.setValue(QStringLiteral("secret"), QStringLiteral("device-secret"));
+    conf.endGroup();
+    conf.beginGroup(QStringLiteral("syncTlsPins/127.0.0.1:47777"));
+    conf.setValue(QStringLiteral("pin"), QString(64, QLatin1Char('e')));
+    conf.endGroup();
     conf.sync();
 
     // Свой файл текстуры бумаги: байты лежат рядом с conf.ini,
@@ -154,6 +170,25 @@ void TestSettingsTransfer::exportSkipsDangerous(void)
              "save flag must be skipped");
     QVERIFY2(!out.contains(QStringLiteral("Editor/version")),
              "editor version must be skipped");
+
+    // Идентичность, TLS-настройки, секреты пар и пины не вывозятся
+    const QStringList skipped=QStringList()
+        << QStringLiteral("syncDeviceId") << QStringLiteral("syncGroupId")
+        << QStringLiteral("syncAdvertiseHost")
+        << QStringLiteral("syncTlsClientMode") << QStringLiteral("syncTlsEnabled")
+        << QStringLiteral("syncTlsCertPath") << QStringLiteral("syncTlsKeyPath")
+        << QStringLiteral("syncTlsFingerprint")
+        << QStringLiteral("syncPairingSecret");
+
+    for(const QString &key : skipped)
+        QVERIFY2(!out.contains(QStringLiteral("Conf/")+key), qPrintable(key));
+
+    const QStringList allKeys=out.allKeys();
+    for(const QString &key : allKeys)
+    {
+        QVERIFY2(!key.startsWith(QStringLiteral("Conf/syncDevices/")), qPrintable(key));
+        QVERIFY2(!key.startsWith(QStringLiteral("Conf/syncTlsPins/")), qPrintable(key));
+    }
 }
 
 void TestSettingsTransfer::importApplies(void)

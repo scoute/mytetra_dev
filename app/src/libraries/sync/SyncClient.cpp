@@ -716,6 +716,7 @@ SyncHelloResult SyncClient::hello(const QString &host, quint16 port,
         peerEnc=true;
         peerSessionText=sessionB64;
         peerDeviceIdText=result.remoteDeviceId;
+        result.serverAuthenticated=true;
 
         if(config!=nullptr)
             config->set_syncDeviceEnc(result.remoteDeviceId, true);
@@ -736,6 +737,47 @@ SyncHelloResult SyncClient::hello(const QString &host, quint16 port,
                 "This device previously used encrypted sync, but the "
                 "server stopped offering it. Check the server or re-pair.");
             return result;
+        }
+
+        // Plain-hello тоже обязан доказать знание секрета (fix/428):
+        // без helloMac любой хост в LAN отвечал ok и получал базу.
+        // Старый пир без helloMac не пройдет — нужен апдейт обеих сторон
+        if(!usedSecret.isEmpty())
+        {
+            if(result.helloMac.isEmpty())
+            {
+                result.ok=false;
+                result.errorCode=QStringLiteral("auth-failed");
+                result.errorText=QStringLiteral(
+                    "Server did not authenticate the hello response "
+                    "(update the peer, or use encrypted sync/TLS)");
+                return result;
+            }
+
+            const QByteArray macInput=SyncDataCrypto::helloResponseMacInput(
+                config->get_syncDeviceId(), result.remoteDeviceId,
+                result.session, clientTime, result.serverTime,
+                result.ok, result.paired, result.remoteGroupId,
+                result.remoteDeviceName, result.pairCodeRequired,
+                result.pairCodeLocked, result.pairCodeExpiresAt,
+                result.warning,
+                answer.value(QStringLiteral("error")).toString(),
+                answer.value(QStringLiteral("detail")).toString());
+
+            const QString expected=SyncDataCrypto::helloMac(usedSecret,
+                                                            macInput);
+
+            if(!SyncPairCrypto::constantTimeEquals(result.helloMac.toLatin1(),
+                                                   expected.toLatin1()))
+            {
+                result.ok=false;
+                result.errorCode=QStringLiteral("auth-failed");
+                result.errorText=QStringLiteral(
+                    "Server hello MAC mismatch");
+                return result;
+            }
+
+            result.serverAuthenticated=true;
         }
     }
 

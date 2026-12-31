@@ -85,6 +85,9 @@ bool DataBaseConfig::is_init(void)
 // Получение параметра по имени в виде строки с проверкой его существования
 QString DataBaseConfig::get_parameter(QString name)
 {
+ if(conf==nullptr)
+  criticalError("DataBaseConfig is not initialized");
+
  QString t=conf->value(name).toString();
 
  if(t.length()==0)
@@ -95,16 +98,25 @@ QString DataBaseConfig::get_parameter(QString name)
 
 int DataBaseConfig::get_crypt_mode(void)
 {
+ if(conf==nullptr)
+  return 0;
+
  return conf->value("crypt_mode", 0).toInt();
 }
 
 void DataBaseConfig::set_crypt_mode(int mode)
 {
+ if(conf==nullptr)
+  return;
+
  conf->setValue("crypt_mode", mode);
 }
 
 QString DataBaseConfig::get_crypt_check_salt(void)
 {
+ if(conf==nullptr)
+  return QString();
+
  // Nullable-ключ (fix/548): пусто пока пароль не задан. Читать через
  // conf->value напрямую: get_parameter() роняет программу criticalError
  // на пустом значении (тот же паттерн что EditorConfig, см. AGENTS.md)
@@ -113,22 +125,34 @@ QString DataBaseConfig::get_crypt_check_salt(void)
 
 void DataBaseConfig::set_crypt_check_salt(QString salt)
 {
+ if(conf==nullptr)
+  return;
+
  conf->setValue("crypt_check_salt", salt);
 }
 
 QString DataBaseConfig::get_crypt_check_hash(void)
 {
+ if(conf==nullptr)
+  return QString();
+
  // Nullable-ключ (fix/548): см. get_crypt_check_salt
  return conf->value("crypt_check_hash", "").toString();
 }
 
 void DataBaseConfig::set_crypt_check_hash(QString hash)
 {
+ if(conf==nullptr)
+  return;
+
  conf->setValue("crypt_check_hash", hash);
 }
 
 QString DataBaseConfig::get_middle_hash_check_data(void)
 {
+ if(conf==nullptr)
+  return QString();
+
  // Nullable-ключ (fix/548): пусто пока не включено сохранение пароля
  // или база старая. Падение здесь роняло перешифровку (reencryptAll)
  // и проверку сохраненного пароля (checkMiddleHash)
@@ -137,22 +161,37 @@ QString DataBaseConfig::get_middle_hash_check_data(void)
 
 void DataBaseConfig::set_middle_hash_check_data(QString hash)
 {
+ if(conf==nullptr)
+  return;
+
  conf->setValue("middle_hash_check_data", hash);
 }
 
 QString DataBaseConfig::get_cryptSalt(void)
 {
+ // Гард на неинициализированный конфиг (fix/437): XChaCha-путь по
+ // умолчанию читает соль при первом шифровании, а без init() (проба,
+ // ранний старт) это был segfault вместо понятного отказа
+ if(conf==nullptr)
+  return QString();
+
  return conf->value("cryptSalt", "").toString();
 }
 
 void DataBaseConfig::set_cryptSalt(QString salt)
 {
+ if(conf==nullptr)
+  return;
+
  conf->setValue("cryptSalt", salt);
  conf->sync();
 }
 
 void DataBaseConfig::sync(void)
 {
+ if(conf==nullptr)
+  return;
+
  conf->sync();
 }
 
@@ -162,6 +201,9 @@ void DataBaseConfig::sync(void)
 
 int DataBaseConfig::get_config_version(void)
 {
+ if(conf==nullptr)
+  return 0;
+
  if(conf->contains("version"))
   return conf->value("version").toInt();
  else
@@ -170,5 +212,8 @@ int DataBaseConfig::get_config_version(void)
 
 void DataBaseConfig::set_config_version(int i)
 {
+ if(conf==nullptr)
+  return;
+
  conf->setValue("version", i);
 }

@@ -234,6 +234,16 @@ bool ensureSelfSigned(const QString &dir, const QString &host,
         QStringLiteral("-config"), conf.fileName(),
     });
 
+    // Ключ заранее создается с 0600 (fix/374): openssl перезаписывает
+    // существующий файл, сохраняя режим, — ключ ни на мгновение
+    // не оказывается читаемым для всех
+    {
+        QFile keyFile(key);
+        if(keyFile.open(QIODevice::WriteOnly | QIODevice::Truncate))
+            keyFile.close();
+        QFile::setPermissions(key, QFileDevice::ReadOwner | QFileDevice::WriteOwner);
+    }
+
     process.start();
 
     if(!process.waitForFinished(60000))

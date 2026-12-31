@@ -32,6 +32,7 @@
 #include "libraries/SemanticSearchEngine.h"
 #include "libraries/SemanticSidecarClient.h"
 #include "libraries/VoiceTranscript.h"
+#include "libraries/sync/SyncValidation.h"
 #include "libraries/VoiceTranscriptRunner.h"
 
 
@@ -380,6 +381,14 @@ QList<SemanticIndexer::NoteRec> SemanticIndexer::walkXml(bool *ok, int *skippedC
                     r.file=rec.attribute("file", "text.html");
                     if(r.file.isEmpty())
                         r.file=QStringLiteral("text.html");
+
+                    // dir/file из mytetra.xml недоверенны: запись с
+                    // выходом за base/ не индексируем, иначе внешний
+                    // файл попал бы в индекс поиском (fix/343)
+                    if(!SyncValidation::isSafeRecordDir(r.dir)
+                       || !SyncValidation::isSafeFileName(r.file))
+                        continue;
+
                     records << r;
                 }
                 rec=rec.nextSiblingElement("record");

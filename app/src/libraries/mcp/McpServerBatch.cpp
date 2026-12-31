@@ -67,7 +67,7 @@ QJsonObject McpSession::writeRenameTag(const QString &oldTag,
   payload["new"]=newTag;
 
   QString sendError;
-  GuiWriteState state=sendGuiCommand(m_binaryPath, "mcpRenameTag", payload, sendError);
+  GuiWriteState state=sendGuiCommand(m_binaryPath, m_mode, "mcpRenameTag", payload, sendError);
 
   if(state==GUI_FAILED)
   {
@@ -151,7 +151,7 @@ QJsonObject McpSession::writeDeleteTag(const QString &tag, QString &toolError)
   payload["tag"]=tag;
 
   QString sendError;
-  GuiWriteState state=sendGuiCommand(m_binaryPath, "mcpDeleteTag", payload, sendError);
+  GuiWriteState state=sendGuiCommand(m_binaryPath, m_mode, "mcpDeleteTag", payload, sendError);
 
   if(state==GUI_FAILED)
   {
@@ -301,7 +301,7 @@ QJsonObject McpSession::writeBranch(const QString &id,
   payload["name"]=name;
 
   QString sendError;
-  GuiWriteState state=sendGuiCommand(m_binaryPath, "mcpCreateBranch", payload, sendError);
+  GuiWriteState state=sendGuiCommand(m_binaryPath, m_mode, "mcpCreateBranch", payload, sendError);
 
   if(state==GUI_FAILED)
   {
@@ -412,7 +412,7 @@ QJsonObject McpSession::writeNote(const QString &id,
   payload["tags"]=tags;
 
   QString sendError;
-  GuiWriteState state=sendGuiCommand(m_binaryPath, "mcpCreateNote", payload, sendError);
+  GuiWriteState state=sendGuiCommand(m_binaryPath, m_mode, "mcpCreateNote", payload, sendError);
 
   if(state==GUI_FAILED)
   {
@@ -538,7 +538,7 @@ QJsonObject McpSession::writeNoteUpdate(const QString &id,
   payload["tags"]=tags;
 
   QString sendError;
-  GuiWriteState state=sendGuiCommand(m_binaryPath, "mcpUpdateNote", payload, sendError);
+  GuiWriteState state=sendGuiCommand(m_binaryPath, m_mode, "mcpUpdateNote", payload, sendError);
 
   if(state==GUI_FAILED)
   {
@@ -645,7 +645,7 @@ QJsonObject McpSession::writeDeleteNote(const QString &id, QString &toolError)
   payload["id"]=id;
 
   QString sendError;
-  GuiWriteState state=sendGuiCommand(m_binaryPath, "mcpDeleteNote", payload, sendError);
+  GuiWriteState state=sendGuiCommand(m_binaryPath, m_mode, "mcpDeleteNote", payload, sendError);
 
   if(state==GUI_FAILED)
   {
@@ -730,7 +730,7 @@ QJsonObject McpSession::writeDeleteBranch(const QString &id, QString &toolError)
   payload["id"]=id;
 
   QString sendError;
-  GuiWriteState state=sendGuiCommand(m_binaryPath, "mcpDeleteBranch", payload, sendError);
+  GuiWriteState state=sendGuiCommand(m_binaryPath, m_mode, "mcpDeleteBranch", payload, sendError);
 
   if(state==GUI_FAILED)
   {
@@ -1115,7 +1115,7 @@ QJsonObject McpSession::writeApplyBatch(const QJsonArray &operations,
     payload["operations"]=normOps;
 
     QString sendError;
-    GuiWriteState state=sendGuiCommand(m_binaryPath, "mcpApplyBatch", payload, sendError);
+    GuiWriteState state=sendGuiCommand(m_binaryPath, m_mode, "mcpApplyBatch", payload, sendError);
 
     if(state==GUI_FAILED)
     {

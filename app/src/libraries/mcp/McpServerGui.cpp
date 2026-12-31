@@ -153,11 +153,22 @@ static QStringList controlSocketCandidates(const QString &argvPath)
 // означает что нить GUI заблокирована (модальный диалог, синхронизация):
 // изменение НЕ применено, повторять тот же вызов можно, дубли не грозят
 GuiWriteState sendGuiCommand(const QString &binaryPath,
+                                    McpMode mode,
                                     const QString &command,
-                                    const QJsonObject &payload,
+                                    const QJsonObject &payloadIn,
                                     QString &error,
                                     QJsonObject *reply)
 {
+  // GUI enforced-режим пира (fix/372): pid и режим сессии едут
+  // в каждой команде, GUI сверяет их с зарегистрированными в mcpHello
+  QJsonObject payload=payloadIn;
+
+  if(!payload.contains(QStringLiteral("pid")))
+    payload[QStringLiteral("pid")]=QString::number(QCoreApplication::applicationPid());
+
+  if(!payload.contains(QStringLiteral("mode")))
+    payload[QStringLiteral("mode")]=mcpModeName(mode);
+
   QLocalSocket socket;
 
   bool connected=false;
@@ -281,7 +292,7 @@ void notifyMcpPresence(const QString &binaryPath, McpMode mode,
 
   QString error;
 
-  sendGuiCommand(binaryPath, command, payload, error);
+  sendGuiCommand(binaryPath, mode, command, payload, error);
 }
 
 // История действий для GUI-окна: чтение и запись, итог каждого

@@ -18,6 +18,7 @@
 #include "libraries/helpers/DebugHelper.h"
 #include "libraries/AppContext.h"
 #include "models/appConfig/AppConfigStorage.h"
+#include "libraries/sync/SyncValidation.h"
 
 // Атомарная запись файла с текстом записи: данные пишутся во временный
 // файл в том же каталоге, затем temp атомарно переименовывается поверх
@@ -123,6 +124,28 @@ void Record::setupDataFromDom(QDomElement iDomElement)
 
     // Распечатка считанных данных в консоль
     // qDebug() << "Read record attr " << name << value;
+  }
+
+  // dir/file из mytetra.xml — недоверенные данные (базы обмениваются
+  // файлами): выход за base/ через ".." или абсолютный путь означал бы
+  // чтение/запись произвольных файлов при обычном открытии записи.
+  // Небезопасные значения тихо заменяются на штатные по id записи
+  const QString recordId=fieldList.value(QStringLiteral("id"));
+
+  if(fieldList.contains(QStringLiteral("dir"))
+     && !SyncValidation::isSafeRecordDir(fieldList.value(QStringLiteral("dir"))))
+  {
+    qWarning() << "Record: unsafe dir in mytetra.xml sanitized for record" << recordId;
+    setNaturalFieldSource(QStringLiteral("dir"),
+                          recordId.isEmpty() ? QStringLiteral("records")
+                                             : constructLegacyDirName(recordId));
+  }
+
+  if(fieldList.contains(QStringLiteral("file"))
+     && !SyncValidation::isSafeFileName(fieldList.value(QStringLiteral("file"))))
+  {
+    qWarning() << "Record: unsafe file in mytetra.xml sanitized for record" << recordId;
+    setNaturalFieldSource(QStringLiteral("file"), QStringLiteral("text.html"));
   }
 
   // Инициализируется таблица прикрепляемых файлов

@@ -111,25 +111,27 @@ void AppConfigCrypto::setRememberCursorAtOrdinarySelection(bool flag)
 }
 
 
-// Метод шифрования. rc5 если не задано или лежит мусор:
-// неизвестное значение никогда не должно молча ронять данные
+// Метод шифрования новых блней — по настройке. Дефолт теперь
+// xchacha (AEAD, fix/373); расшифровка идет по магии блоба
+// (CryptService::detectMethod), поэтому легаси-RC5 читается как раньше.
+// Явный rc5 в настройке сохраняется: это выбор совместимости
 QString AppConfigCrypto::get_cryptMethod(void)
 {
-    const QString method=m_conf->value("cryptMethod", QStringLiteral("rc5")).toString();
+    const QString method=m_conf->value("cryptMethod", QStringLiteral("xchacha")).toString();
 
-    if(method==QStringLiteral("xchacha"))
+    if(method==QStringLiteral("rc5"))
         return method;
 
-    return QStringLiteral("rc5");
+    return QStringLiteral("xchacha");
 }
 
 
 void AppConfigCrypto::set_cryptMethod(const QString &method)
 {
-    if(method==QStringLiteral("xchacha"))
+    if(method==QStringLiteral("rc5"))
         m_conf->setValue("cryptMethod", method);
     else
-        m_conf->setValue("cryptMethod", QStringLiteral("rc5"));
+        m_conf->setValue("cryptMethod", QStringLiteral("xchacha"));
 }
 
 

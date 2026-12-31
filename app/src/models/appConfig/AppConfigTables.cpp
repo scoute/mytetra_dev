@@ -1227,7 +1227,7 @@ QStringList AppConfig::get_parameter_table_52(bool withEndSignature)
     // Новое значение применяется только к новым шифрованиям,
     // расшифровка отличает шифры по магии блоба
 
-    table << "cryptMethod" << "QString" << "rc5";
+    table << "cryptMethod" << "QString" << "xchacha"; // дефолт новых шифрований (fix/373)
 
     if(withEndSignature)
         table << "0" << "0" << "0";

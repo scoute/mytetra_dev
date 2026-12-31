@@ -230,8 +230,14 @@ void TestDiskHelper::missingTrashIsCreatedOnRemoveDirectory(void)
     DiskHelper::removeDirectoryToTrash(srcDir);
     QVERIFY2(QDir(freshTrash).exists(), "trash must be autocreated");
     QVERIFY2(!QDir(srcDir).exists(), "srcdir must be gone");
-    QCOMPARE(QDir(freshTrash).entryList(QStringList() << QStringLiteral("*_c.txt"),
-                                         QDir::Files).size(), 1);
+
+    // fix/384: каталог уезжает в <uid>_<имя>/c.txt (структура сохранена)
+    const QStringList roots=QDir(freshTrash).entryList(
+        QStringList() << QStringLiteral("*_orphandir"), QDir::Dirs | QDir::NoDotAndDotDot);
+    QCOMPARE(roots.size(), 1);
+    QVERIFY2(QFile::exists(freshTrash+QStringLiteral("/")+roots.first()
+                           +QStringLiteral("/c.txt")),
+             "c.txt must be in nested trash dir");
 
     m_settings->setValue(QStringLiteral("trashdir"), m_trashDir);
 }

@@ -3,6 +3,7 @@
 #include <QAction>
 #include <QFileInfo>
 #include <QHash>
+#include <QCache>
 #include <QMap>
 #include <QSet>
 
@@ -165,9 +166,6 @@ static QHash<qint64, QString> &iconSourceByKey(void)
 
 QString IconHelper::juicyKeyForFile(const QString &baseName)
 {
-    if(!s_iconTheme.isEmpty() && s_iconTheme!="juicy")
-        return QString();
-
     if(s_iconTheme!="juicy")
         return QString();
 
@@ -212,12 +210,33 @@ QString IconHelper::resolve(const QString &path)
     return path;
 }
 
+// Кэш самих QIcon по (тема, исходный путь): icon() зовётся из
+// DecorationRole на каждую отрисовку строки, создание QIcon (SVG-парсинг)
+// на каждый вызов — лишняя нагрузка и рост iconSourceByKey. QCache
+// вытесняет старые записи при переполнении
+static QCache<QString, QIcon> &iconCache(void)
+{
+    static QCache<QString, QIcon> cache(512);
+    return cache;
+}
+
+
 QIcon IconHelper::icon(const QString &path)
 {
+    const QString cacheKey=s_iconTheme+QLatin1Char('|')+path;
+
+    if(QIcon *cached=iconCache().object(cacheKey))
+        return *cached;
+
     const QString resolved=resolve(path);
-    QIcon result(resolved);
-    iconSourceByKey().insert(result.cacheKey(), path);
-    return result;
+    QIcon *result=new QIcon(resolved);
+    iconCache().insert(cacheKey, result);
+
+    // Один исходный путь на ключ кэша QIcon: дубли не плодят записей
+    if(!iconSourceByKey().contains(result->cacheKey()))
+        iconSourceByKey().insert(result->cacheKey(), path);
+
+    return *result;
 }
 
 QPixmap IconHelper::pixmap(const QString &path)

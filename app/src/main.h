@@ -19,7 +19,6 @@
 #include <QAbstractItemView>
 #include <QThread>
 
-using namespace std;
 
 // ----------------------------------------------------------
 // MyTetra - программа для накопления осмысленной информации

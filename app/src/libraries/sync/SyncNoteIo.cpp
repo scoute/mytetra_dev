@@ -15,14 +15,18 @@
 #include "SyncSidecar.h"
 #include "SyncManifest.h"
 #include "SyncValidation.h"
+#include "libraries/AppContext.h"
 #include "libraries/FixedParameters.h"
 #include "libraries/helpers/DiskHelper.h"
+#include "libraries/helpers/UniqueIdHelper.h"
+#include "models/appConfig/AppConfigStorage.h"
 #include "models/tree/KnowTreeModel.h"
 #include "models/tree/TreeItem.h"
 #include "models/recordTable/Record.h"
 #include "models/recordTable/RecordTableData.h"
 #include "models/attachTable/AttachTableData.h"
 #include "models/attachTable/Attach.h"
+#include "libraries/TrashMonitoring.h"
 
 
 namespace SyncNoteIo
@@ -733,6 +737,34 @@ QString applyNote(KnowTreeModel *model, const QString &tetradir,
                && data.size()!=dirFile.value(QStringLiteral("size")).toVariant().toLongLong())
                 return QStringLiteral("dir file size mismatch");
         }
+
+    // Прежний текст уходит в корзину до перезаписи (fix/424): иначе
+    // молча проигравшая версия (LWW) исчезала без следа. Копия, а не
+    // перенос: старая заметка остается на месте до успешной записи новой
+    if(QFile::exists(basePath))
+    {
+        const QString trashDir=AppContext::instance().appConfig()
+                                   ->storageSection()->get_trashdir();
+
+        if(!trashDir.isEmpty() && QDir().mkpath(trashDir))
+        {
+            const QString backupName=getUniqueId()+QStringLiteral("_")
+                                      +QFileInfo(basePath).fileName();
+            const QString backupPath=trashDir+QStringLiteral("/")+backupName;
+
+            if(QFile::copy(basePath, backupPath))
+            {
+                QFile::setPermissions(backupPath,
+                                      QFile::ReadUser | QFile::WriteUser);
+
+                if(AppContext::instance().trashMonitoring()!=nullptr)
+                    AppContext::instance().trashMonitoring()->addFile(backupName);
+            }
+            else
+                qWarning() << "apply note" << id
+                           << ": cannot back up previous text to trash";
+        }
+    }
 
     SYNC_CHECKPOINT(QStringLiteral("before write text ")+basePath);
     if(!writeBytesVerified(basePath, textBytes))

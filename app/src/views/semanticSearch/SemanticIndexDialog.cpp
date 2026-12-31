@@ -411,18 +411,21 @@ void SemanticIndexDialog::onIndexerFinished(bool ok)
         appendLog(tr("Build failed or cancelled. Fix the log above and retry."));
     }
 
-    // Нить гасится здесь же: воркер больше не нужен
+    // Нить гасится здесь же: воркер больше не нужен. Удаление
+    // индексатора заказывается в его потоке ДО quit (fix/378):
+    // deleteLater после остановки потока никогда не доставится
+    if(m_indexer!=nullptr)
+    {
+        QMetaObject::invokeMethod(m_indexer, "deleteLater", Qt::QueuedConnection);
+        m_indexer=nullptr;
+    }
+
     if(m_workerThread!=nullptr)
     {
         m_workerThread->quit();
         m_workerThread->wait(10000);
         m_workerThread->deleteLater();
         m_workerThread=nullptr;
-    }
-    if(m_indexer!=nullptr)
-    {
-        m_indexer->deleteLater();
-        m_indexer=nullptr;
     }
 
     setBuilding(false);

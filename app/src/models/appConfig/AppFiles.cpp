@@ -188,11 +188,8 @@ void AppFiles::createFirstAppFiles(QString dirName,
         dir.mkdir("trash");
     }
 
-    // Синхронизация файловой системы, почему-то после создания файлы
-    // не всегда доступны на Linux. Под windows такой утилиты нет в стандартной поставке
-#ifdef Q_OS_LINUX
-    std::system("sync");
-#endif
+    // Внешний sync() не нужен: все файлы выше закрыты своими QFile,
+    // в пределах одного процесса они видны сразу (fix/351)
 }
 
 void AppFiles::createThemesFiles(const QString &dirName, const QString &themeName)

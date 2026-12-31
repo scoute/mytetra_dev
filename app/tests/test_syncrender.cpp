@@ -69,6 +69,17 @@ private slots:
         m_settings=new QSettings(m_tmp.filePath(QStringLiteral("test_syncrender.ini")),
                                  QSettings::IniFormat, this);
         mytetraConfig.m_conf=m_settings;
+
+        // Свои tetradir/trashdir в QTemporaryDir (fix/443): без них
+        // product-пути удаления записей уходили в /opt/mytetra/trash и
+        // тест падал на criticalError в чужом окружении
+        const QString dataDir=m_tmp.filePath(QStringLiteral("data"));
+        const QString trashDir=m_tmp.filePath(QStringLiteral("trash"));
+        QVERIFY2(QDir().mkpath(dataDir+QStringLiteral("/base")),
+                 "data dir must be created");
+        QVERIFY2(QDir().mkpath(trashDir), "trash dir must be created");
+        m_settings->setValue(QStringLiteral("tetradir"), dataDir);
+        m_settings->setValue(QStringLiteral("trashdir"), trashDir);
     }
 
     void cleanupTestCase(void)

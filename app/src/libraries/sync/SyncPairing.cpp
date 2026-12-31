@@ -18,14 +18,49 @@ struct CodeState
     QString peerIp;
     qint64 createdAt=0;
     qint64 expiresAt=0;
-    int failed=0;
-    qint64 lockedUntil=0;
 };
 
 QMap<QString, CodeState> &codes(void)
 {
     static QMap<QString, CodeState> state;
     return state;
+}
+
+
+// Неудачные попытки кода: по паре (peerId, адрес источника) (fix/430).
+// Раньше счетчик жил в CodeState по одному peerId: любой в LAN слал
+// 5 мусорных /pair-begin с чужим deviceId и блокировал спаривание
+// жертвы, а сам перебирал под другим id без лимита
+struct FailState
+{
+    int failed=0;
+    qint64 lockedUntil=0;
+};
+
+QMap<QString, FailState> &failStates(void)
+{
+    static QMap<QString, FailState> state;
+    return state;
+}
+
+QString failKey(const QString &peerId, const QString &peerIp)
+{
+    return peerId+QLatin1Char('|')+peerIp;
+}
+
+// Тот же набор ограничений, что isStorableSyncDeviceId в AppConfig:
+// peerId попадает в conf.ini как группа QSettings и в журналы
+bool isStorablePeerId(const QString &id)
+{
+    if(id.isEmpty() || id.size()>128)
+        return false;
+
+    if(id.contains(QLatin1Char('/')) || id.contains(QLatin1Char('\\'))
+       || id.contains(QLatin1Char('%')) || id.contains(QLatin1Char('['))
+       || id.contains(QLatin1Char(']')))
+        return false;
+
+    return true;
 }
 
 
@@ -121,7 +156,7 @@ QString ensureCode(const QString &peerId, qint64 now,
                    bool bindIp,
                    qint64 *expiresAt, qint64 *lockedUntil)
 {
-    if(peerId.isEmpty())
+    if(peerId.isEmpty() || !isStorablePeerId(peerId))
         return QString();
 
     // Ограничение памяти без вытеснения живых кодов (fix/376):
@@ -134,7 +169,7 @@ QString ensureCode(const QString &peerId, qint64 now,
 
         while(it!=codes().end())
         {
-            if(it.value().lockedUntil<=now && now>=it.value().expiresAt)
+            if(now>=it.value().expiresAt)
                 it=codes().erase(it);
             else
                 ++it;
@@ -160,19 +195,40 @@ QString ensureCode(const QString &peerId, qint64 now,
         }
     }
 
-    CodeState &state=codes()[peerId];
-
-    // Заблокирован после серии неверных кодов: новый код не обходит лимит
-    if(state.lockedUntil>now)
+    // Блокировка считается по источнику (fix/430): чужой IP не может
+    // заблокировать спаривание жертвы серией неверных кодов
+    if(failStates().size()>1024)
     {
-        if(expiresAt!=nullptr)
-            *expiresAt=state.lockedUntil;
+        auto fit=failStates().begin();
 
-        if(lockedUntil!=nullptr)
-            *lockedUntil=state.lockedUntil;
+        while(fit!=failStates().end())
+        {
+            if(fit.value().lockedUntil<=now)
+                fit=failStates().erase(fit);
+            else
+                ++fit;
+        }
 
-        return QString();
+        if(failStates().size()>1024)
+            failStates().clear();
     }
+
+    {
+        const FailState fs=failStates().value(failKey(peerId, peerIp));
+
+        if(fs.lockedUntil>now)
+        {
+            if(expiresAt!=nullptr)
+                *expiresAt=fs.lockedUntil;
+
+            if(lockedUntil!=nullptr)
+                *lockedUntil=fs.lockedUntil;
+
+            return QString();
+        }
+    }
+
+    CodeState &state=codes()[peerId];
 
     if(!state.code.isEmpty() && now<state.expiresAt)
     {
@@ -202,8 +258,6 @@ QString ensureCode(const QString &peerId, qint64 now,
     state.peerIp=bindIp ? peerIp : QString();
     state.createdAt=now;
     state.expiresAt=now+CodeTtlMs;
-    state.failed=0;
-    state.lockedUntil=0;
 
     if(expiresAt!=nullptr)
         *expiresAt=state.expiresAt;
@@ -225,7 +279,7 @@ bool currentCode(const QString &peerId, qint64 now,
 
     const CodeState &state=codes().value(peerId);
 
-    if(now>=state.expiresAt || state.lockedUntil>now)
+    if(now>=state.expiresAt)
     {
         if(now>=state.expiresAt)
             codes().remove(peerId);
@@ -272,6 +326,7 @@ void clearAll(void)
 {
     codes().clear();
     promoted().clear();
+    failStates().clear();
 }
 
 
@@ -351,7 +406,13 @@ QJsonObject handleBegin(const QString &serverId, const QJsonObject &request,
 
     CodeState &state=codes()[peerId];
 
-    if(state.lockedUntil>now)
+    if(!isStorablePeerId(peerId))
+        return errorAnswer(QStringLiteral("pair-bad-request"));
+
+    const QString fkey=failKey(peerId, peerIp);
+    FailState &fs=failStates()[fkey];
+
+    if(fs.lockedUntil>now)
         return errorAnswer(QStringLiteral("pair-rate-limited"));
 
     if(now>=state.expiresAt)
@@ -364,10 +425,10 @@ QJsonObject handleBegin(const QString &serverId, const QJsonObject &request,
     // Считаем это неудачной попыткой, чтобы не давать бесплатный перебор
     if(bindIp && !state.peerIp.isEmpty() && peerIp!=state.peerIp)
     {
-        ++state.failed;
+        ++fs.failed;
 
-        if(state.failed>=MaxFailedAttempts)
-            state.lockedUntil=now+LockoutMs;
+        if(fs.failed>=MaxFailedAttempts)
+            fs.lockedUntil=now+LockoutMs;
 
         qDebug() << "SyncPairing: code IP mismatch for" << peerId
                  << "expected" << state.peerIp << "got" << peerIp;
@@ -384,23 +445,24 @@ QJsonObject handleBegin(const QString &serverId, const QJsonObject &request,
 
     if(!SyncPairCrypto::constantTimeEquals(codeMac, expected))
     {
-        ++state.failed;
+        ++fs.failed;
 
-        if(state.failed>=MaxFailedAttempts)
+        if(fs.failed>=MaxFailedAttempts)
         {
-            state.lockedUntil=now+LockoutMs;
+            fs.lockedUntil=now+LockoutMs;
             qDebug() << "SyncPairing: peer" << peerId
-                     << "locked after" << state.failed << "bad codes";
+                     << "from" << peerIp
+                     << "locked after" << fs.failed << "bad codes";
             return errorAnswer(QStringLiteral("pair-rate-limited"));
         }
 
         qDebug() << "SyncPairing: bad code from" << peerId
-                 << "attempt" << state.failed;
+                 << "attempt" << fs.failed;
         return errorAnswer(QStringLiteral("pair-code-invalid"));
     }
 
-    state.failed=0;
-    state.lockedUntil=0;
+    fs.failed=0;
+    fs.lockedUntil=0;
 
     // Долговременный секрет: при повторе (потеряли ответ) отдаём тот же
     // pending, а не новый, иначе клиент сохранит один, а сервер ждёт другой

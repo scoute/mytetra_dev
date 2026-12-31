@@ -1,5 +1,6 @@
 #include <QDir>
 #include <QDirIterator>
+#include <QSaveFile>
 
 #include "DiskHelper.h"
 #include "models/appConfig/AppConfig.h"
@@ -458,17 +459,24 @@ bool DiskHelper::saveFilesToDirectory(QString dirName, QMap<QString, QByteArray>
     {
       qDebug() << "DiskHelper::saveFilesToDirectory() : Save file " << filename;
 
-      QFile file(dirName+"/"+filename);
+      // Атомарно и с проверкой (fix/405): прежняя запись через
+      // WriteOnly без проверки write() при нехватке места молча
+      // оставляла обрезанный файл и возвращала true
+      QSaveFile file(dirName+"/"+filename);
 
-      // Файл открывается для записи
       if(!file.open(QIODevice::WriteOnly))
       {
         qDebug() << "DiskHelper::saveFilesToDirectory() : Can not save file '" << filename << "' to directory '" << dirName << "'";
         return false;
       }
 
-      // Данные сохраняются в файл
-      file.write(fileList.value(filename));
+      const QByteArray data=fileList.value(filename);
+
+      if(file.write(data)!=data.size() || !file.commit())
+      {
+        qWarning() << "DiskHelper::saveFilesToDirectory() : Short write or commit failed for '" << filename << "' to directory '" << dirName << "'";
+        return false;
+      }
     }
 
     return true;

@@ -15,6 +15,7 @@
 #include <QLabel>
 #include <QUrl>
 #include <QFileInfo>
+#include <QSaveFile>
 #include <QApplication>
 
 #include "Downloader.h"
@@ -338,14 +339,28 @@ void Downloader::onFileDownloadFinished(QNetworkReply *reply)
       {
         QString fileName=saveDirectory+"/"+diskFilesNames[currentReferenceNum];
 
-        QFile file( fileName );
+        QSaveFile file( fileName );
+
         if( file.open( QIODevice::WriteOnly ) )
         {
-          file.write( reply->readAll() );
-          file.close();
+          const QByteArray data=reply->readAll();
+
+          // Короткая запись — ошибка загрузки, а не «успех» с
+          // обрезанным файлом (fix/405)
+          if(file.write(data)!=data.size() || !file.commit())
+          {
+            addErrorLog(tr("Can not write downloaded file %1").arg(fileName));
+            downloadHasErrors=true;
+            isSuccessFlag=false;
+          }
         }
         else
+        {
+          addErrorLog(tr("Has problem with save file to directory %1").arg(saveDirectory));
+          downloadHasErrors=true;
+          isSuccessFlag=false;
           showMessageBox( tr("Has problem with save file to directory %1").arg(saveDirectory) );
+        }
       }
     }
   }

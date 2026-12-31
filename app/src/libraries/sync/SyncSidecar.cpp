@@ -11,11 +11,51 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QSaveFile>
+#include <QLockFile>
 #include <QDebug>
 
 #include "SyncSidecar.h"
 #include "SyncDebug.h"
 
+
+namespace
+{
+
+// Межпроцессный лок сайдкара (fix/385): GUI, MCP и sync-CLI могут
+// держать одну базу; append в журнал и полная запись сериализуются
+// локом <sidecar>.lock. Не взялся за 10 с — предупреждение и ход без
+// него (доступность важнее строгой сериализации)
+class SidecarFileLock
+{
+public:
+    explicit SidecarFileLock(const QString &sidecarPath)
+        : m_lock(sidecarPath+QStringLiteral(".lock"))
+    {
+        if(sidecarPath.isEmpty())
+            return;
+
+        m_acquired=m_lock.tryLock(10000);
+
+        if(!m_acquired)
+            qWarning() << "SyncSidecar: cross-process lock not acquired for"
+                       << sidecarPath << "- proceeding without it";
+    }
+
+    ~SidecarFileLock()
+    {
+        if(m_acquired)
+            m_lock.unlock();
+    }
+
+    SidecarFileLock(const SidecarFileLock &)=delete;
+    SidecarFileLock &operator=(const SidecarFileLock &)=delete;
+
+private:
+    QLockFile m_lock;
+    bool m_acquired=false;
+};
+
+} // namespace
 
 namespace
 {
@@ -512,6 +552,14 @@ bool SyncSidecar::load(const QString &xmlFileName)
 
 
 bool SyncSidecar::save(void) const
+{
+    SidecarFileLock lock(m_sidecarPath);
+
+    return saveUnlocked();
+}
+
+
+bool SyncSidecar::saveUnlocked(void) const
 {    SYNC_TRACE();
 
     if(s_bulkDepth>0)
@@ -685,6 +733,10 @@ void SyncSidecar::appendDropJournal(const QString &id)
 void SyncSidecar::appendJournalObject(const QJsonObject &line)
 {    SYNC_TRACE();
 
+    // Append + fsync + возможная компакция — под межпроцессным локом
+    // (fix/385), вложенный сейв идет через saveUnlocked
+    SidecarFileLock lock(m_sidecarPath);
+
     QFile journal(m_journalPath);
 
     if(!journal.open(QIODevice::WriteOnly | QIODevice::Append
@@ -692,7 +744,7 @@ void SyncSidecar::appendJournalObject(const QJsonObject &line)
     {
         // Журнал недоступен — честный откат к старой семантике:
         // состояние обязано попасть на диск, пусть и полной записью
-        save();
+        saveUnlocked();
         return;
     }
 
@@ -703,7 +755,7 @@ void SyncSidecar::appendJournalObject(const QJsonObject &line)
     {
         qWarning() << "SyncSidecar: journal short write" << m_journalPath;
         journal.close();
-        save();
+        saveUnlocked();
         return;
     }
 
@@ -728,7 +780,7 @@ void SyncSidecar::appendJournalObject(const QJsonObject &line)
     {
         syncDbg("sidecar: journal compact at "
                 +QString::number(m_journalBytes)+" bytes");
-        save();
+        saveUnlocked();
     }
 }
 

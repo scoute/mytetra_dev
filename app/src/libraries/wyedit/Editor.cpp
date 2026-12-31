@@ -1253,7 +1253,7 @@ bool Editor::saveTextareaImages(int mode=SAVE_IMAGES_SIMPLE)
 
     // Перебираются файлы в директории
     foreach(QString fileName, imageInDirectory)
-      if( fileName.contains(QRegExp("\\.(png|jpg)$")) ) // Обрабатываются только внутренние картинки
+      if( fileName.endsWith(QStringLiteral(".png")) || fileName.endsWith(QStringLiteral(".jpg")) ) // Обрабатываются только внутренние картинки
         if( !imagesNames.contains(fileName) ) // Только картинки, не встречающиеся в тексте записи
           if( !miscFields["attachFileNameList"].contains(fileName) ) // Только имена файлов, не содержащиеся в прикрепленных файлах
           {

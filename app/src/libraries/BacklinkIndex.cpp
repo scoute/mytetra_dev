@@ -3,7 +3,7 @@
 #include <QDir>
 #include <QXmlStreamReader>
 #include <QXmlStreamWriter>
-#include <QRegExp>
+#include <QRegularExpression>
 #include <QDebug>
 
 #include "libraries/BacklinkIndex.h"
@@ -229,13 +229,13 @@ QSet<QString> BacklinkIndex::parseOutgoing(const QString &selfId,
 
   // Тот же формат что в LinkHelper::isHrefInternal,
   // но поиском по всему тексту: mytetra://note/<id>
-  QRegExp rx(FixedParameters::appTextId+"://note/(\\w+)");
+  static const QRegularExpression rx(QRegExp::escape(FixedParameters::appTextId)
+                                     +QStringLiteral("://note/(\\w+)"));
+  QRegularExpressionMatchIterator it=rx.globalMatch(text);
 
-  int pos=0;
-  while((pos=rx.indexIn(text, pos))!=-1)
+  while(it.hasNext())
   {
-    const QString id=rx.cap(1);
-    pos+=rx.matchedLength();
+    const QString id=it.next().captured(1);
 
     // Самоссылки бессмысленны: ссылка умеет только на страницу целиком
     if(id!=selfId)

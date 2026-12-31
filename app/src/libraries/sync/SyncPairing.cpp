@@ -124,22 +124,40 @@ QString ensureCode(const QString &peerId, qint64 now,
     if(peerId.isEmpty())
         return QString();
 
-    // Ограничение памяти: поток случайных deviceId с pairRequest не
-    // должен копить коды бесконечно. Самые старые вытесняем
-    if(!codes().contains(peerId) && codes().size()>=32)
+    // Ограничение памяти без вытеснения живых кодов (fix/376):
+    // сначала чистим истекшие и незаблокированные, затем при полной
+    // таблице новому peerId отказываем — иначе флуд случайными
+    // deviceId выбивал бы живой код оператора
+    if(!codes().contains(peerId))
     {
-        QString oldest;
-        qint64 oldestAt=0;
+        auto it=codes().begin();
 
-        for(auto it=codes().constBegin(); it!=codes().constEnd(); ++it)
-            if(oldest.isEmpty() || it.value().createdAt<oldestAt)
-            {
-                oldest=it.key();
-                oldestAt=it.value().createdAt;
-            }
+        while(it!=codes().end())
+        {
+            if(it.value().lockedUntil<=now && now>=it.value().expiresAt)
+                it=codes().erase(it);
+            else
+                ++it;
+        }
 
-        if(!oldest.isEmpty())
-            codes().remove(oldest);
+        if(codes().size()>=32)
+        {
+            qint64 earliestExpiry=0;
+
+            for(auto jt=codes().constBegin(); jt!=codes().constEnd(); ++jt)
+                if(earliestExpiry==0 || jt.value().expiresAt<earliestExpiry)
+                    earliestExpiry=jt.value().expiresAt;
+
+            qWarning() << "SyncPairing: code table full, refusing new peer" << peerId;
+
+            if(expiresAt!=nullptr)
+                *expiresAt=earliestExpiry;
+
+            if(lockedUntil!=nullptr)
+                *lockedUntil=earliestExpiry;
+
+            return QString();
+        }
     }
 
     CodeState &state=codes()[peerId];

@@ -559,13 +559,14 @@ bool SyncServer::tryParseRequest(QTcpSocket *socket, QString &methodPath,
 
     // Добираем приехавшее к остатку прошлого пакета: заголовки
     // и тело могут прийти разными TCP-сегментами
-    pendingRequests[socket]+=socket->readAll();
+    const QByteArray incoming=socket->readAll();
     setQuickAck(socket);
 
-    // Суммарный бюджет всех недочитанных тел (fix/411): 32 подготовленных
-    // соединения по Content-Length 256МБ иначе съедали память до аутентификации
+    // Суммарный бюджет всех недочитанных тел (fix/411) проверяется ДО
+    // раскладки новых байт в карту (fix/432): иначе readAll() успевал
+    // выделить память, а бюджет отклонял уже после
     {
-        qint64 total=0;
+        qint64 total=incoming.size();
 
         for(auto it=pendingRequests.constBegin(); it!=pendingRequests.constEnd(); ++it)
             total+=it.value().size();
@@ -577,6 +578,8 @@ bool SyncServer::tryParseRequest(QTcpSocket *socket, QString &methodPath,
             return false;
         }
     }
+
+    pendingRequests[socket]+=incoming;
 
     const QByteArray raw=pendingRequests.value(socket);
 

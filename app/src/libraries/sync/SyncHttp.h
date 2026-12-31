@@ -32,7 +32,7 @@ struct ParseResult
 // Максимальный размер заголовков и тела: непроверенный Content-Length
 // иначе съедает память хаба.
 const int maxHeaderBytes=64*1024;
-const int maxBodyBytes=256*1024*1024;
+const int maxBodyBytes=64*1024*1024; // было 256МБ: тело парсилось до auth (fix/432)
 
 ParseResult parse(const QByteArray &raw);
 

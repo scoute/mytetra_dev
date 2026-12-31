@@ -490,22 +490,18 @@ QStringList TreeItem::getPathAsField(QString fieldName) const
 // Возвращает массив путей всех подветок, которые содержит ветка
 QList<QStringList> TreeItem::getAllChildrenPath(void)
 {
-    // Очищение списка путей
-    getAllChildrenPathAsFieldRecurse(this, "", 0);
+    QList<QStringList> pathList;
 
-    // Получение списка путей
-    QList<QStringList> pathList=getAllChildrenPathAsFieldRecurse(this, "id", 1);
+    getAllChildrenPathAsFieldRecurse(this, "id", pathList);
 
     return pathList;
 }
 
 QList<QStringList> TreeItem::getAllChildrenPathAsField(QString fieldName)
 {
-    // Очищение списка путей
-    getAllChildrenPathAsFieldRecurse(this, "", 0);
+    QList<QStringList> pathList;
 
-    // Получение списка путей
-    QList<QStringList> pathList=getAllChildrenPathAsFieldRecurse(this, fieldName, 1);
+    getAllChildrenPathAsFieldRecurse(this, fieldName, pathList);
 
     return pathList;
 }
@@ -538,26 +534,15 @@ QList<QStringList> TreeItem::get_all_children_path_recurse(TreeItem *item,int mo
 
 // Возвращает массив указанных полей всех подветок, которые содержит ветка
 // Внутренняя рекурсивная функция
-QList<QStringList> TreeItem::getAllChildrenPathAsFieldRecurse(TreeItem *item, QString fieldName, int mode)
+void TreeItem::getAllChildrenPathAsFieldRecurse(TreeItem *item, QString fieldName, QList<QStringList> &out)
 {
-  static QList<QStringList> pathList;
-
-  // Если дана команда очистить список путей
-  if(mode==0)
-  {
-    pathList.clear();
-    return QList<QStringList>();
-  }
-
+  // Аккумулятор параметром (fix/416): статический pathList был общий
+  // для всех деревьев и ломался на вложенном/повторном вызове
   for(int i=0; i<(item->childCount()); i++)
   {
-    QStringList path=(item->child(i))->getPathAsField(fieldName);
-    pathList << path;
-    getAllChildrenPathAsFieldRecurse(item->child(i), fieldName, 2);
+    out << (item->child(i))->getPathAsField(fieldName);
+    getAllChildrenPathAsFieldRecurse(item->child(i), fieldName, out);
   }
-
-  if(mode==1)return pathList;
-  else return QList<QStringList>();
 }
 
 // Переключение ветки и всех подветок в зашифрованное состояние

@@ -157,45 +157,32 @@ TreeItem *TreeModel::getItem(const QModelIndex &index) const
 
 QModelIndex TreeModel::getIndexByItem(TreeItem *item)
 {
-    // Инициализация рекурсивной функции
-    getIndexRecurse(QModelIndex(), item, 0);
+    QModelIndex result;
 
-    return getIndexRecurse(QModelIndex(), item, 1);
+    getIndexRecurse(QModelIndex(), item, result);
+
+    return result;
 }
 
-QModelIndex TreeModel::getIndexRecurse(QModelIndex modelIndex, TreeItem *item, int mode)
+// Аккумулятор параметром (fix/416): статические find_index/is_find
+// держали internalPointer на TreeItem и ломали реентерабельные вызовы
+bool TreeModel::getIndexRecurse(QModelIndex modelIndex, TreeItem *item, QModelIndex &result)
 {
-    static QModelIndex find_index;
-    static bool is_find=false;
-
-    if(is_find) return find_index;
-
-    if(mode==0)
+    for(int i=0; i<rowCount(modelIndex); i++)
     {
-        is_find=false;
-        return QModelIndex();
+        const QModelIndex childIndex=index(i, 0, modelIndex);
+
+        if(item==static_cast<TreeItem*>(childIndex.internalPointer()))
+        {
+            result=childIndex;
+            return true;
+        }
+
+        if(getIndexRecurse(childIndex, item, result))
+            return true;
     }
 
-    if(mode==1)
-    {
-        // Если указатель узла совпадает с заданным item
-        if(item==static_cast<TreeItem*>(modelIndex.internalPointer()))
-        {
-            is_find=true;
-            find_index=modelIndex;
-            return find_index;
-        }
-        else
-        {
-            // Иначе указатель узла не совпадает с заданным
-            // и нужно рекурсивно искать далее (fix/544: было
-            // modelIndex.row() вместо rowCount - поиск не работал)
-            for(int i=0; i<rowCount(modelIndex); i++)
-                getIndexRecurse( index(i, 0, modelIndex), item, 1 ); // Через index выясняются дочерние (child) элементы
-        }
-    }
-
-    return QModelIndex();
+    return false;
 }
 
 // Получение указателя на Item-злемент с указанным путем

@@ -579,6 +579,8 @@ bool SyncSidecar::saveUnlocked(void) const
 
             if(!QFile::copy(m_sidecarPath, backup))
                 qWarning() << "SyncSidecar: cannot backup" << m_sidecarPath;
+            else
+                QFile::setPermissions(backup, QFile::ReadUser | QFile::WriteUser);
         }
     }
 
@@ -657,6 +659,9 @@ bool SyncSidecar::saveUnlocked(void) const
         syncDbg("sidecar: SAVE FAILED "+m_sidecarPath);
         return false;
     }
+
+    // Сайдкар базы — только владелец (fix/406)
+    QFile::setPermissions(m_sidecarPath, QFile::ReadUser | QFile::WriteUser);
 
     // Полная запись поглотила журнал: все его строки уже в базе.
     // Хвост журнала после нее — только мусор (idempotent, но незачем)

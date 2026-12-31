@@ -479,9 +479,9 @@ bool SyncSidecar::load(const QString &xmlFileName)
 
     if(parseError.error!=QJsonParseError::NoError || !doc.isObject())
     {
-        // Битая база сбрасывается в пустое состояние — приложенный
-        // журнал описывал старое и поднимать его на пустоту нельзя
-        QFile::remove(m_journalPath);
+        // Журнал НЕ удаляем (fix/412): init восстановит базу из .bak
+        // и проиграет журнал поверх — строки журнала относительно
+        // последнего полного сейва и поверх бэкапа сходятся
         return false;
     }
 
@@ -489,7 +489,7 @@ bool SyncSidecar::load(const QString &xmlFileName)
 
     if(root.value(QStringLiteral("version")).toInt(0)!=1)
     {
-        QFile::remove(m_journalPath);
+        // Журнал не трогаем по той же причине (fix/412)
         return false;
     }
 
@@ -817,6 +817,7 @@ void SyncSidecar::replayJournal(void)
 
     int pos=0;
     int applied=0;
+    int validBytes=0;
 
     while(pos<data.size())
     {
@@ -845,6 +846,7 @@ void SyncSidecar::replayJournal(void)
         }
 
         const QJsonObject line=doc.object();
+        validBytes=lineEnd+1;
 
         // Надгробие (fix/330): entry стирается, время — удаленное.
         // Семантика forget()
@@ -892,6 +894,23 @@ void SyncSidecar::replayJournal(void)
         m_entries.insert(id, entry);
         m_tombstones.remove(id);
         ++applied;
+    }
+
+    // Битый хвост усекаем (fix/412): иначе следующий append
+    // дописывал валидную строку вплотную к оборванной, и она
+    // терялась вместе со всеми последующими при следующем replay
+    if(validBytes<data.size())
+    {
+        QFile tail(m_journalPath);
+
+        if(tail.open(QIODevice::ReadWrite))
+        {
+            tail.resize(validBytes);
+            tail.close();
+            m_journalBytes=validBytes;
+            qWarning() << "SyncSidecar: journal truncated to"
+                       << validBytes << "valid bytes";
+        }
     }
 
     if(applied>0)

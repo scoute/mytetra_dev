@@ -129,7 +129,14 @@ QJsonObject SyncClient::postJson(const QString &host, quint16 port,
     lastUsedTlsFlag=false;
     lastTlsFingerprintText.clear();
 
-    if(tlsModeValue==0)
+    // Заданный пин приравнен к обязательному TLS и в режиме Off
+    // (fix/425): иначе снятая галочка «Use TLS» слала данные открытым
+    // текстом вопреки сохранённому пину (fix/394 закрыл только fallback)
+    const bool pinConfigured=!tlsPinText.isEmpty()
+        || (config!=nullptr && !config->get_syncTlsPin(host, port).isEmpty());
+    const int mode=(tlsModeValue==0 && pinConfigured) ? 2 : tlsModeValue;
+
+    if(mode==0)
     {
         bool certError=false;
         return requestOnce(QStringLiteral("POST"), host, port, path, body,
@@ -152,12 +159,9 @@ QJsonObject SyncClient::postJson(const QString &host, quint16 port,
     // пин сертификата приравнивается к обязательному TLS (fix/394):
     // RST посреди handshake до sslErrors иначе давал откат в plain
     // даже при пине, который просто некому было проверить
-    const bool pinConfigured=!tlsPinText.isEmpty()
-        || (config!=nullptr && !config->get_syncTlsPin(host, port).isEmpty());
-
-    if(tlsModeValue==2 || certError || pinConfigured)
+    if(mode==2 || certError || pinConfigured)
     {
-        if(tlsModeValue==2 || pinConfigured)
+        if(mode==2 || pinConfigured)
             lastErrorText=QStringLiteral("TLS is required: ")+lastErrorText;
 
         return QJsonObject();
@@ -188,7 +192,11 @@ QJsonObject SyncClient::getJson(const QString &host, quint16 port,
     lastUsedTlsFlag=false;
     lastTlsFingerprintText.clear();
 
-    if(tlsModeValue==0)
+    const bool pinConfigured=!tlsPinText.isEmpty()
+        || (config!=nullptr && !config->get_syncTlsPin(host, port).isEmpty());
+    const int mode=(tlsModeValue==0 && pinConfigured) ? 2 : tlsModeValue;
+
+    if(mode==0)
     {
         bool certError=false;
         return requestOnce(QStringLiteral("GET"), host, port, path,
@@ -207,9 +215,9 @@ QJsonObject SyncClient::getJson(const QString &host, quint16 port,
         return answer;
     }
 
-    if(tlsModeValue==2 || certError)
+    if(mode==2 || certError || pinConfigured)
     {
-        if(tlsModeValue==2)
+        if(mode==2 || pinConfigured)
             lastErrorText=QStringLiteral("TLS is required: ")+lastErrorText;
 
         return QJsonObject();

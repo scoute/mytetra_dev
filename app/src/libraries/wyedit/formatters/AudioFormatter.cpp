@@ -963,9 +963,9 @@ bool AudioFormatter::appendVoiceLinkToTextFile(const QString &textFileName,
     // Файла еще нет (новая заметка): минимальный каркас со ссылкой
     if(!QFileInfo(textFileName).isFile())
     {
-        QFile out(textFileName);
+        QSaveFile out(textFileName);
 
-        if(!out.open(QIODevice::WriteOnly | QIODevice::Truncate))
+        if(!out.open(QIODevice::WriteOnly | QIODevice::Text))
         {
             if(error!=nullptr)
                 *error=tr("Can not write target note: %1").arg(textFileName);
@@ -978,7 +978,15 @@ bool AudioFormatter::appendVoiceLinkToTextFile(const QString &textFileName,
         const QByteArray written=(QStringLiteral("<html><body>")+paragraph+
                    QStringLiteral("</body></html>")).toUtf8();
 
-        out.write(written);
+        // Атомарно и с проверкой (fix/399): Truncate+непроверенный
+        // write при нехватке места оставлял пустой text.html
+        if(out.write(written)!=written.size() || !out.commit())
+        {
+            if(error!=nullptr)
+                *error=tr("Can not write target note: %1").arg(textFileName);
+
+            return false;
+        }
 
         SyncSidecar::touchNote(noteId, written);
 
@@ -1009,9 +1017,9 @@ bool AudioFormatter::appendVoiceLinkToTextFile(const QString &textFileName,
     else
         html+=paragraph;
 
-    QFile out(textFileName);
+    QSaveFile out(textFileName);
 
-    if(!out.open(QIODevice::WriteOnly | QIODevice::Truncate))
+    if(!out.open(QIODevice::WriteOnly | QIODevice::Text))
     {
         if(error!=nullptr)
             *error=tr("Can not write target note: %1").arg(textFileName);
@@ -1021,7 +1029,13 @@ bool AudioFormatter::appendVoiceLinkToTextFile(const QString &textFileName,
 
     const QByteArray written=html.toUtf8();
 
-    out.write(written);
+    if(out.write(written)!=written.size() || !out.commit())
+    {
+        if(error!=nullptr)
+            *error=tr("Can not write target note: %1").arg(textFileName);
+
+        return false;
+    }
 
     SyncSidecar::touchNote(noteId, written);
 

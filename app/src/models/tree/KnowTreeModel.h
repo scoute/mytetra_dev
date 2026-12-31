@@ -66,7 +66,9 @@ public:
 
     //! Загрузка данных из файла формата mytetra.xml
     //! Полное имя файла запоминается
-    void initFromXML(QString fileName);
+    // false = файл не загрузился и rootItem не создан/не тронут:
+    // вызывающий обязан не продолжать работу с моделью (fix/402)
+    bool initFromXML(QString fileName);
 
     // Хорошая копия базы для восстановления (см. 513)
     struct XmlBackupInfo

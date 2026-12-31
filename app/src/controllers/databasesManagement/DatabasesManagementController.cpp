@@ -166,6 +166,9 @@ bool DatabasesManagementController::switchToDatabase(const QString &dbPath,
 
     knowTreeModel->clear();
 
+    const QString prevTetraDir=AppContext::instance().appConfig()->storageSection()->get_tetradir();
+    const QString prevTrashDir=AppContext::instance().appConfig()->storageSection()->get_trashdir();
+
     // Изменяются пути к БД в conf.ini файле
     AppContext::instance().appConfig()->storageSection()->set_tetradir(dbPath);
     AppContext::instance().appConfig()->storageSection()->set_trashdir(trashPath);
@@ -176,8 +179,24 @@ bool DatabasesManagementController::switchToDatabase(const QString &dbPath,
     // Проверяется наличие коллекции прикрепляемых к веткам иконок (и иконки создаются если они отсутствуют)
     IconSelectDialog::iconsCollectionCheck();
 
-    // Заполняется модель дерева
-    knowTreeModel->initFromXML(dbPath+"/mytetra.xml");
+    // Заполняется модель дерева. Битый новый XML не должен
+    // оставлять конфиг на нем, а приложение — с пустой моделью
+    // (fix/402): откат путей и перечитывание старой базы
+    if(!knowTreeModel->initFromXML(dbPath+"/mytetra.xml"))
+    {
+        AppContext::instance().appConfig()->storageSection()->set_tetradir(prevTetraDir);
+        AppContext::instance().appConfig()->storageSection()->set_trashdir(prevTrashDir);
+        AppContext::instance().dataBaseConfig()->init();
+        knowTreeModel->initFromXML(prevTetraDir+"/mytetra.xml");
+
+        QMessageBox box;
+        box.setText(tr("Can not load database '%1'").arg(dbPath));
+        box.setStandardButtons(QMessageBox::Ok);
+        box.setIcon(QMessageBox::Critical);
+        box.exec();
+
+        return false;
+    }
 
     // Панель меток перечитывается под новую базу
     TagsPanel *tagsPanel=find_object<TagsPanel>("tagsPanel");

@@ -1030,9 +1030,13 @@ void SyncHandshake::registerRoutes(SyncServer *server, AppConfig *config,
         // theirId/theirName взяты выше (нужны и починке пары)
         const QString theirGroup=body.value(QStringLiteral("groupId")).toString();
 
+        // Чужой groupId от неаутентифицированного hello не принимаем
+        // (fix/434): на девственном хабе любой LAN-хост отравлял группу,
+        // после чего честное спаривание упиралось в foreign-network.
+        // Для пары без общего секрета есть детерминированный общий id
         if(config->get_syncGroupId().isEmpty())
         {
-            if(!theirGroup.isEmpty())
+            if(!theirGroup.isEmpty() && r.ok && !r.verifiedSecret.isEmpty())
                 config->set_syncGroupId(theirGroup);
             else if(!theirId.isEmpty())
                 config->set_syncGroupId(

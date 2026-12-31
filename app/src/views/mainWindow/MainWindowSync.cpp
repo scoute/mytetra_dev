@@ -174,7 +174,9 @@ QString MainWindow::runSyncToHeadless(const QString &host,
     if(!hello.remoteGroupId.isEmpty()
        && hello.remoteGroupId!=mytetraConfig.get_syncGroupId())
     {
-        if(mytetraConfig.get_syncGroupId().isEmpty() || !pin.isEmpty())
+        if((mytetraConfig.get_syncGroupId().isEmpty()
+            && (hello.serverAuthenticated || !pin.isEmpty()))
+           || !pin.isEmpty())
             mytetraConfig.set_syncGroupId(hello.remoteGroupId);
     }
     else if(mytetraConfig.get_syncGroupId().isEmpty()

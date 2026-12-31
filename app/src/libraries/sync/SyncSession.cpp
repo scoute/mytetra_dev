@@ -237,7 +237,11 @@ SyncReport SyncSession::run(const QString &host, quint16 port,
     if(!hello.remoteGroupId.isEmpty()
        && hello.remoteGroupId!=config->get_syncGroupId())
     {
-        if(config->get_syncGroupId().isEmpty() || !pairingPin.isEmpty())
+        // Группу удаленного пира берем только из аутентифицированного
+        // hello или при явном коде/PIN (fix/434)
+        if((config->get_syncGroupId().isEmpty()
+            && (hello.serverAuthenticated || !pairingPin.isEmpty()))
+           || !pairingPin.isEmpty())
         {
             config->set_syncGroupId(hello.remoteGroupId);
             addLog(QStringLiteral("adopted hub group %1")

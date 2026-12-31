@@ -306,17 +306,24 @@ QString DiskHelper::createTempDirectory(void)
   return QString();
 }
 
-// Удаление директории вместе со всеми поддиректориями и файлами
+// Удаление директории вместе со всеми поддиректориями и файлами.
+// Симлинки удаляются сами по себе, без рекурсии в цель: иначе линк
+// внутри удаляемой базы снёс бы файлы вне неё (fix/348)
 bool DiskHelper::removeDirectory(const QString &dirName)
 {
   bool result = true;
   QDir dir(dirName);
 
+  if(QFileInfo(dirName).isSymLink())
+    return QFile::remove(dirName);
+
   if (dir.exists(dirName))
   {
     Q_FOREACH(QFileInfo info, dir.entryInfoList(QDir::NoDotAndDotDot | QDir::System | QDir::Hidden  | QDir::AllDirs | QDir::Files, QDir::DirsFirst))
     {
-      if (info.isDir())
+      if (info.isSymLink())
+        result = QFile::remove(info.absoluteFilePath());
+      else if (info.isDir())
         result = removeDirectory(info.absoluteFilePath());
       else
         result = QFile::remove(info.absoluteFilePath());

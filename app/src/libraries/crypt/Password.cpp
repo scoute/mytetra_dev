@@ -462,9 +462,16 @@ bool Password::checkPasswordWithExists(QString password)
                                       CRYPT_CHECK_ROUNDS,
                                       CRYPT_CHECK_HASH_LEN);
 
-    // Если хеши совпадают, значит пароль введен правильный
-    if(hash==passwordHash)
-        return true;
-    else
+    // Сравнение constant-time (fix/435): ранний выход по длине/байту
+    // был локальным timing-оракулом проверки пароля
+    if(hash.size()!=passwordHash.size())
         return false;
+
+    unsigned char diff=0;
+
+    for(int i=0; i<hash.size(); ++i)
+        diff|=static_cast<unsigned char>(hash.at(i))
+              ^ static_cast<unsigned char>(passwordHash.at(i));
+
+    return diff==0;
 }

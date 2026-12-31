@@ -115,6 +115,11 @@ void TestRecdir::initTestCase(void)
              "tetradir/base must be created");
     m_settings->setValue(QStringLiteral("tetradir"), m_baseDir);
 
+    // XChaCha (дефолт с fix/388) читает соль из database.ini: без
+    // инициализации конфига шифрование молча падало (после fix/437 —
+    // без краша), и тест не мог зашифровать заметку
+    AppContext::instance().dataBaseConfig()->init();
+
     m_xmlPath=m_baseDir+QStringLiteral("/mytetra.xml");
 
     QFile skeleton(m_xmlPath);

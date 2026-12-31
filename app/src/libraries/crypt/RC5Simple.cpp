@@ -137,9 +137,11 @@ RC5Simple::RC5Simple(bool enableRandomInit)
 
  errorCode=0;
 
- // Init random generator
- if(enableRandomInit)
-  srand( time(NULL) );
+ // Инициализации rand() здесь больше нет (fix/422): сид из
+ // time(NULL) перебивал глобальный генератор всего процесса, а
+ // собственная случайность библиотеки (IV/добивка) давно берётся
+ // из системного CSPRNG (см. RC5_RandomBytes ниже)
+ (void)enableRandomInit;
 }
 
 

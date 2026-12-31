@@ -24,7 +24,23 @@ inline bool isSafeFileName(const QString &name)
 
     if(name.contains(QLatin1Char('/'))
        || name.contains(QLatin1Char('\\'))
-       || name.contains(QChar(0)))
+       || name.contains(QChar(0))
+       || name.contains(QLatin1Char(':')))
+        return false;
+
+    // Windows молча срезает завершающие точки/пробелы, а зарезервированные
+    // имена устройств (CON, NUL, ...) превращает в спец-файлы: после такой
+    // нормализации проверка выше пройдена не тем именем, что ляжет на диск
+    if(name.endsWith(QLatin1Char('.')) || name.endsWith(QLatin1Char(' ')))
+        return false;
+
+    const QString stem=name.section(QLatin1Char('.'), 0, 0).toUpper();
+
+    if(stem==QStringLiteral("CON") || stem==QStringLiteral("PRN")
+       || stem==QStringLiteral("AUX") || stem==QStringLiteral("NUL")
+       || (stem.size()==4 && (stem.startsWith(QStringLiteral("COM"))
+                              || stem.startsWith(QStringLiteral("LPT")))
+           && stem.at(3).isDigit()))
         return false;
 
     return !QDir::isAbsolutePath(name);

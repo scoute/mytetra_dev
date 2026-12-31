@@ -35,6 +35,7 @@ bool isKnownTool(const QString &toolName);
 bool isWriteTool(const QString &toolName);
 QJsonArray buildToolsList(McpMode mode);
 GuiWriteState sendGuiCommand(const QString &binaryPath,
+                                    McpMode mode,
                                     const QString &command,
                                     const QJsonObject &payload,
                                     QString &error,

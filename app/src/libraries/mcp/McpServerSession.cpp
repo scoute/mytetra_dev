@@ -145,7 +145,7 @@ QJsonObject McpSession::writeRenameBranch(const QString &id,
   payload["name"]=name;
 
   QString sendError;
-  GuiWriteState state=sendGuiCommand(m_binaryPath, "mcpRenameBranch", payload, sendError);
+  GuiWriteState state=sendGuiCommand(m_binaryPath, m_mode, "mcpRenameBranch", payload, sendError);
 
   if(state==GUI_FAILED)
   {
@@ -243,7 +243,7 @@ QJsonObject McpSession::writeMoveBranch(const QString &id,
   payload["as_child"]=asChild;
 
   QString sendError;
-  GuiWriteState state=sendGuiCommand(m_binaryPath, "mcpMoveBranch", payload, sendError);
+  GuiWriteState state=sendGuiCommand(m_binaryPath, m_mode, "mcpMoveBranch", payload, sendError);
 
   if(state==GUI_FAILED)
   {
@@ -351,7 +351,7 @@ QJsonObject McpSession::writeMoveNote(const QString &id,
   payload["branch_id"]=branchId;
 
   QString sendError;
-  GuiWriteState state=sendGuiCommand(m_binaryPath, "mcpMoveNote", payload, sendError);
+  GuiWriteState state=sendGuiCommand(m_binaryPath, m_mode, "mcpMoveNote", payload, sendError);
 
   if(state==GUI_FAILED)
   {
@@ -483,7 +483,7 @@ QJsonObject McpSession::writeFavoriteNote(const QString &id,
   payload["starred"]=starred;
 
   QString sendError;
-  GuiWriteState state=sendGuiCommand(m_binaryPath,
+  GuiWriteState state=sendGuiCommand(m_binaryPath, m_mode,
                                      starred ? "mcpFavoriteNote" : "mcpUnfavoriteNote",
                                      payload, sendError);
 
@@ -622,7 +622,7 @@ QJsonObject McpSession::writeImportBranch(const QString &parentId,
   payload["path"]=path;
 
   QString sendError;
-  GuiWriteState state=sendGuiCommand(m_binaryPath, "mcpImportBranch", payload, sendError);
+  GuiWriteState state=sendGuiCommand(m_binaryPath, m_mode, "mcpImportBranch", payload, sendError);
 
   if(state==GUI_FAILED)
   {

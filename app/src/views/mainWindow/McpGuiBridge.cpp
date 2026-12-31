@@ -144,6 +144,57 @@ QByteArray McpGuiBridge::handleMcpMessage(const QString &message)
                                      {"error", "MCP is disabled in settings"}}).toJson(QJsonDocument::Compact);
 
   QJsonObject args=parseMcpCommandArgs(message);
+
+  // Enforced-режим пира (fix/372): команды, кроме служебных, обязан
+  // слать зарегистрированный через mcpHello живой пир этого бинаря;
+  // уровень режима определяет право на запись/удаление. Режим берется
+  // из hello-записи, а не из самой команды
+  if(command!=QStringLiteral("mcpHello")
+     && command!=QStringLiteral("mcpBye")
+     && command!=QStringLiteral("mcpHistory"))
+  {
+    const QString pid=args.value("pid").toString();
+    QString gateError;
+
+    if(pid.isEmpty() || !m_mcpPeers.contains(pid) || !mcpPeerAlive(pid))
+      gateError="MCP peer not registered";
+    else
+    {
+      const QString peerMode=m_mcpPeerModes.value(pid);
+      const int level=(peerMode==QStringLiteral("--mcp-rw-with-delete")) ? 2
+                    : (peerMode==QStringLiteral("--mcp-rw")) ? 1 : 0;
+
+      const bool isDelete=command==QStringLiteral("mcpDeleteNote")
+                          || command==QStringLiteral("mcpDeleteBranch")
+                          || command==QStringLiteral("mcpDeleteTag");
+
+      bool batchHasDelete=false;
+
+      if(command==QStringLiteral("mcpApplyBatch"))
+      {
+        foreach(const QJsonValue &opValue, args.value("operations").toArray())
+        {
+          const QString tool=opValue.toObject().value("tool").toString();
+
+          if(tool.startsWith(QStringLiteral("delete_")))
+            batchHasDelete=true;
+        }
+      }
+
+      if(isDelete || batchHasDelete)
+      {
+        if(level<2)
+          gateError="Delete requires --mcp-rw-with-delete mode";
+      }
+      else if(level<1)
+        gateError="Write requires --mcp-rw mode";
+    }
+
+    if(!gateError.isEmpty())
+      return QJsonDocument(QJsonObject{{"ok", false},
+                                     {"error", gateError}}).toJson(QJsonDocument::Compact);
+  }
+
   QJsonObject result;
   QString error;
 

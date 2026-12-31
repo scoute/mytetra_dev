@@ -155,10 +155,11 @@ void TestCrypt::emptyInputs(void)
 
 void TestCrypt::badConfigFallback(void)
 {
-    // Мусор в конфиге: откат на RC5, никогда не молча в никуда
+    // Мусор в конфиге: откат на дефолтный XChaCha (с fix/388), никогда
+    // не молча в никуда; старые RC5-блобы расшифровываются по магии
     m_settings->setValue(QStringLiteral("cryptMethod"), QStringLiteral("rot13"));
     QCOMPARE(AppContext::instance().appConfig()->cryptoSection()->get_cryptMethod(),
-             QStringLiteral("rc5"));
+             QStringLiteral("xchacha"));
     AppContext::instance().appConfig()->cryptoSection()->set_cryptMethod(QStringLiteral("xchacha"));
 }
 

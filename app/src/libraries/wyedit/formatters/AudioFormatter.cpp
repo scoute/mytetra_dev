@@ -11,6 +11,7 @@
 #include <QTextBlock>
 #include <QFileInfo>
 #include <QFile>
+#include <QSaveFile>
 #include <QDir>
 #include <QDesktopServices>
 #include <QUrl>
@@ -1843,7 +1844,19 @@ bool AudioFormatter::insertTranscript(const QString &href,
   }
 
   const QString transcriptFile=VoiceTranscript::transcriptFileName(fileName);
-  const QString transcriptPath=QDir(workDir).absoluteFilePath(transcriptFile);
+  const QString transcriptPath=QDir::cleanPath(
+      QDir(workDir).absoluteFilePath(transcriptFile));
+
+  // Имя из href недоверенно: запись транскрипта обязана остаться
+  // внутри каталога записи (fix/398)
+  if(!transcriptPath.startsWith(
+         QDir::cleanPath(QDir(workDir).absolutePath())+QLatin1Char('/')))
+  {
+    QMessageBox::warning(editor,
+                         tr("Cannot write transcript"),
+                         tr("Unsafe transcript file name"));
+    return false;
+  }
 
   if(QFileInfo::exists(transcriptPath))
   {
@@ -1858,7 +1871,7 @@ bool AudioFormatter::insertTranscript(const QString &href,
       return false;
   }
 
-  QFile out(transcriptPath);
+  QSaveFile out(transcriptPath);
 
   if(!out.open(QIODevice::WriteOnly | QIODevice::Text))
   {
@@ -1868,11 +1881,16 @@ bool AudioFormatter::insertTranscript(const QString &href,
     return false;
   }
 
-  out.write(VoiceTranscript::attachmentText(fileName,
-                                            transcribeEngine,
-                                            segments,
-                                            withLabels).toUtf8());
-  out.close();
+  const QByteArray transcriptBytes=VoiceTranscript::attachmentText(
+      fileName, transcribeEngine, segments, withLabels).toUtf8();
+
+  if(out.write(transcriptBytes)!=transcriptBytes.size() || !out.commit())
+  {
+    QMessageBox::warning(editor,
+                         tr("Cannot write transcript"),
+                         tr("Cannot write file \"%1\"").arg(transcriptPath));
+    return false;
+  }
 
   // Заглушка держит схему исходника (feat/314): TOC-якоря
   // строятся от этой же ссылки, иначе клик по TOC вложения

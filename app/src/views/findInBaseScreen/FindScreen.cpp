@@ -1,4 +1,5 @@
 #include <QLineEdit>
+#include <QEventLoop>
 #include "libraries/helpers/IconHelper.h"
 #include <QPushButton>
 #include <QShowEvent>
@@ -864,7 +865,7 @@ void FindScreen::collectSnaps(const TreeItem *curritem,
             if((snaps.size() % 4096)==0)
             {
                 progress->setValue(snaps.size());
-                qApp->processEvents();
+                qApp->processEvents(QEventLoop::ExcludeUserInputEvents);
 
                 if(progress->wasCanceled())
                 {
@@ -976,7 +977,7 @@ void FindScreen::findParallel(const TreeItem *startItem)
 
         while(!watcher.isFinished())
         {
-            qApp->processEvents();
+            qApp->processEvents(QEventLoop::ExcludeUserInputEvents);
 
             if(progress->wasCanceled())
             {
@@ -1029,7 +1030,7 @@ void FindScreen::findParallel(const TreeItem *startItem)
 
         done+=count;
         progress->setValue(done);
-        qApp->processEvents();
+        qApp->processEvents(QEventLoop::ExcludeUserInputEvents);
 
         if(progress->wasCanceled())
             cancelFlag=1;
@@ -1345,7 +1346,7 @@ bool FindScreen::rebuildFtsWithProgress(KnowTreeModel *searchModel)
             rebuilding.setMaximum(total);
 
         rebuilding.setValue(done);
-        qApp->processEvents();
+        qApp->processEvents(QEventLoop::ExcludeUserInputEvents);
 
         return !rebuilding.wasCanceled();
     });
@@ -1416,7 +1417,7 @@ void FindScreen::findRecurse(const TreeItem* curritem)
             if((totalProgressCounter & 15)==0)
             {
                 progress->setValue(totalProgressCounter);
-                qApp->processEvents();
+                qApp->processEvents(QEventLoop::ExcludeUserInputEvents);
 
                 if(progress->wasCanceled())
                 {
@@ -2101,7 +2102,7 @@ void FindScreen::pumpWhileBuilding(void)
 {
     // См. canPumpEvents выше
     if(canPumpEvents(this))
-        qApp->processEvents();
+        qApp->processEvents(QEventLoop::ExcludeUserInputEvents);
 }
 
 // Пересборка словаря подсказок по всем значениям полей,
@@ -2455,7 +2456,7 @@ void FindScreen::collectBranchValues(const TreeItem *curritem,
             // Только когда окно уже показано: на старте прокачка
             // из недостроенного UI роняет дерево виджетов (см. 500)
             if((++pumpCounter % 2048)==0 && canPumpEvents(pumpWidget))
-                qApp->processEvents();
+                qApp->processEvents(QEventLoop::ExcludeUserInputEvents);
         }
     }
 

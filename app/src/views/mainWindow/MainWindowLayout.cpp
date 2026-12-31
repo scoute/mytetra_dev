@@ -9,6 +9,7 @@
 #endif
 
 #include <QDialog>
+#include <QEventLoop>
 #include <QMap>
 #include <QString>
 #include <QDir>
@@ -342,7 +343,7 @@ void MainWindow::setTreeAndRecordtablePositions(QStringList treePath, QString re
     // то здась цикл событий обновляется, чтобы нормально сработал
     // дальнейший вызов setRecordtablePositionById(), чтобы он выставлял запись
     // уже на обновленной таблице конечных записей
-    QCoreApplication::processEvents();
+    QCoreApplication::processEvents(QEventLoop::ExcludeUserInputEvents);
 
     // В таблице конечных записей выставляется заданная запись
     this->setRecordtablePositionById(recordId);
@@ -407,7 +408,7 @@ void MainWindow::restoreAllWindowState(void)
     // то здась цикл событий обновляется, чтобы нормально сработал
     // дальнейший вызов setRecordtablePositionById(), чтобы он выставлял запись
     // уже на обновленной таблице конечных записей
-    QCoreApplication::processEvents();
+    QCoreApplication::processEvents(QEventLoop::ExcludeUserInputEvents);
 
     restoreRecordTablePosition();
 

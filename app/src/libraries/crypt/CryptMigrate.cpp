@@ -1,4 +1,5 @@
 #include "CryptMigrate.h"
+#include <QEventLoop>
 
 #include <QProgressDialog>
 #include <QApplication>
@@ -67,7 +68,7 @@ CryptMigrateResult CryptMigrate::reencryptAll(KnowTreeModel *model,
         if(progress!=nullptr)
         {
             progress->setValue(i+1);
-            qApp->processEvents();
+            qApp->processEvents(QEventLoop::ExcludeUserInputEvents);
 
             if(progress->wasCanceled())
             {

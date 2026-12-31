@@ -1,4 +1,5 @@
 #include <QtGlobal>
+#include <QEventLoop>
 #include <QApplication>
 #include <QScreen>
 #include <QFile>
@@ -405,14 +406,14 @@ void CssHelper::updateInterface()
         // qDebug() << "Сброс виджета: " << widget->objectName();
     }
 
-    QApplication::processEvents();
+    QApplication::processEvents(QEventLoop::ExcludeUserInputEvents);
 
     // Уровень 2: Отложенная перерисовка через 10мс
     QTimer::singleShot(10, []() {
         foreach (QWidget *widget, QApplication::allWidgets()) {
             widget->repaint();
         }
-        QApplication::processEvents();
+        QApplication::processEvents(QEventLoop::ExcludeUserInputEvents);
     });
 
     // Уровень 3: Финальное обновление через 50мс

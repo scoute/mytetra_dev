@@ -162,6 +162,7 @@ bool SemanticSearchEngine::startEmbedServer(const QString &serverUrl,
          << QStringLiteral("--pooling") << QStringLiteral("mean")
          << QStringLiteral("-c") << QStringLiteral("2048")
          << QStringLiteral("-ub") << QStringLiteral("2048")
+         << QStringLiteral("--host") << QStringLiteral("127.0.0.1")
          << QStringLiteral("--port") << QString::number(port);
 
     const bool started=QProcess::startDetached(binary, args, dir);

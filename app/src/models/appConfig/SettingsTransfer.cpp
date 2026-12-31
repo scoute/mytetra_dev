@@ -27,6 +27,17 @@ QStringList SettingsTransfer::confSkipKeys(void)
     << QStringLiteral("syncPairingSecret")
     << QStringLiteral("syncDevices/")
     << QStringLiteral("syncTlsPins/")
+    // Идентичность и TLS-настройки не переносим (fix/425): импорт
+    // чужого conf.ini не должен ни подменять наш deviceId/группу, ни
+    // отключать TLS (Off/HTTP) в обход сохранённых пинов
+    << QStringLiteral("syncDeviceId")
+    << QStringLiteral("syncGroupId")
+    << QStringLiteral("syncAdvertiseHost")
+    << QStringLiteral("syncTlsClientMode")
+    << QStringLiteral("syncTlsEnabled")
+    << QStringLiteral("syncTlsCertPath")
+    << QStringLiteral("syncTlsKeyPath")
+    << QStringLiteral("syncTlsFingerprint")
     // Команда внешней синхронизации выполняется через shell, в том
     // числе автоматически: ни вывозить её с секретами внутри, ни
     // принимать из чужого файла нельзя

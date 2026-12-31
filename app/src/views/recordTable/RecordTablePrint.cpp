@@ -117,7 +117,7 @@ void RecordTablePrint::generateHtmlTableFromModel(void)
     QVariant cellTextVariant=model->headerData(nColumn, Qt::Horizontal, Qt::DisplayRole);
     QString cellText=cellTextVariant.toString();
 
-    html+="<td style='padding: 10px;'><b>"+cellText+"</b></td>";
+    html+="<td style='padding: 10px;'><b>"+cellText.toHtmlEscaped()+"</b></td>";
   }
   html+="</tr>";
 
@@ -133,7 +133,7 @@ void RecordTablePrint::generateHtmlTableFromModel(void)
         QVariant cellTextVariant=model->index(nRow, nColumn).data(Qt::DisplayRole);
         QString cellText=cellTextVariant.toString();
 
-        html+="<td style='padding: 10px;'>"+cellText+"</td>";
+        html+="<td style='padding: 10px;'>"+cellText.toHtmlEscaped()+"</td>";
       }
 
     html+="</tr>";
@@ -149,7 +149,7 @@ void RecordTablePrint::generateHtmlTableFromModel(void)
 
 void RecordTablePrint::setTitleToHtml(QString title)
 {
-  textArea->setHtml( "<p>"+title+"</p>"+textArea->toHtml() );
+  textArea->setHtml( "<p>"+title.toHtmlEscaped()+"</p>"+textArea->toHtml() );
 }
 
 

@@ -19,6 +19,9 @@ public:
                             const QByteArray &data) override;
     QByteArray decryptBytes(const QByteArray &key,
                             const QByteArray &data) override;
+
+    // Сброс сессионного KEK при блокировке/смене ключа (fix/386)
+    static void resetSessionKek(void);
 };
 
 #endif /* _XCHACHACIPHERBACKEND_H_ */

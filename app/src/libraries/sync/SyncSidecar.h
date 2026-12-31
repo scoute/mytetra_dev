@@ -43,6 +43,14 @@ public:
     void setEntry(const QString &id, qint64 mtime, const QString &hash,
                   const QString &kind, const QString &treeHash=QString(),
                   const QStringList &features=QStringList());
+    // Как setEntry, но tombstone не снимается (fix/413): неявное
+    // создание entry из диска при построении манифеста не должно
+    // «воскрешать» запись, удаленную чужим tombstone-ом посреди
+    // прерванной сессии (модель еще не сохранена, tombstone уже есть)
+    void setEntryPreserveTombstone(const QString &id, qint64 mtime,
+                                   const QString &hash, const QString &kind,
+                                   const QString &treeHash=QString(),
+                                   const QStringList &features=QStringList());
     bool hasEntry(const QString &id) const;
     Entry entry(const QString &id) const;
     QMap<QString, Entry> allEntries(void) const;

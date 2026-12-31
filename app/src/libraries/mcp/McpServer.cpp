@@ -189,12 +189,35 @@ int runMcpServer(int argc, char **argv)
   stdOut.open(stdout, QIODevice::WriteOnly);
 
   // Только ответы протокола уходят в stdout, диагностика - в stderr
+  const qint64 maxLineBytes=16*1024*1024;
+
   while(true)
   {
-    QByteArray line=stdIn.readLine();
+    QByteArray line=stdIn.readLine(maxLineBytes+1);
 
     if(line.isNull())
       break; // EOF: клиент закрыл канал
+
+    // Строка длиннее лимита: дочитываем хвост до перевода строки,
+    // чтобы не парсить огрызок как следующее сообщение (fix/364)
+    if(line.size()>maxLineBytes && !line.endsWith('\n'))
+    {
+      QByteArray chunk;
+
+      do
+      {
+        chunk=stdIn.readLine(maxLineBytes+1);
+      }
+      while(!chunk.isNull() && !chunk.endsWith('\n'));
+
+      stdOut.write(QByteArrayLiteral("{\"jsonrpc\":\"2.0\",\"id\":null,\"error\":{\"code\":-32600,\"message\":\"Message too large\"}}\n"));
+      stdOut.flush();
+
+      if(chunk.isNull())
+        break;
+
+      continue;
+    }
 
     line=line.trimmed();
 

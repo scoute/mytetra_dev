@@ -1,5 +1,6 @@
 #include <QJsonDocument>
 #include <QMap>
+#include <QCryptographicHash>
 
 #include "SyncDataCrypto.h"
 #include "SyncPairCrypto.h"
@@ -256,6 +257,34 @@ bool openRequestWithSecret(const QString &secretHex, const QString &serverId,
 
     if(parseError.error!=QJsonParseError::NoError || !doc.isObject())
         return fail(QStringLiteral("bad encrypted json"));
+
+    // Anti-replay (fix/371): окно ts само по себе повтор не ловит —
+    // захваченный конверт внутри окна исполнялся бы снова. Виденные
+    // конверты этой сессии запоминаем по хешу шифртекста
+    {
+        static QMap<QString, qint64> seenEnvelopes;
+        const QString replayKey=clientId+QLatin1Char('|')+session+QLatin1Char('|')
+            +QString::fromLatin1(QCryptographicHash::hash(
+                                     blob, QCryptographicHash::Sha256).toHex());
+
+        if(seenEnvelopes.contains(replayKey))
+            return fail(QStringLiteral("replayed request"));
+
+        seenEnvelopes.insert(replayKey, ts);
+
+        if(seenEnvelopes.size()>4096)
+        {
+            auto it=seenEnvelopes.begin();
+
+            while(it!=seenEnvelopes.end())
+            {
+                if(now-it.value()>2*kMaxTsSkewMs)
+                    it=seenEnvelopes.erase(it);
+                else
+                    ++it;
+            }
+        }
+    }
 
     body=doc.object();
     ctx=candidate;

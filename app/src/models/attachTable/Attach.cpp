@@ -80,6 +80,34 @@ void Attach::setupDataFromDom(QDomElement iDomElement)
   foreach( QString fieldName, fieldsName ) // Перебираются имена полей (XML-тегов)
     fields[fieldName]=iDomElement.attribute(fieldName); // Напрямую устанавливаются значения из XML файла
 
+  // id из XML/от пира подставляется прямо в имя файла на диске
+  // (legacy/hybrid/original схемы): разделители и ".." там дают
+  // traversal за пределы каталога записи — чтение/перезапись чужих
+  // файлов при синке или открытии чужой базы (fix/390). Невалидный
+  // id ложится безопасным отображением, файл по нему не найдется
+  {
+    QString attachId=fields.value(QStringLiteral("id"));
+    QString cleanId;
+    cleanId.reserve(attachId.length());
+    for(int i=0; i<attachId.length(); ++i)
+    {
+      const QChar c=attachId.at(i);
+      cleanId.append((c==QLatin1Char('/') || c==QLatin1Char('\\')
+                      || c==QChar(0) || c==QLatin1Char(':'))
+                     ? QLatin1Char('_') : c);
+    }
+    while(cleanId.endsWith(QLatin1Char('.')) || cleanId.endsWith(QLatin1Char(' ')))
+      cleanId.chop(1);
+    if(cleanId.isEmpty() || cleanId==QStringLiteral(".") || cleanId==QStringLiteral(".."))
+      cleanId=QStringLiteral("_invalid");
+    fields[QStringLiteral("id")]=cleanId;
+
+    // Тип вне белого списка иначе роняет criticalError в конструкторах имен
+    const QString attachType=fields.value(QStringLiteral("type"));
+    if(attachType!=QStringLiteral("file") && attachType!=QStringLiteral("link"))
+      fields[QStringLiteral("type")]=QStringLiteral("file");
+  }
+
   // Видимое имя из XML/от пира: разделители пути и NUL в нём недопустимы,
   // на Windows от него строится имя файла на диске (fix/354)
   QString visibleName=fields.value(QStringLiteral("fileName"));
@@ -440,8 +468,21 @@ QString Attach::constructFileName(const QString type, const QString id, const QS
 }
 
 // Исходная схема: id.ext (расширение от видимого имени)
-QString Attach::constructLegacyFileName(const QString type, const QString id, const QString fileName)
+QString Attach::constructLegacyFileName(const QString type, const QString origId, const QString fileName)
 {
+    // Защита в глубину (fix/390): id в имя файла — только безопасный
+    // сегмент, разделители пути заменяются даже если вызывающий код
+    // отдал сырой id (например напрямую из DOM)
+    QString id=origId;
+    for(int i=0; i<id.length(); ++i)
+      if(id.at(i)==QLatin1Char('/') || id.at(i)==QLatin1Char('\\')
+         || id.at(i)==QChar(0) || id.at(i)==QLatin1Char(':'))
+        id[i]=QLatin1Char('_');
+    while(id.endsWith(QLatin1Char('.')))
+      id.chop(1);
+    if(id.isEmpty() || id==QStringLiteral(".") || id==QStringLiteral(".."))
+      id=QStringLiteral("_invalid");
+
     // Для файла
     if(type=="file")
     {
@@ -552,8 +593,20 @@ QString Attach::sanitizeHumanNamePart(const QString fileName)
 // Человеко-читаемая схема: id_видимоеИмя.ext. Префикс id сохраняет
 // уникальность (коллизии имен, регистрозависимость FS не страшны),
 // видимая часть позволяет узнать файл, не открывая его
-QString Attach::constructHumanFileName(const QString type, const QString id, const QString fileName)
+QString Attach::constructHumanFileName(const QString type, const QString origId, const QString fileName)
 {
+    // Защита в глубину (fix/390): префикс id в имя файла — только
+    // безопасный сегмент, как и в legacy-схеме
+    QString id=origId;
+    for(int i=0; i<id.length(); ++i)
+      if(id.at(i)==QLatin1Char('/') || id.at(i)==QLatin1Char('\\')
+         || id.at(i)==QChar(0) || id.at(i)==QLatin1Char(':'))
+        id[i]=QLatin1Char('_');
+    while(id.endsWith(QLatin1Char('.')))
+      id.chop(1);
+    if(id.isEmpty() || id==QStringLiteral(".") || id==QStringLiteral(".."))
+      id=QStringLiteral("_invalid");
+
     if(type=="file")
     {
         // Имя с точкой в конце не имеет пригодной основы: остается исходная схема

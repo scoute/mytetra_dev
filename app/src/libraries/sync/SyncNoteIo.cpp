@@ -516,6 +516,12 @@ QString applyNote(KnowTreeModel *model, const QString &tetradir,
         if(type!=QStringLiteral("file") && type!=QStringLiteral("link"))
             return QStringLiteral("bad attach type");
 
+        // id вложения подставляется в имя файла на диске (Attach):
+        // traversal-id читал бы/перезаписывал файлы вне каталога
+        // записи (fix/390)
+        if(!SyncValidation::isSafeFileName(a.value(QStringLiteral("id")).toString()))
+            return QStringLiteral("bad attach id");
+
         if(type==QStringLiteral("file")
            && !SyncValidation::isSafeFileName(a.value(QStringLiteral("file")).toString()))
             return QStringLiteral("bad attach file");

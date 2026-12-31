@@ -22,7 +22,6 @@ public:
   static QString createTempDirectory(void);
   static bool removeDirectory(const QString &dirName);
   static bool copyDirectory(const QString &fromName, const QString &toName);
-  static bool copyDirectoryRecursively(const QString &fromName, const QString &toName, QFile::Permissions permissionSpec);
   static QMap<QString, QByteArray> getFilesFromDirectory(QString dirName, QString fileMask);
   static QMap<QString, QByteArray> getFilesFromDirectory(QString dirName, const QStringList &fileMasks);
   static bool saveFilesToDirectory(QString dirName, QMap<QString, QByteArray> fileList);

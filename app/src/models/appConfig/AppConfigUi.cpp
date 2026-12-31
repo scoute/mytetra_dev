@@ -535,9 +535,17 @@ void AppConfigUi::set_noteFontColor(QString color)
 // Кастомный дизайн поверх темы. Параметры намеренно не входят
 // в версионные таблицы (как noteFontColor): отсутствующий ключ
 // покрывается значением по умолчанию, миграция conf не нужна
+
+// Цвет кастомной темы уходит в QSS буквально: значение обязано быть
+// валидным QColor, иначе пусто (fix/353 — CSS-инъекция из чужого INI)
+static QString validThemeColor(const QString &value)
+{
+    return QColor(value).isValid() ? value : QString();
+}
+
 QString AppConfigUi::get_themeCustomTreeBackground(void)
 {
-    return m_conf->value("themeCustomTreeBackground", "").toString();
+    return validThemeColor(m_conf->value("themeCustomTreeBackground", "").toString());
 }
 
 void AppConfigUi::set_themeCustomTreeBackground(QString color)
@@ -547,7 +555,7 @@ void AppConfigUi::set_themeCustomTreeBackground(QString color)
 
 QString AppConfigUi::get_themeCustomTreeText(void)
 {
-    return m_conf->value("themeCustomTreeText", "").toString();
+    return validThemeColor(m_conf->value("themeCustomTreeText", "").toString());
 }
 
 void AppConfigUi::set_themeCustomTreeText(QString color)
@@ -557,7 +565,7 @@ void AppConfigUi::set_themeCustomTreeText(QString color)
 
 QString AppConfigUi::get_themeCustomTableBackground(void)
 {
-    return m_conf->value("themeCustomTableBackground", "").toString();
+    return validThemeColor(m_conf->value("themeCustomTableBackground", "").toString());
 }
 
 void AppConfigUi::set_themeCustomTableBackground(QString color)
@@ -567,7 +575,7 @@ void AppConfigUi::set_themeCustomTableBackground(QString color)
 
 QString AppConfigUi::get_themeCustomTableText(void)
 {
-    return m_conf->value("themeCustomTableText", "").toString();
+    return validThemeColor(m_conf->value("themeCustomTableText", "").toString());
 }
 
 void AppConfigUi::set_themeCustomTableText(QString color)
@@ -577,7 +585,7 @@ void AppConfigUi::set_themeCustomTableText(QString color)
 
 QString AppConfigUi::get_themeCustomTableAlternate(void)
 {
-    return m_conf->value("themeCustomTableAlternate", "").toString();
+    return validThemeColor(m_conf->value("themeCustomTableAlternate", "").toString());
 }
 
 void AppConfigUi::set_themeCustomTableAlternate(QString color)

@@ -466,6 +466,10 @@ QString McpTools::checkImportDir(const QString &path)
   if(!xmlFile.open(QIODevice::ReadOnly))
     return "Import error: unable to read the XML file "+xmlPath+".";
 
+  // Размер XML проверяем до чтения целиком (fix/364)
+  if(xmlFile.size()>256*1024*1024)
+    return "Import error: XML file is too large: "+xmlPath+".";
+
   const QByteArray xmlData=xmlFile.readAll();
   xmlFile.close();
 

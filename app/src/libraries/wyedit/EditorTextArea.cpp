@@ -1119,6 +1119,43 @@ void EditorTextArea::onDownloadImagesSuccessfull(const QString html,
     htmlFilterDoc.setDefaultFont(document()->defaultFont());
     htmlFilterDoc.setHtml(fixedHtml);
 
+    // Whitelist схем href (fix/359): javascript:/data:/vbscript: якоря
+    // внутри MyTetra безопасны (клик отсекается), но доживают в экспорте.
+    // Опасная схема заменяется безобидным "#", текст ссылки сохраняется
+    {
+        static const QStringList allowedSchemes=QStringList()
+            << QStringLiteral("") << QStringLiteral("mytetra")
+            << QStringLiteral("attach") << QStringLiteral("voicenote")
+            << QStringLiteral("http") << QStringLiteral("https")
+            << QStringLiteral("mailto") << QStringLiteral("file");
+
+        QTextCursor filterCursor(&htmlFilterDoc);
+
+        for(QTextBlock block=htmlFilterDoc.begin(); block.isValid(); block=block.next())
+        {
+            for(QTextBlock::iterator it=block.begin(); !it.atEnd(); ++it)
+            {
+                const QTextFragment fragment=it.fragment();
+                const QTextCharFormat format=fragment.charFormat();
+
+                if(!format.isAnchor())
+                    continue;
+
+                const QString href=format.anchorHref();
+                const QString scheme=QUrl(href).scheme().toLower();
+
+                if(allowedSchemes.contains(scheme))
+                    continue;
+
+                QTextCharFormat fixed=format;
+                fixed.setAnchorHref(QStringLiteral("#"));
+                filterCursor.setPosition(fragment.position());
+                filterCursor.setPosition(fragment.position()+fragment.length(), QTextCursor::KeepAnchor);
+                filterCursor.setCharFormat(fixed);
+            }
+        }
+    }
+
     qDebug() << "Insert filtered HTML text: " << htmlFilterDoc.toHtml();
 
     const int pasteStart=this->textCursor().position();

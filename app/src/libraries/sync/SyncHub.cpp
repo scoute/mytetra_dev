@@ -18,6 +18,28 @@
 #include <QDebug>
 
 
+namespace
+{
+int g_localSessions=0;
+}
+
+SyncHubBusyGuard::SyncHubBusyGuard(void)
+{
+    ++g_localSessions;
+}
+
+SyncHubBusyGuard::~SyncHubBusyGuard(void)
+{
+    if(g_localSessions>0)
+        --g_localSessions;
+}
+
+bool SyncHub::localSessionActive(void)
+{
+    return g_localSessions>0;
+}
+
+
 bool SyncHub::dataAllowed(void) const
 {    SYNC_TRACE();
 
@@ -108,6 +130,19 @@ SyncHub::SyncHub(KnowTreeModel *model, AppConfig *config,
         if(!this->dataAllowed())
         {
             p.error=notPairedAnswer();
+            return p;
+        }
+
+        // Идет локальный синк в этом же процессе (fix/429): входящий
+        // data-запрос применялся бы в модель посреди сессии/диалога
+        // предпросмотра (тот же event loop, вложенные exec())
+        if(localSessionActive())
+        {
+            QJsonObject busy;
+            busy[QStringLiteral("error")]=QStringLiteral("busy");
+            busy[QStringLiteral("detail")]=
+                QStringLiteral("local sync session in progress, retry later");
+            p.error=busy;
             return p;
         }
 

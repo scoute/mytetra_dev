@@ -15,6 +15,19 @@ class SyncSidecar;
 // Спок забирает манифест, считает план у себя и гоняет блобы;
 // хаб параллельно считает план у себя, когда спок присылает свой
 // манифест (обе стороны детерминированно согласны: правило одно).
+// Бузи-флаг локальной клиентской сессии (fix/429): хаб и клиент живут
+// в одном потоке/модели, вложенный QEventLoop доставляет входящий
+// /push-note//reset прямо посреди apply или предпросмотра. На время
+// сессии data-маршруты хаба отвечают busy, модель не мутирует дважды
+class SyncHubBusyGuard
+{
+public:
+    SyncHubBusyGuard(void);
+    ~SyncHubBusyGuard(void);
+    SyncHubBusyGuard(const SyncHubBusyGuard &)=delete;
+    SyncHubBusyGuard &operator=(const SyncHubBusyGuard &)=delete;
+};
+
 class SyncHub : public QObject
 {
     Q_OBJECT
@@ -63,6 +76,9 @@ private:
     // Без секрета/привязки (сброс, девственный хаб) — отказ not-paired:
     // чужой с улицы даже манифест не прочитает. Hello/ping открыты
     bool dataAllowed(void) const;
+
+    // Идет ли локальная клиентская сессия в этом процессе (fix/429)
+    static bool localSessionActive(void);
 
 private:
 

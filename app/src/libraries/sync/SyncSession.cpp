@@ -1,4 +1,5 @@
 #include "SyncSession.h"
+#include "SyncHub.h"
 #include "SyncClient.h"
 #include "SyncNoteIo.h"
 #include "SyncSidecar.h"
@@ -162,6 +163,10 @@ SyncReport SyncSession::run(const QString &host, quint16 port,
                               const QString &pairingPin,
                               const QString &scopeRootId)
 {    SYNC_TRACE_EXTRA(QStringLiteral("host=%1 model=%2").arg(host, syncPtr(model)));
+
+    // Пока сессия идет (включая вложенные циклы предпросмотра/QEventLoop),
+    // хаб этого процесса не применяет входящие data-запросы (fix/429)
+    SyncHubBusyGuard busyGuard;
 
     SyncReport report;
     SyncClient client(config);

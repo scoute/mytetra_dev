@@ -1,4 +1,5 @@
 #include <QTextBlock>
+#include <QEventLoop>
 #include <QTextFragment>
 #include <QDebug>
 #include <QDesktopServices>
@@ -552,7 +553,7 @@ void ImageFormatter::onDownloadImages(const QString html)
               msgBox.setStandardButtons(QMessageBox::NoButton);
               msgBox.setWindowModality(Qt::WindowModal);
               msgBox.show();
-              qApp->processEvents();
+              qApp->processEvents(QEventLoop::ExcludeUserInputEvents);
             }
 
             qDebug() << "Set file for download" << imageName;

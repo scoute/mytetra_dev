@@ -1,4 +1,5 @@
 #include <QAbstractItemView>
+#include <QEventLoop>
 #include "libraries/helpers/IconHelper.h"
 #include <QAction>
 #include <QMenu>
@@ -604,7 +605,7 @@ void TreeScreen::setupModels(void)
      if(startupProgress->maximum()!=total)
        startupProgress->setMaximum(total);
      startupProgress->setValue(done);
-     QCoreApplication::processEvents();
+     QCoreApplication::processEvents(QEventLoop::ExcludeUserInputEvents);
    });
  }
 

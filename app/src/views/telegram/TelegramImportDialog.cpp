@@ -1,4 +1,5 @@
 #include <QLineEdit>
+#include <QEventLoop>
 #include <QToolButton>
 #include <QLabel>
 #include <QProgressBar>
@@ -222,7 +223,7 @@ void TelegramImportDialog::onImport(void)
                                    [&](int done, int total) {
     Q_UNUSED(total);
     progressBar->setValue(done);
-    QApplication::processEvents();
+    QApplication::processEvents(QEventLoop::ExcludeUserInputEvents);
   });
 
   if(!ok)

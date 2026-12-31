@@ -9,6 +9,7 @@
 #endif
 
 #include <QDialog>
+#include <QEventLoop>
 #include <QMap>
 #include <QString>
 #include <QDir>
@@ -293,7 +294,7 @@ void MainWindow::setupUI(void)
             if(startupProgress->maximum()!=total)
                 startupProgress->setMaximum(total);
             startupProgress->setValue(done);
-            QCoreApplication::processEvents();
+            QCoreApplication::processEvents(QEventLoop::ExcludeUserInputEvents);
         });
 
         updateStats();
@@ -1235,7 +1236,7 @@ void MainWindow::buildBacklinksWithProgress(void)
     progress.setMinimumDuration(0);
     progress.setModal(true);
     progress.show();
-    QCoreApplication::processEvents();
+    QCoreApplication::processEvents(QEventLoop::ExcludeUserInputEvents);
 
     QAtomicInt cancel(0);
     QObject::connect(&progress, &QProgressDialog::canceled, &progress, [&]() {
@@ -1247,7 +1248,7 @@ void MainWindow::buildBacklinksWithProgress(void)
         if(progress.maximum()!=total)
             progress.setMaximum(total);
         progress.setValue(done);
-        QCoreApplication::processEvents();
+        QCoreApplication::processEvents(QEventLoop::ExcludeUserInputEvents);
     });
 
     backlinks->buildFull(&cancel);
@@ -1269,14 +1270,14 @@ void MainWindow::computeFullStatsWithProgress(void)
     progress.setCancelButton(nullptr);
     progress.setModal(true);
     progress.show();
-    QCoreApplication::processEvents();
+    QCoreApplication::processEvents(QEventLoop::ExcludeUserInputEvents);
 
     QObject::connect(model, &KnowTreeModel::statsProgress,
                      &progress, [&](int done, int total) {
         if(progress.maximum()!=total)
             progress.setMaximum(total);
         progress.setValue(done);
-        QCoreApplication::processEvents();
+        QCoreApplication::processEvents(QEventLoop::ExcludeUserInputEvents);
     });
 
     int branches=0, records=0, files=0, images=0, links=0, tags=0;
@@ -1808,7 +1809,7 @@ void MainWindow::reloadLoadStage(bool isLongTimeReload)
         // в processKnowtreeClicked): без прокачки restoreRecordTablePosition
         // работал бы еще со старой отцепленной таблицей и терял бы выбор.
         // Тот же прием уже используется в setTreeAndRecordtablePositions
-        QCoreApplication::processEvents();
+        QCoreApplication::processEvents(QEventLoop::ExcludeUserInputEvents);
 
         restoreRecordTablePosition();
         restoreEditorCursorPosition();

@@ -4,6 +4,7 @@
 #include <QSaveFile>
 #include <QFileInfo>
 #include <QXmlStreamWriter>
+#include <QRegularExpression>
 
 #include "Record.h"
 
@@ -965,18 +966,17 @@ void Record::replaceInternalReferenceByTranslateTable(QString recordFileName, QM
 
   file.close();
 
-  // Подготавливается регулярное выражение
-  QRegExp rx("href=\""+FixedParameters::appTextId+":\\/\\/note/(.*)\"");
-  rx.setMinimal(true); // Регулярка делается ленивой (ленивые квантификаторы в строке регвыра в Qt не поддерживаются)
+  // Подготавливается регулярное выражение (ленивый захват до закрывающей кавычки)
+  static const QRegularExpression rx(QStringLiteral("href=\"")
+      + QRegExp::escape(FixedParameters::appTextId)
+      + QStringLiteral("://note/(.*?)\""));
 
   // Заполняется список идентификаторов, встречающихся во внутренних ссылках
   QStringList internalIdList;
-  int pos = 0;
-  while ((pos = rx.indexIn(lines, pos))!=-1)
-  {
-    internalIdList << rx.cap(1);
-    pos += rx.matchedLength();
-  }
+  QRegularExpressionMatchIterator it=rx.globalMatch(lines);
+
+  while(it.hasNext())
+    internalIdList << it.next().captured(1);
 
   // Перебираются найденные внутри mytetra-ссылок идентификаторы
   bool isIdReplace=false;

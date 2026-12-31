@@ -615,6 +615,24 @@ bool pinProofOk(const QJsonObject &body, AppConfig *config,
     const qint64 now=QDateTime::currentMSecsSinceEpoch();
     const QString key=peerIp+QLatin1Char('|')+theirId;
 
+    // Кап таблицы (fix/431): ключ включает theirId, который задает
+    // атакующий — без чистки карта росла без предела
+    if(pinFailStates().size()>1024)
+    {
+        auto it=pinFailStates().begin();
+
+        while(it!=pinFailStates().end())
+        {
+            if(it.value().lockedUntilMs<=now)
+                it=pinFailStates().erase(it);
+            else
+                ++it;
+        }
+
+        if(pinFailStates().size()>1024)
+            pinFailStates().clear();
+    }
+
     PinFailState &state=pinFailStates()[key];
 
     if(state.lockedUntilMs>now)

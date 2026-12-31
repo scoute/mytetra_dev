@@ -542,6 +542,17 @@ bool McpTools::applyDeleteNote(KnowTreeModel *model,
   return true;
 }
 
+// Корень дерева (id "0") веткой не является: getItemById("0")
+// возвращает rootItem, и операции над ним ломают сайдкар/данные
+// (fix/392). Служебная проверка для всех branch-операций MCP
+static bool isRootBranch(KnowTreeModel *model, TreeItem *item,
+                         const QString &branchId)
+{
+  return branchId==QStringLiteral("0")
+      || (model!=nullptr && item!=nullptr && item==model->getRootItem());
+}
+
+
 QJsonObject McpTools::applyDeleteBranch(KnowTreeModel *model,
                                         const QString &branchId,
                                         QString &error)
@@ -550,7 +561,7 @@ QJsonObject McpTools::applyDeleteBranch(KnowTreeModel *model,
 
   TreeItem *item=model->getItemById(branchId);
 
-  if(item==nullptr)
+  if(item==nullptr || isRootBranch(model, item, branchId))
   {
     error="Unknown branch_id: "+branchId;
 
@@ -621,7 +632,7 @@ QJsonObject McpTools::applyRenameBranch(KnowTreeModel *model,
 
   TreeItem *item=model->getItemById(branchId);
 
-  if(item==nullptr)
+  if(item==nullptr || isRootBranch(model, item, branchId))
   {
     error="Unknown branch_id: "+branchId;
 
@@ -655,7 +666,7 @@ QJsonObject McpTools::applyMoveBranch(KnowTreeModel *model,
 
   TreeItem *source=model->getItemById(sourceId);
 
-  if(source==nullptr)
+  if(source==nullptr || isRootBranch(model, source, sourceId))
   {
     error="Unknown branch_id: "+sourceId;
 

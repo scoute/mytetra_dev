@@ -1203,6 +1203,18 @@ bool Editor::saveTextareaImages(int mode=SAVE_IMAGES_SIMPLE)
           imagesNames << imageName;
           qDebug() << "Image " << imageName << "\n"; // имя файла
 
+          // Имя картинки из документа небезопасно как путь само по себе:
+          // сохраняем только внутренние имена по шаблону скачивальщика
+          // (fix/383), внешние и сквозные имена не материализуем
+          static const QRegularExpression internalImageRe(
+              QStringLiteral("^image\\d{10}[a-z0-9]+\\.(png|jpg)$"));
+
+          if(!internalImageRe.match(imageName).hasMatch())
+          {
+            qWarning() << "Editor: skip non-internal image name" << imageName;
+            continue;
+          }
+
           // Если файла картинки не существует
           QString imageFileName=workDirectory+"/"+imageName;
           QFileInfo tryFile(imageFileName);
@@ -1223,7 +1235,8 @@ bool Editor::saveTextareaImages(int mode=SAVE_IMAGES_SIMPLE)
             const char *imageFormat=isJpg ? "JPG" : "PNG";
             const int imageQuality=isJpg ? 90 : -1;
 
-            picture.save(imageFileName, imageFormat, imageQuality);
+            if(!picture.isNull() && !picture.save(imageFileName, imageFormat, imageQuality))
+              qWarning() << "Editor: cannot save image" << imageFileName;
           }
         }
       }

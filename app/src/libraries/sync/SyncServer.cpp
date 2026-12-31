@@ -5,6 +5,7 @@
 #include <QJsonDocument>
 #include <QNetworkDatagram>
 #include <QElapsedTimer>
+#include <QTimer>
 
 #ifdef Q_OS_LINUX
 #include <sys/socket.h>
@@ -363,7 +364,26 @@ void SyncServer::onNewConnection(void)
     while(server->hasPendingConnections())
     {
         QTcpSocket *socket=server->nextPendingConnection();
+
+        // Кап одновременных соединений (fix/363): лишние закрываем сразу
+        if(activeSockets.size()>=32)
+        {
+            socket->disconnectFromHost();
+            socket->deleteLater();
+            continue;
+        }
+
+        activeSockets.insert(socket);
         setQuickAck(socket);
+
+        // Idle-таймер: 30 секунд без данных — соединение закрывается,
+        // недочитанное тело не висит в pendingRequests вечно
+        QTimer *idleTimer=new QTimer(socket);
+        idleTimer->setSingleShot(true);
+        idleTimer->setInterval(30000);
+        connect(idleTimer, &QTimer::timeout, socket, &QTcpSocket::disconnectFromHost);
+        idleTimer->start();
+        socket->setProperty("syncIdleTimer", QVariant::fromValue<QTimer *>(idleTimer));
 
         if(QSslSocket *ssl=qobject_cast<QSslSocket *>(socket))
             connect(ssl, &QSslSocket::encrypted, this, [ssl]() {
@@ -377,6 +397,7 @@ void SyncServer::onNewConnection(void)
         connect(socket, &QTcpSocket::disconnected,
                 this, [this, socket]() {
             pendingRequests.remove(socket);
+            activeSockets.remove(socket);
             socket->deleteLater();
         });
     }
@@ -389,7 +410,12 @@ void SyncServer::onReadyRead(void)
     QTcpSocket *socket=qobject_cast<QTcpSocket *>(sender());
 
     if(socket!=nullptr)
+    {
+        if(QTimer *idleTimer=socket->property("syncIdleTimer").value<QTimer *>())
+            idleTimer->start();
+
         processRequests(socket);
+    }
 }
 
 

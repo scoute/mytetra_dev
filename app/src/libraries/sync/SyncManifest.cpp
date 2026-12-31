@@ -462,7 +462,7 @@ static void collectNotesForBranch(TreeItem *branchItem,
                         info.hash=SyncManifestBuilder::sha256File(textPath);
 
                     if(!info.hash.isEmpty())
-                        sidecar.setEntry(id, info.mtime, info.hash,
+                        sidecar.setEntryPreserveTombstone(id, info.mtime, info.hash,
                                          QStringLiteral("note"), QString(),
                                          info.features);
                 }
@@ -491,7 +491,7 @@ static void collectNotesForBranch(TreeItem *branchItem,
                              .toMSecsSinceEpoch();
 
                 if(!info.hash.isEmpty())
-                    sidecar.setEntry(id, info.mtime, info.hash,
+                    sidecar.setEntryPreserveTombstone(id, info.mtime, info.hash,
                                      QStringLiteral("note"), QString(),
                                      info.features);
             }
@@ -642,7 +642,7 @@ SyncManifest SyncManifestBuilder::build(KnowTreeModel *model,
         const SyncSidecar::Entry e=sidecar.entry(it.key());
 
         if(!sidecar.hasEntry(it.key()) || e.treeHash!=nodeHash)
-            sidecar.setEntry(it.key(), it.value().mtime, it.value().hash,
+            sidecar.setEntryPreserveTombstone(it.key(), it.value().mtime, it.value().hash,
                              QStringLiteral("note"), nodeHash);
     }
 
@@ -671,7 +671,7 @@ SyncManifest SyncManifestBuilder::build(KnowTreeModel *model,
             const SyncSidecar::Entry e=sidecar.entry(it.key());
 
             if(!sidecar.hasEntry(it.key()) || e.treeHash!=subtree)
-                sidecar.setEntry(it.key(), it.value().mtime, it.value().hash,
+                sidecar.setEntryPreserveTombstone(it.key(), it.value().mtime, it.value().hash,
                                  QStringLiteral("branch"), subtree);
 
             if(it.value().parentId.isEmpty())

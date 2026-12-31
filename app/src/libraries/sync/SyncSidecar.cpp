@@ -950,6 +950,26 @@ void SyncSidecar::setEntry(const QString &id, qint64 mtime,
 }
 
 
+void SyncSidecar::setEntryPreserveTombstone(const QString &id, qint64 mtime,
+                                            const QString &hash,
+                                            const QString &kind,
+                                            const QString &treeHash,
+                                            const QStringList &features)
+{
+    if(id.isEmpty())
+        return;
+
+    Entry e;
+    e.mtime=mtime;
+    e.hash=hash;
+    e.kind=kind;
+    e.treeHash=treeHash;
+    e.features=features;
+    m_entries.insert(id, e);
+    // m_tombstones не трогаем (fix/413)
+}
+
+
 bool SyncSidecar::hasEntry(const QString &id) const
 {
     return m_entries.contains(id);

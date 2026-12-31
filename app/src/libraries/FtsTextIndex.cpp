@@ -131,6 +131,9 @@ bool FtsTextIndex::ensureOpen(void)
         return false;
     }
 
+    // Индекс держит плоские тексты заметок: только владелец (fix/406)
+    QFile::setPermissions(indexFilePath(), QFile::ReadUser | QFile::WriteUser);
+
     opened=true;
 
     return true;

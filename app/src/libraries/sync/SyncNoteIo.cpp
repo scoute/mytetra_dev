@@ -120,6 +120,9 @@ bool writeBytesAtomic(const QString &path, const QByteArray &data)
         return false;
     }
 
+    // Файлы базы — только владелец (fix/406)
+    QFile::setPermissions(path, QFile::ReadUser | QFile::WriteUser);
+
     return true;
 #else
     QSaveFile file(path);
@@ -130,7 +133,12 @@ bool writeBytesAtomic(const QString &path, const QByteArray &data)
     if(file.write(data)!=data.size())
         return false;
 
-    return file.commit();
+    if(!file.commit())
+        return false;
+
+    QFile::setPermissions(path, QFile::ReadUser | QFile::WriteUser);
+
+    return true;
 #endif
 }
 

@@ -33,8 +33,11 @@
 // недописанный temp отменяется деструктором QSaveFile, цель не тронута
 static void atomicWriteRecordFile(const QString &fileName, const QByteArray &data, bool textMode)
 {
-  QFile::Permissions permissions=QFile::ReadOwner | QFile::WriteOwner |
-                                 QFile::ReadGroup | QFile::ReadOther;
+  // Новый файл заметки — только владелец (fix/406): текст базы
+  // не должен читаться другими пользователями системы, как уже
+  // сделано для conf.ini/mytetra.xml. Существующим файлам права
+  // сохраняются ниже его собственными
+  QFile::Permissions permissions=QFile::ReadOwner | QFile::WriteOwner;
 
   QFileInfo fileInfo(fileName);
 

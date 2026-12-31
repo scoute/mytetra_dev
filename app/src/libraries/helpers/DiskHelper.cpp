@@ -1,4 +1,5 @@
 #include <QDir>
+#include <QDirIterator>
 
 #include "DiskHelper.h"
 #include "models/appConfig/AppConfig.h"
@@ -14,69 +15,58 @@ DiskHelper::DiskHelper()
 
 }
 
-// Удаление директории с копированием содержимого в корзину
+// Удаление директории с копированием содержимого в корзину.
+// Рекурсивно (fix/384): вложенные каталоги переносятся со своей
+// структурой под уникальный подкаталог корзины; раньше переносился
+// только верхний уровень, и подкаталог уезжал одним rename либо
+// падал, оставляя файлы при уже удаленной записи
 void DiskHelper::removeDirectoryToTrash(QString nameDirFrom)
 {
-  QDir dirFrom(nameDirFrom);
-  QStringList fileList=dirFrom.entryList();
+  QString trashError;
 
-  QString nameDirTo=AppContext::instance().appConfig()->storageSection()->get_trashdir();
+  if(!DiskHelper::ensureTrashDir(trashError))
+    criticalError("Can not remove directory content to trash directory\n"+trashError);
 
-  // Перебор всех файлов в удаляемой директории
-  for(int i=0;i<fileList.size();i++)
+  const QString nameDirTo=AppContext::instance().appConfig()->storageSection()->get_trashdir();
+  const QString cleanFrom=QDir::cleanPath(QDir(nameDirFrom).absolutePath());
+  const QString trashRootName=getUniqueId()+QStringLiteral("_")+QFileInfo(cleanFrom).fileName();
+  const QString trashRoot=nameDirTo+QStringLiteral("/")+trashRootName;
+
+  QDirIterator it(cleanFrom,
+                  QDir::Files | QDir::Hidden | QDir::System | QDir::NoDotAndDotDot,
+                  QDirIterator::Subdirectories);
+
+  while(it.hasNext())
   {
-    // Директории с именами "." и ".." обрабатывать не нужно
-    if(fileList.at(i)=="." || fileList.at(i)=="..")continue;
-
-    // Исходный файл, который будет перенесен в корзину
-    QString fileNameFrom=nameDirFrom+"/"+fileList.at(i);
-
-    // Конечный файл, который должен лежать в корзине
-    QString fileNameToShort;
-    QString fileNameTo;
-    bool targetFileFree=false;
-
-    // Корзины может не быть (свежий portable): без нее rename
-    // и copy молча возвращают false, а ниже программа роняется.
-    // Создается на месте, неустранимое - сразу в ошибку с причиной
-    QString trashError;
-
-    if(!DiskHelper::ensureTrashDir(trashError))
-      criticalError("Can not remove directory content to trash directory\n"+trashError);
-
-    do {
-      fileNameToShort=getUniqueId()+"_"+fileList.at(i);
-      fileNameTo     =nameDirTo+"/"+fileNameToShort;
-
-      if(QFile::exists(fileNameTo)) targetFileFree=false;
-      else targetFileFree=true;
-    } while(!targetFileFree);
+    const QString fileNameFrom=it.next();
+    const QFileInfo info(fileNameFrom);
+    const QString relative=QDir(cleanFrom).relativeFilePath(fileNameFrom);
+    const QString fileNameTo=trashRoot+QStringLiteral("/")+relative;
 
     qDebug() << "Move file from " << fileNameFrom << " to " << fileNameTo;
 
-    // Перенос файла в корзину. Между томами rename не работает,
-    // используется копия с удалением (см. moveFileCrossVolume)
+    if(info.isSymLink())
+    {
+      // Ссылку как файл не копируем: удаляем саму ссылку, цель не трогаем
+      if(!QFile::remove(fileNameFrom))
+        qWarning() << "DiskHelper::removeDirectoryToTrash: cannot remove symlink" << fileNameFrom;
+      continue;
+    }
+
+    QDir().mkpath(QFileInfo(fileNameTo).absolutePath());
+
     QString moveError;
 
-    if( DiskHelper::moveFileCrossVolume(fileNameFrom, fileNameTo, &moveError)==true )
-      AppContext::instance().trashMonitoring()->addFile(fileNameToShort); // Оповещение что в корзину добавлен файл
+    if(DiskHelper::moveFileCrossVolume(fileNameFrom, fileNameTo, &moveError))
+      AppContext::instance().trashMonitoring()->addFile(trashRootName+QStringLiteral("/")+relative);
     else
       criticalError("Can not remove file\n"+fileNameFrom+"\nto directory\n"+nameDirTo+"\nwith new name\n"+fileNameTo+"\n"+moveError);
   }
 
-  // Проверка наличия файлов внутри очищенной директории через новый временный объект директории
-  // QDir tempDirFrom(nameDirFrom);
-  // foreach(QString fileInDir, tempDirFrom.entryList())
-  //   qDebug() << "File in empty dir with temp dir object: " << fileInDir;
-
-  // Удаление директории
-  // Если в rmdir() передать относительный путь, то будет удалена директория относительно директории бинарника.
-  // Если в rmdir() передать асолютный путь, то будет удалена директория по абсолютному пути
-  qDebug() << "Try delete directory " << nameDirFrom;
-  if(!QDir().rmdir(nameDirFrom))
-    qDebug() << "Directory " << nameDirFrom << " NOT deleted";
-  else
-    qDebug() << "Directory " << nameDirFrom << " delete succesfull";
+  // Оставшиеся пустые каталоги сносятся своим проходом (симлинки
+  // внутри уже удалены выше); неудача — предупреждение, а не тишина
+  if(!removeDirectory(cleanFrom))
+    qWarning() << "DiskHelper::removeDirectoryToTrash: directory not fully removed" << cleanFrom;
 }
 
 // Гарантировать каталог корзины: его может не быть (свежий portable

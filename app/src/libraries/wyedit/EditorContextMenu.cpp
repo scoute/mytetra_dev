@@ -1,4 +1,5 @@
 #include <QAction>
+#include "libraries/helpers/IconHelper.h"
 #include <QDebug>
 #include <QtGui>
 
@@ -28,10 +29,10 @@ EditorContextMenu::~EditorContextMenu(void)
 void EditorContextMenu::setupActions(void)
 {
  actionUndo=new QAction(this);
- actionUndo->setIcon(QIcon(":/resource/pic/edit_undo.svg"));
+ actionUndo->setIcon(IconHelper::icon(":/resource/pic/edit_undo.svg"));
  actionUndo->setEnabled(false); // undo недоступно при создании actionUndo еще не было ни одного действия с текстом
  actionRedo=new QAction(this);
- actionRedo->setIcon(QIcon(":/resource/pic/edit_redo.svg"));
+ actionRedo->setIcon(IconHelper::icon(":/resource/pic/edit_redo.svg"));
  actionRedo->setEnabled(false); // redo недоступно при создании actionRedo еще не было ни одного действия с текстом
 
  actionCut=new QAction(this);
@@ -62,14 +63,14 @@ actionRemoveFolderBadge=new QAction(this);
  actionEditReference->setObjectName(QStringLiteral("editor_editReference"));
  actionPasteNoteReference=new QAction(this);
  actionPasteNoteReference->setObjectName(QStringLiteral("editor_pasteNoteReference"));
- actionPasteNoteReference->setIcon(QIcon(":/resource/pic/note_reference_plus.svg"));
+ actionPasteNoteReference->setIcon(IconHelper::icon(":/resource/pic/note_reference_plus.svg"));
  actionInsertNoteReference=new QAction(this);
  actionInsertNoteReference->setObjectName(QStringLiteral("editor_insertNoteReference"));
- actionInsertNoteReference->setIcon(QIcon(":/resource/pic/note_reference_plus.svg"));
+ actionInsertNoteReference->setIcon(IconHelper::icon(":/resource/pic/note_reference_plus.svg"));
  actionCopySecret=new QAction(this);
  actionChangeSecretColor=new QAction(this);
 actionCopyCode=new QAction(this);
-actionCopyCode->setIcon(QIcon(":/resource/pic/edit_code.svg"));
+actionCopyCode->setIcon(IconHelper::icon(":/resource/pic/edit_code.svg"));
 
  actionLowercase=new QAction(this);
  actionUppercase=new QAction(this);
@@ -541,7 +542,7 @@ void EditorContextMenu::setupMenu(void)
     // Название без "ссылки": покрывает вложения (feat/310)
     // и видео (feat/313, расшифровка по звуковой дорожке)
     voiceMenu=new QMenu(tr("Voice note / audio / video"), this);
-    voiceMenu->setIcon(QIcon(":/resource/pic/playlist.svg"));
+    voiceMenu->setIcon(IconHelper::icon(":/resource/pic/playlist.svg"));
     voiceMenu->addAction(actionPlayVoice);
     voiceMenu->addAction(actionRangeVoice);
     voiceMenu->addAction(actionTranscribeVoice);

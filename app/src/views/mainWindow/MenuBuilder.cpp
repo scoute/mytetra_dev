@@ -1,4 +1,5 @@
 #include <QMenuBar>
+#include "libraries/helpers/IconHelper.h"
 #include <QMenu>
 #include <QAction>
 #include <QActionGroup>
@@ -107,19 +108,19 @@ void MenuBuilder::buildToolsMenu(QAction *playlistToggle, QAction *tagsToggle,
 
     // Переключатели доков приходят готовыми от MainWindow (DI):
     // билдер их не ищет, только оформляет и кладет в меню
-    playlistToggle->setIcon(QIcon(":/resource/pic/playlist.svg"));
+    playlistToggle->setIcon(IconHelper::icon(":/resource/pic/playlist.svg"));
     toolsMenu->addAction(playlistToggle);
     AppContext::instance().shortcutManager()->initAction("misc-playlistPanel", playlistToggle);
 
-    tagsToggle->setIcon(QIcon(":/resource/pic/tag.svg"));
+    tagsToggle->setIcon(IconHelper::icon(":/resource/pic/tag.svg"));
     toolsMenu->addAction(tagsToggle);
     AppContext::instance().shortcutManager()->initAction("misc-tagsPanel", tagsToggle);
 
-    historyToggle->setIcon(QIcon(":/resource/pic/history.svg"));
+    historyToggle->setIcon(IconHelper::icon(":/resource/pic/history.svg"));
     toolsMenu->addAction(historyToggle);
     AppContext::instance().shortcutManager()->initAction("misc-historyPanel", historyToggle);
 
-    backlinksToggle->setIcon(QIcon(":/resource/pic/backlinks.svg"));
+    backlinksToggle->setIcon(IconHelper::icon(":/resource/pic/backlinks.svg"));
     toolsMenu->addAction(backlinksToggle);
     AppContext::instance().shortcutManager()->initAction("misc-backlinksPanel", backlinksToggle);
 
@@ -249,6 +250,8 @@ void MenuBuilder::buildThemesMenu(void)
     translateNames["studio"]=tr("Studio Dark");
     translateNames["mica"]=tr("Soft Mica");
     translateNames["crisp"]=tr("Crisp Neutral");
+    translateNames["juicy"]=tr("Juicy Duotone");
+    translateNames["juicy_dark"]=tr("Juicy Duotone Dark");
     translateNames["custom"]=tr("Custom");
 
     QActionGroup *themeGroup=new QActionGroup(themesMenu);
@@ -440,6 +443,8 @@ void MenuBuilder::retranslate(void)
         translateNames["studio"]=tr("Studio Dark");
         translateNames["mica"]=tr("Soft Mica");
         translateNames["crisp"]=tr("Crisp Neutral");
+        translateNames["juicy"]=tr("Juicy Duotone");
+        translateNames["juicy_dark"]=tr("Juicy Duotone Dark");
         translateNames["custom"]=tr("Custom");
 
         for(QAction *themeAction : themesMenu->actions())

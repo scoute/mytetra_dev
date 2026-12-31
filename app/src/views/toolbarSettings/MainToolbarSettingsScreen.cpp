@@ -1,4 +1,5 @@
 #include <QMessageBox>
+#include "libraries/helpers/IconHelper.h"
 #include <QCommonStyle>
 #include <QDialogButtonBox>
 #include <QPushButton>
@@ -103,16 +104,16 @@ void MainToolbarSettingsScreen::setupUI()
     exchangeLabel=new QLabel(" ");
 
     // Кнопки для перемещения команд
-    toUsedPushButton = new QPushButton(QIcon(":/resource/pic/move_right.svg"), "", this);
+    toUsedPushButton = new QPushButton(IconHelper::icon(":/resource/pic/move_right.svg"), "", this);
     toUsedPushButton->setShortcut(QKeySequence("Alt+Right"));
 
-    toAvailablePushButton = new QPushButton(QIcon(":/resource/pic/move_left.svg"), "", this);
+    toAvailablePushButton = new QPushButton(IconHelper::icon(":/resource/pic/move_left.svg"), "", this);
     toAvailablePushButton->setShortcut(QKeySequence("Alt+Left"));
 
-    usedUpPushButton = new QPushButton(QIcon(":/resource/pic/move_up.svg"), "", this);
+    usedUpPushButton = new QPushButton(IconHelper::icon(":/resource/pic/move_up.svg"), "", this);
     usedUpPushButton->setShortcut(QKeySequence("Alt+Up"));
 
-    usedDownPushButton = new QPushButton(QIcon(":/resource/pic/move_dn.svg"), "", this);
+    usedDownPushButton = new QPushButton(IconHelper::icon(":/resource/pic/move_dn.svg"), "", this);
     usedDownPushButton->setShortcut(QKeySequence("Alt+Down"));
 
     usedLabel=new QLabel(tr("Current buttons"), this);

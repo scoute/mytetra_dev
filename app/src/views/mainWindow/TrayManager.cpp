@@ -1,4 +1,5 @@
 #include <QMenu>
+#include "libraries/helpers/IconHelper.h"
 #include <QAction>
 #include <QWidget>
 #include <QIcon>
@@ -60,7 +61,7 @@ void TrayManager::setIcon(void)
     connect(m_trayIcon, &QSystemTrayIcon::activated,
             this, &TrayManager::onIconActivated);
 
-    QIcon icon=QIcon(":/resource/pic/logo.svg");
+    QIcon icon=IconHelper::icon(":/resource/pic/logo.svg");
     m_trayIcon->setIcon(icon);
     m_host->setWindowIcon(icon);
 }

@@ -1,4 +1,5 @@
 #include <QVBoxLayout>
+#include "libraries/helpers/IconHelper.h"
 #include <QHBoxLayout>
 #include <QToolButton>
 #include <QAction>
@@ -194,7 +195,7 @@ void EditorShowText::setupUi()
     setWindowFlags(this->windowFlags() & ~Qt::WindowContextHelpButtonHint); // Скрывается кнопка с вопросом
 
     // Задается иконка окна
-    QIcon icon = QIcon(":/resource/pic/detach_window_icon.svg");
+    QIcon icon = IconHelper::icon(":/resource/pic/detach_window_icon.svg");
     this->setWindowIcon( icon );
 
     // Мини-кнопка скрепки "поверх всех окон": переключаемая,

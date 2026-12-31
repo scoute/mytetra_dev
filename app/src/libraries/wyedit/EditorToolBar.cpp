@@ -1,4 +1,5 @@
 #include <QDebug>
+#include "libraries/helpers/IconHelper.h"
 #include <QStringList>
 #include <QToolButton>
 #include <QMenu>
@@ -127,55 +128,55 @@ void EditorToolBar::setupToolBarTools(void)
 
     // Кнопка Undo
     undo=new QAction(this);
-    undo->setIcon(QIcon(":/resource/pic/edit_undo.svg"));
+    undo->setIcon(IconHelper::icon(":/resource/pic/edit_undo.svg"));
     undo->setObjectName("editor_tb_undo");
     undo->setEnabled(false); // undo недоступно, т.к. при создании кнопки еще не было ни одного действия с текстом
 
     // Кнопка Redo
     redo=new QAction(this);
-    redo->setIcon(QIcon(":/resource/pic/edit_redo.svg"));
+    redo->setIcon(IconHelper::icon(":/resource/pic/edit_redo.svg"));
     redo->setObjectName("editor_tb_redo");
     redo->setEnabled(false); // redo недоступно, т.к. при создании кнопки еще не было ни одного действия с текстом
 
     // Кнопка Bold
     bold=new QAction(this);
     bold->setCheckable(true);
-    bold->setIcon(QIcon(":/resource/pic/edit_bold.svg"));
+    bold->setIcon(IconHelper::icon(":/resource/pic/edit_bold.svg"));
     bold->setObjectName("editor_tb_bold");
 
     // Кнопка Italic
     italic=new QAction(this);
     italic->setCheckable(true);
-    italic->setIcon(QIcon(":/resource/pic/edit_italic.svg"));
+    italic->setIcon(IconHelper::icon(":/resource/pic/edit_italic.svg"));
     italic->setObjectName("editor_tb_italic");
 
     // Кнопка Underline
     underline=new QAction(this);
     underline->setCheckable(true);
-    underline->setIcon(QIcon(":/resource/pic/edit_underline.svg"));
+    underline->setIcon(IconHelper::icon(":/resource/pic/edit_underline.svg"));
     underline->setObjectName("editor_tb_underline");
 
     // Кнопка StrikeOut
     strikeout=new QAction(this);
     strikeout->setCheckable(true);
-    strikeout->setIcon(QIcon(":/resource/pic/edit_strikeout.svg"));
+    strikeout->setIcon(IconHelper::icon(":/resource/pic/edit_strikeout.svg"));
     strikeout->setObjectName("editor_tb_strikeout");
 
     // Кнопка SuperScript
     superscript=new QAction(this);
     superscript->setCheckable(true);
-    superscript->setIcon(QIcon(":/resource/pic/edit_sup.svg"));
+    superscript->setIcon(IconHelper::icon(":/resource/pic/edit_sup.svg"));
     superscript->setObjectName("editor_tb_superscript");
 
     // Кнопка SubScript
     subscript=new QAction(this);
     subscript->setCheckable(true);
-    subscript->setIcon(QIcon(":/resource/pic/edit_sub.svg"));
+    subscript->setIcon(IconHelper::icon(":/resource/pic/edit_sub.svg"));
     subscript->setObjectName("editor_tb_subscript");
 
     // Кнопка Monospace
     monospace=new QAction(this);
-    monospace->setIcon(QIcon(":/resource/pic/edit_monospace.svg"));
+    monospace->setIcon(IconHelper::icon(":/resource/pic/edit_monospace.svg"));
     monospace->setObjectName("editor_tb_monospace");
 
     // Кнопка Code: выпадашка с выбором языка подсветки.
@@ -183,34 +184,34 @@ void EditorToolBar::setupToolBarTools(void)
     // пункт 0 - старый обычный код без подсветки
     code=new EditorDropDownButton(this);
     code->setObjectName("editor_tb_code");
-    code->setIcon(QIcon(":/resource/pic/edit_code.svg"));
+    code->setIcon(IconHelper::icon(":/resource/pic/edit_code.svg"));
     code->setInstantPopup(true);
-    codePlainAction=new QAction(QIcon(":/resource/pic/edit_code.svg"), tr("Plain code"), this);
-    codeAngularAction=new QAction(QIcon(":/resource/pic/edit_code.svg"), tr("Angular"), this);
-    codeBashAction=new QAction(QIcon(":/resource/pic/edit_code.svg"), tr("Bash"), this);
-    codeCAction=new QAction(QIcon(":/resource/pic/edit_code.svg"), tr("C"), this);
-    codeCMakeAction=new QAction(QIcon(":/resource/pic/edit_code.svg"), tr("CMake"), this);
-    codeCssAction=new QAction(QIcon(":/resource/pic/edit_code.svg"), tr("CSS"), this);
-    codeCxxAction=new QAction(QIcon(":/resource/pic/edit_code.svg"), tr("C++"), this);
-    codeCSharpAction=new QAction(QIcon(":/resource/pic/edit_code.svg"), tr("C#"), this);
-    codeGlslAction=new QAction(QIcon(":/resource/pic/edit_code.svg"), tr("GLSL"), this);
-    codeGoAction=new QAction(QIcon(":/resource/pic/edit_code.svg"), tr("Go"), this);
-    codeHtmlAction=new QAction(QIcon(":/resource/pic/edit_code.svg"), tr("HTML"), this);
-    codeIniAction=new QAction(QIcon(":/resource/pic/edit_code.svg"), tr("INI"), this);
-    codeJavaAction=new QAction(QIcon(":/resource/pic/edit_code.svg"), tr("Java"), this);
-    codeJsAction=new QAction(QIcon(":/resource/pic/edit_code.svg"), tr("JavaScript"), this);
-    codeJsonAction=new QAction(QIcon(":/resource/pic/edit_code.svg"), tr("JSON"), this);
-    codeLuaAction=new QAction(QIcon(":/resource/pic/edit_code.svg"), tr("Lua"), this);
-    codeMakeAction=new QAction(QIcon(":/resource/pic/edit_code.svg"), tr("Make"), this);
-    codePhpAction=new QAction(QIcon(":/resource/pic/edit_code.svg"), tr("PHP"), this);
-    codePythonAction=new QAction(QIcon(":/resource/pic/edit_code.svg"), tr("Python"), this);
-    codeQmlAction=new QAction(QIcon(":/resource/pic/edit_code.svg"), tr("QML"), this);
-    codeReactAction=new QAction(QIcon(":/resource/pic/edit_code.svg"), tr("React"), this);
-    codeRustAction=new QAction(QIcon(":/resource/pic/edit_code.svg"), tr("Rust"), this);
-    codeSqlAction=new QAction(QIcon(":/resource/pic/edit_code.svg"), tr("SQL"), this);
-    codeTypescriptAction=new QAction(QIcon(":/resource/pic/edit_code.svg"), tr("TypeScript"), this);
-    codeXmlAction=new QAction(QIcon(":/resource/pic/edit_code.svg"), tr("XML"), this);
-    codeYamlAction=new QAction(QIcon(":/resource/pic/edit_code.svg"), tr("YAML"), this);
+    codePlainAction=new QAction(IconHelper::icon(":/resource/pic/edit_code.svg"), tr("Plain code"), this);
+    codeAngularAction=new QAction(IconHelper::icon(":/resource/pic/edit_code.svg"), tr("Angular"), this);
+    codeBashAction=new QAction(IconHelper::icon(":/resource/pic/edit_code.svg"), tr("Bash"), this);
+    codeCAction=new QAction(IconHelper::icon(":/resource/pic/edit_code.svg"), tr("C"), this);
+    codeCMakeAction=new QAction(IconHelper::icon(":/resource/pic/edit_code.svg"), tr("CMake"), this);
+    codeCssAction=new QAction(IconHelper::icon(":/resource/pic/edit_code.svg"), tr("CSS"), this);
+    codeCxxAction=new QAction(IconHelper::icon(":/resource/pic/edit_code.svg"), tr("C++"), this);
+    codeCSharpAction=new QAction(IconHelper::icon(":/resource/pic/edit_code.svg"), tr("C#"), this);
+    codeGlslAction=new QAction(IconHelper::icon(":/resource/pic/edit_code.svg"), tr("GLSL"), this);
+    codeGoAction=new QAction(IconHelper::icon(":/resource/pic/edit_code.svg"), tr("Go"), this);
+    codeHtmlAction=new QAction(IconHelper::icon(":/resource/pic/edit_code.svg"), tr("HTML"), this);
+    codeIniAction=new QAction(IconHelper::icon(":/resource/pic/edit_code.svg"), tr("INI"), this);
+    codeJavaAction=new QAction(IconHelper::icon(":/resource/pic/edit_code.svg"), tr("Java"), this);
+    codeJsAction=new QAction(IconHelper::icon(":/resource/pic/edit_code.svg"), tr("JavaScript"), this);
+    codeJsonAction=new QAction(IconHelper::icon(":/resource/pic/edit_code.svg"), tr("JSON"), this);
+    codeLuaAction=new QAction(IconHelper::icon(":/resource/pic/edit_code.svg"), tr("Lua"), this);
+    codeMakeAction=new QAction(IconHelper::icon(":/resource/pic/edit_code.svg"), tr("Make"), this);
+    codePhpAction=new QAction(IconHelper::icon(":/resource/pic/edit_code.svg"), tr("PHP"), this);
+    codePythonAction=new QAction(IconHelper::icon(":/resource/pic/edit_code.svg"), tr("Python"), this);
+    codeQmlAction=new QAction(IconHelper::icon(":/resource/pic/edit_code.svg"), tr("QML"), this);
+    codeReactAction=new QAction(IconHelper::icon(":/resource/pic/edit_code.svg"), tr("React"), this);
+    codeRustAction=new QAction(IconHelper::icon(":/resource/pic/edit_code.svg"), tr("Rust"), this);
+    codeSqlAction=new QAction(IconHelper::icon(":/resource/pic/edit_code.svg"), tr("SQL"), this);
+    codeTypescriptAction=new QAction(IconHelper::icon(":/resource/pic/edit_code.svg"), tr("TypeScript"), this);
+    codeXmlAction=new QAction(IconHelper::icon(":/resource/pic/edit_code.svg"), tr("XML"), this);
+    codeYamlAction=new QAction(IconHelper::icon(":/resource/pic/edit_code.svg"), tr("YAML"), this);
     code->addAction(codePlainAction);
     code->addAction(codeAngularAction);
     code->addAction(codeBashAction);
@@ -247,14 +248,14 @@ void EditorToolBar::setupToolBarTools(void)
     // актуальный уровень помечается галкой из onUpdateOutlineButtonHiglight
     heading=new EditorDropDownButton(this);
     heading->setObjectName("editor_tb_heading");
-    heading->setIcon(QIcon(":/resource/pic/edit_heading.svg"));
+    heading->setIcon(IconHelper::icon(":/resource/pic/edit_heading.svg"));
     heading->setInstantPopup(true);
-    headingH1Action=new QAction(QIcon(":/resource/pic/edit_heading1.svg"), tr("Heading 1"), this);
-    headingH2Action=new QAction(QIcon(":/resource/pic/edit_heading2.svg"), tr("Heading 2"), this);
-    headingH3Action=new QAction(QIcon(":/resource/pic/edit_heading3.svg"), tr("Heading 3"), this);
-    headingH4Action=new QAction(QIcon(":/resource/pic/edit_heading4.svg"), tr("Heading 4"), this);
-    headingH5Action=new QAction(QIcon(":/resource/pic/edit_heading5.svg"), tr("Heading 5"), this);
-    headingH6Action=new QAction(QIcon(":/resource/pic/edit_heading6.svg"), tr("Heading 6"), this);
+    headingH1Action=new QAction(IconHelper::icon(":/resource/pic/edit_heading1.svg"), tr("Heading 1"), this);
+    headingH2Action=new QAction(IconHelper::icon(":/resource/pic/edit_heading2.svg"), tr("Heading 2"), this);
+    headingH3Action=new QAction(IconHelper::icon(":/resource/pic/edit_heading3.svg"), tr("Heading 3"), this);
+    headingH4Action=new QAction(IconHelper::icon(":/resource/pic/edit_heading4.svg"), tr("Heading 4"), this);
+    headingH5Action=new QAction(IconHelper::icon(":/resource/pic/edit_heading5.svg"), tr("Heading 5"), this);
+    headingH6Action=new QAction(IconHelper::icon(":/resource/pic/edit_heading6.svg"), tr("Heading 6"), this);
     headingNormalAction=new QAction(tr("Normal text"), this);
     headingH1Action->setCheckable(true);
     headingH2Action->setCheckable(true);
@@ -273,66 +274,66 @@ void EditorToolBar::setupToolBarTools(void)
 
     // Кнопка Clear
     clear=new QAction(this);
-    clear->setIcon(QIcon(":/resource/pic/edit_clear.svg"));
+    clear->setIcon(IconHelper::icon(":/resource/pic/edit_clear.svg"));
     clear->setObjectName("editor_tb_clear");
 
     // Кнопка TextOnly - преобразование выделенного фрагмента в чистый текст
     textOnly=new QAction(this);
-    textOnly->setIcon(QIcon(":/resource/pic/edit_text_only.svg"));
+    textOnly->setIcon(IconHelper::icon(":/resource/pic/edit_text_only.svg"));
     textOnly->setObjectName("editor_tb_textOnly");
 
     // Кнопка замены символов мягкого переноса (тег <br/> заменяется на разрыв параграфа </p><p>)
     fixBreakSymbol=new QAction(this);
-    fixBreakSymbol->setIcon(QIcon(":/resource/pic/edit_fixBreakSymbol.svg"));
+    fixBreakSymbol->setIcon(IconHelper::icon(":/resource/pic/edit_fixBreakSymbol.svg"));
     fixBreakSymbol->setObjectName("editor_tb_fixBreakSymbol");
 
     // Кнопка преобразования табуляций в пробелы
     tabsToSpaces=new QAction(this);
-    tabsToSpaces->setIcon(QIcon(":/resource/pic/edit_tabs_to_spaces.svg"));
+    tabsToSpaces->setIcon(IconHelper::icon(":/resource/pic/edit_tabs_to_spaces.svg"));
     tabsToSpaces->setObjectName("editor_tb_tabsToSpaces");
 
     // Кнопка нумерованного списка
     numericList=new QAction(this);
-    numericList->setIcon(QIcon(":/resource/pic/edit_listnumeric.svg"));
+    numericList->setIcon(IconHelper::icon(":/resource/pic/edit_listnumeric.svg"));
     numericList->setObjectName("editor_tb_numericList");
 
     // Кнопка списка с точками
     dotList=new QAction(this);
-    dotList->setIcon(QIcon(":/resource/pic/edit_listdot.svg"));
+    dotList->setIcon(IconHelper::icon(":/resource/pic/edit_listdot.svg"));
     dotList->setObjectName("editor_tb_dotList");
 
     // Кнопка увеличения отступа
     indentPlus=new QAction(this);
-    indentPlus->setIcon(QIcon(":/resource/pic/edit_indentplus.svg"));
+    indentPlus->setIcon(IconHelper::icon(":/resource/pic/edit_indentplus.svg"));
     indentPlus->setObjectName("editor_tb_indentPlus");
 
     // Кнопка уменьшения отступа
     indentMinus=new QAction(this);
-    indentMinus->setIcon(QIcon(":/resource/pic/edit_indentminus.svg"));
+    indentMinus->setIcon(IconHelper::icon(":/resource/pic/edit_indentminus.svg"));
     indentMinus->setObjectName("editor_tb_indentMinus");
 
     // Кнопка выравнивания по левому краю
     alignLeft=new QAction(this);
     alignLeft->setCheckable(true);
-    alignLeft->setIcon(QIcon(":/resource/pic/edit_alignleft.svg"));
+    alignLeft->setIcon(IconHelper::icon(":/resource/pic/edit_alignleft.svg"));
     alignLeft->setObjectName("editor_tb_alignLeft");
 
     // Кнопка выравнивания по центру
     alignCenter=new QAction(this);
     alignCenter->setCheckable(true);
-    alignCenter->setIcon(QIcon(":/resource/pic/edit_aligncenter.svg"));
+    alignCenter->setIcon(IconHelper::icon(":/resource/pic/edit_aligncenter.svg"));
     alignCenter->setObjectName("editor_tb_alignCenter");
 
     // Кнопка выравнивания по правому краю
     alignRight=new QAction(this);
     alignRight->setCheckable(true);
-    alignRight->setIcon(QIcon(":/resource/pic/edit_alignright.svg"));
+    alignRight->setIcon(IconHelper::icon(":/resource/pic/edit_alignright.svg"));
     alignRight->setObjectName("editor_tb_alignRight");
 
     // Кнопка выравнивания по ширине
     alignWidth=new QAction(this);
     alignWidth->setCheckable(true);
-    alignWidth->setIcon(QIcon(":/resource/pic/edit_alignwidth.svg"));
+    alignWidth->setIcon(IconHelper::icon(":/resource/pic/edit_alignwidth.svg"));
     alignWidth->setObjectName("editor_tb_alignWidth");
 
     // Выбор шрифта
@@ -346,154 +347,154 @@ void EditorToolBar::setupToolBarTools(void)
     // Кнопка выбора цвета шрифта
     fontColor=new EditorDropDownButton(this);
     fontColor->setObjectName("editor_tb_fontColor");
-    fontColorSelectAction=new QAction(QIcon(":/resource/pic/edit_fontcolor.svg"), tr("Select color"), this);
-    fontColorNoColorAction=new QAction(QIcon(":/resource/pic/edit_no_color.svg"), tr("No color"), this);
+    fontColorSelectAction=new QAction(IconHelper::icon(":/resource/pic/edit_fontcolor.svg"), tr("Select color"), this);
+    fontColorNoColorAction=new QAction(IconHelper::icon(":/resource/pic/edit_no_color.svg"), tr("No color"), this);
     fontColor->addAction(fontColorSelectAction);
     fontColor->addAction(fontColorNoColorAction);
 
     // Кнопка выбора цвета фона текста
     backgroundColor=new EditorDropDownButton(this);
     backgroundColor->setObjectName("editor_tb_backgroundColor");
-    backgroundColorSelectAction=new QAction(QIcon(":/resource/pic/edit_fontbackgroundcolor.svg"), tr("Select color"), this);
-    backgroundColorNoColorAction=new QAction(QIcon(":/resource/pic/edit_no_color.svg"), tr("No color"), this);
+    backgroundColorSelectAction=new QAction(IconHelper::icon(":/resource/pic/edit_fontbackgroundcolor.svg"), tr("Select color"), this);
+    backgroundColorNoColorAction=new QAction(IconHelper::icon(":/resource/pic/edit_no_color.svg"), tr("No color"), this);
     backgroundColor->addAction(backgroundColorSelectAction);
     backgroundColor->addAction(backgroundColorNoColorAction);
 
     // Кнопка вызова виджета поиска текста
     findText=new QAction(this);
-    findText->setIcon(QIcon(":/resource/pic/edit_findtext.svg"));
+    findText->setIcon(IconHelper::icon(":/resource/pic/edit_findtext.svg"));
     findText->setObjectName("editor_tb_findText");
 
     // Кнопка вызова виджета конфигурирования редактора
     settings=new QAction(this);
-    settings->setIcon(QIcon(":/resource/pic/edit_settings.svg"));
+    settings->setIcon(IconHelper::icon(":/resource/pic/edit_settings.svg"));
     settings->setObjectName("editor_tb_settings");
 
     // Кнопка редактирования ссылки (URL)
     reference=new QAction(this);
-    reference->setIcon(QIcon(":/resource/pic/edit_reference.svg"));
+    reference->setIcon(IconHelper::icon(":/resource/pic/edit_reference.svg"));
     reference->setObjectName("editor_tb_reference");
 
     // Кнопка оглавления: вставка снимка H1-H3 в текст, повторный вызов
     // обновляет снимок на месте. В линейке сразу за структурой
     toc=new QAction(this);
-    toc->setIcon(QIcon(":/resource/pic/edit_toc.svg"));
+    toc->setIcon(IconHelper::icon(":/resource/pic/edit_toc.svg"));
     toc->setObjectName("editor_tb_toc");
 
     // Кнопка закрашивания секретов
     secret=new QAction(this);
-    secret->setIcon(QIcon(":/resource/pic/secret.svg"));
+    secret->setIcon(IconHelper::icon(":/resource/pic/secret.svg"));
     secret->setObjectName("editor_tb_secret");
 
     // Кнопка просмотра HTML кода
     showHtml=new QAction(this);
-    showHtml->setIcon(QIcon(":/resource/pic/edit_showhtml.svg"));
+    showHtml->setIcon(IconHelper::icon(":/resource/pic/edit_showhtml.svg"));
     showHtml->setObjectName("editor_tb_showHtml");
 
     // Кнопка включения отображения символов фарматирования
     showFormatting=new QAction(this);
     showFormatting->setCheckable(true);
-    showFormatting->setIcon(QIcon(":/resource/pic/edit_showformatting.svg"));
+    showFormatting->setIcon(IconHelper::icon(":/resource/pic/edit_showformatting.svg"));
     showFormatting->setObjectName("editor_tb_showFormatting");
 
     // Кнопка добавления новой таблицы
     createTable=new QAction(this);
-    createTable->setIcon(QIcon(":/resource/pic/edit_createtable.svg"));
+    createTable->setIcon(IconHelper::icon(":/resource/pic/edit_createtable.svg"));
     createTable->setObjectName("editor_tb_createTable");
 
     tableRemoveRow=new QAction(this);
-    tableRemoveRow->setIcon(QIcon(":/resource/pic/edit_table_remove_row.svg"));
+    tableRemoveRow->setIcon(IconHelper::icon(":/resource/pic/edit_table_remove_row.svg"));
     tableRemoveRow->setObjectName("editor_tb_tableRemoveRow");
 
     tableRemoveCol=new QAction(this);
-    tableRemoveCol->setIcon(QIcon(":/resource/pic/edit_table_remove_col.svg"));
+    tableRemoveCol->setIcon(IconHelper::icon(":/resource/pic/edit_table_remove_col.svg"));
     tableRemoveCol->setObjectName("editor_tb_tableRemoveCol");
 
     tableAddRow=new QAction(this);
-    tableAddRow->setIcon(QIcon(":/resource/pic/edit_table_add_row.svg"));
+    tableAddRow->setIcon(IconHelper::icon(":/resource/pic/edit_table_add_row.svg"));
     tableAddRow->setObjectName("editor_tb_tableAddRow");
 
     tableAddCol=new QAction(this);
-    tableAddCol->setIcon(QIcon(":/resource/pic/edit_table_add_col.svg"));
+    tableAddCol->setIcon(IconHelper::icon(":/resource/pic/edit_table_add_col.svg"));
     tableAddCol->setObjectName("editor_tb_tableAddCol");
 
     tableMergeCells=new QAction(this);
-    tableMergeCells->setIcon(QIcon(":/resource/pic/edit_table_merge_cells.svg"));
+    tableMergeCells->setIcon(IconHelper::icon(":/resource/pic/edit_table_merge_cells.svg"));
     tableMergeCells->setObjectName("editor_tb_tableMergeCells");
 
     tableSplitCell=new QAction(this);
-    tableSplitCell->setIcon(QIcon(":/resource/pic/edit_table_split_cell.svg"));
+    tableSplitCell->setIcon(IconHelper::icon(":/resource/pic/edit_table_split_cell.svg"));
     tableSplitCell->setObjectName("editor_tb_tableSplitCell");
 
     tableProperties=new QAction(this);
-    tableProperties->setIcon(QIcon(":/resource/pic/edit_table_properties.svg"));
+    tableProperties->setIcon(IconHelper::icon(":/resource/pic/edit_table_properties.svg"));
     tableProperties->setObjectName("editor_tb_tableProperties");
 
     insertImageFromFile=new QAction(this);
-    insertImageFromFile->setIcon(QIcon(":/resource/pic/edit_insert_image_from_file.svg"));
+    insertImageFromFile->setIcon(IconHelper::icon(":/resource/pic/edit_insert_image_from_file.svg"));
     insertImageFromFile->setObjectName("editor_tb_insertImageFromFile");
 
     openImage=new QAction(this);
-    openImage->setIcon(QIcon(":/resource/pic/open_image.svg"));
+    openImage->setIcon(IconHelper::icon(":/resource/pic/open_image.svg"));
     openImage->setObjectName("editor_tb_openImage");
 
     micRecord=new QAction(this);
-    micRecord->setIcon(QIcon(":/resource/pic/edit_mic_record.svg"));
+    micRecord->setIcon(IconHelper::icon(":/resource/pic/edit_mic_record.svg"));
     micRecord->setObjectName("editor_tb_micRecord");
 
     insertHorizontalLine=new QAction(this);
-    insertHorizontalLine->setIcon(QIcon(":/resource/pic/edit_insert_horizontal_line.svg"));
+    insertHorizontalLine->setIcon(IconHelper::icon(":/resource/pic/edit_insert_horizontal_line.svg"));
     insertHorizontalLine->setObjectName("editor_tb_insertHorizontalLine");
 
     insertPageBreak=new QAction(this);
-    insertPageBreak->setIcon(QIcon(":/resource/pic/edit_insert_page_break.svg"));
+    insertPageBreak->setIcon(IconHelper::icon(":/resource/pic/edit_insert_page_break.svg"));
     insertPageBreak->setObjectName("editor_tb_insertPageBreak");
 
     specialChar=new QAction(this);
-    specialChar->setIcon(QIcon(":/resource/pic/edit_special_char.svg"));
+    specialChar->setIcon(IconHelper::icon(":/resource/pic/edit_special_char.svg"));
     specialChar->setObjectName("editor_tb_specialChar");
 
     mathExpression=new QAction(this);
-    mathExpression->setIcon(QIcon(":/resource/pic/edit_math_expression.svg"));
+    mathExpression->setIcon(IconHelper::icon(":/resource/pic/edit_math_expression.svg"));
     mathExpression->setObjectName("editor_tb_mathExpression");
 
     expandEditArea=new QAction(this);
-    expandEditArea->setIcon(QIcon(":/resource/pic/edit_expand_text_area.svg"));
+    expandEditArea->setIcon(IconHelper::icon(":/resource/pic/edit_expand_text_area.svg"));
     expandEditArea->setObjectName("editor_tb_expandEditArea");
 
     expandToolsLines=new QAction(this);
-    expandToolsLines->setIcon(QIcon(":/resource/pic/edit_expand_tools_lines.svg"));
+    expandToolsLines->setIcon(IconHelper::icon(":/resource/pic/edit_expand_tools_lines.svg"));
     expandToolsLines->setObjectName("editor_tb_expandToolsLines");
 
     toggleTools=new QAction(this);
-    toggleTools->setIcon(QIcon(":/resource/pic/edit_toggle_tools.svg"));
+    toggleTools->setIcon(IconHelper::icon(":/resource/pic/edit_toggle_tools.svg"));
     toggleTools->setObjectName("editor_tb_toggleTools");
 
     save=new QAction(this);
     save->setStatusTip(tr("Save (Ctrl+S)"));
-    save->setIcon(QIcon(":/resource/pic/edit_save.svg"));
+    save->setIcon(IconHelper::icon(":/resource/pic/edit_save.svg"));
     save->setObjectName("editor_tb_save");
 
     // Кнопка редактора "назад", используется в мобильном интерфейсе, для нее не может быть горячей клавиши
     mobileBack=new QAction(this);
     mobileBack->setStatusTip(tr("Back"));
-    mobileBack->setIcon(QIcon(":/resource/pic/mobile_back.svg"));
+    mobileBack->setIcon(IconHelper::icon(":/resource/pic/mobile_back.svg"));
     mobileBack->setObjectName("editor_tb_back");
 
     // Кнопка редактора "поиск по базе", используется в мобильном интерфейсе, для нее не может быть горячей клавиши
     mobileFindInBase=new QAction(this);
     mobileFindInBase->setStatusTip(tr("Find in base"));
-    mobileFindInBase->setIcon(QIcon(":/resource/pic/find_in_base.svg"));
+    mobileFindInBase->setIcon(IconHelper::icon(":/resource/pic/find_in_base.svg"));
     mobileFindInBase->setObjectName("editor_tb_findInBase");
 
     // Кнопка "показать текст" для просмотра текста в отдельном окне
     showText=new QAction(this);
-    showText->setIcon(QIcon(":/resource/pic/edit_show_text.svg"));
+    showText->setIcon(IconHelper::icon(":/resource/pic/edit_show_text.svg"));
     showText->setObjectName("editor_tb_showText");
 
     // Кнопка переключения на аттачи
-    iconAttachNotExists = QIcon(":/resource/pic/attach.svg");
-    iconAttachExists = QIcon(":/resource/pic/attach_exists.svg");
+    iconAttachNotExists = IconHelper::icon(":/resource/pic/attach.svg");
+    iconAttachExists = IconHelper::icon(":/resource/pic/attach_exists.svg");
     toAttach=new QAction(this);
     toAttach->setIcon(iconAttachNotExists);
     toAttach->setObjectName("editor_tb_toAttach");

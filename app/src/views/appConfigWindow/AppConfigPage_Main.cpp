@@ -1,4 +1,5 @@
 #include <QString>
+#include "libraries/helpers/IconHelper.h"
 #include <QWidget>
 #include <QLabel>
 #include <QHBoxLayout>
@@ -90,27 +91,27 @@ void AppConfigPage_Main::setupUi(void)
  interfaceLanguage=new MtComboBox(this);
  interfaceLanguage->setMinimumContentsLength(2);
  interfaceLanguage->addItem("en");
- interfaceLanguage->setItemIcon(interfaceLanguage->count()-1, QIcon(":/resource/pic/countryFlags/United-Kingdom.png"));
+ interfaceLanguage->setItemIcon(interfaceLanguage->count()-1, IconHelper::icon(":/resource/pic/countryFlags/United-Kingdom.png"));
  interfaceLanguage->addItem("ru");
- interfaceLanguage->setItemIcon(interfaceLanguage->count()-1, QIcon(":/resource/pic/countryFlags/Russia.png"));
+ interfaceLanguage->setItemIcon(interfaceLanguage->count()-1, IconHelper::icon(":/resource/pic/countryFlags/Russia.png"));
  interfaceLanguage->addItem("fr");
- interfaceLanguage->setItemIcon(interfaceLanguage->count()-1, QIcon(":/resource/pic/countryFlags/France.png"));
+ interfaceLanguage->setItemIcon(interfaceLanguage->count()-1, IconHelper::icon(":/resource/pic/countryFlags/France.png"));
  interfaceLanguage->addItem("de");
- interfaceLanguage->setItemIcon(interfaceLanguage->count()-1, QIcon(":/resource/pic/countryFlags/Germany.png"));
+ interfaceLanguage->setItemIcon(interfaceLanguage->count()-1, IconHelper::icon(":/resource/pic/countryFlags/Germany.png"));
  interfaceLanguage->addItem("ja");
- interfaceLanguage->setItemIcon(interfaceLanguage->count()-1, QIcon(":/resource/pic/countryFlags/Japan.png"));
+ interfaceLanguage->setItemIcon(interfaceLanguage->count()-1, IconHelper::icon(":/resource/pic/countryFlags/Japan.png"));
  interfaceLanguage->addItem("zh");
- interfaceLanguage->setItemIcon(interfaceLanguage->count()-1, QIcon(":/resource/pic/countryFlags/China.png"));
+ interfaceLanguage->setItemIcon(interfaceLanguage->count()-1, IconHelper::icon(":/resource/pic/countryFlags/China.png"));
  interfaceLanguage->addItem("hy");
- interfaceLanguage->setItemIcon(interfaceLanguage->count()-1, QIcon(":/resource/pic/countryFlags/Armenia.png"));
+ interfaceLanguage->setItemIcon(interfaceLanguage->count()-1, IconHelper::icon(":/resource/pic/countryFlags/Armenia.png"));
  interfaceLanguage->addItem("es");
- interfaceLanguage->setItemIcon(interfaceLanguage->count()-1, QIcon(":/resource/pic/countryFlags/Spain.png"));
+ interfaceLanguage->setItemIcon(interfaceLanguage->count()-1, IconHelper::icon(":/resource/pic/countryFlags/Spain.png"));
  interfaceLanguage->addItem("it");
- interfaceLanguage->setItemIcon(interfaceLanguage->count()-1, QIcon(":/resource/pic/countryFlags/Italy.png"));
+ interfaceLanguage->setItemIcon(interfaceLanguage->count()-1, IconHelper::icon(":/resource/pic/countryFlags/Italy.png"));
  interfaceLanguage->addItem("pt");
- interfaceLanguage->setItemIcon(interfaceLanguage->count()-1, QIcon(":/resource/pic/countryFlags/Portugal.png"));
+ interfaceLanguage->setItemIcon(interfaceLanguage->count()-1, IconHelper::icon(":/resource/pic/countryFlags/Portugal.png"));
  interfaceLanguage->addItem("nl");
- interfaceLanguage->setItemIcon(interfaceLanguage->count()-1, QIcon(":/resource/pic/countryFlags/Netherlands.png"));
+ interfaceLanguage->setItemIcon(interfaceLanguage->count()-1, IconHelper::icon(":/resource/pic/countryFlags/Netherlands.png"));
  interfaceLanguage->setCurrentIndex(interfaceLanguage->findText(AppContext::instance().appConfig()->generalSection()->get_interfacelanguage(), Qt::MatchCaseSensitive));
 
  // Блок работы с отображением даты и времени

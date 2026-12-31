@@ -211,6 +211,16 @@ SyncHub::SyncHub(KnowTreeModel *model, AppConfig *config,
         const QJsonObject clientHashes=
             p.body.value(QStringLiteral("directHashes")).toObject();
 
+        // Кап запроса (fix/432): каждый ключ — обход модели, огромный
+        // объект на один запрос вешал хаб до ответа
+        if(clientHashes.size()>5000)
+        {
+            QJsonObject err;
+            err[QStringLiteral("error")]=QStringLiteral("bad-request");
+            err[QStringLiteral("detail")]=QStringLiteral("too many directHashes");
+            return err;
+        }
+
         SyncManifest partial;
         partial.branches=full.branches;
         partial.tombstones=full.tombstones;
@@ -351,6 +361,14 @@ SyncHub::SyncHub(KnowTreeModel *model, AppConfig *config,
         const QJsonArray items=p.body.value(QStringLiteral("items")).toArray();
         QJsonArray notes;
 
+        if(items.size()>1000)
+        {
+            QJsonObject err;
+            err[QStringLiteral("error")]=QStringLiteral("bad-request");
+            err[QStringLiteral("detail")]=QStringLiteral("too many items");
+            return err;
+        }
+
         for(const QJsonValue &value : items)
         {
             const QJsonObject item=value.toObject();
@@ -380,6 +398,14 @@ SyncHub::SyncHub(KnowTreeModel *model, AppConfig *config,
 
         const QJsonArray items=p.body.value(QStringLiteral("items")).toArray();
         QJsonArray branches;
+
+        if(items.size()>1000)
+        {
+            QJsonObject err;
+            err[QStringLiteral("error")]=QStringLiteral("bad-request");
+            err[QStringLiteral("detail")]=QStringLiteral("too many items");
+            return err;
+        }
 
         for(const QJsonValue &value : items)
         {

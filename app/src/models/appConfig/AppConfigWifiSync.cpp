@@ -8,6 +8,27 @@
 
 // Идентификатор устройства для синхронизации. Генерируется один раз
 // при первом обращении (32 случайных байта hex) и хранится в конфиге
+// Пригодность id устройства для хранения в QSettings-группах
+// syncDevices/<id>/... (fix/410): hello неаутентифицирован, а id
+// вида "a/1" создавал вложенные группы и обходил кап в 64
+// устройства в touch_syncDevice, раздувая conf.ini без предела
+static bool isStorableSyncDeviceId(const QString &id)
+{
+    if(id.isEmpty() || id.size()>128)
+        return false;
+
+    for(const QChar c : id)
+    {
+        if(c==QLatin1Char('/') || c==QLatin1Char('\\')
+           || c==QLatin1Char('%') || c==QLatin1Char('[')
+           || c==QLatin1Char(']') || c.category()==QChar::Other_Control)
+            return false;
+    }
+
+    return true;
+}
+
+
 QString AppConfig::get_syncDeviceId(void)
 {
     QString id=m_conf->value("syncDeviceId", QString()).toString();
@@ -519,8 +540,11 @@ void AppConfig::touch_syncDevice(const QString &id, const QString &name,
                                  const QString &lastIp, int port,
                                  bool canServe)
 {
-    if(id.isEmpty())
+    if(!isStorableSyncDeviceId(id))
+    {
+        qWarning() << "AppConfig: ignoring sync device with unstorable id";
         return;
+    }
 
     // Самого себя в устройства не пишем: hello на свой же адрес иначе
     // добавляет серверу (и клиенту) строку-дубликат самого себя

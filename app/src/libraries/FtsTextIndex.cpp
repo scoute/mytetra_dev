@@ -386,15 +386,16 @@ bool FtsTextIndex::rebuildFull(KnowTreeModel *model,
 
     QSqlQuery q(db);
 
-    if(!q.exec(QStringLiteral("DELETE FROM fts_text")))
-        return false;
-
-    // Кеш плоских текстов чистится вместе с индексом.
-    // При выключенном кеше таблица остается пустой и места не занимает
-    if(!q.exec(QStringLiteral("DELETE FROM fts_plain")))
-        return false;
-
+    // Очистка внутри транзакции: отмена сборки откатывает и её,
+    // а не оставляет пустой индекс при "свежей" мете (fix/347)
     db.transaction();
+
+    if(!q.exec(QStringLiteral("DELETE FROM fts_text"))
+       || !q.exec(QStringLiteral("DELETE FROM fts_plain")))
+    {
+        db.rollback();
+        return false;
+    }
 
     rebuildRunning=true;
     touchedDuringRebuild=false;
@@ -409,6 +410,17 @@ bool FtsTextIndex::rebuildFull(KnowTreeModel *model,
     if(cancelled)
     {
         db.rollback();
+
+        // Правки в ходе отменённой сборки откатились вместе с ней:
+        // помечаем мету грязной, чтобы следующий поиск пересобрал индекс
+        QMap<QString, QString> meta=readMeta();
+
+        if(!meta.isEmpty())
+        {
+            meta[QStringLiteral("record_count")]=QStringLiteral("-1");
+            writeMeta(meta);
+        }
+
         return false;
     }
 
@@ -497,6 +509,10 @@ void FtsTextIndex::upsert(const QString &recordId, const QString &htmlText)
     if(recordId.isEmpty() || !ensureOpen())
         return;
 
+    // Пара DELETE+INSERT атомарна вне пересборки; внутри неё
+    // транзакцией владеет rebuildFull, вложенную не открываем
+    const bool ownTransaction=!rebuildRunning && db.transaction();
+
     QSqlQuery q(db);
     q.prepare(QStringLiteral("DELETE FROM fts_text WHERE recid=?"));
     q.addBindValue(recordId);
@@ -526,6 +542,9 @@ void FtsTextIndex::upsert(const QString &recordId, const QString &htmlText)
         q.addBindValue(recordId);
         q.exec();
     }
+
+    if(ownTransaction)
+        db.commit();
 }
 
 
@@ -538,6 +557,8 @@ void FtsTextIndex::remove(const QString &recordId)
     if(recordId.isEmpty() || !ensureOpen())
         return;
 
+    const bool ownTransaction=!rebuildRunning && db.transaction();
+
     QSqlQuery q(db);
     q.prepare(QStringLiteral("DELETE FROM fts_text WHERE recid=?"));
     q.addBindValue(recordId);
@@ -546,6 +567,9 @@ void FtsTextIndex::remove(const QString &recordId)
     q.prepare(QStringLiteral("DELETE FROM fts_plain WHERE recid=?"));
     q.addBindValue(recordId);
     q.exec();
+
+    if(ownTransaction)
+        db.commit();
 }
 
 

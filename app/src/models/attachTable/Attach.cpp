@@ -79,6 +79,14 @@ void Attach::setupDataFromDom(QDomElement iDomElement)
   QStringList fieldsName=fieldAvailableList();
   foreach( QString fieldName, fieldsName ) // Перебираются имена полей (XML-тегов)
     fields[fieldName]=iDomElement.attribute(fieldName); // Напрямую устанавливаются значения из XML файла
+
+  // Видимое имя из XML/от пира: разделители пути и NUL в нём недопустимы,
+  // на Windows от него строится имя файла на диске (fix/354)
+  QString visibleName=fields.value(QStringLiteral("fileName"));
+  visibleName.replace(QLatin1Char('/'), QLatin1Char('_'));
+  visibleName.replace(QLatin1Char('\\'), QLatin1Char('_'));
+  visibleName.replace(QChar(0), QLatin1Char('_'));
+  fields[QStringLiteral("fileName")]=visibleName;
 }
 
 QDomElement Attach::exportDataToDom(QDomDocument *doc) const
@@ -444,9 +452,13 @@ QString Attach::constructLegacyFileName(const QString type, const QString id, co
             return id+".";
         }
         else {
-            // Выясняется расширение по видимому имени файла
+            // Выясняется расширение по видимому имени файла.
+            // Суффикс чистится: "..\..\evil" в имени на Windows
+            // дала бы traversal из каталога записи (fix/354)
             QFileInfo fileInfo( fileName );
-            QString suffix=fileInfo.suffix();
+            QString suffix=sanitizeVisibleName(fileInfo.suffix());
+            while(suffix.startsWith("."))
+                suffix=suffix.mid(1);
 
             if(suffix.length()>0) {
                 return id+"."+suffix; // Если расширение есть

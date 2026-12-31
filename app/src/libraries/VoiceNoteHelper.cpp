@@ -430,7 +430,9 @@ QString VoiceNoteHelper::resolveFilePath(const QString &workDir, const QString &
         return localPathFromHref(href);
 
     // attach:// — вложение в каталоге записи (feat/310):
-    // внутреннее имя лежит рядом с text.html
+    // внутреннее имя лежит рядом с text.html. Имя из href может
+    // содержать "../" (чужая/синкнутая заметка): результат обязан
+    // остаться внутри каталога записи (fix/398)
     if(href.startsWith(QStringLiteral("attach://")))
     {
         const QString inner=attachFileNameFromHref(href);
@@ -438,7 +440,13 @@ QString VoiceNoteHelper::resolveFilePath(const QString &workDir, const QString &
         if(inner.isEmpty() || workDir.isEmpty())
             return QString();
 
-        return QDir(workDir).absoluteFilePath(inner);
+        const QString candidate=QDir::cleanPath(QDir(workDir).absoluteFilePath(inner));
+        const QString cleanWork=QDir::cleanPath(QDir(workDir).absolutePath());
+
+        if(!candidate.startsWith(cleanWork+QLatin1Char('/')))
+            return QString();
+
+        return candidate;
     }
 
     const QString fileName=fileNameFromHref(href);
@@ -446,7 +454,15 @@ QString VoiceNoteHelper::resolveFilePath(const QString &workDir, const QString &
     if(fileName.isEmpty() || workDir.isEmpty())
         return QString();
 
-    return QDir(workDir).absoluteFilePath(fileName);
+    {
+        const QString candidate=QDir::cleanPath(QDir(workDir).absoluteFilePath(fileName));
+        const QString cleanWork=QDir::cleanPath(QDir(workDir).absolutePath());
+
+        if(!candidate.startsWith(cleanWork+QLatin1Char('/')))
+            return QString();
+
+        return candidate;
+    }
 }
 
 

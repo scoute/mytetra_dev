@@ -822,7 +822,7 @@ void RecordTableScreen::onCopyRecordLink()
     title=reference;
 
   QMimeData *mime=new QMimeData();
-  mime->setHtml(QStringLiteral("<a href=\"")+reference+
+  mime->setHtml(QStringLiteral("<a href=\"")+reference.toHtmlEscaped()+
                 QStringLiteral("\">")+title.toHtmlEscaped()+
                 QStringLiteral("</a>"));
   mime->setText(reference);

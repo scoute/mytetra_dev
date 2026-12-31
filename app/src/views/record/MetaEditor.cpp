@@ -606,8 +606,14 @@ QString MetaEditor::effectiveNotePaperColor(const QString &themeName,
     if(themeName=="midnight")
         return "#b0bac7";
 
-    if(themeName=="modern")
+    if(themeName=="modern" || themeName=="breeze" || themeName=="mica" || themeName=="crisp")
         return "#ffffff";
+
+    if(themeName=="warm")
+        return "#fbfaf7";
+
+    if(themeName=="studio")
+        return "#22252c";
 
     return "";
 }
@@ -624,8 +630,12 @@ QString MetaEditor::effectiveNoteFontColor(const QString &themeName,
     if(!setting.isEmpty() && custom.isValid())
         return custom.name();
 
-    if(themeName=="midnight" || themeName=="modern")
+    if(themeName=="midnight" || themeName=="modern" || themeName=="breeze" ||
+       themeName=="warm" || themeName=="mica" || themeName=="crisp")
         return "#000000";
+
+    if(themeName=="studio")
+        return "#e4e7ec";
 
     return "";
 }

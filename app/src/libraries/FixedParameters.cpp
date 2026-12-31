@@ -29,7 +29,7 @@ const int FixedParameters::mathExpHeaderLen=29; // Сколько символо
 
 // Имена доступных тем оформления. custom не имеет своих CSS-файлов:
 // это Default плюс настройки страницы Themes
-const QStringList FixedParameters::themesAvailableList={"default", "dark", "modern", "midnight", "custom"};
+const QStringList FixedParameters::themesAvailableList={"default", "dark", "modern", "midnight", "breeze", "warm", "studio", "mica", "crisp", "custom"};
 
 // Встроенные тайлы мозаики заметок. Первый - дефолт режима текстуры
 const QStringList FixedParameters::defaultNotePaperTiles=QStringList()

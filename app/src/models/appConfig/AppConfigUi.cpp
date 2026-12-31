@@ -690,8 +690,9 @@ QString AppConfigUi::get_themeCustomBaseTheme(void)
 
 void AppConfigUi::set_themeCustomBaseTheme(QString name)
 {
-    if(name!="default" && name!="dark" &&
-       name!="modern" && name!="midnight")
+    const QStringList &themes=AppContext::instance().fixedParameters()->themesAvailableList;
+
+    if(!themes.contains(name) || name=="custom")
         name="default";
 
     m_conf->setValue("themeCustomBaseTheme", name);

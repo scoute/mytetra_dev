@@ -1,0 +1,631 @@
+/* <MyTetraStyle name="studio" version="1" about="Studio Dark theme in JetBrains / Obsidian spirit"/> */
+
+/* Тема Studio Dark: палитра и геометрия из prototypes_5_modern_themes.html.
+ * Картинок нет, кроме menu_check/menu_dot в pic/: стрелки и индикаторы
+ * остаются нативными */
+
+/* Псевдо-правило для установки значений системной палитры */
+CustomPalette {
+  Window: #1b1d22;
+  WindowText: #e4e7ec;
+  Base: #22252c;
+  AlternateBase: #1e2027;
+  Text: #e4e7ec;
+  Button: #2b2f3a;
+  ButtonText: #e4e7ec;
+  BrightText: #f87171;
+  Highlight: #4f8cff;
+  HighlightedText: #ffffff;
+  Link: #4f8cff;
+  PlaceholderText: #606775;
+  ToolTipBase: #22252c;
+  ToolTipText: #e4e7ec;
+}
+
+
+/* Убрать пунктирные рамки фокуса у всего */
+*:focus {
+  outline: 0;
+}
+
+
+QMainWindow, QDialog {
+  background: #1b1d22;
+}
+
+
+/* Верхнее меню: белое, с нижней линией-разделителем */
+QMenuBar {
+  background: #22252c;
+  border-bottom: 1px solid #313540;
+  padding: 2px 4px;
+}
+
+
+QMenuBar::item {
+  background: transparent;
+  color: #c3c8d4;
+  padding: 3px 8px;
+  border-radius: 6px;
+}
+
+
+QMenuBar::item:selected {
+  background: #2a3852;
+  color: #84b1ff;
+}
+
+
+QMenuBar::item:pressed {
+  background: #2a3852;
+}
+
+
+QMenu {
+  background: #22252c;
+  border: 1px solid #313540;
+  border-radius: 8px;
+  padding: 2px;
+}
+
+
+QMenu::item {
+  color: #e4e7ec;
+  padding: 4px 28px 4px 10px;
+  border-radius: 6px;
+}
+
+
+QMenu::item:selected {
+  background: #2a3852;
+  color: #84b1ff;
+}
+
+
+QMenu::item:disabled {
+  color: #606775;
+}
+
+
+QMenu::separator {
+  height: 1px;
+  background: #313540;
+  margin: 2px 8px;
+}
+
+
+QMenu::indicator {
+  width: 16px;
+  height: 16px;
+}
+
+
+/* Квадрат чекбокса: без явной рамки видна только галка,
+ * и непонятно что пункт переключаемый */
+QMenu::indicator:non-exclusive:unchecked {
+  border: 1px solid #3e4352;
+  background: #22252c;
+  border-radius: 4px;
+}
+
+
+QMenu::indicator:non-exclusive:checked {
+  border: 1px solid #4f8cff;
+  background: #2a3852;
+  border-radius: 4px;
+  image: url("themes/studio/pic/menu_check.svg");
+}
+
+
+/* Тулбар: белый, кнопки с hover-скруглением */
+QToolBar {
+  background: #252830;
+  border: none;
+  border-bottom: 1px solid #313540;
+  spacing: 2px;
+  padding: 2px;
+}
+
+
+QToolBar::separator {
+  background: #313540;
+  width: 1px;
+  margin: 2px 4px;
+}
+
+
+QToolButton {
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  padding: 3px;
+  color: #c3c8d4;
+}
+
+
+QToolButton:hover {
+  background: #2d313b;
+}
+
+
+QToolButton:pressed {
+  background: #2a3852;
+}
+
+
+QToolButton:checked {
+  background: #2a3852;
+  color: #84b1ff;
+}
+
+
+QToolButton:disabled {
+  color: #3e4352;
+}
+
+
+/* Сегмент стрелки выпадашки (MenuButtonPopup): без явной заливки
+ * остается незалитым и выглядит черной пилюлей, поэтому красим
+ * в тон тулбара. Сама стрелка остается нативной */
+QToolButton::menu-button {
+  background: #22252c;
+  border: none;
+  border-left: 1px solid #313540;
+  border-top-right-radius: 6px;
+  border-bottom-right-radius: 6px;
+  width: 6px;
+}
+
+
+QToolButton::menu-button:hover {
+  background: #2d313b;
+}
+
+
+QToolButton::menu-button:pressed {
+  background: #2a3852;
+}
+
+
+/* Дерево веток: белое, выбранная ветка залита светло-индиго */
+QTreeView {
+  background: #22252c;
+  alternate-background-color: #22252c;
+  color: #e4e7ec;
+  border: none;
+  outline: 0;
+}
+
+
+QTreeView::item {
+  padding: 2px 2px;
+  border: none;
+}
+
+
+QTreeView::item:hover {
+  background: #2d313b;
+}
+
+
+QTreeView::item:selected {
+  background: #2d4f8e;
+  color: #ffffff;
+}
+
+
+QTreeView::item:selected:!active {
+  background: #2d4f8e;
+  color: #ffffff;
+}
+
+
+/* Таблицы (записи, метки): сетка едва видна, шапка серая */
+QTableView, QListView {
+  background: #22252c;
+  alternate-background-color: #1e2027;
+  color: #e4e7ec;
+  border: none;
+  outline: 0;
+  gridline-color: #313540;
+}
+
+
+QTableView::item:selected, QListView::item:selected {
+  background: #2d4f8e;
+  color: #ffffff;
+}
+
+
+QTableView::item:selected:!active, QListView::item:selected:!active {
+  background: #2d4f8e;
+  color: #ffffff;
+}
+
+
+QHeaderView::section {
+  background: #1e2027;
+  color: #949ba8;
+  border: none;
+  border-bottom: 1px solid #313540;
+  border-right: 1px solid #313540;
+  padding: 3px 6px;
+}
+
+
+QHeaderView::section:checked {
+  background: #2a3852;
+  color: #84b1ff;
+}
+
+
+QTableCornerButton::section {
+  background: #1e2027;
+  border: none;
+}
+
+
+/* Вкладки редактора и диалогов */
+QTabWidget::pane {
+  background: #22252c;
+  border: 1px solid #313540;
+  border-radius: 0 8px 8px 8px;
+}
+
+
+QTabBar::tab {
+  background: #1e2027;
+  color: #949ba8;
+  border: 1px solid #313540;
+  border-bottom: none;
+  border-top-left-radius: 6px;
+  border-top-right-radius: 6px;
+  padding: 4px 10px;
+  margin-right: 2px;
+}
+
+
+QTabBar::tab:selected {
+  background: #22252c;
+  color: #84b1ff;
+}
+
+
+QTabBar::tab:hover:!selected {
+  background: #313540;
+  color: #c3c8d4;
+}
+
+
+/* Поля ввода: белые со скруглением, фокус индиго */
+QLineEdit, QComboBox, QSpinBox, QDateTimeEdit, QTextEdit {
+  background: #191b20;
+  color: #e4e7ec;
+  border: 1px solid #3e4352;
+  border-radius: 6px;
+  padding: 3px 6px;
+  selection-background-color: #2a3852;
+  selection-color: #e4e7ec;
+}
+
+
+QLineEdit:focus, QComboBox:focus, QSpinBox:focus, QDateTimeEdit:focus, QTextEdit:focus {
+  border: 1px solid #4f8cff;
+}
+
+
+QLineEdit:disabled, QComboBox:disabled, QSpinBox:disabled, QDateTimeEdit:disabled {
+  background: #1e2027;
+  color: #606775;
+  border: 1px solid #313540;
+}
+
+
+QComboBox::drop-down {
+  border: none;
+  width: 18px;
+}
+
+
+QComboBox QAbstractItemView {
+  background: #191b20;
+  border: 1px solid #313540;
+  border-radius: 6px;
+  selection-background-color: #2a3852;
+  selection-color: #84b1ff;
+  outline: 0;
+}
+
+
+/* Кнопки: белые с рамкой, акцентная залита индиго */
+QPushButton {
+  background: #2b2f3a;
+  color: #c3c8d4;
+  border: 1px solid #3e4352;
+  border-radius: 6px;
+  padding: 4px 10px;
+}
+
+
+QPushButton:hover {
+  background: #2a3852;
+  border: 1px solid #4f8cff;
+  color: #84b1ff;
+}
+
+
+QPushButton:pressed {
+  background: #2a3852;
+}
+
+
+QPushButton:disabled {
+  background: #1e2027;
+  color: #606775;
+  border: 1px solid #313540;
+}
+
+
+QPushButton[default="true"] {
+  background: #4f8cff;
+  color: #22252c;
+  border: 1px solid #4f8cff;
+}
+
+
+QPushButton[default="true"]:hover {
+  background: #457be0;
+  border: 1px solid #457be0;
+  color: #22252c;
+}
+
+
+/* Кнопки полоски поиска в заметке: ужатые отступы вместо широких
+ * нативных, как в светлой теме по умолчанию */
+EditorFindBar QPushButton {
+  padding-left: 3px;
+  padding-right: 3px;
+  padding-top: 3px;
+  padding-bottom: 3px;
+}
+
+
+QCheckBox, QRadioButton {
+  color: #c3c8d4;
+  spacing: 6px;
+  padding: 2px;
+}
+
+
+QCheckBox:disabled, QRadioButton:disabled {
+  color: #606775;
+}
+
+
+/* Квадраты чекбоксов и кружки радиокнопок в стиле темы.
+ * Галка и точка — картинками, иначе своя рамка съедает
+ * нативный знак как в QMenu */
+QCheckBox::indicator, QRadioButton::indicator {
+  width: 16px;
+  height: 16px;
+}
+
+
+QCheckBox::indicator:unchecked {
+  border: 1px solid #3e4352;
+  background: #22252c;
+  border-radius: 4px;
+}
+
+
+QCheckBox::indicator:checked {
+  border: 1px solid #4f8cff;
+  background: #2a3852;
+  border-radius: 4px;
+  image: url("themes/studio/pic/menu_check.svg");
+}
+
+
+QCheckBox::indicator:disabled {
+  border: 1px solid #313540;
+  background: #1e2027;
+}
+
+
+QRadioButton::indicator:unchecked {
+  border: 1px solid #3e4352;
+  background: #22252c;
+  border-radius: 8px;
+}
+
+
+QRadioButton::indicator:checked {
+  border: 1px solid #4f8cff;
+  background: #2a3852;
+  border-radius: 8px;
+  image: url("themes/studio/pic/menu_dot.svg");
+}
+
+
+QRadioButton::indicator:disabled {
+  border: 1px solid #313540;
+  background: #1e2027;
+}
+
+
+QGroupBox {
+  border: 1px solid #313540;
+  border-radius: 8px;
+  margin-top: 14px;
+  padding-top: 8px;
+  background: #22252c;
+}
+
+
+QGroupBox::title {
+  color: #949ba8;
+  subcontrol-origin: margin;
+  subcontrol-position: top left;
+  left: 10px;
+  padding: 0 4px;
+}
+
+
+/* Доки: серый заголовок приглушенным текстом */
+QDockWidget {
+  color: #c3c8d4;
+}
+
+
+QDockWidget::title {
+  background: #1e2027;
+  color: #949ba8;
+  padding: 3px 6px;
+  border-bottom: 1px solid #313540;
+}
+
+
+QDockWidget::float-button, QDockWidget::close-button {
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+}
+
+
+QDockWidget::float-button:hover, QDockWidget::close-button:hover {
+  background: #313540;
+}
+
+
+/* Сплиттеры: серая ручка 4px, тоньше теряется на светлом фоне */
+QSplitter::handle {
+  background: #2a2e38;
+}
+
+
+QSplitter::handle:horizontal {
+  width: 4px;
+}
+
+
+QSplitter::handle:vertical {
+  height: 4px;
+}
+
+
+/* Тонкие современные скроллбары */
+QScrollBar:horizontal, QScrollBar:vertical {
+  background: transparent;
+  border: none;
+}
+
+
+QScrollBar:horizontal {
+  height: 10px;
+}
+
+
+QScrollBar:vertical {
+  width: 10px;
+}
+
+
+QScrollBar::handle:horizontal, QScrollBar::handle:vertical {
+  background: #3e4352;
+  border-radius: 5px;
+  min-width: 30px;
+  min-height: 30px;
+  margin: 1px;
+}
+
+
+QScrollBar::handle:horizontal:hover, QScrollBar::handle:vertical:hover {
+  background: #606775;
+}
+
+
+QScrollBar::add-line:horizontal, QScrollBar::sub-line:horizontal,
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {
+  background: none;
+  border: none;
+  width: 0;
+  height: 0;
+}
+
+
+QScrollBar::add-page:horizontal, QScrollBar::sub-page:horizontal,
+QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical {
+  background: none;
+}
+
+
+QStatusBar {
+  background: #17191e;
+  border-top: 1px solid #313540;
+  color: #949ba8;
+}
+
+
+QStatusBar::item {
+  border: none;
+}
+
+
+QToolTip {
+  background: #22252c;
+  color: #e4e7ec;
+  border: 1px solid #3e4352;
+  border-radius: 6px;
+  padding: 4px 8px;
+}
+
+
+QProgressBar {
+  background: #313540;
+  border: none;
+  border-radius: 4px;
+  height: 8px;
+  text-align: center;
+  color: #949ba8;
+}
+
+
+QProgressBar::chunk {
+  background: #4f8cff;
+  border-radius: 4px;
+}
+
+
+/* Слайдер отступа в редакторе: тонкая дорожка, круглая ручка */
+QSlider::groove:horizontal {
+  background: #313540;
+  height: 4px;
+  border-radius: 2px;
+}
+
+
+QSlider::handle:horizontal {
+  background: #22252c;
+  border: 2px solid #4f8cff;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0;
+  border-radius: 7px;
+}
+
+
+QSlider::groove:vertical {
+  background: #313540;
+  width: 4px;
+  border-radius: 2px;
+}
+
+
+QSlider::handle:vertical {
+  background: #22252c;
+  border: 2px solid #4f8cff;
+  width: 12px;
+  height: 12px;
+  margin: 0 -6px;
+  border-radius: 7px;
+}

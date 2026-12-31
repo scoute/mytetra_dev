@@ -221,8 +221,14 @@ void AppConfigPage_Theme::setupUi(void)
   baseThemeComboBox->addItem(tr("Dark"));
   baseThemeComboBox->addItem(tr("Modern"));
   baseThemeComboBox->addItem(tr("Midnight"));
+  baseThemeComboBox->addItem(tr("Breeze Modern"));
+  baseThemeComboBox->addItem(tr("Warm Paper"));
+  baseThemeComboBox->addItem(tr("Studio Dark"));
+  baseThemeComboBox->addItem(tr("Soft Mica"));
+  baseThemeComboBox->addItem(tr("Crisp Neutral"));
 
-  const QStringList baseThemes=QStringList() << "default" << "dark" << "modern" << "midnight";
+  const QStringList baseThemes=QStringList() << "default" << "dark" << "modern" << "midnight"
+    << "breeze" << "warm" << "studio" << "mica" << "crisp";
   const int baseIndex=baseThemes.indexOf(AppContext::instance().appConfig()->uiSection()->get_themeCustomBaseTheme());
   baseThemeComboBox->setCurrentIndex(baseIndex>=0 ? baseIndex : 0);
 
@@ -752,6 +758,11 @@ void AppConfigPage_Theme::retranslateUi(void)
   baseThemeComboBox->setItemText(1, tr("Dark"));
   baseThemeComboBox->setItemText(2, tr("Modern"));
   baseThemeComboBox->setItemText(3, tr("Midnight"));
+  baseThemeComboBox->setItemText(4, tr("Breeze Modern"));
+  baseThemeComboBox->setItemText(5, tr("Warm Paper"));
+  baseThemeComboBox->setItemText(6, tr("Studio Dark"));
+  baseThemeComboBox->setItemText(7, tr("Soft Mica"));
+  baseThemeComboBox->setItemText(8, tr("Crisp Neutral"));
 
   iconSizeLabel->setText(tr("Icon size"));
   iconSizeComboBox->setItemText(0, tr("System"));
@@ -806,7 +817,8 @@ int AppConfigPage_Theme::applyChanges(void)
   qDebug() << "Apply changes theme";
 
   // Основа Custom: одна из четырёх базовых тем
-  const QStringList baseThemes=QStringList() << "default" << "dark" << "modern" << "midnight";
+  const QStringList baseThemes=QStringList() << "default" << "dark" << "modern" << "midnight"
+    << "breeze" << "warm" << "studio" << "mica" << "crisp";
   const QString baseName=baseThemes.value(baseThemeComboBox->currentIndex(), "default");
 
   if(AppContext::instance().appConfig()->uiSection()->get_themeCustomBaseTheme()!=baseName)

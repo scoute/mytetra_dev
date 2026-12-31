@@ -204,7 +204,8 @@ void ChangeHistoryDialog::updateDiff(void)
         // иначе служебные строки черным по темному не читаются
         const QString theme=AppContext::instance().appConfig()->uiSection()->getInterfaceTheme();
         const bool darkTheme=(theme==QStringLiteral("dark") ||
-                              theme==QStringLiteral("midnight"));
+                              theme==QStringLiteral("midnight") ||
+                              theme==QStringLiteral("studio"));
 
         diffView->setHtml(UnifiedDiff::toColoredHtml(diff, darkTheme));
     }

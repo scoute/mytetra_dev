@@ -244,6 +244,11 @@ void MenuBuilder::buildThemesMenu(void)
     translateNames["dark"]=tr("Dark");
     translateNames["modern"]=tr("Modern");
     translateNames["midnight"]=tr("Midnight");
+    translateNames["breeze"]=tr("Breeze Modern");
+    translateNames["warm"]=tr("Warm Paper");
+    translateNames["studio"]=tr("Studio Dark");
+    translateNames["mica"]=tr("Soft Mica");
+    translateNames["crisp"]=tr("Crisp Neutral");
     translateNames["custom"]=tr("Custom");
 
     QActionGroup *themeGroup=new QActionGroup(themesMenu);
@@ -430,6 +435,11 @@ void MenuBuilder::retranslate(void)
         translateNames["dark"]=tr("Dark");
         translateNames["modern"]=tr("Modern");
         translateNames["midnight"]=tr("Midnight");
+        translateNames["breeze"]=tr("Breeze Modern");
+        translateNames["warm"]=tr("Warm Paper");
+        translateNames["studio"]=tr("Studio Dark");
+        translateNames["mica"]=tr("Soft Mica");
+        translateNames["crisp"]=tr("Crisp Neutral");
         translateNames["custom"]=tr("Custom");
 
         for(QAction *themeAction : themesMenu->actions())

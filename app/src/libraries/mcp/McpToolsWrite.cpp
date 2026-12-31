@@ -336,6 +336,11 @@ QJsonObject McpTools::applyCreateNote(KnowTreeModel *model,
   // Новая запись: кеши статистики и id-индекса в пересборку
   model->invalidateStats();
 
+  // Исходящие ссылки новой записи — в обратный индекс сразу
+  // (fix/414), иначе панель показывала их только после перестройки
+  if(BacklinkIndex *backlinks=model->backlinkIndex())
+    backlinks->updateSource(result.value(QStringLiteral("id")).toString());
+
   return result;
 }
 
@@ -421,6 +426,10 @@ bool McpTools::applyUpdateNote(KnowTreeModel *model,
     // и битый аттач не роняет обновление текста
     record->updateTextFile(html);
     updatedFields.append("text");
+
+    // Ссылки в новом тексте — в обратный индекс (fix/414)
+    if(BacklinkIndex *backlinks=model->backlinkIndex())
+      backlinks->updateSource(noteId);
   }
 
   // Имя и метки в кеш статистики без полного прохода

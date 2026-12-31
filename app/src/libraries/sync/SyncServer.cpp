@@ -326,11 +326,28 @@ void SyncServer::onDiscoveryDatagram(void)
             continue;
 
         // Не чаще раза в секунду с одного отправителя (fix/421):
-        // без этого хаб был UDP-рефлектором на спуфнутые пробы
+        // без этого хаб был UDP-рефлектором на спуфнутые пробы.
+        // Ключ — адрес без порта и с капом таблицы (fix/431): иначе
+        // спуф с разных портов обходил лимит и растил карту без предела
         static QMap<QString, qint64> lastReplyBySender;
-        const QString senderKey=datagram.senderAddress().toString()
-            +QLatin1Char(':')+QString::number(datagram.senderPort());
+        const QString senderKey=datagram.senderAddress().toString();
         const qint64 nowMs=QDateTime::currentMSecsSinceEpoch();
+
+        if(lastReplyBySender.size()>1024)
+        {
+            auto it=lastReplyBySender.begin();
+
+            while(it!=lastReplyBySender.end())
+            {
+                if(it.value()<nowMs-60000)
+                    it=lastReplyBySender.erase(it);
+                else
+                    ++it;
+            }
+
+            if(lastReplyBySender.size()>1024)
+                lastReplyBySender.clear();
+        }
 
         if(lastReplyBySender.value(senderKey, 0)>nowMs-1000)
             continue;

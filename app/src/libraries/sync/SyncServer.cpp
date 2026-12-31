@@ -213,6 +213,22 @@ void SyncServer::stop(void)
     if(server->isListening())
         server->close();
 
+    // Активные соединения закрываем явно (fix/393): иначе уже
+    // установленные keep-alive сокеты продолжали обслуживать
+    // /hello, /pull-note, /push-note, /commit после «выключения»
+    {
+        const QSet<QTcpSocket *> sockets=activeSockets;
+        pendingRequests.clear();
+        activeSockets.clear();
+
+        for(QTcpSocket *socket : sockets)
+        {
+            socket->disconnectFromHost();
+            socket->abort();
+            socket->deleteLater();
+        }
+    }
+
     if(udpSocket!=nullptr)
     {
         // Удаляем, а не только close(): start() биндит UDP лишь при
@@ -402,6 +418,9 @@ void SyncServer::onNewConnection(void)
 
 void SyncServer::onReadyRead(void)
 {    SYNC_TRACE();
+
+    if(!server->isListening())
+        return;
 
     QTcpSocket *socket=qobject_cast<QTcpSocket *>(sender());
 

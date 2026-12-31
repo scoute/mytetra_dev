@@ -3,6 +3,8 @@
 #include <QDir>
 #include <QSet>
 #include <QDebug>
+#include <QCoreApplication>
+#include <QStandardPaths>
 
 #include "GitHelper.h"
 
@@ -10,6 +12,44 @@
 static bool gitAvailableCache=false;
 static bool gitAvailableChecked=false;
 static QString gitVersionCache;
+
+// Абсолютный путь к git, найденный один раз при старте: голое имя
+// каждый раз искалось бы по наследованному PATH процесса
+static QString gitExecutable(void)
+{
+    static QString path=QStandardPaths::findExecutable(QStringLiteral("git"));
+    return path;
+}
+
+
+// Окружение дочернего git: чужие GIT_* (GIT_DIR, GIT_INDEX_FILE и т.п.
+// из унаследованного окружения) и глобальная конфигурация с
+// core.fsmonitor/хуками не должны влиять на внутреннюю историю
+static QProcessEnvironment gitEnvironment(void)
+{
+    QProcessEnvironment env=QProcessEnvironment::systemEnvironment();
+
+    foreach(const QString &key, env.keys())
+    {
+        if(key.startsWith(QStringLiteral("GIT_")) && key!=QStringLiteral("GIT_CONFIG_NOSYSTEM"))
+            env.remove(key);
+    }
+
+    env.insert(QStringLiteral("GIT_CONFIG_NOSYSTEM"), QStringLiteral("1"));
+    env.insert(QStringLiteral("GIT_TERMINAL_PROMPT"), QStringLiteral("0"));
+
+    return env;
+}
+
+
+// Каталог без хуков (не существует и не создаётся): git с таким
+// core.hooksPath просто не находит ни одного хук-скрипта, поэтому
+// репозиторий из чужой базы не может выполнить код при коммите
+static QString emptyHooksPath(void)
+{
+    return QCoreApplication::applicationDirPath()+QStringLiteral("/.mytetra-no-hooks");
+}
+
 
 
 bool GitHelper::isAvailable(void)
@@ -20,7 +60,8 @@ bool GitHelper::isAvailable(void)
 
         QString out;
         QProcess probe;
-        probe.start(QStringLiteral("git"), QStringList() << QStringLiteral("--version"));
+        probe.setProcessEnvironment(gitEnvironment());
+        probe.start(gitExecutable(), QStringList() << QStringLiteral("--version"));
         probe.waitForFinished(10000);
 
         if(probe.exitStatus()==QProcess::NormalExit && probe.exitCode()==0)
@@ -65,12 +106,15 @@ int GitHelper::run(const QString &workDir, const QStringList &args,
     // октальное квочение не-ASCII путей, иначе кириллица в путях видна
     // как \320\222... и ломает подмену путей на заголовок в diff
     QStringList fullArgs;
-    fullArgs << QStringLiteral("-c") << QStringLiteral("core.quotePath=false");
+    fullArgs << QStringLiteral("-c") << QStringLiteral("core.quotePath=false")
+             << QStringLiteral("-c") << QStringLiteral("core.hooksPath=")+emptyHooksPath()
+             << QStringLiteral("-c") << QStringLiteral("core.fsmonitor=false");
     fullArgs+=args;
 
     QProcess git;
+    git.setProcessEnvironment(gitEnvironment());
     git.setWorkingDirectory(workDir);
-    git.start(QStringLiteral("git"), fullArgs);
+    git.start(gitExecutable(), fullArgs);
 
     if(!git.waitForStarted(10000))
         return -1;
@@ -291,7 +335,7 @@ bool GitHelper::commitStaged(const QString &dir, const QString &message)
     QStringList args;
     args << QStringLiteral("-c") << QStringLiteral("user.name=MyTetra")
          << QStringLiteral("-c") << QStringLiteral("user.email=mytetra@local")
-         << QStringLiteral("commit") << QStringLiteral("-m") << message;
+         << QStringLiteral("commit") << QStringLiteral("--no-verify") << QStringLiteral("-m") << message;
 
     return run(dir, args)==0;
 }
@@ -663,7 +707,7 @@ bool GitHelper::squashFileHistory(const QString &dir, const QString &file,
             QStringList commitArgs;
             commitArgs << QStringLiteral("-c") << QStringLiteral("user.name=MyTetra")
                        << QStringLiteral("-c") << QStringLiteral("user.email=mytetra@local")
-                       << QStringLiteral("commit")
+                       << QStringLiteral("commit") << QStringLiteral("--no-verify")
                        << QStringLiteral("--author") << author+QStringLiteral(" <")+email+QStringLiteral(">");
 
             if(!date.isEmpty())
@@ -721,9 +765,11 @@ QList<QByteArray> GitHelper::readBlobs(const QString &dir,
     // Сырой QProcess: QString-конверсия run() режет NUL-байты,
     // а содержимое обязано дойти побайтово
     QProcess git;
+    git.setProcessEnvironment(gitEnvironment());
     git.setWorkingDirectory(dir);
-    git.start(QStringLiteral("git"),
-              QStringList() << QStringLiteral("cat-file") << QStringLiteral("--batch"));
+    git.start(gitExecutable(),
+              QStringList() << QStringLiteral("-c") << QStringLiteral("core.hooksPath=")+emptyHooksPath()
+                            << QStringLiteral("cat-file") << QStringLiteral("--batch"));
 
     if(!git.waitForStarted(10000))
         return QList<QByteArray>();

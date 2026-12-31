@@ -57,6 +57,12 @@ void AppConfig::init(void)
         criticalError("File "+configFileName+" not found.");
     }
 
+    // Конфиги несут секреты (sync-секреты, хеш пароля): права
+    // ужесточаются при каждом открытии, а не только при создании
+    QFile::setPermissions(configFileName, QFile::ReadUser | QFile::WriteUser);
+    QFile::setPermissions(AppContext::instance().globalParameters()->getWorkDirectory()+"/editorconf.ini",
+                          QFile::ReadUser | QFile::WriteUser);
+
     // Создается указатель на объект хранилища конфигурации
     m_conf = new QSettings(configFileName, QSettings::IniFormat, this);
     m_conf->setIniCodec( QTextCodec::codecForName("UTF-8") );

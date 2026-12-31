@@ -246,6 +246,8 @@ QString DiskHelper::copyFileToTrash(QString fileNameFrom, bool stopIfError)
   // Файл копируется в корзину
   if( QFile::copy(fileNameFrom, fileNameTo)==true )
   {
+    // Копия не должна становиться шире читаемой, чем оригинал (fix/352)
+    QFile::setPermissions(fileNameTo, QFile::ReadUser | QFile::WriteUser);
     AppContext::instance().trashMonitoring()->addFile(fileNameToShort); // Оповещение что в корзину добавлен файл
   }
   else

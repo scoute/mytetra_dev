@@ -5,6 +5,7 @@
 
 #include <QObject>
 #include <QMap>
+#include <QSet>
 #include <QString>
 #include <QByteArray>
 #include <QJsonObject>
@@ -98,6 +99,10 @@ private:
     // Недочитанные запросы по сокетам: readAll в onReadyRead забирает все,
     // что приехало, остаток ждет следующего пакета здесь, а не теряется
     QMap<QTcpSocket *, QByteArray> pendingRequests;
+
+    // Активные соединения: кап защищает от pre-auth флуда сокетами,
+    // idle-таймер каждого — от медленных тел (fix/363)
+    QSet<QTcpSocket *> activeSockets;
 
     // Адрес пира текущего запроса (для hello: записать IP устройства).
     // Запросы идут строго последовательно в одном потоке, гонки нет.

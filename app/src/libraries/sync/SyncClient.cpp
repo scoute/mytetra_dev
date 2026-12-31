@@ -148,10 +148,16 @@ QJsonObject SyncClient::postJson(const QString &host, quint16 port,
     }
 
     // Сертификат предъявлен, но не доверен — откат на HTTP запрещён:
-    // иначе MITM/self-signed молча понижал бы транспорт
-    if(tlsModeValue==2 || certError)
+    // иначе MITM/self-signed молча понижал бы транспорт. Заданный
+    // пин сертификата приравнивается к обязательному TLS (fix/394):
+    // RST посреди handshake до sslErrors иначе давал откат в plain
+    // даже при пине, который просто некому было проверить
+    const bool pinConfigured=!tlsPinText.isEmpty()
+        || (config!=nullptr && !config->get_syncTlsPin(host, port).isEmpty());
+
+    if(tlsModeValue==2 || certError || pinConfigured)
     {
-        if(tlsModeValue==2)
+        if(tlsModeValue==2 || pinConfigured)
             lastErrorText=QStringLiteral("TLS is required: ")+lastErrorText;
 
         return QJsonObject();

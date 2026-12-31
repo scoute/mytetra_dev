@@ -59,11 +59,14 @@ void DataBaseConfig::init(void)
 
    tempConf.sync();
 
-   // database.ini содержит соль и проверочный хеш пароля: это материал
-   // для офлайн-перебора, файл не должен быть доступен другим пользователям
-   QFile::setPermissions(configFileName,
-                         QFile::ReadUser | QFile::WriteUser);
   }
+
+ // database.ini содержит соль и проверочный хеш пароля: это материал
+ // для офлайн-перебора, файл не должен быть доступен другим пользователям.
+ // Права выставляются и для существующего файла (fix/352): скопированная
+ // база или умолчание umask иначе оставят его читаемым для всех
+ QFile::setPermissions(configFileName,
+                       QFile::ReadUser | QFile::WriteUser);
 
  // Создается указатель на объект хранилища конфигурации
  conf=new QSettings(configFileName, QSettings::IniFormat, this);

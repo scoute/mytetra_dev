@@ -107,7 +107,10 @@ bool SettingsTransfer::backupFile(const QString &path, QString *error)
 
   const QString backupPath=path+QStringLiteral(".bak-")+currentStamp();
 
-  if(!QFile::copy(path, backupPath))
+  if(QFile::copy(path, backupPath))
+    QFile::setPermissions(backupPath, QFile::ReadUser | QFile::WriteUser);
+
+  if(!QFileInfo::exists(backupPath))
   {
     if(error!=nullptr)
       *error=tr("Can not create backup copy of %1").arg(path);

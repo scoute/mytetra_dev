@@ -151,7 +151,17 @@ void RecordTableData::editorLoadCallback(QObject *editor,
     if(workWithCrypt==false)
         loadText=QString::fromUtf8( f.readAll() );
     else
-        loadText=CryptService::decryptStringFromByteArray(AppContext::instance().globalParameters()->getCryptKey(), f.readAll()); // Если зашифровано
+    {
+        const QByteArray cipherBytes=f.readAll();
+        loadText=CryptService::decryptStringFromByteArray(AppContext::instance().globalParameters()->getCryptKey(), cipherBytes);
+
+        // Непустой шифротекст при пустом результате — неверный ключ
+        // или порча (fix/404): пустая зашифрованная заметка на диске
+        // пуста, поэтому молча открывать такую как пустую нельзя —
+        // следующее сохранение унесло бы оригинал в корзину
+        if(!cipherBytes.isEmpty() && loadText.isEmpty())
+            criticalError("Can not decrypt encrypted note text in "+fileName+". Wrong password or corrupted data.");
+    }
 }
 
 // Функция, которая заменяет стандартную функцию редактора по записыванию

@@ -4,6 +4,7 @@
 #include <QFileInfo>
 #include <QDir>
 #include <QDesktopServices>
+#include <QRegularExpression>
 #include <QDebug>
 
 #include "LinkHelper.h"
@@ -157,44 +158,51 @@ bool LinkHelper::isExternal(const QUrl &url)
 }
 
 
+// Прекомпилированные регулярки внутренних ссылок: вызовы идут
+// с каждой перекраски якорей и каждого открытия меню (fix/357)
+static const QRegularExpression &noteHrefRe(void)
+{
+    static const QRegularExpression re(QStringLiteral("^")
+        + QRegExp::escape(FixedParameters::appTextId)
+        + QStringLiteral("://note/(\\w+)$"));
+    return re;
+}
+
+
+static const QRegularExpression &branchHrefRe(void)
+{
+    static const QRegularExpression re(QStringLiteral("^")
+        + QRegExp::escape(FixedParameters::appTextId)
+        + QStringLiteral("://branch/(\\w+)$"));
+    return re;
+}
+
+
 bool LinkHelper::isHrefInternal(QString href)
 {
-    if(href.contains(QRegExp("^"+FixedParameters::appTextId+":\\/\\/note\\/\\w+$")))
-        return true;
-    else
-        return false;
+    return noteHrefRe().match(href).hasMatch();
 }
 
 
 QString LinkHelper::getIdFromInternalHref(QString href)
 {
-    if(!isHrefInternal(href))
-        return "";
+    const QRegularExpressionMatch match=noteHrefRe().match(href);
 
-    href.replace(QRegExp("^"+FixedParameters::appTextId+":\\/\\/note\\/"), "");
-
-    return href;
-
+    return match.hasMatch() ? match.captured(1) : QString();
 }
 
 
 bool LinkHelper::isHrefBranch(QString href)
 {
-    if(href.contains(QRegExp("^"+FixedParameters::appTextId+":\\/\\/branch\\/\\w+$")))
-        return true;
-    else
-        return false;
+    return branchHrefRe().match(href).hasMatch();
 }
 
 
 QString LinkHelper::getIdFromBranchHref(QString href)
 {
-    if(!isHrefBranch(href))
-        return "";
+    const QRegularExpressionMatch match=branchHrefRe().match(href);
 
-    href.replace(QRegExp("^"+FixedParameters::appTextId+":\\/\\/branch\\/"), "");
-
-    return href;
+    return match.hasMatch() ? match.captured(1) : QString();
 }
 
 

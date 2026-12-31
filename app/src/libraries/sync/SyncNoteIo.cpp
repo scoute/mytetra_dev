@@ -1035,6 +1035,20 @@ QString applyBranch(KnowTreeModel *model, const QJsonObject &request)
     // в fields, а без id создание ветки невозможно
     fields.insert(QStringLiteral("id"), id);
 
+    // icon от пира не должен быть путем (fix/380): значение позже
+    // подставляется в icons/<icon>, оставляем только безопасное имя
+    if(fields.contains(QStringLiteral("icon")))
+    {
+        QString icon=fields.value(QStringLiteral("icon"));
+        icon.replace(QLatin1Char('\\'), QLatin1Char('/'));
+        icon=QFileInfo(icon).fileName();
+
+        if(!SyncValidation::isSafeFileName(icon))
+            icon.clear();
+
+        fields.insert(QStringLiteral("icon"), icon);
+    }
+
     const QString parentId=request.value(QStringLiteral("parent")).toString();
     const qint64 remoteMtime=request.value(QStringLiteral("mtime")).toVariant().toLongLong();
     const QString remoteHash=request.value(QStringLiteral("hash")).toString();

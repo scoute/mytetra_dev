@@ -356,7 +356,8 @@ QJsonObject serializeNote(KnowTreeModel *model, const QString &tetradir,
 
         a[QStringLiteral("file")]=QFileInfo(absPath).fileName();
         a[QStringLiteral("link")]=QString();
-        a[QStringLiteral("size")]=attachTable.getFileSize(i);
+        a[QStringLiteral("size")]=data.size();
+        a[QStringLiteral("hash")]=SyncManifestBuilder::sha256Bytes(data);
         a[QStringLiteral("data")]=QString::fromLatin1(data.toBase64());
         attaches.append(a);
         attachFileNames << a.value(QStringLiteral("file")).toString();
@@ -390,6 +391,8 @@ QJsonObject serializeNote(KnowTreeModel *model, const QString &tetradir,
 
             QJsonObject dirFile;
             dirFile[QStringLiteral("file")]=name;
+            dirFile[QStringLiteral("size")]=data.size();
+            dirFile[QStringLiteral("hash")]=SyncManifestBuilder::sha256Bytes(data);
             dirFile[QStringLiteral("data")]=
                 QString::fromLatin1(data.toBase64());
             dirFiles.append(dirFile);
@@ -687,6 +690,21 @@ QString applyNote(KnowTreeModel *model, const QString &tetradir,
             QByteArray::fromBase64(a.value(QStringLiteral("data"))
                                    .toString().toLatin1());
 
+        // Целостность вложения сверяется с обещанными отправителем
+        // hash/size до записи (fix/361); у старых пиров полей нет
+        {
+            const QString expectedHash=a.value(QStringLiteral("hash")).toString();
+
+            if(!expectedHash.isEmpty()
+               && SyncManifestBuilder::sha256Bytes(data)
+                      .compare(expectedHash, Qt::CaseInsensitive)!=0)
+                return QStringLiteral("attach hash mismatch");
+
+            if(a.contains(QStringLiteral("size"))
+               && data.size()!=a.value(QStringLiteral("size")).toVariant().toLongLong())
+                return QStringLiteral("attach size mismatch");
+        }
+
         if(!writeBytesVerified(basePath.section(QLatin1Char('/'), 0, -2)
                                +QStringLiteral("/")
                                +a.value(QStringLiteral("file")).toString(), data))
@@ -723,6 +741,19 @@ QString applyNote(KnowTreeModel *model, const QString &tetradir,
 
             const QByteArray data=QByteArray::fromBase64(
                 dirFile.value(QStringLiteral("data")).toString().toLatin1());
+
+            {
+                const QString expectedHash=dirFile.value(QStringLiteral("hash")).toString();
+
+                if(!expectedHash.isEmpty()
+                   && SyncManifestBuilder::sha256Bytes(data)
+                          .compare(expectedHash, Qt::CaseInsensitive)!=0)
+                    return QStringLiteral("dir file hash mismatch");
+
+                if(dirFile.contains(QStringLiteral("size"))
+                   && data.size()!=dirFile.value(QStringLiteral("size")).toVariant().toLongLong())
+                    return QStringLiteral("dir file size mismatch");
+            }
 
             if(!writeBytesVerified(noteDirPath+QStringLiteral("/")+name, data))
                 return QStringLiteral("cannot write file (verify)");

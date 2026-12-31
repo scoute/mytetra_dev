@@ -11,6 +11,8 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QTemporaryDir>
+#include <QCoreApplication>
+#include <QDateTime>
 
 #include "views/mainWindow/McpGuiBridge.h"
 #include "models/tree/KnowTreeModel.h"
@@ -57,8 +59,12 @@ private:
 
 QJsonObject TestBridgeWrite::call(McpGuiBridge &b, const QString &cmd, const QJsonObject &args)
 {
+    // Гейт fix/372 требует зарегистрированного живого пира: в тесте это
+    // сам процесс теста (свой pid + rw-with-delete), pid подставляем в тело
+    QJsonObject withPid=args;
+    withPid[QStringLiteral("pid")]=QString::number(QCoreApplication::applicationPid());
     const QString line=cmd+QStringLiteral(" ")+QString::fromUtf8(
-        QJsonDocument(args).toJson(QJsonDocument::Compact));
+        QJsonDocument(withPid).toJson(QJsonDocument::Compact));
     const QByteArray reply=b.handleMcpMessage(line);
     return QJsonDocument::fromJson(reply).object();
 }
@@ -119,6 +125,9 @@ void TestBridgeWrite::bridgeWritePaths(void)
     backlinks->setTreeModel(&model);
 
     McpGuiBridge bridge(&model);
+    const QString testPid=QString::number(QCoreApplication::applicationPid());
+    bridge.m_mcpPeers[testPid]=QDateTime::currentMSecsSinceEpoch();
+    bridge.m_mcpPeerModes[testPid]=QStringLiteral("--mcp-rw-with-delete");
     bridge.isReadOnly=[]() { return false; };
     bridge.mcpAllowed=[]() { return true; };
     bool cleared=false;

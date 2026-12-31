@@ -4,6 +4,8 @@
 #include <QtTest>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QCoreApplication>
+#include <QDateTime>
 
 #include "views/mainWindow/McpGuiBridge.h"
 
@@ -87,9 +89,15 @@ void TestMcpBridge::gates(void)
     QCOMPARE(r.value("ok").toBool(), false);
     bridge.mcpAllowed=[]() { return true; };
 
-    // Гейт readOnly: до модели не доходит, clearEditor не дергается
+    // Гейт readOnly: до модели не доходит, clearEditor не дергается.
+    // Пир регистрируется как живой этого бинаря с rw-with-delete
+    // (fix/372 ввёл обязательный гейт зарегистрированного пира)
     bridge.isReadOnly=[]() { return true; };
-    r=parse(bridge.handleMcpMessage("mcpCreateBranch {\"parent_id\": \"\", \"id\": \"x\", \"name\": \"n\"}"));
+    const QString pid=QString::number(QCoreApplication::applicationPid());
+    bridge.m_mcpPeers[pid]=QDateTime::currentMSecsSinceEpoch();
+    bridge.m_mcpPeerModes[pid]=QStringLiteral("--mcp-rw-with-delete");
+    r=parse(bridge.handleMcpMessage("mcpCreateBranch {\"pid\": \""+pid
+        +"\", \"parent_id\": \"\", \"id\": \"x\", \"name\": \"n\"}"));
     QCOMPARE(r.value("ok").toBool(), false);
     QVERIFY2(r.value("error").toString().contains("read-only"),
              "error must mention read-only");

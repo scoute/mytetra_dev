@@ -7090,6 +7090,10 @@ Another sync server may be running.</source>
         <translation>Не удалось запустить сервер синхронизации на порту %1.
 Возможно, уже работает другой сервер синхронизации.</translation>
     </message>
+    <message>
+        <source>Record not found</source>
+        <translation>Запись не найдена</translation>
+    </message>
 </context>
 <context>
     <name>MathExpressionFormatter</name>

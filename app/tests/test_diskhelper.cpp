@@ -10,6 +10,7 @@
 #include <QFile>
 #include <QDir>
 #include <QTemporaryDir>
+#include <QDateTime>
 
 #include <sys/stat.h>
 
@@ -26,6 +27,7 @@
 #include "libraries/PeriodicSyncro.h"
 #include "libraries/InternalClipboard.h"
 #include "models/appConfig/AppConfig.h"
+#include "models/appConfig/AppConfigStorage.h"
 #include "models/appConfig/AppFiles.h"
 #include "models/dataBaseConfig/DataBaseConfig.h"
 
@@ -48,6 +50,7 @@ private slots:
     // Корзины нет (свежий portable): создается на месте, файлы уезжают
     void missingTrashIsCreatedOnRemoveFile(void);
     void missingTrashIsCreatedOnRemoveDirectory(void);
+    void trashMonitoringNestedLimit(void);
 
 private:
 
@@ -240,6 +243,68 @@ void TestDiskHelper::missingTrashIsCreatedOnRemoveDirectory(void)
              "c.txt must be in nested trash dir");
 
     m_settings->setValue(QStringLiteral("trashdir"), m_trashDir);
+}
+
+void TestDiskHelper::trashMonitoringNestedLimit(void)
+{
+    // fix/436: корзина после fix/384 хранит вложенные <uid>_<имя>/файлы;
+    // TrashMonitoring обязан видеть их при init, держать лимит размера
+    // и сносить опустевшие подкаталоги
+    const QString trash=m_tmp.filePath(QStringLiteral("trash_nested"));
+    QVERIFY2(QDir().mkpath(trash+QStringLiteral("/old/sub1")),
+             "nested trash dir must be created");
+    QVERIFY2(QDir().mkpath(trash+QStringLiteral("/new/sub2")),
+             "nested trash dir must be created");
+
+    const QString oldFile=trash+QStringLiteral("/old/sub1/a.bin");
+    const QString newFile=trash+QStringLiteral("/new/sub2/b.bin");
+    QVERIFY2(writeFile(oldFile, QByteArray(700*1024, 'a')), "a must be written");
+    QVERIFY2(writeFile(newFile, QByteArray(700*1024, 'b')), "b must be written");
+
+    // Старому файлу — заведомо старее нового (порядок вытеснения)
+    {
+        QFile f(oldFile);
+        QVERIFY(f.open(QIODevice::ReadWrite));
+        QVERIFY(f.setFileTime(QDateTime::currentDateTime().addSecs(-600),
+                              QFileDevice::FileModificationTime));
+        f.close();
+    }
+
+    const QString oldTrash=m_settings->value(QStringLiteral("trashdir")).toString();
+    const unsigned int oldSize=
+        AppContext::instance().appConfig()->storageSection()->get_trashsize();
+    const int oldCount=
+        AppContext::instance().appConfig()->storageSection()->get_trashmaxfilecount();
+
+    m_settings->setValue(QStringLiteral("trashdir"), trash);
+    AppContext::instance().appConfig()->storageSection()->set_trashsize(1); // 1 МБ
+    AppContext::instance().appConfig()->storageSection()->set_trashmaxfilecount(1000);
+
+    TrashMonitoring tm;
+    tm.init(trash);
+
+    // Оба вложенных файла учтены как 1.4 МБ > 1 МБ: вытесняется старый
+    // вместе с опустевшим подкаталогом
+    tm.update();
+    QVERIFY2(!QFile::exists(oldFile), "oldest nested file must be evicted");
+    QVERIFY2(!QDir(trash+QStringLiteral("/old/sub1")).exists(),
+             "empty subdirectory must be pruned");
+    QVERIFY2(QFile::exists(newFile), "newer nested file must remain");
+
+    // Лимит по количеству: новый файл вытесняет оставшийся старый
+    AppContext::instance().appConfig()->storageSection()->set_trashmaxfilecount(1);
+    const QString freshFile=trash+QStringLiteral("/c.bin");
+    QVERIFY2(writeFile(freshFile, QByteArray(10, 'c')), "c must be written");
+    tm.addFile(QStringLiteral("c.bin"));
+
+    QVERIFY2(QFile::exists(freshFile), "fresh file must remain");
+    QVERIFY2(!QFile::exists(newFile), "count limit must evict the older file");
+    QVERIFY2(!QDir(trash+QStringLiteral("/new/sub2")).exists(),
+             "second empty subdirectory must be pruned");
+
+    m_settings->setValue(QStringLiteral("trashdir"), oldTrash);
+    AppContext::instance().appConfig()->storageSection()->set_trashsize(oldSize);
+    AppContext::instance().appConfig()->storageSection()->set_trashmaxfilecount(oldCount);
 }
 
 QTEST_APPLESS_MAIN(TestDiskHelper)

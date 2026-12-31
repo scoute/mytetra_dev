@@ -126,6 +126,12 @@ SyncHub::SyncHub(KnowTreeModel *model, AppConfig *config,
             }
 
             p.encrypted=true;
+            encOnlyDevices.insert(p.ctx.clientId);
+        }
+        else if(encOnlyDevices.contains(request.value(QStringLiteral("_dev")).toString()))
+        {
+            p.error=authFailedAnswer(QStringLiteral("enc required for this device"));
+            return p;
         }
         else
         {

@@ -3,6 +3,7 @@
 
 #include <QObject>
 #include <QString>
+#include <QSet>
 
 class SyncServer;
 class KnowTreeModel;
@@ -71,6 +72,10 @@ private:
     SyncSidecar *sidecar=nullptr;
     QString tetradir;
     bool hub=true;
+
+    // Устройства, уже говорившие по _enc в этом процессе: plain
+    // от них больше не принимается (fix/370, anti-downgrade)
+    QSet<QString> encOnlyDevices;
 };
 
 #endif // SYNCHUB_H

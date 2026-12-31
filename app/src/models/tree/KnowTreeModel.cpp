@@ -2635,8 +2635,12 @@ void KnowTreeModel::reEncrypt(QString previousPassword, QString currentPassword)
     
   } // Закончился перебор подветок
 
-  // Сохранение дерева веток
-  find_object<TreeScreen>("treeScreen")->saveKnowTree();
+  // Сохранение дерева веток: в headless вида нет, модель
+  // сохраняется напрямую (fix/356)
+  if(TreeScreen *treeScreen=find_object<TreeScreen>("treeScreen"))
+    treeScreen->saveKnowTree();
+  else
+    save();
 }
 
 // Ленивый индекс id: один нерекурсивный обход строит обе таблицы.

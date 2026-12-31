@@ -2,12 +2,27 @@
 #define OBJECTHELPER_H
 
 #include <QObject>
+#include <QGuiApplication>
+#include <cstdio>
 
 #include "libraries/AppContext.h"
+#include "libraries/GlobalParameters.h"
 
 #include "libraries/helpers/DebugHelper.h"
 
 // Функции для работы с объектами QObject
+
+
+// Headless-контекст (sync-CLI, MCP/offscreen): отказ find_object —
+// nullptr для вызывающего, а не exit(1) посреди протокола (fix/356)
+inline bool findObjectHeadless(void)
+{
+    if(AppContext::instance().globalParameters()!=nullptr
+       && AppContext::instance().globalParameters()->getSyncHeadlessMode())
+        return true;
+
+    return qApp!=nullptr && QGuiApplication::platformName()==QStringLiteral("offscreen");
+}
 
 
 // Поиск объекта от корня по имени
@@ -32,9 +47,10 @@ template <class X> inline X *find_object(QString objectName)
         if(mvp->metaObject()->className()!=root->metaObject()->className())
         {
             // Если запрошенный класс объекта не является классом главного окна
-            printf("find_object(): Can't find mainwindow object. Check <type> in function call\n");
+            fprintf(stderr, "find_object(): Can't find mainwindow object. Check <type> in function call\n");
+            if(findObjectHeadless())
+                return nullptr;
             exit(1);
-            return nullptr;
         }
         else
             return qobject_cast<X *>(root);
@@ -48,7 +64,10 @@ template <class X> inline X *find_object(QString objectName)
     {
         // Если объекта с указанным именем не найдено
         // print_object_tree();
-        printf("find_object(): Can't find object with name %s\n",qPrintable(objectName));
+        fprintf(stderr, "find_object(): Can't find object with name %s\n",qPrintable(objectName));
+
+        if(findObjectHeadless())
+            return nullptr;
 
         printObjectTree();
 
@@ -69,7 +88,9 @@ template <class X> inline X *find_object(QString objectName)
         if(obj==0)
         {
             // Если найденный объект не может быть преобразован к заданному в шаблоне типу
-            printf("find_object(): Object %s find, but can't convert type. Check <type> in function call\n",qPrintable(objectName));
+            fprintf(stderr, "find_object(): Object %s find, but can't convert type. Check <type> in function call\n",qPrintable(objectName));
+            if(findObjectHeadless())
+                return nullptr;
             exit(1);
         }
         else

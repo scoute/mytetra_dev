@@ -527,6 +527,101 @@ SyncHelloResult SyncHandshake::checkHello(const QJsonObject &hello,
 }
 
 
+// Проверка legacy-PIN до любого изменения пары (fix/395): раньше
+// adoptPairing по стоящему PIN менял секрет в кольце без проверки
+// proof — любой в LAN «чинил» чужую пару своим hello и ломал жертве
+// синк (а на свежем кольце заодно чистил tombstone'ы). Теперь пара
+// принимается только с валидным proof под секретом, выведенным из
+// PIN, плюс простой lockout после серий неудач с одного адреса
+namespace
+{
+struct PinFailState
+{
+    int failures=0;
+    qint64 lockedUntilMs=0;
+};
+
+QMap<QString, PinFailState> &pinFailStates(void)
+{
+    static QMap<QString, PinFailState> states;
+    return states;
+}
+
+bool pinProofOk(const QJsonObject &body, AppConfig *config,
+                const QString &theirId, const QString &pin,
+                const QString &peerIp)
+{
+    if(config==nullptr || theirId.isEmpty() || pin.isEmpty())
+        return false;
+
+    const qint64 now=QDateTime::currentMSecsSinceEpoch();
+    const QString key=peerIp+QLatin1Char('|')+theirId;
+
+    PinFailState &state=pinFailStates()[key];
+
+    if(state.lockedUntilMs>now)
+        return false;
+
+    const QString derived=SyncIdentity::derivePairingSecret(
+        config->get_syncDeviceId(), theirId, pin);
+
+    if(derived.isEmpty())
+        return false;
+
+    const qint64 clientTime=body.value(QStringLiteral("clientTime"))
+                                .toVariant().toLongLong();
+    const QString proof=body.value(QStringLiteral("proof")).toString();
+    const QString proof2=body.value(QStringLiteral("proof2")).toString();
+    const QString session=body.value(QStringLiteral("session")).toString();
+
+    bool ok=false;
+
+    if(body.value(QStringLiteral("enc")).toInt(0)==1
+       && !session.isEmpty() && !proof2.isEmpty())
+    {
+        const QString expected=SyncIdentity::hmacProof(derived,
+            SyncDataCrypto::helloRequestChallenge(
+                theirId, clientTime, session,
+                body.value(QStringLiteral("groupId")).toString(),
+                body.value(QStringLiteral("deviceName")).toString(),
+                body.value(QStringLiteral("pairRequest")).toBool(false),
+                true));
+
+        ok=!expected.isEmpty()
+            && SyncPairCrypto::constantTimeEquals(proof2.toLatin1(),
+                                                  expected.toLatin1());
+    }
+    else if(!proof.isEmpty())
+    {
+        const QString expected=SyncIdentity::hmacProof(derived,
+            QByteArray::number(clientTime)+theirId.toLatin1());
+
+        ok=!expected.isEmpty()
+            && SyncPairCrypto::constantTimeEquals(proof.toLatin1(),
+                                                  expected.toLatin1());
+    }
+
+    if(ok)
+    {
+        pinFailStates().remove(key);
+    }
+    else
+    {
+        state.failures++;
+
+        if(state.failures>=5)
+        {
+            state.lockedUntilMs=now+60000;
+            state.failures=0;
+            qWarning() << "SyncHandshake: legacy PIN locked for"
+                       << key << "after repeated bad proofs";
+        }
+    }
+
+    return ok;
+}
+}
+
 void SyncHandshake::registerRoutes(SyncServer *server, AppConfig *config,
                                     const QString &pairingPin)
 {
@@ -534,6 +629,7 @@ void SyncHandshake::registerRoutes(SyncServer *server, AppConfig *config,
     g_lastLocalAddress.clear();
     SyncPairing::clearAll();
     SyncDataCrypto::clearAllSessions();
+    pinFailStates().clear();
 
     // Спаривание по одноразовому коду (sync/2). Отдельный маршрут:
     // не зависит от hello, поэтому работает и при auth-failed/foreign-network
@@ -666,7 +762,9 @@ void SyncHandshake::registerRoutes(SyncServer *server, AppConfig *config,
         if(!r.ok && r.errorCode==QStringLiteral("auth-failed")
            && !pairingPin.isEmpty()
            && !theirId.isEmpty()
-           && theirId!=config->get_syncDeviceId())
+           && theirId!=config->get_syncDeviceId()
+           && pinProofOk(body, config, theirId, pairingPin,
+                         server->lastPeerAddress()))
         {
             if(SyncIdentity::adoptPairing(config, theirId, pairingPin))
             {
@@ -695,7 +793,9 @@ void SyncHandshake::registerRoutes(SyncServer *server, AppConfig *config,
         if(!r.ok && r.errorCode==QStringLiteral("foreign-network")
            && !pairingPin.isEmpty()
            && !theirId.isEmpty()
-           && theirId!=config->get_syncDeviceId())
+           && theirId!=config->get_syncDeviceId()
+           && pinProofOk(body, config, theirId, pairingPin,
+                         server->lastPeerAddress()))
         {
             if(SyncIdentity::adoptPairing(config, theirId, pairingPin))
             {
@@ -860,15 +960,17 @@ void SyncHandshake::registerRoutes(SyncServer *server, AppConfig *config,
             g_unknownName=theirName;
         }
 
-        // Headless-спаривание: секрета нет, PIN задан флагом — выводим
-        // тот же secret что и клиент (ид симметричны, PIN общий).
-        // Флаг — стоящее согласие оператора: взаимность сразу.
+        // Headless-спаривание: секрета нет, PIN задан флагом. Пара
+        // принимается только с proof под производным секретом
+        // (fix/395): первый hello без секрета ничего не меняет,
+        // клиент выводит тот же secret локально и подтверждает
+        // повторным hello — уже с доказуемым знанием PIN.
         // GUI-путь с проверкой фингерпринта — отдельно, через onSyncPairing.
-        // Кольцо: смотрим секрет именно этого пира, а не легаси-одиночку —
-        // иначе второй/третий стенд со стоящим PIN не спарится никогда
         if(SyncIdentity::secretForPeer(config, theirId).isEmpty()
            && !pairingPin.isEmpty()
-           && !theirId.isEmpty())
+           && !theirId.isEmpty()
+           && pinProofOk(body, config, theirId, pairingPin,
+                         server->lastPeerAddress()))
         {
             SyncIdentity::adoptPairing(config, theirId, pairingPin);
             SyncHandshake::noteMutual(config, theirId, "headless standing PIN");

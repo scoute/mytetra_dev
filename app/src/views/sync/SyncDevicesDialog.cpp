@@ -1099,10 +1099,12 @@ void SyncDevicesDialog::onScan(void)
 
     for(const SyncDiscoveredDevice &device : found)
     {
+        // UDP-discovery не аутентифицирован (fix/362): адрес и имя —
+        // лишь подсказка для списка. TLS-режим и фингерпринт пина
+        // из него не записываем, иначе спуф ответа форсит HTTP
+        // или подменяет доверенный сертификат
         config->touch_syncDevice(device.deviceId, device.deviceName,
                                  device.address, device.port);
-        config->set_syncDeviceTls(device.deviceId, device.tls,
-                                  device.tlsFingerprint);
     }
 
     refreshList();

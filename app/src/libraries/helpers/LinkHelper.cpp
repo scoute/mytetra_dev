@@ -1,4 +1,5 @@
 #include <QUrl>
+#include <QCoreApplication>
 #include <QString>
 #include <QStringList>
 #include <QFileInfo>
@@ -68,10 +69,25 @@ void LinkHelper::gotoReference(QString href)
 
         // todo: вынести следующий код в отдельный метод главного окна
 
-        // Нахождение ветки, в которой лежит данная запись
-        QStringList pathToRecord=static_cast<KnowTreeModel*>(find_object<KnowTreeView>("knowTreeView")->model())->getRecordPath(recordId);
+        KnowTreeView *treeView=find_object<KnowTreeView>("knowTreeView");
+        MainWindow *mainWindow=find_object<MainWindow>("mainwindow");
 
-        find_object<MainWindow>("mainwindow")->setTreeAndRecordtablePositions(pathToRecord, recordId);
+        if(treeView==nullptr || mainWindow==nullptr || treeView->model()==nullptr)
+            return;
+
+        // Нахождение ветки, в которой лежит данная запись
+        QStringList pathToRecord=static_cast<KnowTreeModel*>(treeView->model())->getRecordPath(recordId);
+
+        // Мёртвая ссылка не умирает молча: пользователю видна причина
+        if(pathToRecord.isEmpty())
+        {
+            qWarning() << "gotoReference: record not found" << recordId;
+            if(mainWindow->statusBar!=nullptr)
+                mainWindow->statusBar->showMessage(QCoreApplication::translate("MainWindow", "Record not found"));
+            return;
+        }
+
+        mainWindow->setTreeAndRecordtablePositions(pathToRecord, recordId);
     }
 }
 

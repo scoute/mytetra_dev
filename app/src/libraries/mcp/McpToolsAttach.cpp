@@ -395,6 +395,30 @@ QJsonObject McpTools::applyExportBranch(KnowTreeModel *model,
     return result;
   }
 
+  // Приемник ограничен (fix/365): произвольный path от MCP-клиента
+  // не должен затирать существующую базу или идти в системные места.
+  // Требуем пустой каталог вне текущей базы
+  {
+    const QString cleanPath=QDir::cleanPath(QDir(path).absolutePath());
+    const QString tetradir=QDir::cleanPath(
+        AppContext::instance().appConfig()->storageSection()->get_tetradir());
+
+    const bool refused=cleanPath==QStringLiteral("/")
+        || cleanPath==QDir::cleanPath(QDir::homePath())
+        || (!tetradir.isEmpty()
+            && (cleanPath==tetradir || cleanPath.startsWith(tetradir+QStringLiteral("/"))))
+        || QFileInfo::exists(cleanPath+QStringLiteral("/mytetra.xml"))
+        || (QFileInfo(cleanPath).isDir()
+            && !QDir(cleanPath).entryList(QDir::NoDotAndDotDot).isEmpty());
+
+    if(refused)
+    {
+      error="Export directory refused (must be empty and outside the current base): "+path;
+
+      return result;
+    }
+  }
+
   // Приемник: каталог создается заранее, иначе внутри выгрузки
   // модальный диалог о незаписываемом файле
   if(!QDir().mkpath(path))

@@ -548,38 +548,47 @@ QString McpTools::htmlToPlain(const QString &html)
   text.replace("&quot;", "\"");
   text.replace("&apos;", "'");
 
-  // Десятичные числовые сущности &#1040;
-  QRegularExpression decimalPattern("&#(\\d+);");
-  QRegularExpressionMatch decimalMatch;
-
-  while((decimalMatch=decimalPattern.match(text)).hasMatch())
+  // Десятичные и шестнадцатеричные числовые сущности — одним
+  // проходом по позиции (fix/391): прежний while(match) на
+  // модифицируемой строке для невалидного кода (&#0;, &#128512;,
+  // переполнение) заменял сущность саму на себя и крутился вечно,
+  // вешая MCP-сервер. Позиция всегда продвигается за исходное
+  // совпадение, код >0xFFFF раскрывается в суррогатную пару
   {
-    bool ok=false;
-    uint code=decimalMatch.captured(1).toUInt(&ok);
+    const QRegularExpression entityPattern(QStringLiteral("&#(\\d+);|&#x([0-9a-fA-F]+);"));
+    QString out;
+    out.reserve(text.length());
+    int pos=0;
 
-    QString replacement=decimalMatch.captured(0);
+    while(pos<text.length())
+    {
+      const QRegularExpressionMatch match=entityPattern.match(text, pos);
 
-    if(ok && code>0 && code<=0xFFFF)
-      replacement=QString(QChar(code));
+      if(!match.hasMatch())
+      {
+        out+=text.mid(pos);
+        break;
+      }
 
-    text.replace(decimalMatch.capturedStart(0), decimalMatch.capturedLength(0), replacement);
-  }
+      out+=text.mid(pos, match.capturedStart(0)-pos);
 
-  // Шестнадцатеричные числовые сущности &#x410;
-  QRegularExpression hexPattern("&#x([0-9a-fA-F]+);");
-  QRegularExpressionMatch hexMatch;
+      const bool decimal=!match.captured(1).isEmpty();
+      bool ok=false;
+      const uint code=decimal
+          ? match.captured(1).toUInt(&ok, 10)
+          : match.captured(2).toUInt(&ok, 16);
 
-  while((hexMatch=hexPattern.match(text)).hasMatch())
-  {
-    bool ok=false;
-    uint code=hexMatch.captured(1).toUInt(&ok, 16);
+      if(ok && code>0 && code<=0x10FFFF && !(code>=0xD800 && code<=0xDFFF))
+      {
+        const uint ucs4=code;
+        out+=QString::fromUcs4(&ucs4, 1);
+      }
+      // Невалидная сущность просто выбрасывается: прогресс гарантирован
 
-    QString replacement=hexMatch.captured(0);
+      pos=match.capturedEnd(0);
+    }
 
-    if(ok && code>0 && code<=0xFFFF)
-      replacement=QString(QChar(code));
-
-    text.replace(hexMatch.capturedStart(0), hexMatch.capturedLength(0), replacement);
+    text=out;
   }
 
   text.replace(QRegularExpression("\\s+"), " ");

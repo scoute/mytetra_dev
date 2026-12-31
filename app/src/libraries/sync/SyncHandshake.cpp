@@ -503,6 +503,20 @@ SyncHelloResult SyncHandshake::checkHello(const QJsonObject &hello,
             }
         }
 
+        // Липкий enc на сервере (fix/397): устройство уже ходило
+        // зашифрованным hello — plain-hello с тем же секретом теперь
+        // отказ, иначе снятие enc/session/proof2 из hello молча
+        // даунгрейдило пару в plain (клиентский флаг это ловил
+        // только со своей стороны)
+        if(matched && !enc && config->get_syncDeviceEnc(deviceId))
+        {
+            result.errorCode=QStringLiteral("enc-downgrade");
+            result.errorText=QStringLiteral("This device previously used encrypted sync, "
+                                            "but the hello arrived without enc. "
+                                            "Check for a proxy stripping fields or re-pair.");
+            return result;
+        }
+
         if(!matched)
         {
             result.errorCode=QStringLiteral("auth-failed");
@@ -995,6 +1009,8 @@ void SyncHandshake::registerRoutes(SyncServer *server, AppConfig *config,
         // что сервер действительно знает секрет и не подменён в пути
         if(r.enc && !r.verifiedSecret.isEmpty())
         {
+            config->set_syncDeviceEnc(theirId, true);
+
             answer[QStringLiteral("enc")]=1;
             answer[QStringLiteral("session")]=r.session;
             SyncDataCrypto::setActiveSession(theirId, r.session);

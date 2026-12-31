@@ -128,8 +128,12 @@ SyncHub::SyncHub(KnowTreeModel *model, AppConfig *config,
             p.encrypted=true;
             encOnlyDevices.insert(p.ctx.clientId);
         }
-        else if(encOnlyDevices.contains(request.value(QStringLiteral("_dev")).toString()))
+        else if(encOnlyDevices.contains(request.value(QStringLiteral("_dev")).toString())
+                || this->config->get_syncDeviceEnc(
+                       request.value(QStringLiteral("_dev")).toString()))
         {
+            // Липкий enc переживает рестарт хаба (fix/397): раньше
+            // encOnlyDevices жил только в памяти до первого enc-запроса
             p.error=authFailedAnswer(QStringLiteral("enc required for this device"));
             return p;
         }

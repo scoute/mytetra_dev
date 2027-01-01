@@ -242,12 +242,26 @@ void MainWindow::onViewSecretColor(void)
 
     // Цвет действует только на Custom: быстрый выбор сам переводит
     // туда с текущей темой как базой, иначе клик ничего не меняет
+    bool themeSwitched=false;
+
     if(AppContext::instance().appConfig()->uiSection()->getInterfaceTheme()!="custom")
     {
         AppContext::instance().appConfig()->uiSection()->set_themeCustomBaseTheme(AppContext::instance().appConfig()->uiSection()->getInterfaceTheme());
 
         if(AppContext::instance().appConfig()->uiSection()->setInterfaceTheme("custom"))
+            themeSwitched=true;
+    }
+
+    // Смену стиля применяем после выхода из обработчика меню/диалога
+    if(themeSwitched)
+    {
+        QTimer::singleShot(0, this, [this]() {
             CssHelper::loadCurrentTheme();
+
+            if(editorScreen!=nullptr)
+                editorScreen->repaintSecrets();
+        });
+        return;
     }
 
     if(editorScreen!=nullptr)
@@ -271,16 +285,32 @@ void MainWindow::onViewPaperColor(void)
 
     // Бумага действует только на Custom: быстрый выбор сам переводит
     // туда с текущей темой как базой, иначе клик ничего не меняет
+    bool themeSwitched=false;
+
     if(AppContext::instance().appConfig()->uiSection()->getInterfaceTheme()!="custom")
     {
         AppContext::instance().appConfig()->uiSection()->set_themeCustomBaseTheme(AppContext::instance().appConfig()->uiSection()->getInterfaceTheme());
 
         if(AppContext::instance().appConfig()->uiSection()->setInterfaceTheme("custom"))
+            themeSwitched=true;
+    }
+
+    if(themeSwitched)
+    {
+        QTimer::singleShot(0, this, [this]() {
             CssHelper::loadCurrentTheme();
+
+            if(editorScreen!=nullptr)
+                editorScreen->applyNoteColors();
+            if(AppContext::instance().dispatcher()!=nullptr)
+                AppContext::instance().dispatcher()->applyNoteColorsToAll();
+        });
+        return;
     }
 
     if(editorScreen!=nullptr)
         editorScreen->applyNoteColors();
+    if(AppContext::instance().dispatcher()!=nullptr)
         AppContext::instance().dispatcher()->applyNoteColorsToAll();
 }
 
@@ -301,13 +331,19 @@ void MainWindow::onThemeMenuTriggered(QAction *action)
 
     if(AppContext::instance().appConfig()->uiSection()->setInterfaceTheme(themeName))
     {
-        CssHelper::loadCurrentTheme();
+        // setStyleSheet внутри клика по QMenu ломает repolish ещё
+        // открытого попапа (падение в QStyleSheetStyle::repolish),
+        // поэтому применяем тему после возврата из обработчика меню
+        QTimer::singleShot(0, this, [this]() {
+            CssHelper::loadCurrentTheme();
 
-        // Своя бумага поверх темы переживает смену темы,
-        // пустая настройка подхватывает цвет новой темы
-        if(editorScreen!=nullptr)
-            editorScreen->applyNoteColors();
-        AppContext::instance().dispatcher()->applyNoteColorsToAll();
+            // Своя бумага поверх темы переживает смену темы,
+            // пустая настройка подхватывает цвет новой темы
+            if(editorScreen!=nullptr)
+                editorScreen->applyNoteColors();
+            if(AppContext::instance().dispatcher()!=nullptr)
+                AppContext::instance().dispatcher()->applyNoteColorsToAll();
+        });
     }
 }
 

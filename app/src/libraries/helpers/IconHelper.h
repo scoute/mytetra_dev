@@ -9,11 +9,11 @@
 class QObject;
 
 // Подменяет иконки интерфейса для тем с собственным набором
-// (сейчас Juicy Duotone). Обычные темы возвращают исходные ресурсы
+// (Juicy Duotone и Juicy Duotone Dark). Обычные темы возвращают исходные ресурсы
 class IconHelper
 {
 public:
-    // Включает набор иконок по имени темы ("juicy" или пусто - стандартные)
+    // Включает набор иконок по имени темы ("juicy", "juicy_dark" или пусто - стандартные)
     // и обновляет уже созданные действия и кнопки
     static void setIconTheme(const QString &themeName);
     static QString currentIconTheme(void);

@@ -23,6 +23,7 @@ private slots:
     void comboItemIconFollowsTheme(void);
     void themeCallbackRefreshesAndDropsDeadOwners(void);
     void dropDownButtonMatchesToolbarIconSize(void);
+    void darkThemeUsesSeparateIconSet(void);
 };
 
 void TestThemeRefresh::init(void)
@@ -89,6 +90,25 @@ void TestThemeRefresh::dropDownButtonMatchesToolbarIconSize(void)
     QToolButton *button=dropDown->findChild<QToolButton *>();
     QVERIFY(button!=nullptr);
     QCOMPARE(button->iconSize(), QSize(24, 24));
+}
+
+void TestThemeRefresh::darkThemeUsesSeparateIconSet(void)
+{
+    const QString path=QStringLiteral(":/resource/pic/find_in_base_any.svg");
+
+    IconHelper::setIconTheme(QStringLiteral("juicy"));
+    const QIcon lightIcon=IconHelper::icon(path);
+    QVERIFY(IconHelper::resolve(path).contains(QStringLiteral("/JuicyDuotone/")));
+
+    QComboBox combo;
+    combo.addItem(lightIcon, QStringLiteral("Any word"));
+
+    IconHelper::setIconTheme(QStringLiteral("juicy_dark"));
+    QVERIFY(IconHelper::resolve(path).contains(QStringLiteral("/JuicyDuotoneDark/")));
+
+    const QIcon darkIcon=IconHelper::icon(path);
+    QVERIFY(darkIcon.cacheKey()!=lightIcon.cacheKey());
+    QCOMPARE(combo.itemIcon(0).cacheKey(), darkIcon.cacheKey());
 }
 
 QTEST_MAIN(TestThemeRefresh)

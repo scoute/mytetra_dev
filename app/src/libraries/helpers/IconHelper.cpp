@@ -187,7 +187,7 @@ static QHash<qint64, QString> &iconSourceByKey(void)
 
 QString IconHelper::juicyKeyForFile(const QString &baseName)
 {
-    if(s_iconTheme!="juicy")
+    if(s_iconTheme!="juicy" && s_iconTheme!="juicy_dark")
         return QString();
 
     return juicyOverrides().value(baseName);
@@ -209,7 +209,7 @@ void IconHelper::setIconTheme(const QString &themeName)
 
 QString IconHelper::resolve(const QString &path)
 {
-    if(s_iconTheme!="juicy")
+    if(s_iconTheme!="juicy" && s_iconTheme!="juicy_dark")
         return path;
 
     static const QString picPrefix=QStringLiteral(":/resource/pic/");
@@ -223,7 +223,10 @@ QString IconHelper::resolve(const QString &path)
     if(key.isEmpty())
         return path;
 
-    const QString replacement=QStringLiteral(":/resource/icons/JuicyDuotone/color_juicy_%1.svg").arg(key);
+    const QString folder=(s_iconTheme=="juicy_dark") ?
+        QStringLiteral("JuicyDuotoneDark") : QStringLiteral("JuicyDuotone");
+    const QString replacement=QStringLiteral(":/resource/icons/%1/color_juicy_%2.svg")
+        .arg(folder, key);
 
     if(QFileInfo::exists(replacement))
         return replacement;

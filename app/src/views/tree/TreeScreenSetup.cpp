@@ -88,13 +88,13 @@ void TreeScreen::setupActions(void)
 
  // Редактирование ветки
  ac = new QAction(this);
- ac->setIcon(IconHelper::icon(":/resource/pic/note_edit.svg"));
+ ac->setIcon(IconHelper::icon(":/resource/pic/branch_edit.svg"));
  connect(ac, &QAction::triggered, this, &TreeScreen::editBranch);
  actionList["editBranch"]=ac;
 
  // Удаление ветки
  ac = new QAction(this);
- ac->setIcon(IconHelper::icon(":/resource/pic/note_delete.svg"));
+ ac->setIcon(IconHelper::icon(":/resource/pic/branch_delete.svg"));
  connect(ac, SIGNAL(triggered()), this, SLOT(delBranch())); // Разобраться с новым синтаксисом сигнал-слот для слота с параметром по-умолчанию
  actionList["delBranch"]=ac;
 

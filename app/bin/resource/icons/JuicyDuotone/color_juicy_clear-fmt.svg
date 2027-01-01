@@ -1,3 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24">
-<rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="#FFE4E6" stroke="#E11D48" stroke-width="1.7"/><path d="M15.5 8.5a4.8 4.8 0 1 0 0 7" fill="none" stroke="#BE123C" stroke-width="2.2" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+<g transform="scale(1.5)">
+<text x="7.6" y="12.6" text-anchor="middle" font-family="DejaVu Serif, Georgia, serif" font-weight="700" font-size="12.5" fill="#111827">T</text><path d="M2 13.6L13.6 2" stroke="#DC2626" stroke-width="1.7" stroke-linecap="round"/>
+</g>
 </svg>

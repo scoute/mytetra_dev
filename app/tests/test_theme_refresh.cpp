@@ -4,12 +4,14 @@
 #include <QtTest>
 #include <QApplication>
 #include <QComboBox>
+#include <QFile>
 #include <QObject>
 #include <QToolBar>
 #include <QToolButton>
 
 #include "libraries/helpers/IconHelper.h"
 #include "libraries/wyedit/EditorDropDownButton.h"
+#include "views/record/MetaEditor.h"
 
 class TestThemeRefresh : public QObject
 {
@@ -24,6 +26,7 @@ private slots:
     void themeCallbackRefreshesAndDropsDeadOwners(void);
     void dropDownButtonMatchesToolbarIconSize(void);
     void darkThemeUsesSeparateIconSet(void);
+    void darkThemeNoteAreaUsesLightPaper(void);
 };
 
 void TestThemeRefresh::init(void)
@@ -109,6 +112,21 @@ void TestThemeRefresh::darkThemeUsesSeparateIconSet(void)
     const QIcon darkIcon=IconHelper::icon(path);
     QVERIFY(darkIcon.cacheKey()!=lightIcon.cacheKey());
     QCOMPARE(combo.itemIcon(0).cacheKey(), darkIcon.cacheKey());
+}
+
+void TestThemeRefresh::darkThemeNoteAreaUsesLightPaper(void)
+{
+    QCOMPARE(MetaEditor::effectiveNotePaperColor(QStringLiteral("juicy_dark"), QString()),
+             QStringLiteral("#b0bac7"));
+    QCOMPARE(MetaEditor::effectiveNoteFontColor(QStringLiteral("juicy_dark"), QString()),
+             QStringLiteral("#000000"));
+
+    QFile css(QStringLiteral(":/resource/standartconfig/any/themes/juicy_dark/stylesheet.css"));
+    QVERIFY(css.open(QIODevice::ReadOnly | QIODevice::Text));
+    const QString text=QString::fromUtf8(css.readAll());
+    QVERIFY(text.contains(QStringLiteral("QWidget[objectName=\"textArea\"]")));
+    QVERIFY(text.contains(QStringLiteral("background-color: #b0bac7")));
+    QVERIFY(text.contains(QStringLiteral("color: #000000")));
 }
 
 QTEST_MAIN(TestThemeRefresh)

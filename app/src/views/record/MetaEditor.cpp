@@ -617,7 +617,7 @@ QString MetaEditor::effectiveNotePaperColor(const QString &themeName,
         return "#22252c";
 
     if(themeName=="juicy_dark")
-        return "#232731";
+        return "#b0bac7";
 
     return "";
 }
@@ -643,7 +643,7 @@ QString MetaEditor::effectiveNoteFontColor(const QString &themeName,
         return "#e4e7ec";
 
     if(themeName=="juicy_dark")
-        return "#e6e9ef";
+        return "#000000";
 
     return "";
 }

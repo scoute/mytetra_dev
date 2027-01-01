@@ -261,7 +261,12 @@ void CssHelper::loadCurrentTheme()
     applyTheme( themeName );
 
     // Набор иконок темы (Juicy Duotone подменяет иконки resource/pic)
-    IconHelper::setIconTheme((themeName=="juicy" || themeName=="juicy_dark") ? "juicy" : "");
+    QString iconTheme;
+    if(themeName=="juicy")
+        iconTheme="juicy";
+    else if(themeName=="juicy_dark")
+        iconTheme="juicy_dark";
+    IconHelper::setIconTheme(iconTheme);
 
     // Свои цвета и размеры поверх свежей темы (тема сносит
     // per-widget stylesheets, поэтому после, а не до)

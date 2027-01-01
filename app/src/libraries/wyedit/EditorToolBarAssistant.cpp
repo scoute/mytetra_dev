@@ -46,6 +46,17 @@ EditorToolBarAssistant::EditorToolBarAssistant(QWidget *parent,
 
   this->setupSignals();
 
+  // Цветовые кнопки рисуют иконку поверх выбранного цвета, поэтому
+  // при смене набора иконок их надо пересобрать отдельно
+  IconHelper::addThemeChangeCallback(this, [this]() {
+    if(m_textArea==nullptr || fontColor==nullptr || backgroundColor==nullptr)
+      return;
+
+    const QTextCharFormat format=m_textArea->currentCharFormat();
+    this->onChangeFontcolor(format.foreground().color());
+    this->onChangeBackgroundColor(format.background().color());
+  });
+
   // Устанавливается состояние распахнута или нет панель инструментов
   if(m_editor->editorConfig->get_expand_tools_lines())
     switchExpandToolsLines(1);

@@ -1,15 +1,34 @@
 #include <QApplication>
 #include <QAbstractButton>
 #include <QAction>
+#include <QComboBox>
 #include <QFileInfo>
 #include <QHash>
 #include <QCache>
 #include <QMap>
+#include <QObject>
+#include <QPointer>
 #include <QSet>
 
 #include "IconHelper.h"
 
 QString IconHelper::s_iconTheme;
+
+namespace
+{
+// Подписчики на смену набора иконок (составные/динамические иконки)
+struct ThemeChangeCallback
+{
+    QPointer<QObject> owner;
+    std::function<void()> callback;
+};
+
+QList<ThemeChangeCallback> &themeChangeCallbacks(void)
+{
+    static QList<ThemeChangeCallback> callbacks;
+    return callbacks;
+}
+}
 
 // Карта замен базовых имён ресурсов resource/pic на ключи набора Juicy Duotone
 static const QHash<QString, QString> &juicyOverrides(void)
@@ -246,6 +265,16 @@ QPixmap IconHelper::pixmap(const QString &path)
     return QPixmap(resolve(path));
 }
 
+void IconHelper::addThemeChangeCallback(QObject *owner,
+                                        std::function<void()> callback)
+{
+    if(owner==nullptr || !callback)
+        return;
+
+    themeChangeCallbacks().append(ThemeChangeCallback{QPointer<QObject>(owner),
+                                                      callback});
+}
+
 void IconHelper::refreshIcons(void)
 {
     if(qApp==nullptr)
@@ -282,5 +311,30 @@ void IconHelper::refreshIcons(void)
             if(it!=sources.constEnd())
                 button->setIcon(icon(it.value()));
         }
+
+        // Иконки пунктов выпадающих списков (например, опции поиска)
+        if(QComboBox *combo=qobject_cast<QComboBox *>(widget))
+        {
+            for(int i=0; i<combo->count(); ++i)
+            {
+                const auto it=sources.constFind(combo->itemIcon(i).cacheKey());
+                if(it!=sources.constEnd())
+                    combo->setItemIcon(i, icon(it.value()));
+            }
+        }
+    }
+
+    // Составные иконки, которые собираются поверх базовой (цвет шрифта/фона)
+    QList<ThemeChangeCallback> &callbacks=themeChangeCallbacks();
+    for(int i=callbacks.size()-1; i>=0; --i)
+    {
+        if(callbacks.at(i).owner.isNull())
+        {
+            callbacks.removeAt(i);
+            continue;
+        }
+
+        if(callbacks.at(i).callback)
+            callbacks.at(i).callback();
     }
 }

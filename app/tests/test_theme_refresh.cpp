@@ -1,0 +1,77 @@
+// Живое обновление иконок при смене темы (fix/475).
+// Пункты QComboBox и составные иконки (цвет текста/фона) должны
+// перерисовываться вместе с остальными действиями и кнопками.
+#include <QtTest>
+#include <QApplication>
+#include <QComboBox>
+#include <QObject>
+
+#include "libraries/helpers/IconHelper.h"
+
+class TestThemeRefresh : public QObject
+{
+    Q_OBJECT
+
+private slots:
+
+    void init(void);
+    void cleanup(void);
+
+    void comboItemIconFollowsTheme(void);
+    void themeCallbackRefreshesAndDropsDeadOwners(void);
+};
+
+void TestThemeRefresh::init(void)
+{
+    IconHelper::setIconTheme(QString());
+}
+
+void TestThemeRefresh::cleanup(void)
+{
+    IconHelper::setIconTheme(QString());
+}
+
+void TestThemeRefresh::comboItemIconFollowsTheme(void)
+{
+    const QString path=QStringLiteral(":/resource/pic/find_in_base_any.svg");
+
+    QComboBox combo;
+    combo.addItem(IconHelper::icon(path), QStringLiteral("Any word"));
+
+    const QIcon standardIcon=IconHelper::icon(path);
+    QCOMPARE(combo.itemIcon(0).cacheKey(), standardIcon.cacheKey());
+
+    IconHelper::setIconTheme(QStringLiteral("juicy"));
+    const QIcon juicyIcon=IconHelper::icon(path);
+    QVERIFY(juicyIcon.cacheKey()!=standardIcon.cacheKey());
+    QCOMPARE(combo.itemIcon(0).cacheKey(), juicyIcon.cacheKey());
+
+    IconHelper::setIconTheme(QString());
+    QCOMPARE(combo.itemIcon(0).cacheKey(), IconHelper::icon(path).cacheKey());
+}
+
+void TestThemeRefresh::themeCallbackRefreshesAndDropsDeadOwners(void)
+{
+    int calls=0;
+    QObject *owner=new QObject;
+
+    IconHelper::addThemeChangeCallback(owner, [&calls]() {
+        ++calls;
+    });
+
+    IconHelper::setIconTheme(QStringLiteral("juicy"));
+    QCOMPARE(calls, 1);
+
+    IconHelper::setIconTheme(QString());
+    QCOMPARE(calls, 2);
+
+    delete owner;
+    IconHelper::setIconTheme(QStringLiteral("juicy"));
+    QCOMPARE(calls, 2);
+
+    IconHelper::setIconTheme(QString());
+}
+
+QTEST_MAIN(TestThemeRefresh)
+
+#include "test_theme_refresh.moc"

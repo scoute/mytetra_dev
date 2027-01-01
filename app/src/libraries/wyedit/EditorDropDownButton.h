@@ -9,6 +9,7 @@
 #include "EditorToolPseudoButton.h"
 
 
+class QShowEvent;
 class QToolButton;
 class QMenu;
 class QListWidget;
@@ -55,6 +56,10 @@ private slots:
     void onMenuItemClick(int num);
 
 protected:
+    // При показе подхватывает размер иконок родительского тулбара,
+    // иначе внутренняя QToolButton остается с дефолтными 16px
+    void showEvent(QShowEvent *event) override;
+
     // В list-режиме клик мыши и Space/Enter по кнопке должны показывать
     // список, а не внутреннее QMenu кнопки (QToolButton с InstantPopup
     // открывает меню приватным путем, мимо showMenu())

@@ -1,4 +1,6 @@
 #include <QAction>
+#include <QShowEvent>
+#include <QToolBar>
 #include <QToolButton>
 #include <QListWidget>
 #include <QHBoxLayout>
@@ -308,6 +310,17 @@ void EditorDropDownButton::showListMenu(void)
     // без граба закрыть кликом мимо невозможно. Клик вне прямоугольника
     // гасится в фильтре событий ниже, граб снимается скрытием
     list->grabMouse();
+}
+
+
+void EditorDropDownButton::showEvent(QShowEvent *event)
+{
+    QWidget::showEvent(event);
+
+    QToolBar *toolBar=qobject_cast<QToolBar *>(parentWidget());
+
+    if(toolBar!=nullptr && m_button->iconSize()!=toolBar->iconSize())
+        m_button->setIconSize(toolBar->iconSize());
 }
 
 

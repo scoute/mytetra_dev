@@ -4,6 +4,9 @@
 #include <QIcon>
 #include <QPixmap>
 #include <QString>
+#include <functional>
+
+class QObject;
 
 // Подменяет иконки интерфейса для тем с собственным набором
 // (сейчас Juicy Duotone). Обычные темы возвращают исходные ресурсы
@@ -24,6 +27,11 @@ public:
 
     // Перекрашивает/подменяет иконки уже созданных виджетов и действий
     static void refreshIcons(void);
+
+    // Колбэк для составных иконок (например, цвет текста поверх иконки):
+    // вызывается после смены набора иконок, пока owner существует
+    static void addThemeChangeCallback(QObject *owner,
+                                       std::function<void()> callback);
 
 private:
     static QString juicyKeyForFile(const QString &baseName);

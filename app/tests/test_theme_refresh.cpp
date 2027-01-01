@@ -5,8 +5,11 @@
 #include <QApplication>
 #include <QComboBox>
 #include <QObject>
+#include <QToolBar>
+#include <QToolButton>
 
 #include "libraries/helpers/IconHelper.h"
+#include "libraries/wyedit/EditorDropDownButton.h"
 
 class TestThemeRefresh : public QObject
 {
@@ -19,6 +22,7 @@ private slots:
 
     void comboItemIconFollowsTheme(void);
     void themeCallbackRefreshesAndDropsDeadOwners(void);
+    void dropDownButtonMatchesToolbarIconSize(void);
 };
 
 void TestThemeRefresh::init(void)
@@ -70,6 +74,21 @@ void TestThemeRefresh::themeCallbackRefreshesAndDropsDeadOwners(void)
     QCOMPARE(calls, 2);
 
     IconHelper::setIconTheme(QString());
+}
+
+void TestThemeRefresh::dropDownButtonMatchesToolbarIconSize(void)
+{
+    QToolBar bar;
+    bar.setIconSize(QSize(24, 24));
+
+    EditorDropDownButton *dropDown=new EditorDropDownButton(&bar);
+    bar.addWidget(dropDown);
+    bar.show();
+    QCoreApplication::processEvents();
+
+    QToolButton *button=dropDown->findChild<QToolButton *>();
+    QVERIFY(button!=nullptr);
+    QCOMPARE(button->iconSize(), QSize(24, 24));
 }
 
 QTEST_MAIN(TestThemeRefresh)

@@ -13076,4 +13076,31 @@ Existing devices keep syncing. Any pairing in progress will be cancelled (codes 
         <translation>«Применить» — выполнить, «Отмена» — прервать</translation>
     </message>
 </context>
+<context>
+    <name>ThemeChooseDialog</name>
+    <message>
+        <source>Choose interface theme</source>
+        <translation>Выбор темы оформления</translation>
+    </message>
+    <message>
+        <source>Click a theme to apply it instantly. You can change it later in View → Themes.</source>
+        <translation>Нажмите на тему — она применится сразу. Позже тему можно сменить в меню Вид → Темы.</translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <translation>Стандартная</translation>
+    </message>
+    <message>
+        <source>Dark</source>
+        <translation>Тёмная</translation>
+    </message>
+    <message>
+        <source>Juicy Duotone</source>
+        <translation>Дуотон</translation>
+    </message>
+    <message>
+        <source>Juicy Duotone Dark</source>
+        <translation>Дуотон тёмная</translation>
+    </message>
+</context>
 </TS>

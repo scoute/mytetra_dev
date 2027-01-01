@@ -83,6 +83,8 @@ void GlobalParameters::init(void)
 // Возвращает false если conf.ini не найден
 bool GlobalParameters::initHeadless(void)
 {
+ m_installFirstRun=false;
+
  m_pointTreeScreen=nullptr;
  m_pointRecordTableScreen=nullptr;
  m_pointFindScreen=nullptr;
@@ -153,6 +155,8 @@ QString GlobalParameters::getConsoleCodepage()
 // с начальными файлами и она будет установлена как рабочая
 void GlobalParameters::initWorkDirectory(void)
 {
+ m_installFirstRun=false;
+
  // Если рабочая директория найдена автоматически
  if(findWorkDirectory())
   return;
@@ -204,6 +208,9 @@ void GlobalParameters::initWorkDirectory(void)
 
      // Запоминается автоопределенный язык
      m_installAutodetectLang=installDialog.getAutoDetectLang();
+
+     // Это первый запуск: после показа главного окна предложим выбрать тему
+     m_installFirstRun=true;
  }
  else
  {
@@ -493,5 +500,11 @@ const CryptKeyHolder &GlobalParameters::cryptHolder(void) const
 QString GlobalParameters::getInstallAutodetectLang()
 {
     return m_installAutodetectLang;
+}
+
+
+bool GlobalParameters::isInstallFirstRun(void) const
+{
+    return m_installFirstRun;
 }
 

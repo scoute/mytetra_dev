@@ -314,9 +314,24 @@ void MainWindow::onViewPaperColor(void)
         AppContext::instance().dispatcher()->applyNoteColorsToAll();
 }
 
-// Клик по пункту меню Темы: применить выбранную тему сразу
+// Применить тему оформления сейчас: конфиг, CSS/иконки, цвета заметок.
+// Вызывается из меню тем (через очередь) и из первого окна выбора темы
+void MainWindow::applyInterfaceTheme(const QString &themeName)
+{
+    if(themeName.isEmpty())
+        return;
 
-// Клик по пункту меню Темы: применить выбранную тему сразу
+    if(!AppContext::instance().appConfig()->uiSection()->setInterfaceTheme(themeName))
+        return;
+
+    CssHelper::loadCurrentTheme();
+
+    if(editorScreen!=nullptr)
+        editorScreen->applyNoteColors();
+    if(AppContext::instance().dispatcher()!=nullptr)
+        AppContext::instance().dispatcher()->applyNoteColorsToAll();
+}
+
 
 // Клик по пункту меню Темы: применить выбранную тему сразу
 void MainWindow::onThemeMenuTriggered(QAction *action)
@@ -329,22 +344,12 @@ void MainWindow::onThemeMenuTriggered(QAction *action)
     if(themeName==AppContext::instance().appConfig()->uiSection()->getInterfaceTheme())
         return;
 
-    if(AppContext::instance().appConfig()->uiSection()->setInterfaceTheme(themeName))
-    {
-        // setStyleSheet внутри клика по QMenu ломает repolish ещё
-        // открытого попапа (падение в QStyleSheetStyle::repolish),
-        // поэтому применяем тему после возврата из обработчика меню
-        QTimer::singleShot(0, this, [this]() {
-            CssHelper::loadCurrentTheme();
-
-            // Своя бумага поверх темы переживает смену темы,
-            // пустая настройка подхватывает цвет новой темы
-            if(editorScreen!=nullptr)
-                editorScreen->applyNoteColors();
-            if(AppContext::instance().dispatcher()!=nullptr)
-                AppContext::instance().dispatcher()->applyNoteColorsToAll();
-        });
-    }
+    // setStyleSheet внутри клика по QMenu ломает repolish ещё
+    // открытого попапа (падение в QStyleSheetStyle::repolish),
+    // поэтому применяем тему после возврата из обработчика меню
+    QTimer::singleShot(0, this, [this, themeName]() {
+        this->applyInterfaceTheme(themeName);
+    });
 }
 
 // Пункт «Настроить тему»: то же окно, что страница Themes

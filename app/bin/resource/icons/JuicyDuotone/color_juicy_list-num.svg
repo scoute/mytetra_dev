@@ -1,3 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24">
-<rect x="3.5" y="3.5" width="17" height="17" rx="3.5" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.4"/><circle cx="7.2" cy="8" r="1.2" fill="#15803D"/><circle cx="7.2" cy="12" r="1.2" fill="#15803D"/><circle cx="7.2" cy="16" r="1.2" fill="#15803D"/><path d="M10.5 8h7M10.5 12h7M10.5 16h7" stroke="#15803D" stroke-width="1.7" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+<g transform="scale(1.5)">
+<text x="2.4" y="5.8" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-weight="800" font-size="6" fill="#111827">1</text><text x="2.4" y="10.2" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-weight="800" font-size="6" fill="#111827">2</text><text x="2.4" y="14.5" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-weight="800" font-size="6" fill="#111827">3</text><path d="M5.4 4H14M5.4 8H14M5.4 12H14" stroke="#111827" stroke-width="1.7" stroke-linecap="round"/>
+</g>
 </svg>

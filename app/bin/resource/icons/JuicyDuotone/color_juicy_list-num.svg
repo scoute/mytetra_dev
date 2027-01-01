@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
 <g transform="scale(1.5)">
-<text x="3" y="6.4" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-weight="700" font-size="7" fill="#111827">1</text><text x="3" y="12.4" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-weight="700" font-size="7" fill="#111827">2</text><rect x="6" y="4" width="8" height="1" fill="#111827"/><rect x="6" y="10" width="8" height="1" fill="#111827"/>
+<text x="3" y="6.4" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-weight="500" font-size="7" fill="#111827">1</text><text x="3" y="12.4" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-weight="500" font-size="7" fill="#111827">2</text><rect x="6" y="4" width="8" height="1" fill="#111827"/><rect x="6" y="10" width="8" height="1" fill="#111827"/>
 </g>
 </svg>

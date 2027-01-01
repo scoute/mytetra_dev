@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
 <g transform="scale(1.5)">
-<polygon points="5.5 8 1.5 4.8 1.5 11.2" fill="#111827"/><path d="M7.2 4h6.8M7.2 8h6.8M7.2 12h6.8" stroke="#111827" stroke-width="1.1" stroke-linecap="round"/>
+<polygon points="5.5 8 1.5 4.8 1.5 11.2" fill="#111827"/><path d="M7.2 4h6.8M7.2 8h6.8M7.2 12h6.8" stroke="#111827" stroke-width="0.6667" stroke-linecap="round"/>
 </g>
 </svg>

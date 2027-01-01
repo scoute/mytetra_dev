@@ -137,7 +137,7 @@ static const QHash<QString, QString> &juicyOverrides(void)
         {"note_favorite", "star"},
         {"note_reference", "int-link"},
         {"note_reference_plus", "link-add"},
-        {"open_image", "image"},
+        {"open_image", "image-open"},
         {"playlist", "playlist"},
         {"print_preview", "print"},
         {"print_table", "print"},

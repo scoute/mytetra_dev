@@ -71,11 +71,14 @@ FavoritesPanel::~FavoritesPanel(void)
 
 void FavoritesPanel::setupUi(void)
 {
-    // Шапка чтобы панель не висела одиноко: звездочка и слово
+    // Шапка чтобы панель не висела одиноко: звездочка и слово.
+    // Иконка и текст центрируются по вертикали, а не прижаты к потолку
     headerIcon=new QLabel(this);
     headerIcon->setPixmap(IconHelper::icon(QStringLiteral(":/resource/pic/note_favorite.svg")).pixmap(16, 16));
+    headerIcon->setAlignment(Qt::AlignCenter);
 
     headerLabel=new QLabel(this);
+    headerLabel->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
     QFont headerFont=headerLabel->font();
     headerFont.setBold(true);
     headerLabel->setFont(headerFont);
@@ -120,9 +123,9 @@ void FavoritesPanel::setupUi(void)
 void FavoritesPanel::assembly(void)
 {
     QHBoxLayout *headerLayout=new QHBoxLayout();
-    headerLayout->setContentsMargins(3, 0, 0, 0);
-    headerLayout->addWidget(headerIcon);
-    headerLayout->addWidget(headerLabel, 1);
+    headerLayout->setContentsMargins(3, 2, 0, 1);
+    headerLayout->addWidget(headerIcon, 0, Qt::AlignVCenter);
+    headerLayout->addWidget(headerLabel, 1, Qt::AlignVCenter);
 
     QVBoxLayout *panelLayout=new QVBoxLayout();
     panelLayout->setContentsMargins(0, 0, 0, 0);
@@ -548,7 +551,8 @@ void FavoritesPanel::updateMinimumHeight(void)
     int listMin=favoritesList->frameWidth()*2+favoritesRowHeight()*2;
     favoritesList->setMinimumHeight(listMin);
 
-    int headerHeight=headerLabel->sizeHint().height();
+    // У шапки верхний/нижний отступы 2+1 (см. assembly)
+    int headerHeight=headerLabel->sizeHint().height()+3;
     int spacing=(favoritesLayout!=nullptr) ? favoritesLayout->spacing() : 0;
 
     setMinimumHeight(headerHeight+spacing+listMin);
@@ -583,7 +587,8 @@ void FavoritesPanel::updatePanelHeight(void)
     if(m_userResized)
         return;
 
-    int headerHeight=headerLabel->sizeHint().height();
+    // У шапки верхний/нижний отступы 2+1 (см. assembly)
+    int headerHeight=headerLabel->sizeHint().height()+3;
     int spacing=(favoritesLayout!=nullptr) ? favoritesLayout->spacing() : 0;
 
     setMaximumHeight(headerHeight+spacing+favoritesList->maximumHeight());

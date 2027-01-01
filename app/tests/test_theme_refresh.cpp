@@ -117,7 +117,7 @@ void TestThemeRefresh::darkThemeUsesSeparateIconSet(void)
 void TestThemeRefresh::darkThemeNoteAreaUsesLightPaper(void)
 {
     QCOMPARE(MetaEditor::effectiveNotePaperColor(QStringLiteral("juicy_dark"), QString()),
-             QStringLiteral("#9da9ba"));
+             QStringLiteral("#8b97a8"));
     QCOMPARE(MetaEditor::effectiveNoteFontColor(QStringLiteral("juicy_dark"), QString()),
              QStringLiteral("#000000"));
 
@@ -125,7 +125,7 @@ void TestThemeRefresh::darkThemeNoteAreaUsesLightPaper(void)
     QVERIFY(css.open(QIODevice::ReadOnly | QIODevice::Text));
     const QString text=QString::fromUtf8(css.readAll());
     QVERIFY(text.contains(QStringLiteral("QWidget[objectName=\"textArea\"]")));
-    QVERIFY(text.contains(QStringLiteral("background-color: #9da9ba")));
+    QVERIFY(text.contains(QStringLiteral("background-color: #8b97a8")));
     QVERIFY(text.contains(QStringLiteral("color: #000000")));
 }
 

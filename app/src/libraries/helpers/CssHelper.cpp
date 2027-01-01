@@ -383,8 +383,15 @@ void CssHelper::loadPalette(const QString &cssText)
 
 void CssHelper::updateInterface()
 {
-    // Принудительное обновление всех виджетов чтобы применились новые цвета
+    // После setStyleSheet Qt уже переполировал все виджеты и разослал
+    // StyleChange. Здесь только обновляем отрисовку, без ручных
+    // unpolish/polish и без вложенных processEvents: повторный прогон
+    // стилей и реентерабельный цикл событий ломали кэш QStyleSheetStyle
+    // (падение в QStyleSheetStyle::repolish при следующей смене темы)
     foreach (QWidget *widget, QApplication::allWidgets()) {
+
+        if(widget==nullptr)
+            continue;
 
         // Для QLabel со ссылками - особый подход
         if (QLabel *label = qobject_cast<QLabel*>(widget)) {
@@ -392,56 +399,30 @@ void CssHelper::updateInterface()
                 // Принудительное обновление через очистку/установку текста
                 QString text = label->text();
                 label->setText("");
-                // QApplication::processEvents();
                 label->setText(text);
             }
         }
 
-        QEvent updateEvent(QEvent::UpdateRequest);
-        QApplication::sendEvent(widget, &updateEvent);
-
-        widget->style()->unpolish(widget);
-        widget->style()->polish(widget);
-
         widget->update();
         widget->updateGeometry();
-
-        widget->repaint();
-
-        // qDebug() << "Сброс виджета: " << widget->objectName();
     }
-
-    QApplication::processEvents(QEventLoop::ExcludeUserInputEvents);
 
     // Уровень 2: Отложенная перерисовка через 10мс
     QTimer::singleShot(10, []() {
         foreach (QWidget *widget, QApplication::allWidgets()) {
-            widget->repaint();
+            if(widget!=nullptr)
+                widget->update();
         }
-        QApplication::processEvents(QEventLoop::ExcludeUserInputEvents);
     });
 
     // Уровень 3: Финальное обновление через 50мс
     QTimer::singleShot(50, []() {
         foreach (QWidget *widget, QApplication::allWidgets()) {
-            widget->update();
+            if(widget!=nullptr)
+                widget->update();
         }
-        QApplication::sendPostedEvents(nullptr, QEvent::UpdateRequest);
+        QCoreApplication::sendPostedEvents(nullptr, QEvent::UpdateRequest);
     });
-
-    // После сброса интерфейса слетают курсоры на таблицах и в деревьях,
-    // их надо восстановить. Однако установка CSS возможна до того,
-    // как появится главное окно, поэтому восстановление можно запускать
-    // только если есть главное осно, например при переключении тем
-    // Однако курсоры даже после restoreAllWindowState() не восстанавливается
-    // Надо разобраться почему даже этот вызов не восстанавливает курсоры
-    /*
-    MainWindow *mainWindow = find_object<MainWindow>("mainwindow");
-    if (mainWindow)
-    {
-        find_object<MainWindow>("mainwindow")->restoreAllWindowState();
-    }
-    */
 }
 
 // Кастомный дизайн поверх темы. Работает ТОЛЬКО на теме Custom:

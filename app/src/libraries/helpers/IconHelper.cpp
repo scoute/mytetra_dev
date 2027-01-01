@@ -52,7 +52,7 @@ static const QHash<QString, QString> &juicyOverrides(void)
         {"dbmanagement_edit", "db-edit"},
         {"dbmanagement_select", "select-all"},
         {"dbmanagement_trash_icon", "trash"},
-        {"detach_window_icon", "expand-area"},
+        {"detach_window_icon", "show-text"},
         {"edit_aligncenter", "align-c"},
         {"edit_alignleft", "align-l"},
         {"edit_alignright", "align-r"},

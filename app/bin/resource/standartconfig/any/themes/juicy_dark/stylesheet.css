@@ -1,4 +1,4 @@
-/* <MyTetraStyle name="juicy_dark" version="2" about="Juicy Duotone dark theme with pastel fills and saturated outlines"/> */
+/* <MyTetraStyle name="juicy_dark" version="3" about="Juicy Duotone dark theme with pastel fills and saturated outlines"/> */
 
 /* Тема Juicy Duotone Dark: палитра и геометрия из prototypes_3_colorful_icons.html.
  * Картинок нет, кроме menu_check/menu_dot в pic/: стрелки и индикаторы
@@ -635,6 +635,6 @@ QSlider::handle:vertical {
  * чёрный текст из буфера обмена оставался читаемым (как в тёмных
  * темах MyTetra) */
 QWidget[objectName="textArea"] {
-  background-color: #b0bac7;
+  background-color: #9da9ba;
   color: #000000;
 }

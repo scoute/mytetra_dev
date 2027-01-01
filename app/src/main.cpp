@@ -24,6 +24,7 @@
 #include "main.h"
 #include "libraries/mcp/McpServer.h"
 #include "views/mainWindow/MainWindow.h"
+#include "views/themeChooseDialog/ThemeChooseDialog.h"
 #include "models/appConfig/AppConfig.h"
 #include "models/appConfig/AppFiles.h"
 #include "libraries/TrashMonitoring.h"
@@ -559,6 +560,19 @@ int main(int argc, char ** argv)
     // Окно показано: стартовый прогресс больше не нужен.
     // Дальше только свои диалоги (статистика, индекс)
     win.hideStartupProgress();
+
+    // Первый запуск (создавали рабочую директорию): предложить тему.
+    // Модально поверх главного окна, клик применяет тему сразу,
+    // ОК закрывает окно. В headless sync-режиме не показываем
+    if(!syncMode && globalParameters.isInstallFirstRun())
+    {
+        ThemeChooseDialog themeDialog(
+            AppContext::instance().appConfig()->uiSection()->getInterfaceTheme(),
+            &win);
+        QObject::connect(&themeDialog, &ThemeChooseDialog::themeSelected,
+                         &win, &MainWindow::applyInterfaceTheme);
+        themeDialog.exec();
+    }
 
     // Восстановление видимости виджета, который был активный, для мобильного интерфейса
     if (AppContext::instance().appConfig()->uiSection()->getInterfaceMode()=="mobile")

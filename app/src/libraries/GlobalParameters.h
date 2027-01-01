@@ -97,6 +97,10 @@ public:
 
     QString getInstallAutodetectLang();
 
+    // Был ли в этом запуске показан InstallDialog (первый запуск без conf.ini).
+    // По нему после старта показывается выбор темы оформления
+    bool isInstallFirstRun(void) const;
+
 private:
 
     void initCodepage(void);
@@ -128,6 +132,7 @@ private:
     QString m_installAutodetectLang;
 
     bool m_syncHeadlessMode=false;
+    bool m_installFirstRun=false;
 };
 
 #endif	/* GLOBALPARAMETERS_H */

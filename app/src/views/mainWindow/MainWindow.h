@@ -216,6 +216,10 @@ public slots:
     // из проб и внешних мест (aboutToShow зовет сам)
     void syncViewMenu(void);
 
+    // Применить тему оформления сейчас: записать имя в конфиг,
+    // перечитать CSS/иконки и обновить цвета полей заметок
+    void applyInterfaceTheme(const QString &themeName);
+
     // Синхронный ответ на mcp-команду: фасад над McpGuiBridge
     // (дергает сокетный респондер из main). P3: тело уехало в мост
     QByteArray handleMcpMessage(const QString &message);
